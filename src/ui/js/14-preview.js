@@ -1,0 +1,338 @@
+const views36=['Сверху','Спереди','Справа','Снизу','Сзади','Слева','Изометрия','Диметрия']
+const overrides36=new Map(),cache36=new Map(),waiting36=new Map()
+function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp}
+function preview35(b,img,title){
+ modal(title,'<div id="bigThumb"></div>')
+ let box=$('bigThumb')
+ box.classList.toggle('pdfView38',img.classList.contains('paper33'))
+ box.dataset.model35=b.dataset.model35;box.dataset.emb35=b.dataset.emb35
+ let copy=img.cloneNode()
+ copy.style.cssText='max-width:100%;max-height:73vh;display:block;margin:auto'
+ box.append(copy)
+}
+let working36=false
+async function pump36(){
+ if(working36)return
+ working36=true
+ try{
+  while(waiting36.size){
+   if(document.body.classList.contains('busy')){await new Promise(r=>setTimeout(r,150));continue}
+   let job=[...waiting36.values()].sort((a,b)=>b.priority-a.priority)[0]
+   let {id,key,view,night,list}=job
+   let active=()=>list.some(x=>x.valid())
+   if(active())try{
+    let res=await request('/projection',{key,view,dark:night,fallback:look.side36,pair:job.pair,secondView:job.second})
+    cache36.set(id,res.src)
+    if(cache36.size>90)cache36.delete(cache36.keys().next().value)
+    for(let x of list)if(x.valid())x.paint(res.src,true)
+   }catch(err){for(let x of list)if(x.valid())x.fail(err.message)}
+   waiting36.delete(id)
+   await new Promise(r=>setTimeout(r,75))
+  }
+ }finally{working36=false}
+}
+let embeddedActive36=0,embeddedQueue36=[]
+function embedded36(url,valid,paint){
+ embeddedQueue36.push({url,valid,paint})
+ function next(){
+  while(embeddedQueue36.length&&embeddedActive36<4){
+   let x=embeddedQueue36.shift()
+   if(!x.valid())continue
+   embeddedActive36++
+   if(!thumbJobs.has(x.url))thumbJobs.set(x.url,loadThumb(x.url).catch(()=>'').finally(()=>thumbJobs.delete(x.url)))
+   thumbJobs.get(x.url).then(src=>{if(x.valid())x.paint(src)}).finally(()=>{embeddedActive36--;next()})
+  }
+ }
+ next()
+}
+function previewUrl37(key,version=snapshot.stamp){
+ return '/preview/'+encodeURIComponent(snapshot.project)+'/'+encodeURIComponent(key)+'?v='+encodeURIComponent(version)
+}
+function previewSource37(b,key,emb,url,priority,pdf){
+ if(look.hoverPdf&&pdf){
+  display36(b,pdf,0,priority===1?previewUrl37(pdf)+"&hq=1":null,priority,true,()=>{if(key)display36(b,key,emb,url,priority)})
+ }else if(key)display36(b,key,emb,url,priority)
+}
+function display36(b,key,emb,url,priority,pdf=false,fallback){
+ let token=b.token36={},ref=viewKey35(key),night=dark,ready=false
+ let cfg=previewOptions41(key)
+ let view=!pdf&&!emb&&cfg.lines&&cfg.view
+ let valid=()=>b.token36===token&&b.isConnected&&ref===viewKey35(key)&&(b===hover33||b.offsetWidth>0)
+ let id=JSON.stringify([ref,view,night,cfg.pair,cfg.second,look.side36])
+ function paint(src,projection=false){
+  if(ready)return
+  if(!src){
+   if(fallback&&b.dataset.model35){fallback();return}
+   if(b!==hover33)b.textContent=view?'Построение…':'Нет миниатюры'
+   return
+  }
+  if(pdf)b.title='Предпросмотр PDF'
+  ready=projection
+  let img=b===hover33?b:new Image()
+  img.className=pdf?'paper33':projection?'projection35':''
+  img.dataset.pdf39=pdf?key:'';img.style.transform='';img.dataset.zoom39=1
+  img.style.filter=pdf||projection||cfg.style!=='edge'?'none':'contrast(1.45) saturate(1.15) url(#line33)'
+  img.alt='Предпросмотр';img.decoding='async';img.src=src
+  if(projection)b.title=viewTitle39(view)+' · ПКМ для настройки'
+  if(b===hover33){b.hidden=!look.hover3;return}
+  b.replaceChildren(img);b.classList.add('loaded')
+  b.onclick=e=>{e.stopPropagation();if(pdf)openPdf39(img);else if(snapshot.files[key]?.toLowerCase().endsWith('.spw'))openFile(key);else preview35(b,img,b.label36||viewTitle39(view||'Модель'))}
+ }
+ if(view&&cache36.has(id)){paint(cache36.get(id),true);return}
+ embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
+ if(!view)return
+ setTimeout(()=>{
+  if(!valid())return
+  if(cache36.has(id)){paint(cache36.get(id),true);return}
+  let job=waiting36.get(id)||{id,key,view,night,pair:cfg.pair,second:cfg.second,priority,list:[]}
+  job.priority=Math.max(priority,job.priority)
+  job.list.push({paint,valid,fail:reason=>{
+   b.title='Проекция недоступна · '+reason
+   if(b!==hover33&&!b.querySelector('img'))b.textContent='Нет проекции'
+  }})
+  waiting36.set(id,job);pump36()
+ },priority?60:400)
+}
+const docks36=new Map()
+for(let body of [$('rows'),$('dwBody'),$('specRows')]){
+ const panel=body.closest('.panel,.dwGrid'),wrap=document.createElement('div'),dock=document.createElement('aside')
+ wrap.className='split36';panel.before(wrap);wrap.append(panel,dock)
+ dock.className='dock36';dock.hidden=true
+ dock.innerHTML='<div><b>Предпросмотр</b><button title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
+ dock.querySelector('button').onclick=e=>{let b=dock.querySelector('.picture36');previewMenu41(e,b.dataset.model35,+b.dataset.emb35,false)}
+ dock.querySelector('div button:last-child').onclick=()=>change36({dock36:false})
+ docks36.set(body,dock)
+ function select(e){
+  let tr=e.target.closest('tr[data-copy],tr[data-id],tr[data-owner42],tr[data-spw42]')
+  if(tr&&!dock.hidden)showDock36(body,tr)
+ }
+ body.addEventListener('pointerdown',select,true)
+ body.addEventListener('focusin',select,true)
+}
+function model36(tr){
+ if(tr?.dataset.spw42)return {file:tr.dataset.spw42,emb:1,pdf:[snapshot.specPdf?.[tr.dataset.spw42]],name:snapshot.files[tr.dataset.spw42]?.split('\\').pop()}
+ if(tr?.dataset.owner42!==undefined)return specPreview42(tr)
+ if(tr?.dataset.side36!==undefined)return {file:tr.dataset.side36,name:tr.dataset.name36,emb:+tr.dataset.emb35,pdf:[tr.dataset.previewPdf]}
+ return data[tr?.dataset.id]
+}
+function showDock36(body,tr,force=false){
+ let dock=docks36.get(body),b=dock.querySelector('.picture36'),r=model36(tr)
+ let pdf=look.hoverPdf&&r?.pdf?.[0]
+ let id=viewKey35(r?.file)+'|'+r?.emb+'|'+(pdf||'')
+ dock.row45=tr
+ if(!force&&dock.current36===id)return
+ pages42(dock,b,pdf);dock.current36=id;b.token36=null;b.onclick=null;b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
+ let label=b.label36=r?.name||'Предпросмотр'
+ dock.querySelector('b').textContent=label;dock.querySelector('b').title=label
+ b.textContent=r?.file||pdf?'…':'Выберите строку для предпросмотра';b.title='ПКМ для настройки'
+ previewSource37(b,r?.file,+r?.emb,null,1,pdf)
+}
+function updateDock36(body,force=false){
+ let dock=docks36.get(body)
+ dock.hidden=!look.dock36
+ if(dock.hidden||!dock.offsetWidth)return
+ let rows=[...body.querySelectorAll('tr[data-copy],tr[data-id],tr[data-owner42],tr[data-spw42]')].filter(tr=>!tr.hidden)
+ let prev=dock.querySelector('.picture36').dataset.model35
+ showDock36(body,rows.find(tr=>prev&&model36(tr)?.file===prev)||rows.find(tr=>model36(tr)?.file&&!model36(tr).a)||rows[0],force)
+}
+function refresh36(){
+ cancel33()
+ for(let body of docks36.keys()){
+  observeThumbs(body);updateDock36(body,true)
+ }
+}
+function settings36(){$('settings').click();$('advTab').click()}
+function change36(prefs){
+ Object.assign(look,prefs)
+ if('geo36' in prefs)overrides36.clear()
+ style33();refresh36()
+}
+function previewOptions41(key){
+ return (key&&overrides36.get(viewKey35(key)))||{
+  lines:!!look.geo36,style:look.thumbStyle||'normal',view:sideChoice39(),pair:look.pair41!==false,second:look.second42||'auto'
+ }
+}
+function previewMenu41(event,key,emb,header){
+ const ref=viewKey35(key)
+ function root(){
+  const actions=[
+   ['Для всех  ›',()=>options(false)],
+   ['Для этой модели  ›',()=>options(true),!key],
+   null,
+   [(look.hover3?'✓  ':'')+'При наведении',()=>change36({hover3:!look.hover3})],
+   [(look.hoverPdf?'✓  ':'')+'PDF, если есть',()=>change36({hoverPdf:!look.hoverPdf})],
+   [(look.dock36?'Скрыть':'Показать')+' боковую панель',()=>change36({dock36:!look.dock36})],
+   ...['left','right'].map((side,i)=>[(panelSide42()===side?'✓  ':'')+'Панель '+(i?'справа':'слева'),()=>{change36({panelSide42:side,dock36:true});gridSide38(true)}]),
+   ['Настройки предпросмотра…',settings36]
+  ]
+  if(header)actions.push(null,['Скрыть столбец «Предпросмотр»',hidePreview42,drawingsOpen?drawKeys.length===1:!specMode&&visibleCols().length===1],['Выбор столбцов…',()=>$(drawingsOpen?'dwColumns':specMode?'specChoose':'choose').click()])
+  openMenu(event,'Предпросмотр',actions)
+ }
+ function options(single){
+  const cfg=previewOptions41(single?key:null)
+  function apply(change){
+   if(ref!==viewKey35(key))return
+   const next={...cfg,...change}
+   if(single){
+    overrides36.set(ref,next)
+    refresh36()
+   }else{
+    change36({geo36:next.lines,thumbStyle:next.style,orientation39:next.view,pair41:next.pair,second42:next.second,
+      side36:views36.includes(next.view)?next.view:look.side36})
+   }
+  }
+  function mark(text,checked){return (checked?'✓  ':'')+text}
+  function show(names){
+   const actions=[['‹  Назад',root],null,
+    [mark('Миниатюра',!cfg.lines&&cfg.style!=='edge'),()=>apply({lines:false,style:'normal'})],
+    [mark('Контрастная миниатюра',!cfg.lines&&cfg.style==='edge'),()=>apply({lines:false,style:'edge'})],
+    [mark('Линии · эксперимент',cfg.lines),()=>apply({lines:true}),single&&!!emb],
+    [mark('Вторая проекция',cfg.pair),()=>apply({lines:true,pair:!cfg.pair}),single&&!!emb]
+   ]
+   if(single)actions.push(['Как у всех',()=>{overrides36.delete(ref);refresh36()},!overrides36.has(ref)])
+   if(!single||!emb){
+    function chooseView(second){
+     const current=second?cfg.second:cfg.view
+     const list=[['‹  Назад',()=>show(names)],null]
+     for(const side of new Set(['auto',...names,...views36,current])){
+      const duplicate=side!=='auto'&&side===(second?cfg.view:cfg.second)
+      const title=side==='auto'&&second?'Авто':viewTitle39(side)
+      list.push([mark(title,side===current),()=>apply(second?
+       {lines:true,pair:true,second:side}:{lines:true,view:side,second:duplicate?'auto':cfg.second}),second&&duplicate])
+     }
+     openMenu(event,second?'Вторая проекция':'Первая проекция',list)
+    }
+    actions.push(null,['Первая · '+viewTitle39(cfg.view)+'  ›',()=>chooseView(false)],
+     ['Вторая · '+(cfg.second==='auto'?'Авто':viewTitle39(cfg.second))+'  ›',()=>chooseView(true)])
+   }
+   openMenu(event,single?'Для этой модели':'Для всех',actions)
+  }
+  show([])
+  const heading=pop.firstChild
+  if(key&&!emb)loadViewNames39(key).then(names=>{
+   if(names.length&&ref===viewKey35(key)&&pop.firstChild===heading&&!pop.hidden)show(names)
+  }).catch(err=>{heading.title=err.message})
+ }
+ root()
+}
+
+let hover33=document.createElement('img'),timer33,hoverCell33,away36
+hover33.id='hover33';hover33.hidden=true;document.body.append(hover33)
+function cancel33(){clearTimeout(timer33);clearTimeout(away36);hoverCell33=null;hover33.token36=null;hover33.hidden=true}
+document.addEventListener('contextmenu',e=>{
+ let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],#rows td[data-key$="-preview"]')
+ if(!target)target=e.target.closest('#specRows td[data-font-col38=preview]')
+ if(!target&&e.target.closest('#dwBody td')&&$('dwHead').cells[e.target.closest('td').cellIndex]?.dataset.col==='preview')target=e.target.closest('td')
+ if(!target)return
+ e.preventDefault();e.stopImmediatePropagation()
+ let b=target.querySelector('.picture36,.modelThumb')||target,key=b.dataset.model35,emb=+b.dataset.emb35
+ if(target.id==='bigThumb')$('dlg').close()
+ cancel33()
+ previewMenu41(e,key||currentKey39(),emb,target.matches('th')||!!target.closest('td[data-font-col38=preview]'))
+},true)
+function enter36(td,x,y){
+ if(!td||$('dlg').open||!look.hover3)return
+ let tr=td.closest('tr'),i=td.cellIndex,col=look.hoverCol||'idx',body=tr.parentNode
+ let r=model36(tr),fields
+ if(body===$('dwBody'))fields=[null,...drawKeys].map(k=>({stampMass:'mass',parent:'parentName',file:'docs'}[k]||k))
+ else if(body===$('specRows'))fields=[null,...specCols33().map(k=>['docs','type','mark','parentName','pdf','preview'][k])]
+ else if(body===$('buyRows')){fields=['name','mark','mat','parentName','total'];r=body.groups42?.[tr.dataset.buyRow]}
+ else if(body===$('candidates')){if(tr.style.opacity)return;fields=[null,'docs','type','size','parentName'];r={file:tr.querySelector('input')?.value,emb:1}}
+ else fields=[null,...visibleCols()]
+ if(body===$('dwBody')&&col==='mark')col='docs'
+ if(!fields.includes(col))col=fields.includes('docs')?'docs':fields.includes('name')?'name':fields.find(Boolean)
+ let modelCell=fields[i]===col
+ let key=look.hover3&&modelCell&&r?.file
+ let pdf=look.hoverPdf&&(td.querySelector('[data-pdf33]')?.dataset.pdf33||
+  ((td.querySelector('[data-pdf]')||modelCell)&&r?.pdf?.[0]))
+ if(!key&&!pdf)return
+ hoverCell33=td
+ timer33=setTimeout(()=>{
+  if(!look.hover3||!td.isConnected||td!==hoverCell33)return
+  hover33.dataset.model35=key||'';hover33.dataset.emb35=r?.emb||0
+  hover33.title=pdf?'PDF':'ПКМ для настройки'
+  let w=Math.min(330,innerWidth*.44),h=Math.min(330,innerHeight*.65)
+  hover33.style.left=Math.max(4,x+w+20>innerWidth?x-w-8:x+8)+'px'
+  hover33.style.top=Math.max(4,Math.min(y-45,innerHeight-h-8))+'px'
+  previewSource37(hover33,key,+r?.emb,null,2,pdf)
+ },340)
+}
+document.addEventListener('mouseover',e=>{
+ let td=e.target.closest('#rows td,#dwBody td,#specRows td,#buyRows td,#candidates td')
+ clearTimeout(away36)
+ if(e.target===hover33||td&&td===hoverCell33)return
+ let next=()=>{cancel33();enter36(td,e.clientX,e.clientY)}
+ if(hover33.hidden)next();else away36=setTimeout(next,220)
+})
+for(let event of ['scroll','pointerdown','blur'])window.addEventListener(event,e=>{if(e.target!==hover33)cancel33()},true)
+document.addEventListener('mouseleave',cancel33)
+new MutationObserver(records=>{if(records.some(x=>x.attributeName==='data-palette'))refresh36()}).observe(document.body,{attributes:true,attributeFilter:['data-palette']})
+
+function drawFill33(rows,checked,refresh){
+ let keys=[...checked].map(i=>rows[i].key)
+ if(!keys.length)return
+ modal('Заливка чертежей · '+keys.length,'<div class="tools33"><input type="color" id="dfColor" value="#f3c554"><button type="button" id="dfReset">Убрать заливку</button></div>',()=>apply($('dfColor').value))
+ function apply(c){
+  let map=look.drawingPaint??={}
+  for(let k of keys)if(c)map[k]=c;else delete map[k]
+  savePrefs();refresh()
+ }
+ $('dfReset').onclick=()=>{apply('');$('dlg').close()}
+}
+
+for(let grid of document.querySelectorAll('.panel,.dwGrid')){
+ let t=grid.querySelector('table')
+ if(!t)continue
+ let strip=document.createElement('div'),handle=document.createElement('i'),space=document.createElement('div')
+ strip.className='strip36';strip.append(handle);grid.prepend(strip);grid.append(space)
+ handle.title='Потяните для сдвига таблицы · Двойной щелчок в начало'
+ function shift(x){
+  let limit=Math.max(0,t.offsetWidth-grid.clientWidth)
+  x=x<10?0:x>limit-10?limit:x
+  grid.classList.toggle('shift36',x>0)
+  space.style.width=x?Math.ceil(x+grid.clientWidth)+'px':'0'
+  grid.scrollLeft=x
+ }
+ handle.onpointerdown=e=>{
+  if(e.button)return
+  e.preventDefault()
+  let x=e.clientX,start=grid.scrollLeft,scale=grid.getBoundingClientRect().width/grid.offsetWidth||1
+  const canOffset=grid===dwGrid&&look.align38!=='right'
+  if(canOffset)start-=parseFloat(grid.style.getPropertyValue('--offset39'))||0
+  handle.setPointerCapture(e.pointerId)
+  handle.onpointermove=v=>{
+   const dx=start+(x-v.clientX)/scale
+   if(canOffset)grid.style.setProperty('--offset39',Math.min(Math.max(0,grid.clientWidth-t.offsetWidth),Math.max(0,-dx<10?0:-dx))+'px')
+   shift(dx)
+  }
+  handle.onlostpointercapture=()=>handle.onpointermove=null
+ }
+ handle.ondblclick=()=>{grid.style.removeProperty('--offset39');shift(0)}
+ grid.addEventListener('scroll',()=>{if(!grid.scrollLeft&&grid.classList.contains('shift36'))shift(0)})
+}
+for(let [head,key,resize] of [[heads,'mainGap36',size],[$('dwHead'),'dwGap36',drawWidths],[$('specHeaders'),'specGap42',specWidths36]]){
+ function addGrip(){
+  let th=head.cells[0]
+  if(!th||th.querySelector('.gap36'))return
+  let grip=document.createElement('i')
+  grip.className='gap36';grip.title='Ширина столбца выбора · Двойной щелчок для сброса'
+  th.append(grip)
+  grip.onpointerdown=e=>{
+   if(e.button)return
+   e.preventDefault();e.stopPropagation()
+   let x=e.clientX,w=th.offsetWidth,scale=th.getBoundingClientRect().width/w
+   const boundary=resizeBoundary42(grip,x)
+   grip.setPointerCapture(e.pointerId)
+   grip.onpointermove=v=>{
+    const limit=head===$('dwHead')&&dwTable.classList.contains('bracketed')?38:24
+    look[key]=Math.max(limit,Math.min(480,Math.round(w+boundary.delta(v.clientX)/scale)))
+    resize();boundary.follow()
+   }
+   grip.onlostpointercapture=()=>{grip.onpointermove=null;savePrefs()}
+  }
+  grip.ondblclick=()=>{delete look[key];resize();savePrefs()}
+ }
+ new MutationObserver(addGrip).observe(head,{childList:true});addGrip()
+}
+
+const foldWidth38=20

@@ -1,0 +1,152 @@
+function branchOrder(children){
+ if(nativeOrder)return children
+ return children.slice().sort((a,b)=>groupOrder.indexOf(a.type)-groupOrder.indexOf(b.type))
+}
+$('settings').onclick=()=>{
+let draft=groupOrder.slice()
+let palette=document.body.dataset.palette,def=paletteDefs[palette]
+let checkPanel='<section id="checkPanel" hidden><p>Для каких позиций сверять имя файла с наименованием и текстовым обозначением в КОМПАСе?</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option"><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'>'+label+'</label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></section>'
+let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Прокрутка</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button></nav><section id="painting35" hidden></section>'+advanced33()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<label class="searchOption65"><input type="checkbox" id="centerSearch65">Расположить поле поиска по центру</label><div style="display:flex;gap:16px"><label>Шрифт <select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>Таблица <select id="size"><option value="">Авто</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label></div><p><label><input type="checkbox" id="allBold"> <b>Жирный</b></label>　<label><input type="checkbox" id="allItalic"> <i>Курсив</i></label></p>'+fontChooser38()+'<p>Цвета темы «'+def[0]+'»</p><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></section>'
+modal('Настройки клиента',panel+'<section id="sorting"><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div><label class="option"><input type="checkbox" id="nativeOrder">Как в КОМПАСе, без группировки</label><div class="line"><button type="button" id="defaultGroups">По умолчанию</button><button type="button" id="reverseGroups">Обратный порядок</button></div></section>',()=>{
+look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
+look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
+look.centerSearch65=$('centerSearch65').checked;syncSearch65()
+look.colors[palette]=readColors();saveTypes64();look.rows=readRowFonts();look.pan=readPan();read33()
+try{localStorage.okbspLook=JSON.stringify(look)}catch{$('msg').textContent='Не удалось сохранить оформление'}
+theme()
+let nextTypes=new Set([...document.querySelectorAll('#checkPanel .option input:checked')].map(e=>e.value))
+if(filters.nameCheck&&standardGroups.some(k=>nameTypes.has(k)!==nextTypes.has(k)))clearSelection()
+nameTypes=nextTypes
+groupOrder=draft.slice();nativeOrder=$('nativeOrder').checked;savePrefs()
+try{localStorage.setItem('okbsp.tree.order',JSON.stringify({order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}))}catch{$('msg').textContent='Не удалось сохранить настройки'}
+originCell=null;anchor=null;if(snapshot.project)render()
+},'Сохранить')
+function readColors(){return Object.fromEntries(Object.keys(tones).map(k=>[k,$('tone_'+k).value]))}
+function preview(){
+ const pane=$('assemblyPreview64')
+ pane.style.fontWeight=$('allBold').checked?'700':'400'
+ pane.style.fontStyle=$('allItalic').checked?'italic':'normal'
+ pane.style.fontFamily=$('face').value||'Segoe UI'
+ pane.style.fontSize=($('size').value||13)+'px'
+ treePreview64(readColors())
+ refreshBadgePreview64()
+ const prior=look
+ try{
+  look=structuredClone(prior)
+  Object.assign(look,{font:$('face').value,size:Number($('size').value),bold:$('allBold').checked,italic:$('allItalic').checked})
+  look.colors[palette]=readColors();saveTypes64();theme()
+ }finally{look=prior}
+}
+function fillLook(v){
+$('allBold').checked=!!v.bold;$('allItalic').checked=!!v.italic;$('face').value=v.font||'';$('size').value=v.size||''
+Object.keys(tones).forEach((k,i)=>$('tone_'+k).value=v.colors?.[palette]?.[k]||def[2+i]);preview()
+}
+$('normalLook').onclick=()=>fillLook({})
+$('centerSearch65').checked=!!look.centerSearch65
+bindAppearance64(def,preview)
+$('appearance').oninput=preview;fillLook(look)
+$('allFontCols38').onchange=e=>{if(e.target.checked)$('fontCols38').querySelectorAll('[data-font-choice38]').forEach(x=>x.checked=true)}
+$('fontCols38').addEventListener('change',e=>{if(e.target.matches('[data-font-choice38]'))$('allFontCols38').checked=false})
+fillRowFonts(look.rows);fillPan()
+rules33().forEach(addRule33);$('addRule').onclick=()=>addRule33()
+$('rowFonts').oninput=rowExamples
+$('resetRowFonts').onclick=()=>fillRowFonts()
+const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',rulesTab:'rules33',paintingTab:'painting35'}
+for(let id in panels)$(id).onclick=()=>{
+for(let tab in panels){$(panels[tab]).hidden=tab!==id;$(tab).classList.toggle('active',tab===id)}
+$('body').scrollTop=0
+if(id==='rowTab')rowExamples()
+if(id==='checkTab')listLayers72()
+if(id==='advTab')fillViewList39()
+}
+const tabs71={lookTab:['Оформление','sliders'],rowTab:['Шрифты строк','list'],orderTab:['Структура','tree'],advTab:['Таблицы и панели','list'],checkTab:['Проверки','search'],rulesTab:['Правила имён','doc'],paintingTab:['Покраска','box'],panTab:['Управление','sliders']}
+const nav71=$('orderTab').parentNode
+for(const [id,[label,glyph]] of Object.entries(tabs71)){
+ const b=$(id)
+ b.innerHTML=icon(glyph)+'<span>'+label+'</span>';nav71.append(b)
+ $(panels[id]).insertAdjacentHTML('afterbegin','<h3 class="section71">'+label+'</h3>')
+}
+$('checkPanel').insertAdjacentHTML('beforeend','<h3>Не проверять имена файлов в слоях</h3><input type="text" style="width:100%" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div>')
+const field72=$('names72'),list72=$('fileLayers72')
+let loaded72=false
+function listLayers72(){
+ if(loaded72)return
+ loaded72=true
+ const draw=xs=>{
+  if(!list72.isConnected)return
+  const names=new Map()
+  for(const x of [...parseLayers71(field72.value),...xs])if(x?.trim())names.set(x.trim().toLowerCase(),x.trim())
+  list72.innerHTML=[...names].map(([key,name])=>'<label><input type="checkbox" value="'+esc(key)+'">'+esc(name)+'</label>').join('')
+  field72.oninput=()=>{
+   const chosen=parseLayers71(field72.value)
+   for(const el of list72.querySelectorAll('input'))el.checked=chosen.includes(el.value)
+  }
+  list72.onchange=e=>{
+   const chosen=new Set(parseLayers71(field72.value))
+   if(e.target.checked)chosen.add(e.target.value);else chosen.delete(e.target.value)
+   field72.value=[...chosen].map(k=>names.get(k)||k).join(', ')
+  }
+  field72.oninput()
+ }
+ const known=data.map(x=>x.layerName71).filter(Boolean)
+ draw(known)
+ const parents=[...new Map(data.filter(x=>x.a&&x.file).map(x=>[x.file,x.uid])).values()]
+ if(parents.length&&local)request('/layers',{parents}).then(xs=>draw([...known,...xs])).catch(()=>{if(list72.isConnected)list72.append('Не удалось получить все слои. Введите названия через запятую.')})
+}
+$('checkPanel').insertAdjacentHTML('beforeend','<h3>Исключаемые слои</h3>'+Object.entries(checks71).map(([k,label])=>'<label class="layerRule71">'+label+'<input type="text" aria-label="Исключаемые слои · '+label+'" id="layer71_'+k+'" placeholder="Названия через запятую" value="'+esc((look.layerRules71?.[k]||[]).join(', '))+'"></label>').join(''))
+$('lookTab').click()
+$('dlg').addEventListener('close',()=>theme(),{once:true})
+paintingTab35()
+$('nativeOrder').checked=nativeOrder
+function draw(){
+$('groupRows').innerHTML=draft.map((k,i)=>'<div class="groupRow"><span class="muted">'+(i+1)+'</span><span class="tag '+k+'">'+groupNames[k]+'</span><span class="grow"></span><button type="button" title="Выше" data-pos="'+i+'" data-step="-1" '+(i===0?'disabled':'')+'>↑</button><button type="button" title="Ниже" data-pos="'+i+'" data-step="1" '+(i===draft.length-1?'disabled':'')+'>↓</button></div>').join('')
+$('groupRows').inert=$('nativeOrder').checked
+$('groupRows').style.opacity=$('nativeOrder').checked?'.45':'1'
+}
+$('groupRows').onclick=e=>{
+let btn=e.target.closest('button');if(!btn)return
+let i=+btn.dataset.pos,j=i+Number(btn.dataset.step)
+if(j>=0&&j<draft.length){[draft[i],draft[j]]=[draft[j],draft[i]];draw()}
+}
+$('nativeOrder').onchange=draw
+$('defaultGroups').onclick=()=>{draft=standardGroups.slice();$('nativeOrder').checked=false;draw()}
+$('reverseGroups').onclick=()=>{draft.reverse();$('nativeOrder').checked=false;draw()}
+draw()
+}
+
+let sortKey='',direction=1,outside=false,report=null
+function sortRows(){
+table.classList.toggle('listmode',flat)
+if(!flat||!sortKey)return
+shown.sort(({r:a},{r:b})=>compareTable60(a,b))
+}
+const collator60=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
+function compareTable60(a,b){
+ const k=sortKey
+ const get=r=>{
+  if(k==='parentName'){
+   const parent=r.parent==null?null:data[r.parent]
+   return parent?.[parentMode]
+  }
+  if(k==='idx')return shortIndex(r)||r.idx
+  if(k==='modified')return modifiedTime(r)
+  if(['mass','qty','total'].includes(k))return r[k]
+  return k==='mat'?materialShort60(r.mat):value(r,k)
+ }
+ const numeric=['mass','qty','total','modified'].includes(k)
+ const convert=value=>numeric&&value!=null&&value!==''?Number(value):value
+ const x=convert(get(a)),y=convert(get(b)),blank=z=>z==null||z==='—'||z===''||Number.isNaN(z)
+ if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
+ return direction*(numeric?x-y:collator60.compare(x,y))
+}
+function cycleModelSort63(key){
+ if(sortKey!==key){sortKey=key;direction=-1;flat=true}
+ else if(direction===-1)direction=1
+ else{sortKey='';direction=1;flat=false}
+ render()
+}
+heads.addEventListener('click',e=>{
+ if(!e.target.closest('.head>span')||e.target.closest('button,[data-index60]'))return
+ const key=e.target.closest('th')?.dataset.col
+ if(key)cycleModelSort63(key)
+})

@@ -1,0 +1,339 @@
+let wide45=null
+function viewerEntries(body){
+ const drawings=body===$('dwBody'), specs=body===$('specRows')
+ const live=[...body.rows]
+ const keyOf=d=>JSON.stringify([d.id??null,d.owner42??null,d.spec??d.spw42??null].map(v=>v==null?null:String(v)))
+ const nodeByKey=new Map(live.map(tr=>[keyOf(tr.dataset),tr]))
+ const fromRow=attrs=>nodeByKey.get(keyOf(attrs))||{dataset:attrs}
+ if(specs)return (body.viewerSpecs||[]).map(({r,key})=>({
+  model:r, id:'s:'+r.id+':'+key, tr:fromRow({owner42:r.id,spec:key}),
+  name:(snapshot.files[key]||'').split(/[\\/]/).pop()
+ }))
+ if(drawings){
+  const entries=new Map()
+  for(const tr of live.filter(tr=>tr.dataset.viewerMatch==='1')){
+   const item=body.item45(+tr.dataset.copy)
+   for(const owner of tr.viewerOwners||[undefined]){
+    const model=data[owner]||(!tr.viewerOwners?.length?item.previewModel:null)
+    const id='d:'+tr.dataset.copy+':'+(owner??model?.id??'')
+    if(!entries.has(id)||entries.get(id).tr.hidden)entries.set(id,{id,tr,model,owner,item,name:item.draft.name||item.file})
+   }
+  }
+  return [...entries.values()]
+ }
+ if(filters.quick?.has(7)){
+  return (body.viewerModels||[]).flatMap(r=>(r.spw||[]).map(key=>({
+   id:'extra:'+r.id+':'+key,model:r,tr:fromRow({spw42:key,owner42:r.id}),
+   name:snapshot.files[key]?.split(/[\\/]/).pop()||'СП'
+  })))
+ }
+ return (body.viewerModels||[]).map(r=>({
+  model:r,tr:fromRow({id:r.id}),id:'m:'+r.id,name:r.name
+ })).concat(live.filter(tr=>tr.dataset.spw42).map(tr=>({
+  tr,id:'extra:'+tr.dataset.spw42+':'+tr.rowIndex, model:data[tr.dataset.owner42],name:model36(tr).name
+ })))
+}
+
+function viewerNavigation(body,start,wrap,display){
+ const rail=wrap.querySelector('.rail45'), list=$('list45')
+ const kind=body.id
+ const saved=(look.viewerNav??={})[kind]??={}
+ let flatView=saved.flat===true, decimal=saved.decimal??!!look.decimal60
+ let sort='',direction=-1, branch=null, active=null
+ const foldedBranches=new Set()
+ const counts=document.createElement('div')
+ counts.className='viewerCounts'
+ rail.append(counts)
+ let quick=null
+ const originals=viewerEntries(body)
+ const viewerModels71=new Map([...$('rows').rows].filter(t=>t.dataset.id!=null).map(t=>[+t.dataset.id,t]))
+ const candidates=[]
+ const ownersInView=new Set()
+ const drawnKeys=new Set(originals.map(e=>e.item?.key).filter(Boolean))
+ if(drawnKeys.size)for(const r of data)if(r.docs?.some(key=>drawnKeys.has(key)))ownersInView.add(r.id)
+ if(kind==='specRows')for(const e of originals)if(e.model)ownersInView.add(e.model.id)
+ if(kind==='specRows')for(const r of data)if(ownersInView.has(r.parent))ownersInView.add(r.id)
+ for(const entry of originals){
+  if(entry.model)ownersInView.add(entry.model.id)
+ }
+ for(const r of data){
+  if(!ownersInView.has(r.id))continue
+  if(r.a||r.type==='Деталь'){
+   const tr=viewerModels71.get(r.id)||{dataset:{id:r.id}}
+   candidates.push({model:r,tr,id:'m:'+r.id,name:r.name,modelEntry:true})
+  }
+  for(const key of r.spw||[]){
+   if(!snapshot.files[key])continue
+   const tr={dataset:{owner42:r.id,spec:key,spw42:key}}
+   candidates.push({model:r,tr,id:'s:'+r.id+':'+key,name:model36(tr).name,specKey:key})
+  }
+ }
+ const categories=[['Сборок',e=>e.modelEntry&&quickMatch(e.model,0)],['Деталей',e=>e.modelEntry&&quickMatch(e.model,1)],['СП',e=>!!e.specKey]]
+ const buttons=categories.map(([label],index)=>{
+  const button=document.createElement('button')
+  button.className='quick plain'
+  button.onclick=()=>{
+   quick=quick===index?null:index
+   arrange(true)
+  }
+  counts.append(button)
+  return button
+ })
+ function filteredEntries(){
+  const allowed=branch===null?null:branchIds60(branch)
+  const inBranch=e=>!allowed||allowed.has(e.model?.id)
+  const subsets=categories.map(([,match])=>candidates.filter(e=>match(e)&&inBranch(e)))
+  buttons.forEach((button,j)=>{
+   const count=new Set(subsets[j].map(e=>e.specKey||e.model.file)).size
+   button.disabled=!count&&quick!==j
+   button.innerHTML=categories[j][0]+' <strong>'+count+'</strong>'
+   button.setAttribute('aria-pressed',String(quick===j))
+  })
+  return quick===null?originals:subsets[quick]
+ }
+
+ let all=originals
+ const byParent=new Map(), headers=new Map()
+ const code=entry=>{
+  const r=entry.model
+  const idx=entry.item?(shortIndex({idx:entry.item.file.split(/[\\/]/).pop().replace(/\.cdw$/i,'')})||shortIndex(r||{})):r?shortIndex(r)||r.idx:''
+  return {idx,mark:entry.item?.draft.mark??r?.mark}
+ }
+ const persist=()=>{
+  Object.assign(saved,{decimal,flat:flatView&&!sort})
+  savePrefs()
+ }
+ const nav=document.createElement('div')
+ nav.className='viewerControls'
+ nav.innerHTML='<button type="button" aria-label="Переключить дерево и список"></button><select aria-label="Вхождение" title="Вхождение"><option value="">Все сборки</option></select>'
+ rail.prepend(nav)
+ const [toggle,owner]=nav.children
+ list.innerHTML='<table class="viewerTable"><colgroup><col><col></colgroup><thead><tr><th><button type="button" data-code>Обозначение</button><button type="button" data-sort="idx" aria-label="Сортировать по внутреннему индексу">↕</button><i class="resize"></i></th><th><button type="button" data-sort="name">Наименование</button><i class="resize"></i></th></tr></thead><tbody></tbody></table>'
+ const table=list.firstElementChild, rows=table.tBodies[0], cols=[...table.querySelectorAll('col')]
+ const widths=saved.widths??={}
+ function size(){
+  const available=list.clientWidth||rail.clientWidth
+  const first=widths[0]??Math.max(92,available*.50)
+  const second=widths[1]??Math.max(92,available-first-1)
+  cols[0].style.width=first+'px';cols[1].style.width=second+'px'
+  table.style.width=first+second+'px'
+ }
+ table.querySelectorAll('.resize').forEach((grip,j)=>{
+  grip.title='Изменить ширину · Двойной щелчок — авто'
+  grip.onpointerdown=e=>{
+   if(e.button!==0)return
+   e.preventDefault()
+   const x=e.clientX, width=grip.parentNode.getBoundingClientRect().width
+   grip.setPointerCapture(e.pointerId)
+   grip.onpointermove=event=>{widths[j]=Math.max(92,width+event.clientX-x);size()}
+   const finish=()=>{grip.onpointermove=null;saved.widths=widths;persist()}
+   grip.onlostpointercapture=finish
+  }
+  grip.ondblclick=()=>{delete widths[j];size();persist()}
+ })
+ const observer=new ResizeObserver(size);observer.observe(list)
+ size()
+ function add(parent,entry){
+  if(!byParent.has(parent))byParent.set(parent,[])
+  byParent.get(parent).push(entry)
+ }
+ function rebuild70(){
+ byParent.clear();headers.clear()
+ for(const entry of all){
+  const r=entry.model
+  const isAssembly=r?.a&&entry.id.startsWith('m:')
+  if(isAssembly){entry.assembly=true;headers.set(r.id,entry)}
+  const parent=entry.owner??(isAssembly||entry.id.startsWith('m:')?r?.parent:r?.a?r.id:r?.parent)
+  add(parent??null,entry)
+  for(let node=data[parent];node;node=data[node.parent]){
+   if(!headers.has(node.id)){
+    const header={id:'a:'+node.id,model:node,name:node.name,assembly:true}
+    headers.set(node.id,header)
+    add(node.parent??null,header)
+   }
+  }
+ }
+ // A visible assembly can replace a contextual assembly created while reading document rows.
+ for(const [parent,entries] of byParent){
+  const unique=new Set()
+  byParent.set(parent,entries.filter(entry=>{
+   if(entry.assembly&&headers.get(entry.model.id)!==entry)return false
+   if(unique.has(entry.id))return false
+   unique.add(entry.id);return true
+  }).sort((a,b)=>(a.model?.id??Infinity)-(b.model?.id??Infinity)))
+ }
+ }
+ rebuild70()
+ for(const [id,entry] of [...headers].sort(([a],[b])=>a-b)){
+  const r=entry.model
+  owner.add(new Option('　'.repeat(modelDepth64(r))+(r.name||shortIndex(r)||r.mark),id))
+ }
+ let visible=[]
+ function arrange(branchChanged=false){
+  all=filteredEntries();rebuild70()
+  const selected=branch===null?null:headers.get(branch)
+  const children=id=>{
+   const entries=byParent.get(id)||[]
+   return branchOrder(entries.map(entry=>({type:entry.model?.type,entry}))).map(({entry})=>entry)
+  }
+  const lines=[]
+  function visit(entry,rails,hiddenByParent=false){
+   const kids=entry.assembly?children(entry.model.id):[]
+   if(!hiddenByParent)lines.push({entry,rails,kids})
+   if(!foldedBranches.has(entry.id))kids.forEach((child,j)=>visit(child,[...rails,j===kids.length-1],hiddenByParent))
+  }
+  if(flatView){
+   const group=selected?new Set([selected.model.uid,'+']):null
+   const filtered=all.filter(e=>!group||e.model&&(e.model.id===branch||ownerMatch44(e.model,group)))
+   if(sort)filtered.sort((a,b)=>{
+    const x=sort==='idx'?code(a).idx:a.name,y=sort==='idx'?code(b).idx:b.name
+    return !x||!y?Number(!x)-Number(!y):direction*collator60.compare(x,y)
+   })
+   filtered.forEach(entry=>lines.push({entry,rails:[],kids:[]}))
+  }else if(selected)visit(selected,[])
+  else children(null).forEach(entry=>visit(entry,[]))
+  visible=lines.map(x=>x.entry).filter(e=>e.tr)
+  toggle.innerHTML=icon(flatView?'list':'tree')+(flatView?'Список':'Дерево')
+  const sortButton=table.querySelector('[data-sort=idx]')
+  sortButton.textContent=sort==='idx'?(direction<0?'↓':'↑'):'↕'
+  table.querySelector('[data-sort=name]').textContent='Наименование'+(sort==='name'?(direction<0?' ↓':' ↑'):'')
+  rows.innerHTML=lines.map(({entry,rails,kids},j)=>{
+   const {idx,mark}=code(entry)
+   const text=(decimal?mark:entry.item?idx:entry.model?filenameColumn(entry.model):idx)||'—'
+   const draw=!!entry.item,spec=!!(entry.tr?.dataset.spec||entry.tr?.dataset.spw42)
+   const badge=icon(entry.assembly?'tree':draw||spec?'doc':'box')
+   const fold=kids.length?'<button class="plain treeSlot64" data-view-fold aria-expanded="'+!foldedBranches.has(entry.id)+'" aria-label="Переключить ветку">'+icon(foldedBranches.has(entry.id)?'right':'down')+'</button>':'<i class="treeSlot64"></i>'
+   const changed=entry.item?[decimal?'mark':null,'name'].filter(Boolean).some(k=>propertyChanged(entry.item.draft,entry.item.original,k)):propertyChanged(entry.model,initial[entry.model?.id],decimal?'mark':'idx')
+   const nameChanged=entry.item?propertyChanged(entry.item.draft,entry.item.original,'name'):propertyChanged(entry.model,initial[entry.model?.id],'name')
+   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
+  }).join('')
+  rows.onclick=e=>{
+   const tr=e.target.closest('tr[data-view-row]')
+   if(!tr)return
+   const {entry,kids}=lines[+tr.dataset.viewRow]
+   if(e.target.closest('[data-view-fold]')||!entry.tr&&kids.length){
+    if(foldedBranches.has(entry.id))foldedBranches.delete(entry.id)
+    else foldedBranches.add(entry.id)
+    arrange()
+   }else if(entry.tr)select(entry)
+  }
+  function select(entry){
+   active=entry
+   const idx=lines.findIndex(x=>x.entry===entry)
+   rows.querySelector('.active')?.classList.remove('active')
+   const row=rows.rows[idx]
+   if(row){row.classList.add('active');row.scrollIntoView({block:'nearest',inline:'nearest'})}
+   display(entry.tr,visible.indexOf(entry),visible.length)
+  }
+  if(visible.includes(active))select(active)
+  else if(active&&visible.length===0){active=null;display(null,-1,0)}
+  else if(active&&!branchChanged)display(active.tr,-1,visible.length)
+  else if(visible.length)select(visible.find(e=>e.tr===start)||visible.find(e=>e.model?.id===Number(start?.dataset.owner42))||visible[0])
+  else display(null,-1,0)
+  step=delta=>{
+   if(!visible.length)return
+   select(visible[Math.max(0,Math.min(visible.length-1,visible.indexOf(active)+delta))])
+  }
+ }
+ let step
+ toggle.onclick=()=>{flatView=!flatView;sort='';persist();arrange()}
+ owner.onchange=()=>{branch=owner.value===''?null:Number(owner.value);arrange(true)}
+ table.querySelector('[data-code]').onclick=()=>{decimal=!decimal;persist();arrange()}
+ table.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{
+  const key=button.dataset.sort
+  if(sort!==key){sort=key;direction=-1;flatView=true}
+  else if(direction<0)direction=1
+  else {sort='';flatView=false}
+  arrange()
+ })
+ active=all.find(e=>e.tr===start)
+ arrange()
+ return {step:delta=>step(delta),disconnect:()=>observer.disconnect(),current:()=>active?.tr}
+}
+
+
+
+
+function browse45(body,start){
+ if(wide45)return
+ cancel33()
+ const wrap=document.createElement('section')
+ wrap.id='viewer45'
+ wrap.innerHTML='<aside class="dock36"><div><b></b><small></small><button title="Вернуться в таблицу · Esc">×</button></div><button class="plain picture36"></button></aside><div class="rail45"><div id="list45"></div></div>'
+ document.body.append(wrap)
+ const pane=wrap.firstChild,image=pane.querySelector('.picture36')
+ const wm=document.createElement('button')
+ wm.textContent='PDF с водяным знаком';wm.title='Только текущий документ'
+ wm.onclick=()=>{
+  const batch=scope42(false)
+  if(batch.drawKeys.length>1||batch.specs.length>1||batch.ids.length>1)return export42(true,true)
+  const scope=scopePreview46(nav.current())
+  if(scope)export42(true,true,scope)
+  else modal('PDF','Для строки не найден документ')
+ }
+ wm.oncontextmenu=watermark43
+ pane.firstChild.insertBefore(wm,pane.firstChild.lastChild)
+ const nav=viewerNavigation(body,start,wrap,(tr,i,count)=>{
+  wm.disabled=!tr
+  const r=model36(tr)
+  const pdf=look.hoverPdf&&r?.pdf?.[0]
+  pane.querySelector('b').textContent=image.label36=r?.name||''
+  pane.querySelector('small').textContent=i<0?'':(i+1)+' / '+count
+  image.token36=null;image.dataset.model35=r?.file||'';image.dataset.emb35=r?.emb||0
+  image.textContent=pdf||r?.file?'…':tr?'Нет предпросмотра':'Нет документов'
+  pages42(pane,image,pdf)
+  if(pdf||r?.file)previewSource37(image,r.file,+r.emb,null,1,pdf)
+ })
+ function close(){
+  const tr=nav.current()
+  image.token36=null;nav.disconnect();wrap.remove();wide45=null
+  if(tr?.isConnected&&!tr.hidden){indicateRow40(tr);followRow42(tr);showDock36(body,tr,true)}
+ }
+ wide45={close,step:nav.step,pane}
+ pane.firstChild.lastElementChild.onclick=close
+ image.addEventListener('click',e=>{
+  e.stopImmediatePropagation()
+  pane.querySelector('.pages42')?.turn(1,true)
+ },true)
+ let lastWheel=0
+ image.addEventListener('wheel',e=>{
+  if(e.shiftKey||e.ctrlKey||e.metaKey||!e.deltaY)return
+  e.preventDefault();e.stopImmediatePropagation()
+  if(e.timeStamp-lastWheel<120&&lastWheel)return
+  lastWheel=e.timeStamp
+  nav.step(Math.sign(e.deltaY))
+ },{capture:true,passive:false})
+}
+window.addEventListener('keydown',e=>{
+ if(!wide45||$('dlg').open||e.target.matches('select')||!pop.hidden)return
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(e.key))return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(e.key==='Escape')wide45.close()
+ else if(['ArrowLeft','ArrowRight'].includes(e.key))wide45.pane.querySelector('.pages42')?.turn(e.key==='ArrowRight'?1:-1)
+ else wide45.step(e.key==='ArrowDown'?1:-1)
+},true)
+for(let [body,dock] of docks36){
+ dock.querySelector('.picture36').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();browse45(body,dock.row45)},true)
+}
+$('repair45').onclick=()=>task('Проверяю связи CDW и моделей…',async()=>{
+ if(diffs().length||drawingDrafts.get(snapshot.project)?.dirty)return modal('Восстановить связи','Сначала завершите редактирование проекта.')
+ const res=await request('/repair45')
+ const issues=r=>r.issues.map(x=>'<p class="err">'+esc(x)+'</p>').join('')
+ let html='<p>Чертежей в проекте · '+res.count+'　 Совпадающих связей · '+res.verified+'</p><p>Проверяются одноимённые модели в дереве. Восстанавливаются только оборванные ссылки. Перед записью создаётся резервная копия.</p><div class="review">'+res.candidates.map(c=>'<label class="option"><input type="checkbox" class="link45" value="'+c.id+'" checked><span><b>'+esc(c.file)+'</b><br><small>'+esc(c.old)+'</small><br>→ '+esc(c.model)+'</span></label>').join('')+issues(res)+'</div>'
+ if(!res.candidates.length)return modal('Нет однозначных замен',html)
+ modal('Восстановить связи',html,()=>{
+  let apply=[...document.querySelectorAll('.link45:checked')].map(x=>x.value)
+  if(!apply.length)return false
+  setTimeout(()=>task('Восстанавливаю и проверяю связи…',async()=>{
+   let result=await request('/repair45',{apply})
+   if(result.done.length){
+    drawingDrafts.delete(snapshot.project)
+    let fresh=await request('/state')
+    loadSnapshot(fresh)
+   }
+   modal('Восстановлено · '+result.done.length,'<div class="review">'+result.done.map(f=>'<p>'+esc(f)+'</p>').join('')+issues(result)+'</div>')
+  }),0)
+ },'Восстановить')
+})
+
+

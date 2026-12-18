@@ -1,0 +1,11 @@
+#viewer45{position:fixed;inset:0;display:flex;background:var(--ui-surface);z-index:800;padding:8px;gap:8px}
+body[data-side42=right] #viewer45{flex-direction:row-reverse}
+#viewer45>.dock36{flex:1;min-width:0;height:100%;box-sizing:border-box}
+#viewer45 .picture36{display:flex;flex:1;min-height:0;overflow:hidden}
+#viewer45 .picture36 img{height:100%;width:100%;object-fit:contain;cursor:zoom-out}
+#viewer45 .rail45{display:flex;flex-direction:column;gap:6px;min-height:0;width:clamp(170px,19vw,350px)}
+#viewer45 select{width:100%;height:34px}
+#list45{flex:1;overflow:auto;min-height:0}
+#list45 button{display:block;width:100%;border-radius:0;text-align:left;white-space:normal;overflow-wrap:anywhere;height:auto;padding:9px 10px}
+#list45 button.active{background:var(--ui-sub);box-shadow:inset 4px 0 var(--ui-accent);color:var(--ui-accent)}
+#move42{display:flex;align-items:center}

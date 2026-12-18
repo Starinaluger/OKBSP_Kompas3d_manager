@@ -2454,6 +2454,13 @@ def preview_request(handler):
     handler.wfile.write(content)
 
 
+# The page is assembled from src/ui on every load. Include order is significant: all scripts share one scope.
+def ui_page():
+    ui=assets/'ui'
+    page=(ui/'page.html').read_text(encoding='utf-8-sig')
+    page=re.sub(r'/\*@include (\S+)\*/\n',lambda m:(ui/m[1]).read_text(encoding='utf-8-sig'),page)
+    return page.replace('{{Cat.png}}',base64.b64encode((assets/'Cat.png').read_bytes()).decode())
+
 class Handler(BaseHTTPRequestHandler):
     timeout=3
     def log_message(self,*a): pass
@@ -2487,7 +2494,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path!='/':return self.reply(404,'')
 
         prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
-        page=(assets/'Менеджер проекта.html').read_text(encoding='utf-8-sig')
+        page=ui_page()
         self.reply(200,page.replace('/*USER_PREFS*/{}',prefs,1),'text/html')
     def do_POST(self):
         if self.headers.get('Host')!=url[7:] or self.headers.get('Origin')!=url or self.headers.get('X-Manager')!='1':

@@ -1,0 +1,131 @@
+main.drawMode>.line.projectHeading59{display:none!important}
+main>.line.projectHeading59{margin:0;min-height:40px;height:40px}
+#modeBar55 nav .handle48{align-self:center}
+#modeBar55 nav:has(#outsideBtn){align-items:stretch}
+#drawingPanel #dwBody tr.compact71 td:first-child input{vertical-align:middle}
+#dlg #body:has(#advanced33) .layerRule71 input{padding:4px 8px;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge)}
+
+main>#modeBar55#modeBar55{height:auto;min-height:64px;flex-shrink:0;padding:4px 8px;overflow-x:auto;scrollbar-width:thin}
+#modeBar55 nav:has(:is(#tree,#specTab,#drawingTab,#fast,#pki,#other33,#outsideBtn)){height:auto;align-items:stretch}
+#modeBar55 nav:not(#common55,#actions42) button:not(#move42,#bar46){font:600 15px "Segoe UI";height:48px;min-height:48px;padding-inline:clamp(10px,1vw,20px);gap:8px;white-space:nowrap}
+#modeBar55 nav:not(#common55,#actions42) button svg{width:20px;height:20px}
+#modeBar55 nav:not(#common55,#actions42) button.active{box-shadow:inset 0 -3px var(--ui-accent)}
+#modeBar55 nav:not(#common55,#actions42){height:auto;min-height:48px}
+@media(max-width:1450px){#modeBar55 nav:not(#common55,#actions42) button:not(#move42,#bar46){font-size:14px;padding-inline:9px}}
+#dlg#dlg:has(#advanced33){width:min(1060px,96vw)!important;height:min(800px,93vh);border-radius:6px;box-shadow:none;padding:16px;background:var(--ui-surface);color:var(--ui-text);font:13px/1.45 "Segoe UI",sans-serif}
+#dlg:has(#advanced33) #heading{font:600 16px "Segoe UI";margin:0 0 12px}
+#dlg #body:has(#advanced33){display:grid;grid-template-columns:clamp(136px,18vw,188px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-block:1px solid var(--ui-edge);padding:0;overflow:hidden;scrollbar-gutter:auto}
+#dlg #body:has(#advanced33)>nav{grid-area:1/1;display:flex;flex-flow:column nowrap;gap:4px;padding:12px 8px 12px 0;margin:0;overflow:auto;border:0;border-right:1px solid var(--ui-edge);border-radius:0}
+#dlg #body:has(#advanced33)>nav button{justify-content:flex-start;text-align:left;width:100%;height:34px;flex:none;background:transparent;color:var(--ui-muted);border:0;font-weight:500;gap:8px}
+#dlg #body:has(#advanced33)>nav button:is(.active,:hover){background:var(--ui-sub);color:var(--ui-text)}
+#dlg #body:has(#advanced33)>nav button.active{box-shadow:inset 3px 0 var(--ui-accent);color:var(--ui-accent)}
+#dlg #body:has(#advanced33)>section:not([hidden]){grid-area:1/2;overflow:auto;min-width:0;max-height:none;margin:0;padding:12px 16px;scrollbar-gutter:stable}
+#dlg:has(#advanced33) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),select,button){min-height:28px;height:28px;font:inherit;border-radius:4px}
+#dlg:has(#advanced33) h3{font:600 15px "Segoe UI";margin:12px 0 8px}
+#dlg:has(#advanced33) svg{width:16px;height:16px}
+#dlg #appearance .appearance64,#dlg #rules33 .rule33{border:0;border-bottom:1px solid var(--ui-edge);border-radius:0;padding:4px 0 12px}
+#dlg .layerRule71{display:grid;align-items:center;gap:8px;grid-template-columns:150px minmax(0,1fr);margin:4px 0}
+#dlg .layerRule71 input{width:100%;min-width:0}
+#dlg #body:has(#advanced33)>section>.section71{margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--ui-edge)}
+#drawingPanel #dwBody tr[data-copy].compact71{height:25px!important;--dw-row38:25px;--dwAlign:25px}
+#drawingPanel #dwBody tr[data-copy].compact71 td{height:25px!important;min-height:0!important;padding-block:0!important;vertical-align:middle!important;white-space:nowrap;overflow:hidden}
+#drawingPanel #dwBody tr.compact71 td:not(.dwCheck)>:is(.dwProblem,.dwChange,.modelThumb,.dwSource){display:none!important}
+#dwBody .summary71{display:none}
+#drawingPanel #dwBody tr.compact71 .summary71{display:flex;align-items:center;justify-content:center;gap:6px;line-height:24px;font:13px "Segoe UI";min-width:0}
+#dwBody .summary71 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dwBody .summary71 i{width:6px;height:6px;border-radius:50%;background:#dfa526;flex:none;cursor:help}
+#dwBody .summary71 i.saved71{background:#38b77d}
+#drawingPanel #dwBody tr[data-copy]:is(.dwEdited,.dwSaved) td{background-image:none!important;background-color:color-mix(in srgb,var(--state71) 15%,var(--ui-surface))!important}
+#dwBody .dwEdited{--state71:#e5ae38}
+#dwBody .dwSaved{--state71:#38b77d}
+#drawingPanel #dwBody tr[data-copy] td.file42 .name69{cursor:pointer}
+#drawingPanel #dwBody tr[data-copy] textarea[data-k=first]{overflow:hidden}
+#toolbar #rowsTool59 #dwClear[hidden]{display:inline-flex!important;visibility:hidden}
+
+main .rail72.rail72[data-level],main>#modeBar55#modeBar55.rail72,main #tools65 #toolbar.rail72{
+ display:flex!important;position:relative;align-items:center;justify-content:flex-start!important;flex-wrap:nowrap;flex:none;gap:6px;min-width:0;max-width:100%;height:auto;min-height:var(--level72);padding:3px 6px 5px;margin:0;
+ background:var(--ui-surface);border:0;border-bottom:1px solid var(--ui-edge);border-radius:0;overflow:auto hidden;scrollbar-width:thin}
+main #tools65 #toolbar.rail72{border:0}
+main #tools65{border-radius:0;min-height:0;border:0;border-bottom:1px solid var(--ui-edge)}
+main #tools65:not(.center65) .search{align-self:center;margin:0;height:calc(var(--searchHeight72,40px) - 9px)}
+main #workspace [hidden]{display:none}
+main .rail72 .group72{display:flex;flex:none;align-items:center;gap:1px;min-width:0;border-radius:5px;background:var(--ui-shade);box-shadow:inset 0 0 0 1px var(--ui-edge);overflow:hidden}
+main .rail72 .grip72{flex:none;padding:0 3px;cursor:grab;height:calc(var(--level72) - 10px);display:flex;align-items:center;color:var(--ui-muted);font-size:13px;user-select:none}
+main .rail72 .item72{display:inline-flex;align-items:center;white-space:nowrap;flex:none;cursor:grab;font-size:var(--font72)}
+main .rail72.rail72 .item72>:is(button,label,#status),main #toolbar.rail72 .item72>button{
+ display:inline-flex;align-items:center;justify-content:center;height:calc(var(--level72) - 12px);min-height:0;gap:5px;margin:1px;padding:0 var(--pad72);border:0;border-radius:3px;line-height:1;font-size:var(--font72);color:var(--ui-text);background:transparent;white-space:nowrap;width:auto;max-width:none}
+main .rail72 .item72>button:disabled{pointer-events:none;opacity:.46}
+main .rail72 .item72>button svg{width:1.28em;height:1.28em}
+main .rail72 .item72>button:enabled:hover,main .rail72 .item72 label:hover,main .rail72 .grip72:hover{background:var(--ui-sub)!important;color:var(--ui-accent)!important}
+main .rail72 .item72>button:is(.active,[aria-pressed=true]){background:var(--ui-sub)!important;box-shadow:inset 0 -2px var(--ui-accent);color:var(--ui-accent)!important}
+main .rail72 .item72>button.primary:enabled{color:var(--actionInk)!important;background:var(--ui-accent)!important}
+main .rail72 .item72>button.hasIssues{color:var(--doc-pdf)!important}
+main.drawMode .rail72 .model72, main:not(.drawMode) .rail72 .draw72,main .rail72 .item72[hidden],main .rail72 .item72:has(>[hidden]),main .rail72 .group72.empty72{display:none!important}
+main:has(#toolbar.shop) .rail72 .export72{visibility:hidden;pointer-events:none}
+main:has(#toolbar.shop) .rail72 .item72:is([data-tool=fold],[data-tool=clear],[data-tool=more],[data-tool=status],[data-tool=fill]){display:none}
+main .rail72 .size72{position:absolute;bottom:0;left:0;right:0;height:5px;cursor:ns-resize;touch-action:none}
+main .rail72 .size72:hover, main .rail72 .size72:active{background:var(--ui-accent);opacity:.52}
+main .rail72 .moving72{opacity:.42}
+main .rail72 .before72{box-shadow:inset 3px 0 var(--ui-accent)}
+main .rail72 .after72{box-shadow:inset -3px 0 var(--ui-accent)}
+main .rail72.target72{outline:1px dashed var(--ui-accent);outline-offset:-3px}
+main .rail72 #dwGrouping{width:calc(7.5 * var(--font72))!important}
+main .rail72 #dwCloseDocs{min-width:12em}
+main .rail72 #dwSave{min-width:14em}
+main .rail72 #dwOwners{max-width:14em;overflow:hidden;text-overflow:ellipsis}
+#rowMenu{max-height:85vh;overflow-y:auto}
+#fileLayers72{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#fileLayers72 label{display:flex;align-items:center;padding:4px 8px;gap:4px;background:var(--ui-shade);border-radius:4px}
+#drawingPanel #dwBody tr.compact71 td{position:relative}
+#drawingPanel #dwBody tr.compact71 td>.summary71{position:absolute;right:1px;top:2px;z-index:3}
+#drawingPanel #dwBody tr.compact71 td>.summary71:empty{display:none}
+#drawingPanel #dwBody tr.compact71 td>.document69{display:grid!important}
+#drawingPanel #dwBody tr.compact71 td>:is(.dwCopy,.ra35,.ownerCopy70,textarea){display:block!important}
+#drawingPanel #dwBody tr.compact71 td :is(.ownerCopy70,textarea,.ra35,.dwCopy){height:22px!important;min-height:0!important;max-height:22px!important;line-height:18px!important;padding:1px 5px!important;resize:none;overflow:hidden;white-space:pre;text-overflow:ellipsis}
+#drawingPanel #dwBody tr.compact71 td textarea:focus:not([data-k=mark]){max-height:160px!important;height:70px!important;white-space:pre-wrap;overflow:auto}
+#drawingPanel #dwBody tr.compact71 td .dwSource{display:none!important}
+#drawingPanel #dwBody tr.compact71 .description69{display:flex;gap:5px;align-items:center}
+#drawingPanel #dwBody tr.compact71 .description69>*{min-width:0}
+#drawingPanel #dwBody tr.compact71 .description69 textarea{flex:1}
+#drawingPanel #dwBody tr.compact71 .description69 .name69{flex:0 1 auto;max-width:46%}
+#drawingPanel #dwBody tr.compact71 td .links69 button{height:22px;min-height:0;padding:0 3px}
+
+main #tools65 #toolbar.rail72::after{display:none!important}
+main #tools65#tools65{display:contents!important}
+main .rail72.rail72.extra73[hidden]{display:none!important}
+main.drawMode .rail72 .item72[data-tool=flat]{display:none}
+main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden]))>button{margin-right:2px!important}
+main.drawMode .rail72 .item72[data-tool=tree]:not([hidden])+.item72[data-tool=flat]{visibility:hidden;pointer-events:none}
+main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden])){flex:1}
+main.drawMode .rail72 .item72[data-tool=tree]:not([hidden])+.item72[data-tool=flat]:not([hidden]){width:0}
+main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden]))>button{width:calc(8em + 2 * var(--pad72) + 1.28em + 7px + var(--listWidth73,3.8em))!important}
+main .rail72 .item72[data-tool=flat]>button{width:calc(2 * var(--pad72) + 1.28em + 5px + var(--listWidth73,3.8em))!important}
+main .rail72 .item72[data-tool=tree]>button{width:8em!important}
+@media(max-width:1550px){
+ main .rail72{--pad72:6px!important}
+ main .rail72.rail72 .item72>:is(button,label,#status){font-size:min(13px,var(--font72))}
+ main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki])>button{width:9.25em!important}
+}
+
+main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
+main .rail72 .item72:is([data-tool=choose],[data-tool=specChoose],[data-tool=dwColumns])>button{width:7em!important}
+main .rail72 .item72:is([data-tool=owner44],[data-tool=dwOwners])>button{width:11em!important;overflow:hidden;text-overflow:ellipsis}
+main .rail72 .item72:is([data-tool=fold],[data-tool=dwFoldAll])>button{width:9.4em!important}
+main .rail72 .item72[data-tool=tree]>button{min-width:8em}
+main .rail72 .item72.sepLeft73{border-left:1px solid var(--ui-muted);padding-left:5px;margin-left:5px}
+main .rail72 .item72.sepRight73{border-right:1px solid var(--ui-muted);padding-right:5px;margin-right:5px}
+main .rail72 .item72 #search73.search{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:0;width:clamp(170px,20vw,288px)!important;height:calc(var(--level72) - 12px)!important;padding:0 6px!important;margin:1px!important;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);cursor:grab}
+#search73:focus-within{border-color:var(--ui-accent)!important}
+#search73>span{display:flex;cursor:grab}
+#search73 input{display:none;min-width:0;width:100%;flex:1;background:transparent;color:inherit;font:inherit!important;height:100%;border:0;outline:0;padding:0;cursor:text}
+#search73 input::-webkit-search-cancel-button{display:none}
+main.drawMode #search73 #dwQuery,main:not(.drawMode):has(#toolbar.shop) #search73 #buySearch,main:not(.drawMode):has(#outside:not([hidden])) #search73 #outQuery65,main:not(.drawMode):not(:has(#outside:not([hidden]),#toolbar.shop)) #search73 #query{display:block}
+main #search73 button{display:inline-flex!important;min-height:0!important;height:22px!important;width:22px;padding:0;align-items:center;justify-content:center;visibility:visible!important}
+main.drawMode #search73 #dwQuery:placeholder-shown ~ button,main:not(.drawMode):has(#toolbar.shop) #search73 #buySearch:placeholder-shown ~ button,main:not(.drawMode):has(#outside:not([hidden])) #search73 #outQuery65:placeholder-shown ~ button,main:not(.drawMode):not(:has(#outside:not([hidden]),#toolbar.shop)) #search73 #query:placeholder-shown ~ button{visibility:hidden!important}
+#ownerPopup73{inset:auto;position:fixed;margin:0;width:min(460px,94vw);padding:12px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:6px;font:inherit}
+#ownerPopup73:popover-open{display:flex;flex-direction:column;gap:8px}
+#ownerPopup73 .line{margin:0;justify-content:space-between}
+#ownerPopup73 #list44{min-height:0;overflow:auto}
+#ownerPopup73 #list44 label[hidden]{display:none}
+#ownerPopup73 #search44{width:100%;box-sizing:border-box}
+

@@ -1,0 +1,102 @@
+const pop=$('rowMenu')
+function dismiss(){pop.hidden=true;pop.replaceChildren()}
+function openMenu(e,title,actions){
+e.preventDefault();dismiss()
+let heading=document.createElement('strong');heading.textContent=title;pop.append(heading)
+for(let action of actions){
+if(!action){pop.append(document.createElement('hr'));continue}
+let [name,fn,disabled,cls]=action
+let b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!!disabled;b.className='plain '+(cls||'')
+b.onclick=()=>{dismiss();fn()}
+pop.append(b)
+}
+pop.hidden=false
+pop.style.left=Math.max(6,Math.min(e.clientX,innerWidth-pop.offsetWidth-7))+'px'
+pop.style.top=Math.max(6,Math.min(e.clientY,innerHeight-pop.offsetHeight-7))+'px'
+}
+document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target))dismiss()},true)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
+document.addEventListener('scroll',e=>{if(e.target!==pop)dismiss()},true)
+window.addEventListener('blur',dismiss)
+window.addEventListener('resize',dismiss)
+function exportMenu(fmt){
+$('export').click()
+for(let i=0;i<4;i++)$('format42'+i).checked=fmt==='pdf'?i===0:i>=2
+}
+$('rows').oncontextmenu=e=>{
+let tr=e.target.closest('tr')
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Открыть папку',()=>folder43(tr.dataset.spw42)]])
+if(!tr||e.target.matches('input.note'))return
+let r=data[+tr.dataset.id]
+let corrections=nameActions(r,e.target.closest('td.nameMismatch'))
+if(tr.classList.contains('context'))return openMenu(e,r.name,[...corrections,['Открыть папку',()=>folder43(r.file),!r.file],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file],['Снять фильтры',()=>$('clear').click()]])
+if(!selected.has(r.id)){
+clearSelection();selected.add(r.id);anchor=r.id
+let cell=e.target.closest('[data-key]')
+if(cell)picked.add(cell.dataset.key)
+sync()
+}
+let rows=shown.filter(x=>selected.has(x.r.id)).map(x=>x.r)
+let single=rows.length===1
+let actions=[...corrections]
+if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
+ ['Взять наименования из имён файлов…',()=>batchNames(rows,'name')],
+ ['Переименовать файлы по наименованиям…',()=>batchNames(rows,'idx')],null]
+if(single){
+actions.push(['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
+if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
+if(r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
+if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')])
+if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
+if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
+if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
+actions.push(null)
+}
+actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null,
+['Заливка ячеек…',()=>$('fill').click()],['Цвет и слой модели…',()=>$('more').click()])
+rowTrashActions(actions,rows)
+openMenu(e,single&&corrections.length?'Исправить · '+r.name:single?r.name:'Выбрано строк · '+rows.length,actions)
+}
+$('candidates').oncontextmenu=e=>{
+let tr=e.target.closest('tr'),box=tr?.querySelector('input')
+if(!box)return
+if(!box.disabled&&!box.checked){eligible().forEach(x=>x.checked=x===box);outCount()}
+openMenu(e,tr.querySelector('.outname').textContent,[['Удалить в Trash…',()=>$('move').click(),box.disabled,'danger'],['Вернуть последнее перемещение…',()=>$('restore').click()]])
+}
+table.parentNode.addEventListener('contextmenu',e=>{
+if(e.defaultPrevented||e.target.closest('tbody'))return
+let edge=heads.getBoundingClientRect()
+if(e.clientY<edge.top||e.clientY>edge.bottom)return
+e.preventDefault();$('choose').click()
+})
+
+function rowTrashActions(actions,rows){
+if(rows.length===1&&rows[0]?.a&&(rows[0].file||/^plib_/i.test(rows[0].filename.split(/[\\/]/).pop()))){
+ const r=rows[0]
+ if(r.file)actions.push(null,['Добавить виртуальную позицию…',()=>changeDialog46(r,false)])
+ if(r.parent!=null&&!r.excluded)actions.push(['Преобразовать в деталь…',()=>changeDialog46(r,true)])
+}
+let row=rows[0]
+if(rows.length!==1||!row?.file||row.parent===null)return
+actions.push(null,['Удалить из сборки…',()=>removeRow(row),false,'danger'])
+}
+function removeRow(r){
+if(diffs().length){modal('Есть неприменённые правки','<p>Перед удалением примените или отмените правки свойств на этой вкладке.</p>');return}
+let parent=data[r.parent],uses=data.filter(x=>x.file===parent.file).reduce((n,x)=>n+x.total,0)
+let html='<p><b>'+esc(r.name)+'</b> · '+r.qty+' шт.</p><p>Из сборки <b>'+esc(parent.name)+'</b></p><p class="muted">'+esc(parent.filename)+'</p>'
+if(r.qty>1)html+='<p class="err">Будут удалены все '+r.qty+' экземпляра этой строки в родительской сборке.</p>'
+if(uses>1)html+='<p class="err">Родительская сборка повторяется в изделии. Изменение отразится на всех её вхождениях.</p>'
+html+='<p>Менеджер создаст резервную копию и сохранит изменённую сборку. При удалении могут измениться сопряжения. Файл модели попадёт в Trash, если проверка не найдёт других ссылок.</p><p class="muted">'+esc(r.filename)+'</p><p>Ссылки из закрытых проектов вне папки изделия не проверяются. Возврат файла из Trash не восстанавливает его вхождение.</p>'
+modal('Удалить из сборки и перенести в Trash?',html,()=>{
+let payload={uid:r.uid,qty:r.qty,stamp:snapshot.stamp,root:root.filename}
+setTimeout(()=>task('Удаляю вхождение и проверяю связи…',async()=>{
+let result=await request('/remove',payload)
+views.delete(snapshot.project)
+loadSnapshot(result.snapshot)
+modal('Вхождение удалено',result.dest?'<p>Модель перенесена в Trash</p><p>'+esc(result.dest)+'</p>'+backup():'<p>Файл модели оставлен на месте.</p><p>'+esc(result.reason)+'</p>'+backup())
+function backup(){return '<p>Резервная копия родительской сборки</p><p class="muted">'+esc(result.backup)+'</p>'}
+}),0)
+},'Удалить из сборки')
+}
+
+theme();decorate()

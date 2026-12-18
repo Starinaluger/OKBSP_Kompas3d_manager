@@ -139,10 +139,14 @@ function mountBars72(){
  while(prefs.rows.length<6)prefs.rows.push([])
  const counterparts=[['owner44','dwOwners'],['fold','dwFoldAll'],['clear','dwClear'],['fill','dwFill33']]
  const related=id=>counterparts.find(a=>a.includes(id))||[id]
- const used=new Set()
- prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
- prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))
- defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
+ function normalize75(){
+  const used=new Set()
+  prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
+  while(prefs.rows.length<6)prefs.rows.push([])
+  prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))
+  defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
+ }
+ normalize75()
  const labels={search73:'Поиск',place72:'Положение панели',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){
   const b=$(id),el=b.closest('label')||b
@@ -163,7 +167,9 @@ function mountBars72(){
  const snapCache=new WeakMap()
  const blockLeft=el=>el.getBoundingClientRect().left-el.parentNode.getBoundingClientRect().left-6+el.parentNode.scrollLeft
  function snapLeft(g,groups,lefts){
-  const {id,side}=g.config.snap74,target=nodes.get(id)?.parentNode
+  const {id,alt,side}=g.config.snap74
+  // alt names the block that takes the same place in the other mode.
+  const target=[id,alt].map(k=>nodes.get(k)?.parentNode).find(n=>n?.offsetWidth)
   let left=snapCache.get(g.config)
   if(target?.offsetWidth&&target!==g){
    const size=target.getBoundingClientRect().width,own=g.getBoundingClientRect().width,k=groups.indexOf(target)
@@ -193,9 +199,18 @@ function mountBars72(){
    if(!shown.length)g.classList.add('empty72')
    for(const el of g.querySelectorAll('.item72'))el.classList.toggle('first74',el===shown[0])
   }
-  bars.forEach((bar,i)=>{
+  // Blocks may be aligned to a bar that is placed later, so repeat until nothing moves.
+  for(let pass=0,last='';pass<4;pass++){
+   bars.forEach(place75)
+   const now=bars.map(b=>[...b.querySelectorAll('.group72')].map(g=>g.style.marginLeft)).join()
+   if(now===last)break
+   last=now
+  }
+ }
+ function place75(bar,i){
    const groups=[...bar.querySelectorAll('.group72')].filter(el=>el.offsetWidth)
    const sizeOf=g=>g.getBoundingClientRect().width
+   fit75(bar,groups)
    const gap=6,total=groups.reduce((n,g)=>n+sizeOf(g),0)+gap*Math.max(0,groups.length-1)
    const room=bar.clientWidth-12,space=Math.max(0,room-total-.1)
    // If the drawing or the model commands need a scrollbar, keep its height in both modes.
@@ -244,8 +259,81 @@ function mountBars72(){
     g.style.marginLeft=(next-free)+'px'
     free=next
    })
-  })
  }
+ // Blocks with a chosen length; when the window is too narrow they give the extra length back.
+ function fit75(bar,groups){
+  const sized=groups.filter(g=>g.config.w)
+  for(const g of groups){
+   g.classList.toggle('sized75',!!g.config.w)
+   g.style.width=g.config.w?g.config.w+'px':''
+  }
+  const widthOf=g=>g.getBoundingClientRect().width
+  let over=groups.reduce((n,g)=>n+widthOf(g),0)+6*Math.max(0,groups.length-1)-(bar.clientWidth-12)
+  for(const g of sized.sort((a,b)=>widthOf(b)-widthOf(a))){
+   if(over<=0)break
+   const before=widthOf(g)
+   g.style.width=Math.max(0,before-over)+'px'
+   over-=before-widthOf(g)
+  }
+ }
+ // Drag an edge of a block: the opposite edge stays, the buttons share the length.
+ function resize75(g,edge,e){
+  if(e.button!==0)return
+  e.preventDefault();e.stopPropagation()
+  const bar=g.parentNode,config=g.config,handle=e.currentTarget,saved={...config}
+  const groups=[...bar.querySelectorAll('.group72')].filter(el=>el.offsetWidth),k=groups.indexOf(g)
+  const origin=bar.getBoundingClientRect().left+6-bar.scrollLeft,room=bar.clientWidth-12
+  const box=el=>{const r=el.getBoundingClientRect();return {left:r.left-origin,right:r.right-origin,width:r.width}}
+  const own=box(g),start=e.clientX
+  // Neighbours glued to the block move along; any other one is the limit.
+  const glued=(el,to)=>el.config.snap74?.side===(edge==='right'?'after':'before')&&[el.config.snap74.id,el.config.snap74.alt].some(id=>to.config.ids.includes(id))
+  const step=edge==='right'?1:-1
+  let carried=0,j=k+step
+  while(groups[j]&&glued(groups[j],groups[j-step])){carried+=box(groups[j]).width+6;j+=step}
+  const bound=groups[j]?(edge==='right'?box(groups[j]).left-6:box(groups[j]).right+6):edge==='right'?room:0
+  const max=edge==='right'?bound-carried-own.left:own.right-bound-carried
+  const marks=[0,room]
+  for(const row of bars)if(row!==bar&&row.clientWidth)for(const el of row.querySelectorAll('.group72'))if(el.offsetWidth){const b=box(el);marks.push(b.left,b.right)}
+  handle.setPointerCapture(e.pointerId)
+  let changed=false
+  const put=()=>{
+   const width=g.getBoundingClientRect().width,left=edge==='right'?own.left:own.right-width
+   delete config.pin73;delete config.snap74
+   config.x=room>width?Math.max(0,Math.min(1,left/(room-width))):0
+  }
+  handle.onpointermove=ev=>{
+   if(!changed&&Math.abs(ev.clientX-start)<3)return
+   changed=true
+   let at=(edge==='right'?own.right:own.left)+ev.clientX-start,line=null
+   if(!ev.altKey){
+    const near=marks.filter(m=>Math.abs(m-at)<=10).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0]
+    if(near!=null)line=at=near
+   }
+   config.w=Math.max(30,Math.min(Math.max(max,own.width),edge==='right'?at-own.left:own.right-at))
+   fit75(bar,groups)
+   // The text sets the shortest length.
+   config.w=Math.round(g.getBoundingClientRect().width*10)/10
+   put();position()
+   guide74.hidden=line==null
+   if(line!=null){
+    const rows=bars.filter(b=>b.clientWidth).map(b=>b.getBoundingClientRect()),top=Math.min(...rows.map(b=>b.top))
+    Object.assign(guide74.style,{left:origin+line-1+'px',top:top+'px',height:Math.max(...rows.map(b=>b.bottom))-top+'px'})
+   }
+  }
+  handle.onlostpointercapture=()=>{
+   handle.onpointermove=handle.onlostpointercapture=null
+   guide74.hidden=true
+   if(!changed)return
+   // Keep the former alignment if it still gives the same place.
+   const left=blockLeft(g),x=config.x
+   delete config.x
+   for(const key of ['x','pin73','snap74'])if(key in saved)config[key]=saved[key]
+   position()
+   if(Math.abs(blockLeft(g)-left)>1){delete config.pin73;delete config.snap74;config.x=x;position()}
+   savePrefs()
+  }
+ }
+ function natural75(config){delete config.w;rebuild()}
  function height(bar,i,h){
   if(i<3)height(bars[i+3],i+3,h)
   i%=3
@@ -275,6 +363,13 @@ function mountBars72(){
     const grip=document.createElement('span')
     grip.className='grip72';grip.textContent='⠿';grip.draggable=true;grip.title='Перетащите блок · Кнопки можно перемещать отдельно'
     g.append(grip,...config.ids.map(id=>nodes.get(id)))
+    for(const edge of ['left','right']){
+     const side=document.createElement('i')
+     side.className='edge75 '+edge;side.title='Длина блока · Двойной щелчок — обычная'
+     side.onpointerdown=e=>resize75(g,edge,e)
+     side.ondblclick=()=>natural75(config)
+     g.append(side)
+    }
     bar.append(g);observer.observe(g)
    }
    const handle=document.createElement('div')
@@ -384,7 +479,13 @@ function mountBars72(){
    const groups=bars.flatMap(b=>[...b.querySelectorAll('.group72')])
    for(const el of groups){
     if(movingIds.includes(el.config.pin73?.id))freeze74(el)
-    if(movingIds.includes(el.config.snap74?.id)&&el!==g)freeze74(el)
+    if(el!==g&&[el.config.snap74?.id,el.config.snap74?.alt].some(k=>movingIds.includes(k)))freeze74(el)
+   }
+   // A block with a chosen length gets shorter or longer by the moved button.
+   const part=item?item.getBoundingClientRect().width+1:0
+   if(item&&hit!==g){
+    if(g.config.w)g.config.w=Math.max(30,g.config.w-part)
+    if(hit?.config.w)hit.config.w+=part
    }
    if(item)for(const row of prefs.rows)for(const config of row)config.ids=config.ids.filter(k=>!movingIds.includes(k))
    else prefs.rows=prefs.rows.map(row=>row.filter(x=>x!==g.config))
@@ -397,7 +498,7 @@ function mountBars72(){
     dest.splice(slots.length?(after?slots.at(-1)+1:slots[0]):0,0,...movingIds)
    }else{
     const row=prefs.rows[i],index=plan.before?row.indexOf(plan.before.config):-1
-    row.splice(index<0?row.length:index,0,{ids:movingIds,x:plan.x,...(plan.snap?{snap74:plan.snap}:{})})
+    row.splice(index<0?row.length:index,0,{ids:movingIds,x:plan.x,...(plan.snap?{snap74:plan.snap}:{}),...(!item&&g.config.w?{w:g.config.w}:{})})
    }
    prefs.rows=prefs.rows.map(row=>row.filter(config=>config.ids.length))
    rebuild()
@@ -406,7 +507,8 @@ function mountBars72(){
    e.preventDefault();e.stopImmediatePropagation()
    const id=e.target.closest('.item72')?.dataset.tool
    const title=k=>labels[k]+(drawing.includes(k)?' · Чертежи':'')
-   const actions=[]
+   const actions=[],config=e.target.closest('.group72')?.config
+   if(config?.w)actions.push(['Обычная длина блока',()=>natural75(config)],null)
    if(id){
     if(id==='water42')actions.push(['Водяной знак…',()=>watermark43(e)])
     if(exports.includes(id))actions.push(['Папки экспорта…',exportSettings43],null)
@@ -424,6 +526,7 @@ function mountBars72(){
     if(columns)actions.push(['Столбцы…',()=>$(columns).click()],null)
     for(const k of prefs.hidden)actions.push(['Показать · '+title(k),()=>{prefs.hidden=prefs.hidden.filter(t=>t!==k);rebuild()}])
     if(prefs.hidden.length)actions.push(null)
+    actions.push(['Снимки расстановки…',()=>{$('settings').click();$('barsTab').click()}])
     const base=i%3
     actions.push([prefs.extra[base]?'Собрать в один ряд':'Добавить второй ряд',()=>{
      if(prefs.extra[base])prefs.rows[base].push(...prefs.rows[base+3].splice(0))
@@ -435,6 +538,17 @@ function mountBars72(){
    }
    openMenu(e,id?title(id):'Полоса '+(i%3+1),actions)
   },true)
+ }
+ const copy75=o=>JSON.parse(JSON.stringify(o))
+ const fields75=['heights','hidden','rows','extra','left73','right73']
+ const standard75=()=>({heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[]})
+ $('toolbar').layouts75={
+  builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
+  take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),
+  apply:bars=>{
+   Object.assign(prefs,standard75(),copy75(bars))
+   normalize75();rebuild()
+  }
  }
  const changes=new MutationObserver(schedule)
  changes.observe(main,{attributes:true,attributeFilter:['class']})

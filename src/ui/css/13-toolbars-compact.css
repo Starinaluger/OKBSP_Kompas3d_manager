@@ -118,3 +118,14 @@ main.drawMode #search73 #dwQuery:placeholder-shown ~ button,main:not(.drawMode):
 #ownerPopup73 #search44{width:100%;box-sizing:border-box}
 #guide74{position:fixed;z-index:1100;width:2px;background:var(--ui-accent);pointer-events:none}
 #ghost74{position:fixed;z-index:1099;border:1px dashed var(--ui-accent);border-radius:5px;background:color-mix(in srgb,var(--ui-accent) 14%,transparent);pointer-events:none}
+/* A block with a chosen length: the buttons share it and never get shorter than their text. */
+main .rail72 .group72{position:relative}
+main .rail72 .edge75{position:absolute;top:0;bottom:0;width:5px;z-index:2;cursor:ew-resize;touch-action:none}
+main .rail72 .edge75.left{left:0}
+main .rail72 .edge75.right{right:0}
+main .rail72 .edge75:is(:hover,:active){background:var(--ui-accent);opacity:.55}
+main .rail72 .group72.sized75{min-width:min-content}
+main .rail72.rail72 .group72.sized75>.item72{flex:1 1 auto;min-width:min-content}
+main .rail72.rail72 .group72.sized75>.item72[data-tool]>:is(button,label,#status){flex:1 1 auto;width:auto!important;min-width:min-content;max-width:none;padding-inline:4px!important}
+main .rail72.rail72 .group72.sized75>.item72:is([data-tool=owner44],[data-tool=dwOwners])>button{flex:1 1 11em;min-width:7em;width:0!important}
+main .rail72.rail72 .group72.sized75>.item72[data-tool=search73]>#search73.search{flex:1 1 auto;min-width:120px;width:100%!important}

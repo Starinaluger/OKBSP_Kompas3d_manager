@@ -74,3 +74,8 @@
 #painting35 .rule35{grid-template-columns:minmax(110px,1.5fr) 48px repeat(3,minmax(46px,.6fr)) minmax(76px,.8fr) minmax(120px,1.5fr)}
 #painting35 :is(.profile35,.rule35)>b{min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:500;color:var(--ui-muted)}
 #painting35 :is(.profile35,.rule35) :is(input:not([type=color]),select){width:100%;font-variant-numeric:tabular-nums}
+#dlg .shot75{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
+#dlg .shot75>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#dlg .shot75 small{display:block;font-size:12px;color:var(--ui-muted)}
+#dlg .saveShot75{display:flex;gap:8px}
+#dlg .saveShot75 input{flex:1}

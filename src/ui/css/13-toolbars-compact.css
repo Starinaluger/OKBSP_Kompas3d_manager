@@ -3,7 +3,6 @@ main>.line.projectHeading59{margin:0;min-height:40px;height:40px}
 #modeBar55 nav .handle48{align-self:center}
 #modeBar55 nav:has(#outsideBtn){align-items:stretch}
 #drawingPanel #dwBody tr.compact71 td:first-child input{vertical-align:middle}
-#dlg #body:has(#advanced33) .layerRule71 input{padding:4px 8px;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge)}
 
 main>#modeBar55#modeBar55{height:auto;min-height:64px;flex-shrink:0;padding:4px 8px;overflow-x:auto;scrollbar-width:thin}
 #modeBar55 nav:has(:is(#tree,#specTab,#drawingTab,#fast,#pki,#other33,#outsideBtn)){height:auto;align-items:stretch}
@@ -12,21 +11,6 @@ main>#modeBar55#modeBar55{height:auto;min-height:64px;flex-shrink:0;padding:4px 
 #modeBar55 nav:not(#common55,#actions42) button.active{box-shadow:inset 0 -3px var(--ui-accent)}
 #modeBar55 nav:not(#common55,#actions42){height:auto;min-height:48px}
 @media(max-width:1450px){#modeBar55 nav:not(#common55,#actions42) button:not(#move42,#bar46){font-size:14px;padding-inline:9px}}
-#dlg#dlg:has(#advanced33){width:min(1060px,96vw)!important;height:min(800px,93vh);border-radius:6px;box-shadow:none;padding:16px;background:var(--ui-surface);color:var(--ui-text);font:13px/1.45 "Segoe UI",sans-serif}
-#dlg:has(#advanced33) #heading{font:600 16px "Segoe UI";margin:0 0 12px}
-#dlg #body:has(#advanced33){display:grid;grid-template-columns:clamp(136px,18vw,188px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-block:1px solid var(--ui-edge);padding:0;overflow:hidden;scrollbar-gutter:auto}
-#dlg #body:has(#advanced33)>nav{grid-area:1/1;display:flex;flex-flow:column nowrap;gap:4px;padding:12px 8px 12px 0;margin:0;overflow:auto;border:0;border-right:1px solid var(--ui-edge);border-radius:0}
-#dlg #body:has(#advanced33)>nav button{justify-content:flex-start;text-align:left;width:100%;height:34px;flex:none;background:transparent;color:var(--ui-muted);border:0;font-weight:500;gap:8px}
-#dlg #body:has(#advanced33)>nav button:is(.active,:hover){background:var(--ui-sub);color:var(--ui-text)}
-#dlg #body:has(#advanced33)>nav button.active{box-shadow:inset 3px 0 var(--ui-accent);color:var(--ui-accent)}
-#dlg #body:has(#advanced33)>section:not([hidden]){grid-area:1/2;overflow:auto;min-width:0;max-height:none;margin:0;padding:12px 16px;scrollbar-gutter:stable}
-#dlg:has(#advanced33) :is(input:not([type=checkbox],[type=radio],[type=color],[type=range]),select,button){min-height:28px;height:28px;font:inherit;border-radius:4px}
-#dlg:has(#advanced33) h3{font:600 15px "Segoe UI";margin:12px 0 8px}
-#dlg:has(#advanced33) svg{width:16px;height:16px}
-#dlg #appearance .appearance64,#dlg #rules33 .rule33{border:0;border-bottom:1px solid var(--ui-edge);border-radius:0;padding:4px 0 12px}
-#dlg .layerRule71{display:grid;align-items:center;gap:8px;grid-template-columns:150px minmax(0,1fr);margin:4px 0}
-#dlg .layerRule71 input{width:100%;min-width:0}
-#dlg #body:has(#advanced33)>section>.section71{margin:0 0 12px;padding:0 0 8px;border-bottom:1px solid var(--ui-edge)}
 #drawingPanel #dwBody tr[data-copy].compact71{height:25px!important;--dw-row38:25px;--dwAlign:25px}
 #drawingPanel #dwBody tr[data-copy].compact71 td{height:25px!important;min-height:0!important;padding-block:0!important;vertical-align:middle!important;white-space:nowrap;overflow:hidden}
 #drawingPanel #dwBody tr.compact71 td:not(.dwCheck)>:is(.dwProblem,.dwChange,.modelThumb,.dwSource){display:none!important}
@@ -75,8 +59,6 @@ main .rail72 #dwCloseDocs{min-width:12em}
 main .rail72 #dwSave{min-width:14em}
 main .rail72 #dwOwners{max-width:14em;overflow:hidden;text-overflow:ellipsis}
 #rowMenu{max-height:85vh;overflow-y:auto}
-#fileLayers72{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-#fileLayers72 label{display:flex;align-items:center;padding:4px 8px;gap:4px;background:var(--ui-shade);border-radius:4px}
 #drawingPanel #dwBody tr.compact71 td{position:relative}
 #drawingPanel #dwBody tr.compact71 td>.summary71{position:absolute;right:1px;top:2px;z-index:3}
 #drawingPanel #dwBody tr.compact71 td>.summary71:empty{display:none}
@@ -102,7 +84,6 @@ main .rail72 .item72[data-tool=tree]>button{width:8em!important}
 }
 
 main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=other33])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
-main .rail72 .item72:is([data-tool=choose],[data-tool=specChoose],[data-tool=dwColumns])>button{width:7em!important}
 main .rail72 .item72:is([data-tool=owner44],[data-tool=dwOwners])>button{width:11em!important;overflow:hidden;text-overflow:ellipsis}
 main .rail72 .item72:is([data-tool=fold],[data-tool=dwFoldAll])>button{width:9.4em!important}
 main .rail72 .item72[data-tool=tree]>button{min-width:8em}
@@ -135,4 +116,5 @@ main.drawMode #search73 #dwQuery:placeholder-shown ~ button,main:not(.drawMode):
 #ownerPopup73 #list44{min-height:0;overflow:auto}
 #ownerPopup73 #list44 label[hidden]{display:none}
 #ownerPopup73 #search44{width:100%;box-sizing:border-box}
-
+#guide74{position:fixed;z-index:1100;width:2px;background:var(--ui-accent);pointer-events:none}
+#ghost74{position:fixed;z-index:1099;border:1px dashed var(--ui-accent);border-radius:5px;background:color-mix(in srgb,var(--ui-accent) 14%,transparent);pointer-events:none}

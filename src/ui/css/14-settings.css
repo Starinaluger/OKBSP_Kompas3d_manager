@@ -1,0 +1,76 @@
+/* Settings dialog. Every section has one scroll area, a pinned title and cards with rows "label - control". */
+#dlg#dlg:has(#advanced33){width:min(1060px,96vw);max-width:96vw;height:min(800px,93vh);overflow:hidden;border-radius:8px;box-shadow:none;padding:16px;background:var(--ui-surface);color:var(--ui-text);font:13px/1.45 "Segoe UI",sans-serif}
+#dlg:has(#advanced33) #form{display:flex;flex-direction:column;height:100%;min-height:0}
+#dlg:has(#advanced33) #heading{font:600 16px "Segoe UI";margin:0 0 12px;flex:none}
+#dlg:has(#advanced33) #error:empty{display:none}
+#dlg:has(#advanced33) #form>.line{flex:none;justify-content:flex-end;margin:0;padding-top:12px}
+#dlg #body:has(#advanced33){flex:1;min-height:0;display:grid;grid-template-columns:clamp(150px,18vw,188px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-block:1px solid var(--ui-edge);padding:0;margin:0;overflow:hidden}
+#dlg #body:has(#advanced33)>nav{grid-area:1/1;display:flex;flex-flow:column nowrap;gap:4px;width:auto;padding:12px 8px 12px 0;margin:0;overflow:auto;border:0;border-right:1px solid var(--ui-edge);border-radius:0}
+#dlg #body:has(#advanced33)>nav button{justify-content:flex-start;text-align:left;width:100%;height:34px;flex:none;padding:0 10px;background:transparent;color:var(--ui-muted);border:0;border-radius:5px;font-weight:500;gap:8px}
+#dlg #body:has(#advanced33)>nav button:is(.active,:hover){background:var(--ui-sub);color:var(--ui-text)}
+#dlg #body:has(#advanced33)>nav button.active{box-shadow:inset 3px 0 var(--ui-accent);color:var(--ui-accent)}
+#dlg #body:has(#advanced33)>section:not([hidden]){grid-area:1/2;position:relative;display:block;overflow:hidden auto;min-width:0;max-height:none;margin:0;padding:0 12px 16px 16px;scrollbar-gutter:stable}
+#dlg #body:has(#advanced33)>section>.section71{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:12px 0 10px;font:600 15px "Segoe UI";background:var(--ui-surface);border-bottom:1px solid var(--ui-edge)}
+#dlg:has(#advanced33) svg{width:16px;height:16px}
+
+#dlg .card74{margin:0 0 12px;padding:10px 14px;border:1px solid var(--ui-edge);border-radius:8px;background:color-mix(in srgb,var(--ui-shade) 45%,var(--ui-surface))}
+#dlg .card74>h4,#dlg .card74>summary{margin:0 0 6px;font:600 13px "Segoe UI";color:var(--ui-text)}
+#dlg details.card74:not([open])>summary{margin:0}
+#dlg .card74 summary{cursor:pointer}
+#dlg .card74 p{margin:4px 0 8px}
+#dlg .card74 p.muted{font-size:12px;color:var(--ui-muted);white-space:normal}
+#dlg .set74{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;min-height:38px;padding:4px 0;border-top:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent);cursor:pointer}
+#dlg .card74>h4+.set74{border-top:0}
+#dlg .set74>span:first-child{min-width:0;overflow-wrap:anywhere}
+#dlg .set74 small{display:block;font-size:12px;color:var(--ui-muted)}
+#dlg .set74>:is(select,input:not([type=checkbox],[type=color])){width:240px;max-width:38vw}
+#dlg .set74>input[type=checkbox]{justify-self:end}
+#dlg .range74{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:center;gap:10px;width:360px;max-width:42vw}
+#dlg .range74 input{width:100%;accent-color:var(--ui-accent);cursor:pointer}
+#dlg .range74 output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ui-muted)}
+#dlg .actions74{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#dlg .all74{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+
+#dlg:has(#advanced33) input[type=checkbox]{width:17px;height:17px;margin:0;flex:none;cursor:pointer;accent-color:var(--ui-accent)}
+#dlg #body:has(#advanced33)>section :is(input:not([type=checkbox],[type=range],[type=color]),select){box-sizing:border-box;height:30px;min-height:30px;padding:0 8px;min-width:0;font:inherit;line-height:normal;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:5px}
+#dlg #body:has(#advanced33)>section :is(input,select):focus-visible{outline:2px solid var(--ui-accent);outline-offset:-1px}
+#dlg #body:has(#advanced33)>section input:invalid{border-color:#e75440}
+#dlg #body:has(#advanced33)>section button:not(.swatch64){height:30px;min-height:30px;padding:0 12px;font:inherit;font-weight:500;border-radius:5px}
+#dlg:has(#advanced33) #form>.line button{height:32px;border-radius:5px}
+#dlg #body:has(#advanced33)>section input[type=color]{box-sizing:border-box;width:44px;height:26px;padding:1px;border:1px solid var(--ui-edge);border-radius:5px;background:transparent;cursor:pointer}
+
+#dlg #appearance .swatchInput64{width:26px;height:26px}
+#tones{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+#tones label{display:flex;align-items:center;justify-content:space-between;min-height:36px;cursor:pointer}
+#fontCols38{padding:8px 0 0;border-top:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
+#fontCols38 summary{min-height:24px}
+#fontCount74{margin-left:8px;color:var(--ui-muted);font-weight:400}
+#fontCols38 .all74{margin:8px 0 2px}
+#fontCols38 .fontList38{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:2px 14px}
+#fontCols38 .fontList38 label{display:flex;align-items:center;gap:7px;min-height:30px;cursor:pointer}
+.typeGrid{display:grid;grid-template-columns:minmax(0,1fr) 104px 92px 92px;gap:7px 10px;align-items:center}
+.typeGrid>.all74{justify-self:center}
+.typeGrid>input{justify-self:center}
+#dlg .formatTable74{width:100%;margin-top:6px;border-collapse:collapse;font:inherit;table-layout:fixed;background:transparent}
+#dlg .formatTable74 :is(th,td){position:static;height:38px;padding:3px 6px;border:0;border-bottom:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent);background:transparent;color:var(--ui-text);font-weight:400;font-size:13px;text-align:left;white-space:normal}
+#dlg .formatTable74 thead th{color:var(--ui-muted);font-size:12px}
+#dlg .formatTable74 #formatAll74 :is(th,td){font-weight:600;background:var(--ui-shade)}
+#dlg .formatTable74 :is(th,td):first-child{width:auto}
+#dlg .formatTable74 :is(th,td):is(:nth-child(2),:nth-child(3)){width:140px}
+#dlg .formatTable74 :is(th,td):last-child{width:82px;text-align:center}
+#dlg .formatTable74 select{width:100%}
+#dlg .groupRow{border-bottom:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
+#names72{width:100%}
+#fileLayers72{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--ui-muted)}
+#fileLayers72 label{display:flex;align-items:center;padding:4px 8px;gap:6px;background:var(--ui-shade);border-radius:5px;color:var(--ui-text);cursor:pointer}
+#dlg .layerRule71>input{width:min(420px,44vw);max-width:none}
+#dlg .rule33{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
+#dlg .rule33 .tools33{flex-wrap:nowrap;gap:8px;margin:0 0 8px}
+#dlg .rule33 .edit{flex:1}
+#dlg .checks74{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:2px 12px}
+#dlg .checks74 label{display:flex;align-items:center;gap:7px;min-height:28px;cursor:pointer}
+#painting35 :is(.profile35,.rule35){display:grid;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
+#painting35 .profile35{grid-template-columns:minmax(120px,1.5fr) repeat(6,minmax(0,1fr))}
+#painting35 .rule35{grid-template-columns:minmax(110px,1.5fr) 48px repeat(3,minmax(46px,.6fr)) minmax(76px,.8fr) minmax(120px,1.5fr)}
+#painting35 :is(.profile35,.rule35)>b{min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:500;color:var(--ui-muted)}
+#painting35 :is(.profile35,.rule35) :is(input:not([type=color]),select){width:100%;font-variant-numeric:tabular-nums}

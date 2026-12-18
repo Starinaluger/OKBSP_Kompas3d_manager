@@ -129,12 +129,20 @@ return cell+','+cell+' :is(.txt,.tag,b,button,.note,span,a,textarea){'+
 (size?cell+'{height:max('+(k==='main'?43:k==='sub'?38:33)+'px,'+(size+16)+'px)!important}':'')
 }).join('')
 }
+// Shared building blocks of the settings dialog.
+function setting74(title,control,hint=''){return '<label class="set74"><span>'+title+(hint?'<small>'+hint+'</small>':'')+'</span>'+control+'</label>'}
+function switch74(id,title,on,hint){return setting74(title,'<input type="checkbox" id="'+id+'" '+(on?'checked':'')+'>',hint)}
+function card74(title,html){return '<div class="card74"><h4>'+title+'</h4>'+html+'</div>'}
+function syncAll74(all,boxes){
+ const n=boxes.filter(b=>b.checked).length
+ all.checked=n===boxes.length;all.indeterminate=n>0&&n<boxes.length
+}
 function rowFontPanel(){
 let sizes=Array.from({length:19},(_,i)=>'<option value="'+(10+i)+'">'+(10+i)+' px</option>').join('')
-return '<section id="rowFonts" hidden><p class="muted">«Общий» использует размер из раздела «Шрифты и цвета». Настройки действуют во всех проектах на этом компьютере.</p><div class="typeGrid"><strong>Тип и образец</strong><strong>Размер</strong><strong>Жирный</strong><strong>Курсив</strong>'+
+return '<section id="rowFonts" hidden><div class="card74"><h4>Размер и начертание по типам</h4><p class="muted">«Общий» берёт размер из раздела «Оформление». Настройки действуют во всех проектах на этом компьютере.</p><div class="typeGrid"><strong>Тип и образец</strong><strong>Размер</strong>'+[['bold','Жирный'],['italic','Курсив']].map(([f,t])=>'<label class="all74"><input type="checkbox" data-all74="'+f+'" aria-label="'+t+' — все типы">'+t+'</label>').join('')+
 Object.entries(fontTypes).map(([k,[label]])=>'<div class="typeExample" id="example_'+k+'">'+label+'</div><select aria-label="Размер — '+label+'" id="size_'+k+'"><option value="">Общий</option>'+sizes+'</select>'+
 ['bold','italic'].map((f,i)=>'<input type="checkbox" id="'+f+'_'+k+'" aria-label="'+(i?'Курсив':'Жирный')+' — '+label+'">').join('')).join('')+
-'</div><button type="button" id="resetRowFonts">Сбросить шрифты строк</button></section>'
+'</div><div class="actions74"><button type="button" id="resetRowFonts">По умолчанию</button></div></div></section>'
 }
 function readRowFonts(){
 let rows={}
@@ -145,6 +153,7 @@ if(size||bold!==base||italic)rows[k]={size,bold,italic}
 return rows
 }
 function rowExamples(){
+for(const all of $('rowFonts').querySelectorAll('[data-all74]'))syncAll74(all,Object.keys(fontTypes).map(k=>$(all.dataset.all74+'_'+k)))
 for(let [k,[,,bg]] of Object.entries(fontTypes)){
 let back=$('tone_'+bg).value
 Object.assign($('example_'+k).style,{fontFamily:$('face').value||'Segoe UI',fontSize:($('size_'+k).value||$('size').value||13)+'px',fontWeight:$('bold_'+k).checked?'700':'400',fontStyle:$('italic_'+k).checked?'italic':'normal',background:back,color:k==='main'?ink(back):$('tone_text').value})
@@ -192,7 +201,6 @@ theme();persist();$('paletteMenu').hidden=true
 try{localStorage.okbspThemes=JSON.stringify(schemes)}catch{}
 }
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#theme,#paletteMenu'))$('paletteMenu').hidden=true})
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('paletteMenu').hidden=true})
 async function changePin(toggle){
 if(!local){if(toggle)modal('Поверх окон','<p>Запустите «Менеджер проекта.exe».</p>');return}
 let old=document.title,token=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')

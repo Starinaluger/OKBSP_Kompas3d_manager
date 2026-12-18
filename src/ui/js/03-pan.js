@@ -6,11 +6,11 @@ function panOptions(key){
 }
 function panPanel(){
  return '<section id="panPanel" hidden>'+Object.keys(panDefaults).map(key=>
- '<fieldset><legend>'+(key==='right'?'ПКМ · Правая кнопка':'СКМ · Нажатие колеса')+'</legend>'+
- '<div><select aria-label="Режим прокрутки" id="'+key+'Mode"><option value="auto">Непрерывная прокрутка</option><option value="drag">Перетаскивание</option><option value="off">Отключено</option></select>'+
- '<label><input type="checkbox" id="'+key+'Invert"> Инверсия</label></div>'+
- '<div><label for="'+key+'Speed">Чувствительность</label><input type="range" min="10" max="300" step="5" id="'+key+'Speed"><output id="'+key+'Value"></output></div></fieldset>').join('')+
- '<div class="line"><label for="rowSpeed43">Shift + ПКМ · листание строк</label><input id="rowSpeed43" type="range" min="1" max="25"><output id="rowRate43"></output></div><p class="muted">С зажатой Shift и правой кнопкой сдвиньте мышь вверх или вниз. Колесо с этими клавишами переключает по одной строке.</p><p class="muted">В непрерывном режиме удерживайте кнопку и отведите мышь от точки нажатия. Чем дальше курсор, тем быстрее прокрутка. Верните его в исходную точку для паузы или отпустите кнопку для остановки.</p><button type="button" id="resetPan">По умолчанию</button></section>'
+ '<div class="card74"><h4>'+(key==='right'?'Правая кнопка мыши':'Нажатие колеса')+'</h4>'+
+ setting74('Режим прокрутки','<select id="'+key+'Mode"><option value="auto">Непрерывная прокрутка</option><option value="drag">Перетаскивание</option><option value="off">Отключено</option></select>')+
+ switch74(key+'Invert','Инверсия')+
+ setting74('Чувствительность','<span class="range74"><input type="range" min="10" max="300" step="5" id="'+key+'Speed"><output id="'+key+'Value"></output></span>')+'</div>').join('')+
+ '<div class="card74"><h4>Листание строк</h4>'+setting74('Shift + правая кнопка','<span class="range74"><input id="rowSpeed43" type="range" min="1" max="25"><output id="rowRate43"></output></span>')+'<p class="muted">С зажатой Shift и правой кнопкой сдвиньте мышь вверх или вниз. Колесо с этими клавишами переключает по одной строке.</p><p class="muted">В непрерывном режиме удерживайте кнопку и отведите мышь от точки нажатия. Чем дальше курсор, тем быстрее прокрутка. Верните его в исходную точку для паузы или отпустите кнопку для остановки.</p><div class="actions74"><button type="button" id="resetPan">По умолчанию</button></div></div></section>'
 }
 function fillPan(reset=false){
  for(let key in panDefaults){

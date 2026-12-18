@@ -1,20 +1,11 @@
 .rightPan,.rightPan *{cursor:grabbing!important;user-select:none!important}
-#dlg:has(#panPanel){width:760px;max-width:95vw}
-#dlg:has(#panPanel) nav{max-width:100%;flex-wrap:wrap}
-#panPanel fieldset{border:1px solid var(--ui-edge);border-radius:8px;margin:12px 0;padding:10px 16px}
-#panPanel legend{font-weight:600;color:var(--ui-accent);padding:0 6px}
-#panPanel fieldset>div{display:flex;align-items:center;gap:14px;margin:6px 0}
-#panPanel select,#panPanel input[type=range]{flex:1;min-width:0;accent-color:var(--ui-accent);cursor:pointer}
-#panPanel select{height:32px;border-radius:4px;padding:4px}
-#panPanel output{text-align:right;width:60px;font-variant-numeric:tabular-nums}
 #dlg:has(#bigThumb),#dlg:has(#bigThumb)::backdrop{cursor:zoom-out}
 #drawingPanel #dwBody textarea{overflow:hidden;resize:none;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content}
 #dlg:has(#paint33){width:970px;max-width:96vw}
-#paint33 select,#advanced33 select,#advanced33 input:not([type=checkbox]){background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:6px;max-width:100%}
-#advanced33 input:not([type=checkbox]){width:85px}
+#paint33 select{background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:6px;max-width:100%}
 .tools33{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
 .tools33 label,.group33 label,.rule33 label{cursor:pointer}
-#list33,#owners33,#ruleList{max-height:47vh;overflow:auto}
+#list33,#owners33{max-height:47vh;overflow:auto}
 #list33>div,.group33{display:grid;grid-template-columns:1.4fr 1.15fr 1fr 1.25fr;align-items:center;gap:10px;padding:7px;border-bottom:1px solid var(--ui-edge);overflow-wrap:anywhere}
 #list33>div:first-child{position:sticky;top:0;background:var(--ui-shade)}
 #list33 small{display:block;color:var(--ui-muted)}
@@ -23,12 +14,8 @@
 #dlg:has(#owners33){width:660px}
 .group33{grid-template-columns:1fr 73px 93px}
 .group33 label,.group33 b{text-align:center}
-.group33:hover,.rule33{background:var(--ui-shade)}
+.group33:hover{background:var(--ui-shade)}
 .group33[hidden]{display:none}
-.rule33{padding:4px 12px;margin:6px 0}
-.rule33 .edit{flex:1}
-#dlg:has(#advanced33){width:795px}
-#dlg:has(#advanced33) nav{display:flex;flex-wrap:wrap;width:auto;gap:3px}
 #hover33{position:fixed;pointer-events:none;z-index:5000;width:min(330px,44vw);height:min(330px,65vh);background:white;object-fit:contain;box-shadow:0 6px 32px #0006;border-radius:6px}
 #hover33.paper33{width:min(580px,45vw);height:min(650px,77vh)}
 body[data-thumb=edge] :is(#hover33:not(.paper33),.modelThumb img,#bigThumb canvas){filter:contrast(1.45) saturate(1.15) url(#line33)}
@@ -70,18 +57,7 @@ body[data-palette=excelDark] #heads th{background:#553b30!important;color:#ffe8d
 #mass34 .mLabels{font-size:12px;color:var(--ui-muted)}
 #mass34 #mCount{display:block;margin:10px 0}
 #mass34 .line{justify-content:space-between}
-#dlg:has(#painting35:not([hidden])){width:min(1020px,95vw)}
-#painting35 h3{margin:12px 0 6px}
-#painting35 .profile35,#painting35 .rule35{display:grid;align-items:center;gap:8px;padding:4px 8px;grid-template-columns:1.55fr repeat(6,minmax(0,1fr));border-bottom:1px solid var(--ui-edge)}
-#painting35 .rule35{grid-template-columns:minmax(160px,1fr) 56px repeat(3,68px) 100px 195px}
-#painting35 :is(input,select),#re35 :is(input,select){background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:5px;height:30px;min-width:0}
-#painting35 :is(input,select){width:100%;font-variant-numeric:tabular-nums}
-#painting35 input[type=color]{cursor:pointer;padding:1px}
-#painting35 input:invalid{border-color:#e75440}
-#painting35 .scroll35{max-height:38vh;overflow-y:auto;scrollbar-gutter:stable}
-#painting35 .profile35:has(b),#painting35 .rule35:has(b){background:var(--ui-shade);font-size:12px;text-align:center;padding:8px}
-#painting35 .rule35:has(b){padding-right:24px}
-#painting35 .rule35:hover{background:var(--ui-sel)}
+#re35 :is(input,select){background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:5px;height:30px;min-width:0}
 #dlg:has(#re35){width:685px;max-width:94vw}
 .range35{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ui-edge)}
 .range35 b{color:var(--ui-accent);min-width:25px}
@@ -92,10 +68,4 @@ body[data-palette=excelDark] #heads th{background:#553b30!important;color:#ffe8d
 #dwBody button.ra35.changed35{border-bottom:3px solid var(--ui-accent)}
 #dlg:has(#bigThumb .projection35){width:min(85vw,960px)}
 body[data-thumb=edge] :is(#hover33.projection35,.modelThumb img.projection35){filter:none!important}
-#painting35 .profile35 b{overflow-wrap:anywhere}
 #toolbar #fold{white-space:nowrap}
-#painting35 .scroll35{max-height:clamp(115px,calc(85vh - 455px),47vh)}
-#dlg:has(#painting35:not([hidden])) form>.line{position:sticky;bottom:-22px;margin-top:8px;padding:8px 0;background:var(--ui-surface)}
-#dlg:has(#painting35:not([hidden])) nav{margin-bottom:8px}
-#painting35 .profile35 b{font-size:clamp(10px,1vw,12px)}
-#painting35 .profile35{grid-template-columns:1.55fr .93fr .92fr 1.17fr .78fr .98fr 1.23fr}

@@ -136,7 +136,7 @@ function defaultTypeColor64(key,mode=dark){
  const entry=types64[key]
  return {fg:entry[mode?2:4],bg:entry[mode?3:5]}
 }
-function safeColor64(value,fallback){return /^#[\\da-f]{6}$/i.test(value||'')?value:fallback}
+function safeColor64(value,fallback){return /^#[\da-f]{6}$/i.test(value||'')?value:fallback}
 function badge64(key,caption=look.typeLabels60?.[key]||types64[key][1],colors){
  const base=defaultTypeColor64(key)
  const fg=colors?safeColor64(colors.fg,base.fg):'var(--type-'+key+'-fg64)'
@@ -148,7 +148,7 @@ function appearancePanels64(){
  const picker=(id,label)=>'<input type="color" class="swatchInput64" id="'+id+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'
  const rows=Object.entries(assemblyLabels64).map(([key,title])=>'<div class="assemblySetting64"><span>'+title+'</span><div class="swatches64">'+swatches.map(color=>'<button type="button" class="swatch64" data-tone64="'+key+'" data-color64="'+color+'" style="--swatch64:'+color+';--swatch-ink:'+ink(color)+'" title="'+color+'" aria-label="'+color+'" aria-pressed="false"></button>').join('')+'</div><label class="chosenSwatch64">'+picker('tone_'+key,title)+'<output id="hex64_'+key+'"></output></label></div>').join('')
  const typeRows=Object.entries(types64).map(([key,entry])=>'<tr><th scope="row">'+entry[0]+'</th><td><input class="edit typeText64" id="type64_'+key+'" maxlength="24" aria-label="Подпись · '+entry[0]+'"></td><td>'+picker('fg64_'+key,'Цвет текста · '+entry[0])+'</td><td>'+picker('bg64_'+key,'Цвет фона · '+entry[0])+'</td><td id="badge64_'+key+'"></td></tr>').join('')
- return '<div class="appearance64"><nav class="segments64" aria-label="Оформление компонентов"><button type="button" id="assemblyTab64" aria-pressed="true" class="active">Цвета сборок</button><button type="button" id="typeTab64" aria-pressed="false">Типы компонентов</button></nav><section id="assemblyPanel64">'+rows+'<div class="sampleTitle66">Предпросмотр</div><div class="assemblyPreview64" id="assemblyPreview64"></div><button type="button" id="resetAssembly64">По умолчанию</button></section><section id="typePanel64" hidden><table class="typeTable64"><thead><tr><th>Тип компонента</th><th>Обозначение</th><th>Цвет текста</th><th>Цвет фона</th><th>Предпросмотр</th></tr></thead><tbody>'+typeRows+'</tbody></table><button type="button" id="resetTypes64">По умолчанию</button></section></div>'
+ return '<div class="appearance64 card74"><h4>Сборки и типы компонентов</h4><nav class="segments64" aria-label="Оформление компонентов"><button type="button" id="assemblyTab64" aria-pressed="true" class="active">Цвета сборок</button><button type="button" id="typeTab64" aria-pressed="false">Типы компонентов</button></nav><section id="assemblyPanel64">'+rows+'<div class="sampleTitle66">Предпросмотр</div><div class="assemblyPreview64" id="assemblyPreview64"></div><div class="actions74"><button type="button" id="resetAssembly64">По умолчанию</button></div></section><section id="typePanel64" hidden><table class="typeTable64"><thead><tr><th>Тип компонента</th><th>Обозначение</th><th>Цвет текста</th><th>Цвет фона</th><th>Предпросмотр</th></tr></thead><tbody>'+typeRows+'</tbody></table><div class="actions74"><button type="button" id="resetTypes64">По умолчанию</button></div></section></div>'
 }
 function bindAppearance64(paletteDefaults,preview){
  function tab(types){

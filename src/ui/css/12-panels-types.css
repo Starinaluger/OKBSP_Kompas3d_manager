@@ -114,7 +114,6 @@ body[data-palette] :is(#rows,#specRows) tr[data-assembly-level64].sel td:not(.ch
 body[data-palette] :is(#rows,#specRows) tr[data-assembly-level64] .branch :is(svg,.plain){color:var(--assembly-ink64)}
 body[data-palette] #rows tr[data-assembly-level64] .rail:before,body[data-palette] #rows tr[data-assembly-level64] .rail:after{border-color:color-mix(in srgb,var(--assembly-ink64) 65%,var(--assembly-bg64))}
 .typeBadge64.tag{color:var(--type-fg64);background:var(--type-bg64);border-radius:4px;padding:2px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;white-space:nowrap}
-.appearance64{margin-block:10px}
 #appearance .segments64{display:inline-flex;gap:2px;background:var(--ui-shade);border-radius:5px;padding:2px;margin:0 0 6px}
 #appearance .segments64>button{height:28px;padding:0 9px;border-radius:4px}
 #appearance .segments64>button.active{background:var(--ui-sel);color:var(--ui-accent)}
@@ -136,4 +135,3 @@ body[data-palette] #rows tr[data-assembly-level64] .rail:before,body[data-palett
 #appearance .typeTable64 th:nth-child(2){width:24%}
 #appearance .typeTable64 th:nth-child(3),#appearance .typeTable64 th:nth-child(4){width:13%}
 #appearance .typeText64{width:100%;min-width:0;height:26px;padding:2px 5px}
-#appearance :is(#resetTypes64,#resetAssembly64){height:27px;margin-top:6px}

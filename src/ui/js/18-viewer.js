@@ -258,7 +258,7 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
    const fold=kids.length?'<button class="plain treeSlot64" data-view-fold aria-expanded="'+!foldedBranches.has(entry.id)+'" aria-label="Переключить ветку">'+icon(foldedBranches.has(entry.id)?'right':'down')+'</button>':'<i class="treeSlot64"></i>'
    const changed=entry.item?[decimal?'mark':null,'name'].filter(Boolean).some(k=>propertyChanged(entry.item.draft,entry.item.original,k)):propertyChanged(entry.model,initial[entry.model?.id],decimal?'mark':'idx')
    const nameChanged=entry.item?propertyChanged(entry.item.draft,entry.item.original,'name'):propertyChanged(entry.model,initial[entry.model?.id],'name')
-   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(entry.tr?'<input type="checkbox" data-mark '+(marked.has(entry.id)?'checked':'')+' title="Отметить для печати · Пробел — текущий файл · Shift — диапазон">':'<i class="markSlot74"></i>')+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
+   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(entry.tr?'<input type="checkbox" data-mark '+(marked.has(entry.id)?'checked':'')+' title="Отметить для печати · Пробел — текущий файл · Shift + щелчок или пробел — диапазон">':'<i class="markSlot74"></i>')+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
   }).join('')
   rows.onclick=e=>{
    const tr=e.target.closest('tr[data-view-row]')
@@ -319,9 +319,11 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
  active=all.find(e=>e.tr===start)
  arrange()
  return {step:delta=>step(delta),disconnect:()=>observer.disconnect(),current:()=>active?.tr,
-  mark:()=>{
+  mark:range=>{
    if(!active?.tr||!visible.includes(active))return
-   if(!marked.delete(active.id))marked.add(active.id)
+   const at=visible.indexOf(active),from=range?visible.findIndex(x=>x.id===lastMark):-1
+   if(range)for(const x of from<0?[active]:visible.slice(Math.min(at,from),Math.max(at,from)+1))marked.add(x.id)
+   else if(!marked.delete(active.id))marked.add(active.id)
    lastMark=active.id;syncMarks()
   },
   toPrint:()=>marked.size?[...new Map([...candidates,...originals].map(e=>[e.id,e])).values()].filter(e=>marked.has(e.id)):active?.tr?[active]:[]}
@@ -388,7 +390,7 @@ window.addEventListener('keydown',e=>{
  if(!wide45||$('dlg').open||e.target.matches('select')||!pop.hidden)return
  if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();wide45.print();return}
  // Space marks the current file even when a button or a checkbox has focus.
- if(e.code==='Space'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)wide45.mark();return}
+ if(e.code==='Space'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)wide45.mark(e.shiftKey);return}
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(e.key))return
  e.preventDefault();e.stopImmediatePropagation()
  if(e.key==='Escape')wide45.close()

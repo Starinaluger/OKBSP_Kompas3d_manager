@@ -11,7 +11,7 @@ function fontScope38(){
 function fontChooser38(){
  const titles={...drawTitles,...Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),file:'Документ / чертёж',parents:'Веток'}
  const keys=[...new Set(Object.keys(titles).map(fontColumn38))]
- return '<details id="fontCols38"><summary>Столбцы для размера, жирного и курсива</summary><label><input id="allFontCols38" type="checkbox" '+(!Array.isArray(look.fontColumns38)?'checked':'')+'> Все столбцы</label><div class="fontList38">'+keys.map(k=>'<label><input type="checkbox" data-font-choice38 value="'+esc(k)+'" '+(!Array.isArray(look.fontColumns38)||look.fontColumns38.includes(k)?'checked':'')+'> '+esc(titles[k]||k)+'</label>').join('')+'</div></details>'
+ return '<details id="fontCols38"><summary>Столбцы для размера, жирного и курсива<small id="fontCount74"></small></summary><label class="all74"><input id="allFontCols38" type="checkbox"> Все</label><div class="fontList38">'+keys.map(k=>'<label><input type="checkbox" data-font-choice38 value="'+esc(k)+'" '+(!Array.isArray(look.fontColumns38)||look.fontColumns38.includes(k)?'checked':'')+'> '+esc(titles[k]||k)+'</label>').join('')+'</div></details>'
 }
 function appearance38(){
  let s=$('scopedFonts38')

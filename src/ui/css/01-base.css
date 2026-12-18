@@ -56,15 +56,8 @@ body #rows .rail:before,body #rows .rail:after{border-color:color-mix(in srgb,va
 body.userfont,body.userfont :is(button,input,select,th,td,.tag){font-family:var(--face),sans-serif!important}
 body[data-palette] tr.root :is(td,.branch svg,.note,.plain):not(.painted),body[data-palette] .Сборка{color:var(--rootInk)!important}
 body[data-palette] .primary:not(:disabled),body[data-palette] .filter.active,body[data-palette] #pin[aria-pressed=true]{color:var(--actionInk)!important}
-dialog:has(#appearance){width:590px}#appearance select{padding:5px;border:1px solid var(--ui-edge);color:var(--ui-text);background:var(--ui-surface);border-radius:5px}
-#tones{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin:12px 0}#tones label{display:flex;align-items:center;justify-content:space-between}#tones input{width:44px;height:26px;padding:0;border:0;background:transparent;cursor:pointer}
 #sample{margin:12px 0;border-radius:6px;overflow:hidden}#sample div{padding:5px 10px}
-#dlg nav{margin-bottom:14px;width:max-content}#appearance p{margin:8px 0}
-#checkPanel .option{display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer}#checkPanel .option:hover{background:var(--ui-shade)}#dlg:has(#rowFonts){width:680px;max-width:95vw}
-.typeGrid{display:grid;grid-template-columns:minmax(0,1fr) 100px 72px 64px;gap:7px 10px;align-items:center;margin:15px 0}
-.typeGrid strong{font-size:13px}.typeGrid strong:nth-child(n+3){text-align:center}
-.typeGrid select{font:inherit;padding:5px;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:5px}
-.typeGrid input{justify-self:center;width:18px;height:18px;cursor:pointer}
+#dlg nav{margin-bottom:14px;width:max-content}
 .typeExample{border-radius:5px;padding:8px 10px;overflow-wrap:anywhere;border:1px solid var(--ui-edge)}
 #dlg:has(.xfields){width:700px;max-width:96vw}.xfields{background:var(--ui-shade);border:1px solid var(--ui-edge);padding:10px 12px 0;margin:6px 0 12px;border-radius:7px}.xfields small{font-weight:400;color:var(--ui-muted)}.xfields .xgroup{margin:4px 0 9px}.xfields b{color:var(--ui-accent)}.xfields+.xgroup,.xcols{column-gap:5px}
 #legend{width:34px;padding:0;justify-content:center}#legend svg{color:var(--ui-accent)}

@@ -15,11 +15,11 @@ function changeDialog46(r,convert){
 function formatPanel46(){
  const names={...drawTitles,...Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),file:'Документ / чертёж',parents:'Веток'}
  const options=(value=0)=>['Авто','Слева','По центру','Справа'].map((name,i)=>'<option value="'+i+'" '+(value===i?'selected':'')+'>'+name+'</option>').join('')
- const labels60='<details><summary>Показ обозначений</summary><label><input id="fullIndex60" type="checkbox" '+(fullFile?'checked':'')+'> Показывать полное имя файла в режиме внутреннего индекса</label><div><label><input id="internalName63" type="checkbox" '+(look.internalName63?'checked':'')+'> Показывать наименование второй строкой для внутреннего индекса</label></div><div><label><input id="decimalName63" type="checkbox" '+(look.decimalName63?'checked':'')+'> Показывать наименование второй строкой для децимального номера</label></div></details>'
- return labels60+'<details><summary>Выравнивание и перенос текста</summary><div style="max-height:240px;overflow:auto">'+[...new Set(Object.keys(names).map(fontColumn38))].map(k=>{
- const f=look.format46?.[k]||{}
- return '<div class="line" data-format46="'+esc(k)+'"><span style="flex:1">'+esc(names[k]||k)+'</span><label>Заголовок <select data-head60>'+options(f.h)+'</select></label><label>Строки <select data-cell60>'+options(f.a)+'</select></label><label><input type="checkbox" '+(f.wrap?'checked':'')+'> Перенос</label></div>'
- }).join('')+'</div></details>'
+ const all=key=>'<select data-all-format74="'+key+'" aria-label="Для всех столбцов"><option value="" hidden>Для всех…</option>'+options(-1)+'</select>'
+ return '<details class="card74" id="formatCols74"><summary>Выравнивание и перенос текста</summary><table class="formatTable74"><thead><tr><th>Столбец</th><th>Заголовок</th><th>Строки</th><th>Перенос</th></tr></thead><tbody><tr id="formatAll74"><th>Все столбцы</th><td>'+all('head60')+'</td><td>'+all('cell60')+'</td><td><input type="checkbox" data-all-format74="wrap" aria-label="Перенос во всех столбцах"></td></tr>'+[...new Set(Object.keys(names).map(fontColumn38))].map(k=>{
+ const f=look.format46?.[k]||{},title=esc(names[k]||k)
+ return '<tr data-format46="'+esc(k)+'"><th>'+title+'</th><td><select data-head60 aria-label="Заголовок — '+title+'">'+options(f.h)+'</select></td><td><select data-cell60 aria-label="Строки — '+title+'">'+options(f.a)+'</select></td><td><input type="checkbox" aria-label="Перенос — '+title+'" '+(f.wrap?'checked':'')+'></td></tr>'
+ }).join('')+'</tbody></table></details>'
 }
 function formats46(){
  let style=$('formatStyle46')||document.head.appendChild(document.createElement('style'))

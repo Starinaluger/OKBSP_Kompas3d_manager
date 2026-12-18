@@ -111,7 +111,7 @@ function mountBars72(){
  label.id='search73'
  label.querySelector('span').title='Перетащите поиск за значок лупы'
  
- const drawing='dwGrouping dwReplace49 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwColumns dwOwners dwFoldAll dwClear'.split(' ')
+ const drawing='dwGrouping dwReplace49 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
  const modes='tree flat otherTab specTab drawingTab fast pki other33 preview55 place72 search73'.split(' ')
  const exports=['quick42','water42','formats42']
  const initialGroups=[
@@ -120,7 +120,7 @@ function mountBars72(){
  const presets=()=>[
   initialGroups.map(ids=>({ids:[...ids]})),
   [['read','update'],['nameCheck','excel','repair45'],['dwGrouping','dwReplace49'],['dwOnly','dwEditedOnly'],['reset','historyBtn','undo','review'],['dwRevert72','dwFill33'],['dwCloseDocs','dwRead','dwFill','dwSave']].map((ids,i)=>({ids,...(i>=4?{x:1}:{})})),
-  [['choose','specChoose','dwColumns','owner44','dwOwners'],['fold','dwFoldAll','clear','dwClear'],['status','fill','more'],['search73']].map(ids=>({ids})),[],[],[]
+  [['owner44','dwOwners'],['fold','dwFoldAll','clear','dwClear'],['status','fill','more'],['search73']].map(ids=>({ids})),[],[],[]
  ]
  bar46.id='place72'
  for(const [id,title] of [['dwReplace49','Заменить'],['dwRevert72','Вернуть всё']]){
@@ -137,10 +137,11 @@ function mountBars72(){
  prefs.extra??=[false,false,false]
  prefs.left73??=[];prefs.right73??=[]
  while(prefs.rows.length<6)prefs.rows.push([])
- const counterparts=[['choose','specChoose','dwColumns'],['owner44','dwOwners'],['fold','dwFoldAll'],['clear','dwClear'],['fill','dwFill33']]
+ const counterparts=[['owner44','dwOwners'],['fold','dwFoldAll'],['clear','dwClear'],['fill','dwFill33']]
  const related=id=>counterparts.find(a=>a.includes(id))||[id]
  const used=new Set()
  prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
+ prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))
  defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
  const labels={search73:'Поиск',place72:'Положение панели',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){
@@ -158,14 +159,31 @@ function mountBars72(){
  let moving=null,frame
  const observer=new ResizeObserver(schedule)
  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(position)}
+ // A snapped block keeps its relation to another one; the last place is reused while that one is hidden.
+ const snapCache=new WeakMap()
+ const blockLeft=el=>el.getBoundingClientRect().left-el.parentNode.getBoundingClientRect().left-6+el.parentNode.scrollLeft
+ function snapLeft(g,groups,lefts){
+  const {id,side}=g.config.snap74,target=nodes.get(id)?.parentNode
+  let left=snapCache.get(g.config)
+  if(target?.offsetWidth&&target!==g){
+   const size=target.getBoundingClientRect().width,own=g.getBoundingClientRect().width,k=groups.indexOf(target)
+   if(side==='after'||side==='before'){
+    if(k>=0&&Math.abs(k-groups.indexOf(g))===1)left=side==='after'?lefts[k]+size+6:lefts[k]-own-6
+   }else{
+    const at=target.getBoundingClientRect().left-g.parentNode.getBoundingClientRect().left-6+g.parentNode.scrollLeft
+    left=side==='left'?at:at+size-own
+   }
+  }
+  if(left!=null)snapCache.set(g.config,left)
+  return left
+ }
  function position(){
   if(!bars[0].clientWidth)return
   // Commands unavailable in the current mode keep their place, so the bars do not shift.
   const shop=$('toolbar').classList.contains('shop')
   for(const [id,n] of nodes){
-   if(id==='specChoose'||n.matches('.mode72'))continue
-   const hidden=n.firstElementChild.hidden&&!(id==='choose'&&!$('specChoose').hidden)
-   const idle=hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))
+   if(n.matches('.mode72'))continue
+   const idle=n.firstElementChild.hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))
    n.classList.toggle('idle74',idle);n.inert=idle
   }
   for(const bar of bars)for(const g of bar.children){
@@ -207,6 +225,14 @@ function mountBars72(){
     left+=sizeOf(g)+gap
     return Math.max(0,Math.min(space,want))
    })
+   if(groups.some(g=>g.config.snap74)){
+    const base=[];groups.reduce((n,g,j)=>(base[j]=n)+sizeOf(g)+gap,0)
+    for(let pass=0;pass<2;pass++)groups.forEach((g,j)=>{
+     if(!g.config.snap74)return
+     const at=snapLeft(g,groups,offsets.map((v,k)=>v+base[k]))
+     if(at!=null)offsets[j]=Math.max(0,Math.min(space,at-base[j]))
+    })
+   }
    // Reserve room on both sides of a manually placed group.
    let limit=space
    for(let j=groups.length-1;j>=0;j--){
@@ -265,9 +291,60 @@ function mountBars72(){
   })
   position();if(save)savePrefs()
  }
+ const guide74=document.createElement('div'),ghost74=document.createElement('div')
+ guide74.id='guide74';ghost74.id='ghost74';guide74.hidden=ghost74.hidden=true;document.body.append(guide74,ghost74)
  function end(){
-  moving=null
+  moving=null;guide74.hidden=ghost74.hidden=true
   main.querySelectorAll('.moving72,.before72,.after72,.target72').forEach(el=>el.classList.remove('moving72','before72','after72','target72'))
+ }
+ // Where a dragged block would land: neighbours, bar edges and centre, blocks of the other bars. Alt places it freely.
+ function plan74(bar,e){
+  const {g,item,offset}=moving,room=bar.clientWidth-12,origin=bar.getBoundingClientRect().left+6-bar.scrollLeft
+  const grip=item?g.querySelector('.grip72').offsetWidth:0
+  const width=item?item.getBoundingClientRect().width+grip:g.getBoundingClientRect().width
+  const limit=Math.max(0,room-width),clamp=v=>Math.max(0,Math.min(limit,v))
+  const alone=!item||[...g.querySelectorAll('.item72')].filter(el=>el.offsetWidth).length===1
+  const others=[...bar.querySelectorAll('.group72')].filter(el=>el.offsetWidth&&!(alone&&el===g))
+  const box=el=>{const r=el.getBoundingClientRect();return {el,id:el.config.ids[0],left:r.left-origin,right:r.right-origin}}
+  const list=others.map(box),raw=clamp(e.clientX-origin-offset-grip)
+  const at=list.findIndex(b=>(b.left+b.right)/2>raw+width/2)
+  const next=at<0?null:list[at],prev=at<0?list.at(-1):list[at-1]
+  const low=prev?prev.right+6:0,high=next?next.left-6-width:limit
+  let left=raw
+  if(high>=low)left=Math.max(low,Math.min(high,raw))
+  else if(prev)left=low
+  const marks=[]
+  if(prev)marks.push({left:low,snap:{id:prev.id,side:'after'},line:low-3})
+  if(next)marks.push({left:high,snap:{id:next.id,side:'before'},line:next.left-3})
+  marks.push({left:0,x:0,line:0},{left:limit,x:1,line:room},{left:limit/2,x:.5,line:room/2})
+  for(const row of bars)if(row!==bar&&row.clientWidth)for(const el of row.querySelectorAll('.group72')){
+   if(!el.offsetWidth||el===g)continue
+   const b=box(el)
+   marks.push({left:b.left,snap:{id:b.id,side:'left'},line:b.left,tall:true},{left:b.right-width,snap:{id:b.id,side:'right'},line:b.right,tall:true})
+  }
+  let hit=null
+  const fits=m=>high<low?m===marks[0]&&!!prev:m.left>=low-.5&&m.left<=high+.5&&m.left>=0&&m.left<=limit+.5
+  if(!e.altKey)for(const m of marks)if(fits(m)&&Math.abs(m.left-left)<=14&&(!hit||Math.abs(m.left-left)<Math.abs(hit.left-left)-.5))hit=m
+  if(hit)left=hit.left
+  return {left,width,origin,before:next?.el,x:hit?.x??(limit?clamp(left)/limit:0),snap:hit?.snap,line:hit?.line,tall:hit?.tall}
+ }
+ function preview74(bar,p){
+  const r=bar.getBoundingClientRect(),h=prefs.heights[+bar.dataset.level%3]
+  ghost74.hidden=false
+  Object.assign(ghost74.style,{left:p.origin+p.left+'px',top:r.top+3+'px',width:p.width+'px',height:h-10+'px'})
+  guide74.hidden=p.line==null
+  if(p.line!=null){
+   const rows=bars.filter(b=>b.clientWidth).map(b=>b.getBoundingClientRect())
+   const top=p.tall?Math.min(...rows.map(b=>b.top)):r.top,bottom=p.tall?Math.max(...rows.map(b=>b.bottom)):r.bottom
+   Object.assign(guide74.style,{left:p.origin+p.line-1+'px',top:top+'px',height:bottom-top+'px'})
+  }
+ }
+ // Turn a relation into a plain position before its target goes away.
+ function freeze74(el){
+  if(!el?.offsetWidth)return
+  const limit=el.parentNode.clientWidth-12-el.getBoundingClientRect().width
+  delete el.config.pin73;delete el.config.snap74
+  el.config.x=limit>0?Math.max(0,Math.min(1,blockLeft(el)/limit)):0
  }
  for(const [i,bar] of bars.entries()){
   bar.ondragstart=e=>{
@@ -280,6 +357,7 @@ function mountBars72(){
    ;(item||g).classList.add('moving72')
   }
   bar.ondragend=end
+  bar.ondragleave=e=>{if(!bar.contains(e.relatedTarget))guide74.hidden=ghost74.hidden=true}
   bar.ondragover=e=>{
    if(!moving)return
    e.preventDefault();e.dataTransfer.dropEffect='move'
@@ -287,47 +365,39 @@ function mountBars72(){
    if(e.clientX<rect.left+22)bar.scrollLeft-=24
    if(e.clientX>rect.right-22)bar.scrollLeft+=24
    main.querySelectorAll('.before72,.after72,.target72').forEach(el=>el.classList.remove('before72','after72','target72'))
-   const target=(moving.item&&e.target.closest('.item72'))||e.target.closest('.group72')
+   const target=moving.item&&(e.target.closest('.item72')||e.target.closest('.group72'))
    if(target){
     const r=target.getBoundingClientRect()
-    target.classList.add(e.clientX<r.left+r.width/2?'before72':'after72')
-   }else bar.classList.add('target72')
+    guide74.hidden=ghost74.hidden=true
+    target.classList.add(target.matches('.item72')&&e.clientX>=r.left+r.width/2?'after72':'before72')
+   }else preview74(bar,plan74(bar,e))
   }
   bar.ondrop=e=>{
    if(!moving)return
    e.preventDefault();e.stopPropagation()
-   const {g,item,offset}=moving,hit=e.target.closest('.group72'),button=e.target.closest('.item72')
+   const {g,item}=moving,hit=item&&e.target.closest('.group72'),button=item&&e.target.closest('.item72')
+   const plan=hit?null:plan74(bar,e)
    end()
-   if(item&&button===item||!item&&g===hit)return
-   const id=item?.dataset.tool
-   const movingIds=item?related(id):g.config.ids
+   if(item&&button===item)return
+   const movingIds=item?related(item.dataset.tool):g.config.ids
    if(item&&button&&movingIds.includes(button.dataset.tool))return
-   if(item){
-    for(const row of prefs.rows)for(const config of row){
-     if(movingIds.includes(config.pin73?.id))delete config.pin73
-     config.ids=config.ids.filter(k=>!movingIds.includes(k))
-    }
+   const groups=bars.flatMap(b=>[...b.querySelectorAll('.group72')])
+   for(const el of groups){
+    if(movingIds.includes(el.config.pin73?.id))freeze74(el)
+    if(movingIds.includes(el.config.snap74?.id)&&el!==g)freeze74(el)
    }
-   else prefs.rows[+g.parentNode.dataset.level]=prefs.rows[+g.parentNode.dataset.level].filter(x=>x!==g.config)
-   if(item&&hit){
+   if(item)for(const row of prefs.rows)for(const config of row)config.ids=config.ids.filter(k=>!movingIds.includes(k))
+   else prefs.rows=prefs.rows.map(row=>row.filter(x=>x!==g.config))
+   if(hit){
     const dest=hit.config.ids
     const r=button?.getBoundingClientRect()
     const after=button&&e.clientX>=r.left+r.width/2
     const adjacent=button?related(button.dataset.tool):[]
     const slots=dest.map((k,j)=>adjacent.includes(k)?j:-1).filter(j=>j>=0)
-    const index=slots.length?(after?slots.at(-1)+1:slots[0]):0
-    dest.splice(index,0,...movingIds)
-    const edge=(r?(after?r.right:r.left):hit.getBoundingClientRect().left)
-    const x=(edge-bar.getBoundingClientRect().left-6+bar.scrollLeft)/Math.max(1,bar.clientWidth-12-item.offsetWidth)
-    hit.config.pin73={id,x:Math.min(1,Math.max(0,x))}
+    dest.splice(slots.length?(after?slots.at(-1)+1:slots[0]):0,0,...movingIds)
    }else{
-    const row=prefs.rows[i]
-    const before=[...bar.querySelectorAll('.group72')].find(el=>{
-     const r=el.getBoundingClientRect()
-     return el!==g&&r.width&&r.left+r.width/2>e.clientX
-    })
-    const x=Math.min(1,Math.max(0,(e.clientX-bar.getBoundingClientRect().left-6-offset+bar.scrollLeft)/Math.max(1,bar.clientWidth-12-(item||g).offsetWidth)))
-    row.splice(before?row.indexOf(before.config):row.length,0,{ids:movingIds,x})
+    const row=prefs.rows[i],index=plan.before?row.indexOf(plan.before.config):-1
+    row.splice(index<0?row.length:index,0,{ids:movingIds,x:plan.x,...(plan.snap?{snap74:plan.snap}:{})})
    }
    prefs.rows=prefs.rows.map(row=>row.filter(config=>config.ids.length))
    rebuild()
@@ -335,7 +405,7 @@ function mountBars72(){
   bar.addEventListener('contextmenu',e=>{
    e.preventDefault();e.stopImmediatePropagation()
    const id=e.target.closest('.item72')?.dataset.tool
-   const title=k=>labels[k]+(drawing.includes(k)?' · Чертежи':k==='specChoose'?' · СП':'')
+   const title=k=>labels[k]+(drawing.includes(k)?' · Чертежи':'')
    const actions=[]
    if(id){
     if(id==='water42')actions.push(['Водяной знак…',()=>watermark43(e)])
@@ -350,6 +420,8 @@ function mountBars72(){
      }])
     }
    }else{
+    const columns=drawingsOpen?'dwColumns':specMode?'specChoose':buy||outside?null:'choose'
+    if(columns)actions.push(['Столбцы…',()=>$(columns).click()],null)
     for(const k of prefs.hidden)actions.push(['Показать · '+title(k),()=>{prefs.hidden=prefs.hidden.filter(t=>t!==k);rebuild()}])
     if(prefs.hidden.length)actions.push(null)
     const base=i%3

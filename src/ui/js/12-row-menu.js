@@ -15,7 +15,20 @@ pop.style.left=Math.max(6,Math.min(e.clientX,innerWidth-pop.offsetWidth-7))+'px'
 pop.style.top=Math.max(6,Math.min(e.clientY,innerHeight-pop.offsetHeight-7))+'px'
 }
 document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target))dismiss()},true)
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
+// Escape closes the topmost popup, also while a field inside it has focus.
+window.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.isComposing)return
+ const popups=document.querySelectorAll(':popover-open')
+ let close
+ if(!pop.hidden)close=dismiss
+ else if($('dlg').open)close=()=>{if(!$('cancel').disabled)$('dlg').close()}
+ else if(popups.length)close=()=>[...popups].at(-1).hidePopover()
+ else if(!$('paletteMenu').hidden)close=()=>{$('paletteMenu').hidden=true}
+ else if(!hover33.hidden)close=cancel33
+ if(!close)return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(!e.repeat)close()
+},true)
 document.addEventListener('scroll',e=>{if(e.target!==pop)dismiss()},true)
 window.addEventListener('blur',dismiss)
 window.addEventListener('resize',dismiss)

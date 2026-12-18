@@ -5,9 +5,9 @@ function branchOrder(children){
 $('settings').onclick=()=>{
 let draft=groupOrder.slice()
 let palette=document.body.dataset.palette,def=paletteDefs[palette]
-let checkPanel='<section id="checkPanel" hidden><p>Для каких позиций сверять имя файла с наименованием и текстовым обозначением в КОМПАСе?</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option"><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'>'+label+'</label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></section>'
-let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Прокрутка</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button></nav><section id="painting35" hidden></section>'+advanced33()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<label class="searchOption65"><input type="checkbox" id="centerSearch65">Расположить поле поиска по центру</label><div style="display:flex;gap:16px"><label>Шрифт <select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label>Таблица <select id="size"><option value="">Авто</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label></div><p><label><input type="checkbox" id="allBold"> <b>Жирный</b></label>　<label><input type="checkbox" id="allItalic"> <i>Курсив</i></label></p>'+fontChooser38()+'<p>Цвета темы «'+def[0]+'»</p><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></section>'
-modal('Настройки клиента',panel+'<section id="sorting"><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div><label class="option"><input type="checkbox" id="nativeOrder">Как в КОМПАСе, без группировки</label><div class="line"><button type="button" id="defaultGroups">По умолчанию</button><button type="button" id="reverseGroups">Обратный порядок</button></div></section>',()=>{
+let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div></section>'
+let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Прокрутка</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button></nav><section id="painting35" hidden></section>'+advanced33()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74"><span>Размер</span><select id="size"><option value="">Авто</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div><div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
+modal('Настройки клиента',panel+'<section id="sorting"><div class="card74"><h4>Порядок групп</h4><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div>'+switch74('nativeOrder','Как в КОМПАСе, без группировки')+'<div class="actions74"><button type="button" id="reverseGroups">Обратный порядок</button><button type="button" id="defaultGroups">По умолчанию</button></div></div></section>',()=>{
 look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
 look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
 look.centerSearch65=$('centerSearch65').checked;syncSearch65()
@@ -45,8 +45,25 @@ $('normalLook').onclick=()=>fillLook({})
 $('centerSearch65').checked=!!look.centerSearch65
 bindAppearance64(def,preview)
 $('appearance').oninput=preview;fillLook(look)
-$('allFontCols38').onchange=e=>{if(e.target.checked)$('fontCols38').querySelectorAll('[data-font-choice38]').forEach(x=>x.checked=true)}
-$('fontCols38').addEventListener('change',e=>{if(e.target.matches('[data-font-choice38]'))$('allFontCols38').checked=false})
+const fontBoxes74=[...$('fontCols38').querySelectorAll('[data-font-choice38]')]
+const syncFontCols74=()=>{
+ syncAll74($('allFontCols38'),fontBoxes74)
+ $('fontCount74').textContent=fontBoxes74.filter(x=>x.checked).length+' из '+fontBoxes74.length
+}
+$('allFontCols38').onchange=e=>{fontBoxes74.forEach(x=>x.checked=e.target.checked);syncFontCols74()}
+$('fontCols38').addEventListener('change',e=>{if(e.target.matches('[data-font-choice38]'))syncFontCols74()})
+syncFontCols74()
+$('rowFonts').addEventListener('input',e=>{
+ const kind=e.target.dataset.all74
+ if(kind)for(const k of Object.keys(fontTypes))$(kind+'_'+k).checked=e.target.checked
+},true)
+$('formatAll74').onchange=e=>{
+ const key=e.target.dataset.allFormat74
+ for(const row of document.querySelectorAll('[data-format46]')){
+  if(key==='wrap')row.querySelector('input').checked=e.target.checked
+  else row.querySelector('[data-'+key+']').value=e.target.value
+ }
+}
 fillRowFonts(look.rows);fillPan()
 rules33().forEach(addRule33);$('addRule').onclick=()=>addRule33()
 $('rowFonts').oninput=rowExamples
@@ -54,7 +71,7 @@ $('resetRowFonts').onclick=()=>fillRowFonts()
 const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',rulesTab:'rules33',paintingTab:'painting35'}
 for(let id in panels)$(id).onclick=()=>{
 for(let tab in panels){$(panels[tab]).hidden=tab!==id;$(tab).classList.toggle('active',tab===id)}
-$('body').scrollTop=0
+$(panels[id]).scrollTop=0
 if(id==='rowTab')rowExamples()
 if(id==='checkTab')listLayers72()
 if(id==='advTab')fillViewList39()
@@ -66,7 +83,7 @@ for(const [id,[label,glyph]] of Object.entries(tabs71)){
  b.innerHTML=icon(glyph)+'<span>'+label+'</span>';nav71.append(b)
  $(panels[id]).insertAdjacentHTML('afterbegin','<h3 class="section71">'+label+'</h3>')
 }
-$('checkPanel').insertAdjacentHTML('beforeend','<h3>Не проверять имена файлов в слоях</h3><input type="text" style="width:100%" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div>')
+$('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Не проверять имена файлов в слоях</h4><input type="text" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div></div>')
 const field72=$('names72'),list72=$('fileLayers72')
 let loaded72=false
 function listLayers72(){
@@ -93,7 +110,7 @@ function listLayers72(){
  const parents=[...new Map(data.filter(x=>x.a&&x.file).map(x=>[x.file,x.uid])).values()]
  if(parents.length&&local)request('/layers',{parents}).then(xs=>draw([...known,...xs])).catch(()=>{if(list72.isConnected)list72.append('Не удалось получить все слои. Введите названия через запятую.')})
 }
-$('checkPanel').insertAdjacentHTML('beforeend','<h3>Исключаемые слои</h3>'+Object.entries(checks71).map(([k,label])=>'<label class="layerRule71">'+label+'<input type="text" aria-label="Исключаемые слои · '+label+'" id="layer71_'+k+'" placeholder="Названия через запятую" value="'+esc((look.layerRules71?.[k]||[]).join(', '))+'"></label>').join(''))
+$('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Исключаемые слои</h4>'+Object.entries(checks71).map(([k,label])=>'<label class="layerRule71 set74"><span>'+label+'</span><input type="text" aria-label="Исключаемые слои · '+label+'" id="layer71_'+k+'" placeholder="Названия через запятую" value="'+esc((look.layerRules71?.[k]||[]).join(', '))+'"></label>').join('')+'</div>')
 $('lookTab').click()
 $('dlg').addEventListener('close',()=>theme(),{once:true})
 paintingTab35()

@@ -1,6 +1,6 @@
 const profiles35={metal:'Металлы и крепёж',other:'Неметаллы',glass:'Оптика и кристаллы'}
 function paintingTab35(){
- let panel=$('painting35'),dialog=$('dlg'),form=$('form'),submit=form.onsubmit,original=null,loading=false
+ let section=$('painting35'),panel=section.appendChild(document.createElement('div')),dialog=$('dlg'),form=$('form'),submit=form.onsubmit,original=null,loading=false
  const pct=['Общий свет','Диффузия','Зеркальность','Блеск','Излучение','Прозрачность']
  const toRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
  const pad=v=>Number(v).toString(16).padStart(2,'0')
@@ -9,9 +9,9 @@ function paintingTab35(){
    let opts=Object.entries(profiles35).map(([v,n])=>'<option value="'+v+'" '+(r.profile===v?'selected':'')+'>'+n+'</option>').join('')
    return '<div class="rule35" data-num="'+i+'"><span>'+esc(r.name)+'</span><input type="color" aria-label="Цвет" value="'+esc(r.hex)+'">'+toRgb(r.hex).map((v,j)=>'<input aria-label="'+'RGB'[j]+'" type="number" step="1" min="0" max="255" required value="'+v+'">').join('')+'<input type="text" aria-label="HEX" maxlength="7" pattern="#?[a-fA-F0-9]{6}" required value="'+esc(r.hex)+'"><select aria-label="Группа свойств">'+opts+'</select></div>'
   })
-  panel.innerHTML='<p class="muted">Общая палитра рядом с программой. Изменения увидят все пользователи после синхронизации.</p><h3>Оптические свойства, %</h3><div class="profile35"><b>Группа</b>'+pct.map(t=>'<b>'+t+'</b>').join('')+'</div>'+
+  panel.innerHTML='<div class="card74"><h4>Оптические свойства, %</h4><p class="muted">Общая палитра рядом с программой. Изменения увидят все пользователи после синхронизации.</p><div class="profile35"><b>Группа</b>'+pct.map(t=>'<b>'+t+'</b>').join('')+'</div>'+
   Object.entries(profiles35).map(([v,n])=>'<div class="profile35" data-profile="'+v+'"><span>'+n+'</span>'+p.profiles[v].map((x,i)=>'<input type="number" min="0" max="100" step="1" required aria-label="'+pct[i]+'" value="'+x+'">').join('')+'</div>').join('')+
-  '<h3>Палитра материалов</h3><div class="rule35"><b>Категория</b><b>Цвет</b><b>R</b><b>G</b><b>B</b><b>HEX</b><b>Группа свойств</b></div><div class="scroll35">'+rules.join('')+'</div>'
+  '</div><div class="card74"><h4>Палитра материалов</h4><div class="rule35"><b>Категория</b><b>Цвет</b><b>R</b><b>G</b><b>B</b><b>HEX</b><b>Группа свойств</b></div><div class="scroll35">'+rules.join('')+'</div></div>'
   panel.oninput=e=>{
    let row=e.target.closest('[data-num]')
    if(!row||e.target.matches('select'))return
@@ -63,17 +63,47 @@ function paintingTab35(){
   }
   submit(e)
  }
- panel.addEventListener('invalid',()=>{if(panel.hidden)$('paintingTab').click()},true)
+ panel.addEventListener('invalid',()=>{if(section.hidden)$('paintingTab').click()},true)
 }
 
 function advanced33(){
  let opt=(list,chosen)=>Object.entries(list).map(([v,n])=>'<option value="'+esc(v)+'" '+(chosen===v?'selected':'')+'>'+esc(n)+'</option>').join('')
- return '<section hidden id="advanced33"><label>Чертежи · Файл <select id="file70">'+fileModes70.map(([k,label])=>'<option value="'+k+'" '+(k===(look.drawFull70?'full':look.drawDecimal69?'decimal':'internal')?'selected':'')+'>'+label+'</option>').join('')+'</select></label>'+formatPanel46()+'<div class="tools33"><label>Сравнивать Ra с <input type="text" id="ra33" list="raValues" placeholder="Например 3,2" value="'+esc(look.ra??'3,2')+'"></label><datalist id="raValues">'+['0,4','0,8','1,6','3,2','6,3','12,5'].map(x=>'<option>'+x+'</option>').join('')+'</datalist></div><label class="option"><input type="checkbox" id="diffRa" '+(look.diffRa===true?'checked':'')+'> Значок ≠ при отличии Ra от выбранного значения</label><label class="option"><input id="pdfSheets" type="checkbox" '+(look.pdfSheets===false?'':'checked')+'> Писать форматы в PDF · столбец «Чертёж»</label><div class="tools33"><label>Расположение <select id="align38">'+opt({left:'Всё слева',right:'Всё справа'},look.align38||'left')+'</select></label><label><input id="hidePki38" type="checkbox" '+(look.hidePki38?'checked':'')+'> Скрыть «ПКИ»</label><label><input id="hideOther38" type="checkbox" '+(look.hideOther38?'checked':'')+'> Скрыть «Прочие»</label></div><h3>Предпросмотр моделей</h3><div class="tools33"><label>Источник <select id="geo36">'+opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')+'</select></label><label>По умолчанию <select id="side36">'+opt(Object.fromEntries(['auto',sideChoice39(),...views36].map(v=>[v,viewTitle39(v)])),sideChoice39())+'</select></label></div><label class="option"><input id="pair41" type="checkbox" '+(look.pair41===false?'':'checked')+'> Вторая проекция в режиме линий</label><label class="option"><input id="dock36" type="checkbox" '+(look.dock36?'checked':'')+'> Панель предпросмотра</label><label>Сторона панели <select id="panelSide42">'+opt({left:'Слева',right:'Справа'},panelSide42())+'</select></label><label class="option"><input type="checkbox" id="hoverPdf" '+(look.hoverPdf?'checked':'')+'> PDF, если есть</label><p class="muted">При наличии PDF он показывается первым. Авто использует первый пользовательский вид модели. Shift + колесо меняет масштаб изображения. Для других исполнений остаётся встроенная миниатюра. ПКМ по панели или столбцу меняет вид.</p><h3>Предпросмотр при наведении</h3><div class="tools33"><label><input id="hover3" type="checkbox" '+(look.hover3?'checked':'')+'> Включить во всех режимах</label><select id="hoverCol">'+opt(Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),look.hoverCol||'idx')+'</select></div><p class="muted">Общие правила для всех режимов. Если столбца нет, наведите на файл или наименование. ПКМ по миниатюре переключает вид.</p><div class="tools33"><label>Вид <select id="thumbStyle">'+opt({normal:'Исходный',edge:'Контрастные линии'},look.thumbStyle||'normal')+'</select></label><label>Высота строки <input type="number" min="22" max="140" id="rowH" value="'+(look.rowH||32)+'"></label></div></section><section id="rules33" hidden><p>Если в имени файла встречается указанный текст, пропускать выбранные проверки. Регистр не учитывается.</p><div id="ruleList"></div><button type="button" id="addRule">+ Правило</button></section>'
+ const select=(id,html)=>'<select id="'+id+'">'+html+'</select>'
+ const files=Object.fromEntries(fileModes70),fileMode=look.drawFull70?'full':look.drawDecimal69?'decimal':'internal'
+ return '<section hidden id="advanced33">'+
+ card74('Обозначения и файлы',
+  setting74('Столбец «Файл» в чертежах',select('file70',opt(files,fileMode)))+
+  switch74('fullIndex60','Полное имя файла вместо внутреннего индекса',fullFile)+
+  switch74('internalName63','Наименование второй строкой',look.internalName63,'В режиме внутреннего индекса')+
+  switch74('decimalName63','Наименование второй строкой',look.decimalName63,'В режиме децимального номера')+
+  switch74('pdfSheets','Форматы листов в столбце «Чертёж»',look.pdfSheets!==false))+
+ card74('Шероховатость',
+  setting74('Сравнивать Ra с','<input type="text" id="ra33" list="raValues" placeholder="Например 3,2" value="'+esc(look.ra??'3,2')+'"><datalist id="raValues">'+['0,4','0,8','1,6','3,2','6,3','12,5'].map(x=>'<option>'+x+'</option>').join('')+'</datalist>')+
+  switch74('diffRa','Показывать ≠ при отличии от этого значения',look.diffRa===true))+
+ card74('Расположение',
+  setting74('Таблицы',select('align38',opt({left:'Слева',right:'Справа'},look.align38||'left')))+
+  setting74('Высота строки, px','<input type="number" min="22" max="140" id="rowH" value="'+(look.rowH||32)+'">')+
+  switch74('centerSearch65','Поле поиска по центру')+
+  switch74('hidePki38','Скрыть кнопку «ПКИ»',look.hidePki38)+
+  switch74('hideOther38','Скрыть кнопку «Прочие»',look.hideOther38))+
+ card74('Предпросмотр моделей',
+  switch74('dock36','Панель предпросмотра',look.dock36)+
+  setting74('Сторона панели',select('panelSide42',opt({left:'Слева',right:'Справа'},panelSide42())))+
+  setting74('Источник',select('geo36',opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')))+
+  setting74('Вид по умолчанию',select('side36',opt(Object.fromEntries(['auto',sideChoice39(),...views36].map(v=>[v,viewTitle39(v)])),sideChoice39())),'Авто берёт первый пользовательский вид модели')+
+  setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии'},look.thumbStyle||'normal')))+
+  switch74('pair41','Вторая проекция в режиме линий',look.pair41!==false)+
+  switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
+  '<p class="muted">Shift + колесо меняет масштаб изображения. ПКМ по панели или столбцу меняет вид. Для других исполнений остаётся встроенная миниатюра.</p>')+
+ card74('Предпросмотр при наведении',
+  switch74('hover3','Включить во всех режимах',look.hover3)+
+  setting74('Столбец',select('hoverCol',opt(Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),look.hoverCol||'idx')),'Если столбца нет, наведите на файл или наименование'))+
+ formatPanel46()+'</section><section id="rules33" hidden><div class="card74"><h4>Пропуск проверок по имени файла</h4><p class="muted">Если в имени файла есть указанный текст, выбранные проверки пропускаются. Регистр не учитывается.</p><div id="ruleList"></div><div class="actions74"><button type="button" id="addRule">+ Правило</button></div></div></section>'
 }
 const ruleTitles={idx:'Индекс',name:'Имя',mark:'Обозначение',mat:'Материал',first:'Перв. примен.',tt:'ТТ',ra:'Ra',dup:'Дубли'}
 const checks71={...ruleTitles,docs:'Нет чертежа',spw:'Нет спецификации'}
 function addRule33(rule={}){
- $('ruleList').insertAdjacentHTML('beforeend','<div class="rule33"><div class="tools33"><input class="edit" placeholder="[Категория]" value="'+esc(rule.text||'')+'"><button type="button" title="Удалить правило">×</button></div><div class="tools33">'+Object.entries(ruleTitles).map(([k,n])=>'<label><input type="checkbox" value="'+k+'" '+(rule[k]?'checked':'')+'> '+n+'</label>').join('')+'</div></div>')
+ $('ruleList').insertAdjacentHTML('beforeend','<div class="rule33"><div class="tools33"><input class="edit" placeholder="[Категория]" value="'+esc(rule.text||'')+'"><button type="button" title="Удалить правило">×</button></div><div class="checks74">'+Object.entries(ruleTitles).map(([k,n])=>'<label><input type="checkbox" value="'+k+'" '+(rule[k]?'checked':'')+'> '+n+'</label>').join('')+'</div></div>')
  let row=$('ruleList').lastElementChild
  row.querySelector('button').onclick=()=>row.remove()
 }

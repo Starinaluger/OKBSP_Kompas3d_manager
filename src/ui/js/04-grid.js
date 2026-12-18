@@ -180,16 +180,11 @@ $('clear').onclick=()=>{filters={};$('query').value='';clearSelection();render()
 $('layout').onclick=()=>{order=modelKeys60();width=defaults();persist();render()}
 let filterClosed=new Set(),filterSig='',foldSet=closed
 function render(){
- syncToolbars55()
+ syncToolbars55();syncView74()
 delete filters.qty
 if(buy&&!outside&&!specMode){buyView();return}
 document.querySelector('footer .hint').hidden=specMode
-if(!drawingsOpen&&!outside){
- $('tree').classList.toggle('active',!flat)
- $('flat').classList.toggle('active',flat)
-}
 if(specMode&&!outside){
-$('tree').classList.toggle('active',!flat);$('flat').classList.toggle('active',flat)
 adjustView();return
 }
 $('summary').textContent=''
@@ -268,7 +263,6 @@ document.querySelector('h1').textContent=data[root.id].name
 $('undo').disabled=!historyList.length
 $('review').textContent='Применить изменения · '+diffs().length
 $('review').disabled=!diffs().length
-$('tree').classList.toggle('active',!drawingsOpen&&!flat);$('flat').classList.toggle('active',!drawingsOpen&&flat)
 $('fold').disabled=flat
 $('fold').title=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
 $('fold').textContent=$('fold').title

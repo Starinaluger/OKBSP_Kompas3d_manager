@@ -142,7 +142,7 @@ function mountBars72(){
  const used=new Set()
  prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
  defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
- const labels={search73:'Поиск',place72:'Положение панели',dwGrouping:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
+ const labels={search73:'Поиск',place72:'Положение панели',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){
   const b=$(id),el=b.closest('label')||b
   labels[id]??=el.textContent.trim().split(' · ')[0]||el.title||id
@@ -160,15 +160,35 @@ function mountBars72(){
  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(position)}
  function position(){
   if(!bars[0].clientWidth)return
+  // Commands unavailable in the current mode keep their place, so the bars do not shift.
+  const shop=$('toolbar').classList.contains('shop')
+  for(const [id,n] of nodes){
+   if(id==='specChoose'||n.matches('.mode72'))continue
+   const hidden=n.firstElementChild.hidden&&!(id==='choose'&&!$('specChoose').hidden)
+   const idle=hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))
+   n.classList.toggle('idle74',idle);n.inert=idle
+  }
   for(const bar of bars)for(const g of bar.children){
    if(!g.config)continue
    g.classList.remove('empty72')
-   if(![...g.querySelectorAll('.item72')].some(el=>el.offsetWidth))g.classList.add('empty72')
+   const shown=[...g.querySelectorAll('.item72')].filter(el=>el.offsetWidth)
+   if(!shown.length)g.classList.add('empty72')
+   for(const el of g.querySelectorAll('.item72'))el.classList.toggle('first74',el===shown[0])
   }
   bars.forEach((bar,i)=>{
    const groups=[...bar.querySelectorAll('.group72')].filter(el=>el.offsetWidth)
-   const gap=6,total=groups.reduce((n,g)=>n+g.offsetWidth,0)+gap*Math.max(0,groups.length-1)
-   const space=Math.max(0,bar.clientWidth-12-total)
+   const sizeOf=g=>g.getBoundingClientRect().width
+   const gap=6,total=groups.reduce((n,g)=>n+sizeOf(g),0)+gap*Math.max(0,groups.length-1)
+   const room=bar.clientWidth-12,space=Math.max(0,room-total-.1)
+   // If the drawing or the model commands need a scrollbar, keep its height in both modes.
+   const needs=bar.needs74??={}
+   needs[main.classList.contains('drawMode')?'draw':'model']=total
+   bar.style.minHeight=bar.style.paddingBottom=''
+   if(total>room)bar.scroll74={bar:bar.offsetHeight-bar.clientHeight-parseFloat(getComputedStyle(bar).borderBottomWidth),extra:bar.offsetHeight-prefs.heights[i%3]}
+   else if(bar.scroll74&&Object.values(needs).some(n=>n>room)){
+    bar.style.minHeight='calc(var(--level72) + '+bar.scroll74.extra+'px)'
+    bar.style.paddingBottom=5+bar.scroll74.bar+'px'
+   }
    const side=sharedSide59()
    const fallback=i%3===0?({left:0,center:.5,right:1}[side]||0):0
    let left=0,free=0
@@ -179,12 +199,12 @@ function mountBars72(){
     if(pinned){
      const delta=pinned.getBoundingClientRect().left-g.getBoundingClientRect().left
      const start=pin.x*(bar.clientWidth-12-pinned.offsetWidth)-delta-left
-     left+=g.offsetWidth+gap
+     left+=sizeOf(g)+gap
      return Math.max(0,Math.min(space,start))
     }
     const x=autoSearch?(look.centerSearch65 ? .5 : 1):g.config.x
-    const want=x==null?space*fallback:x*(bar.clientWidth-12-g.offsetWidth)-left
-    left+=g.offsetWidth+gap
+    const want=x==null?space*fallback:x*(room-sizeOf(g))-left
+    left+=sizeOf(g)+gap
     return Math.max(0,Math.min(space,want))
    })
    // Reserve room on both sides of a manually placed group.
@@ -194,7 +214,7 @@ function mountBars72(){
     offsets[j]=Math.min(offsets[j],limit)
    }
    groups.forEach((g,j)=>{
-    const next=Math.max(free,Math.round(offsets[j]))
+    const next=Math.max(free,offsets[j])
     g.style.marginLeft=(next-free)+'px'
     free=next
    })

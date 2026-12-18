@@ -569,6 +569,7 @@ async function showDrawings(items,session){
   view.value=grouped?'group':'list'
   view.innerHTML=icon(grouped?'tree':'list')+(grouped?'Дерево':'Список')
   view.title=grouped?'Переключить на список':'Группировать по подсборкам'
+  syncView74()
   dwTable.querySelector('colgroup').innerHTML='<col>'.repeat(drawKeys.length+1)
   $('dwHead').innerHTML='<th class="dwCheck"><input id="dwAll" type="checkbox" title="Все видимые доступные чертежи"></th>'+drawKeys.map(drawHeader).join('')
   let line=(i,g)=>{
@@ -877,7 +878,14 @@ async function showDrawings(items,session){
  $('dwBody').oninput=e=>{if(e.target.matches('textarea')){set(e.target,e.target.value);refresh()}}
  $('dwBody').onfocusout=e=>{if(e.target.matches('textarea'))requestAnimationFrame(()=>{if($('dwBody').oninput===inputHandler)refresh()})}
  const inputHandler=$('dwBody').oninput
+ $('dwBody').mark40=row=>{
+  const input=row.querySelector('[data-pick]')
+  if(!input||input.disabled)return
+  lastLine34=row;toggleDraw([+row.dataset.copy],!checked.has(+row.dataset.copy))
+ }
  $('dwBody').navigate40=(row,extend)=>{
+  // Plain arrows keep the marks, so that Space can collect several drawings.
+  if(!extend){lastLine34=row;return}
   const first=extend&&lastLine34&&!lastLine34.hidden?lines.indexOf(lastLine34):-1
   const end=lines.indexOf(row)
   checked.clear()

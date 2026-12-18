@@ -3,6 +3,11 @@ box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',
 list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',tree:'M4 3h6v5H4zM7 8v11h6M7 12h6m0-2h7v4h-7zM13 17h7v4h-7z',
 refresh:'M4 11a8 8 0 1 1 2 6M4 4v7h7',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',fold:'M6 3l6 6 6-6M6 21l6-6 6 6',edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',sliders:'M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z',doc:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h4',down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+Object.assign(paths,{
+ bolt:'M5 3h14v5H5zM9 8v10l3 3 3-3V8M9 12l6-2M9 16l6-2',
+ chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
+ other:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6'
+})
 document.querySelectorAll('[data-i]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.i)))
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)'}
@@ -209,6 +214,7 @@ previousView={query:$('query').value,filters};filters={};$('query').value=''
 specMode=on;clearSelection()
 }
 function adjustView(){
+syncView74()
 buyView()
 let specs=specMode&&!outside
 $('specChoose').hidden=!specs

@@ -60,9 +60,10 @@ main .rail72 .item72>button:enabled:hover,main .rail72 .item72 label:hover,main 
 main .rail72 .item72>button:is(.active,[aria-pressed=true]){background:var(--ui-sub)!important;box-shadow:inset 0 -2px var(--ui-accent);color:var(--ui-accent)!important}
 main .rail72 .item72>button.primary:enabled{color:var(--actionInk)!important;background:var(--ui-accent)!important}
 main .rail72 .item72>button.hasIssues{color:var(--doc-pdf)!important}
-main.drawMode .rail72 .model72, main:not(.drawMode) .rail72 .draw72,main .rail72 .item72[hidden],main .rail72 .item72:has(>[hidden]),main .rail72 .group72.empty72{display:none!important}
-main:has(#toolbar.shop) .rail72 .export72{visibility:hidden;pointer-events:none}
-main:has(#toolbar.shop) .rail72 .item72:is([data-tool=fold],[data-tool=clear],[data-tool=more],[data-tool=status],[data-tool=fill]){display:none}
+main.drawMode .rail72 .model72, main:not(.drawMode) .rail72 .draw72,main .rail72 .item72[hidden],main .rail72 .item72:not(.idle74):has(>[hidden]),main .rail72 .group72.empty72{display:none!important}
+main .rail72.rail72 .item72.idle74{pointer-events:none}
+main .rail72.rail72 .item72.idle74>*{display:inline-flex!important;opacity:.36}
+main.drawMode:has(.item72[data-tool=flat]:not([hidden])) .rail72 .item72[data-tool=dwGrouping]{display:none}
 main .rail72 .size72{position:absolute;bottom:0;left:0;right:0;height:5px;cursor:ns-resize;touch-action:none}
 main .rail72 .size72:hover, main .rail72 .size72:active{background:var(--ui-accent);opacity:.52}
 main .rail72 .moving72{opacity:.42}
@@ -93,27 +94,33 @@ main .rail72 #dwOwners{max-width:14em;overflow:hidden;text-overflow:ellipsis}
 main #tools65 #toolbar.rail72::after{display:none!important}
 main #tools65#tools65{display:contents!important}
 main .rail72.rail72.extra73[hidden]{display:none!important}
-main.drawMode .rail72 .item72[data-tool=flat]{display:none}
-main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden]))>button{margin-right:2px!important}
-main.drawMode .rail72 .item72[data-tool=tree]:not([hidden])+.item72[data-tool=flat]{visibility:hidden;pointer-events:none}
-main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden])){flex:1}
-main.drawMode .rail72 .item72[data-tool=tree]:not([hidden])+.item72[data-tool=flat]:not([hidden]){width:0}
-main.drawMode .rail72 .item72[data-tool=tree]:has(+.item72[data-tool=flat]:not([hidden]))>button{width:calc(8em + 2 * var(--pad72) + 1.28em + 7px + var(--listWidth73,3.8em))!important}
 main .rail72 .item72[data-tool=flat]>button{width:calc(2 * var(--pad72) + 1.28em + 5px + var(--listWidth73,3.8em))!important}
 main .rail72 .item72[data-tool=tree]>button{width:8em!important}
 @media(max-width:1550px){
  main .rail72{--pad72:6px!important}
  main .rail72.rail72 .item72>:is(button,label,#status){font-size:min(13px,var(--font72))}
- main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki])>button{width:9.25em!important}
 }
 
-main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
+main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=other33])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
 main .rail72 .item72:is([data-tool=choose],[data-tool=specChoose],[data-tool=dwColumns])>button{width:7em!important}
 main .rail72 .item72:is([data-tool=owner44],[data-tool=dwOwners])>button{width:11em!important;overflow:hidden;text-overflow:ellipsis}
 main .rail72 .item72:is([data-tool=fold],[data-tool=dwFoldAll])>button{width:9.4em!important}
 main .rail72 .item72[data-tool=tree]>button{min-width:8em}
-main .rail72 .item72.sepLeft73{border-left:1px solid var(--ui-muted);padding-left:5px;margin-left:5px}
-main .rail72 .item72.sepRight73{border-right:1px solid var(--ui-muted);padding-right:5px;margin-right:5px}
+/* Neutral dividers between buttons; the ones added by the user are brighter and wider. */
+main .rail72 .item72:not(.first74)::before,main .rail72 .item72.sepLeft73::before,main .rail72 .item72.sepRight73::after{content:'';flex:none;width:2px;height:calc(var(--level72)*.42);margin:0 3px;border-radius:1px;background:color-mix(in srgb,var(--ui-text) 20%,transparent);pointer-events:none}
+main .rail72 .item72.sepLeft73::before,main .rail72 .item72.sepRight73::after{margin:0 7px;background:color-mix(in srgb,var(--ui-text) 42%,transparent)}
+main .rail72 .item72.sepRight73+.item72:not(.sepLeft73)::before{content:none}
+/* The first bar must fit 1440 px together with its dividers. */
+@media(min-width:1551px) and (max-width:1850px){
+ main .rail72.rail72[data-level="0"]{--pad72:8px!important}
+ main .rail72.rail72[data-level="0"] .item72>:is(button,label,#status){font-size:min(.82vw,var(--font72))}
+}
+@media(max-width:1550px){
+ main .rail72.rail72[data-level="0"]{--pad72:4px!important}
+ main .rail72.rail72[data-level="0"] .item72>:is(button,label,#status){font-size:min(12.5px,var(--font72))}
+ main .rail72[data-level="0"] .item72:not(.first74,.sepLeft73)::before{margin:0 2px}
+ main .rail72[data-level="0"] .item72[data-tool=tree]>button{width:7.4em!important;min-width:0}
+}
 main .rail72 .item72 #search73.search{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:0;width:clamp(170px,20vw,288px)!important;height:calc(var(--level72) - 12px)!important;padding:0 6px!important;margin:1px!important;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);cursor:grab}
 #search73:focus-within{border-color:var(--ui-accent)!important}
 #search73>span{display:flex;cursor:grab}

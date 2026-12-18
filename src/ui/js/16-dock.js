@@ -103,6 +103,17 @@ document.addEventListener('pointerdown',event=>{
  const row=event.target.closest('tbody tr')
  if(row)indicateRow40(row)
 },true)
+// Space marks the current drawing. Controls reached with Tab keep their own Space action.
+document.addEventListener('keydown',event=>{
+ if(event.code!=='Space'||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||!drawingsOpen)return
+ if(event.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||
+    event.target.matches('button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible')||
+    document.querySelector('dialog[open]')||!pop.hidden||document.body.classList.contains('busy'))return
+ const body=$('dwBody')
+ if(!body.contains(cursorRow40)||cursorRow40.hidden||!cursorRow40.matches('[data-copy]'))return
+ event.preventDefault()
+ if(!event.repeat)body.mark40?.(cursorRow40)
+})
 document.addEventListener('keydown',event=>{
  const horizontal=['ArrowLeft','ArrowRight'].includes(event.key)
  if(horizontal&&(!event.shiftKey||flat||outside||buy||drawingsOpen))return

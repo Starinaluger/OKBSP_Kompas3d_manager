@@ -197,12 +197,11 @@ drawingsOpen=on
  $('drawingTab').setAttribute('aria-pressed',String(on))
  if(on){
   buy='';specSwitch(false);setOutside(false);render()
-  $('tree').classList.remove('active');$('flat').classList.remove('active')
  }else{setOutside(false);render()}
  drawBadge()
 }
 document.addEventListener('click',e=>{
- const button=e.target.closest('#tree,#flat,#otherTab,#specTab,#fast,#pki,#other33')
+ const button=e.target.closest('#tree,#otherTab,#specTab,#fast,#pki,#other33')
  if(drawingsOpen&&button)drawingMode(false)
 },true)
 function zoomDraw(n){

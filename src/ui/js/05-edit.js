@@ -411,8 +411,15 @@ else if(!['idx','mark','mat','name','layer'].includes(td.dataset.k))edit([id],[t
 }
 $('batch').onclick=()=>edit([...selected],['mat'])
 $('more').onclick=()=>edit([...selected],['color','layer'])
-$('tree').onclick=()=>{buy='';flat=false;sortKey='';direction=1;setOutside(false);render()}
-$('flat').onclick=()=>{buy='';flat=true;setOutside(false);render()}
+function syncView74(){
+ const button=$('flat'),list=drawingsOpen?$('dwGrouping').value==='list':flat
+ $('tree').classList.toggle('active',!drawingsOpen&&!outside&&!specMode&&!buy)
+ button.innerHTML=icon(list?'list':'tree')+(list?'Список':'Дерево')
+ button.title=list?'Показать деревом':'Показать списком'
+ button.disabled=outside||!!buy
+}
+$('tree').onclick=()=>{buy='';specSwitch(false);setOutside(false);render()}
+$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}render()}
 $('fold').onclick=()=>{
  clearSelection()
  let state=specMode?specClosed:foldSet

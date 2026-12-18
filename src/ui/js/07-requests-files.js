@@ -21,8 +21,6 @@ if(on)$('outQuery65').value=''
 $('outside').hidden=!on
 table.parentNode.hidden=on
 $('otherTab').classList.toggle('active',on)
-$('tree').classList.toggle('active',!on&&!flat)
-$('flat').classList.toggle('active',!on&&flat)
 for(let el of document.querySelectorAll('.bar:not(.rail72) > :not(nav), #choose,#review,#undo,#reset,#export'))el.hidden=on||(el.id==='clear'&&!($('query').value||Object.keys(filters).length))
 document.querySelector('footer').hidden=on;adjustView()
 }

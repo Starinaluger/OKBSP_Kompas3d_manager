@@ -34,7 +34,52 @@ function viewerEntries(body){
  })))
 }
 
-function viewerNavigation(body,start,wrap,display){
+async function printPdfs74(entries){
+ if(document.body.classList.contains('busy')||$('dlg').open)return
+ const found=entries.map(e=>e.item?.pdf33||model36(e.tr)?.pdf?.[0]).map(key=>snapshot.files[key]?key:null)
+ const keys=[...new Set(found.filter(Boolean))],missing=entries.filter((e,i)=>!found[i])
+ const absent=missing.length?'<p class="muted" title="'+esc(missing.map(e=>e.name).join('\n'))+'">Без PDF, будут пропущены · '+missing.length+'</p>':''
+ if(!keys.length)return modal('Печать','<p>У выбранных строк нет PDF.</p>')
+ let info
+ try{info=await request('/print',{list:true})}catch(e){return modal('Печать','<p>'+esc(e.message)+'</p>')}
+ if(!info.printers.length)return modal('Печать','<p>В Windows не найдены принтеры.</p>')
+ const saved=look.print74||{},current=info.printers.includes(saved.printer)?saved.printer:info.default
+ const formats=key=>(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
+ const option=(value,title,on)=>'<option value="'+esc(value)+'" '+(on?'selected':'')+'>'+esc(title)+'</option>'
+ const order=['A4','A3','A2','A1','A0'],kinds=[...order,'other']
+ const maps={...saved.maps}
+ let papers=null,turn=0
+ const allowed=kind=>(papers||[]).filter(p=>kind==='A4'?p==='A4':p!=='A5'&&(kind==='other'||order.indexOf(p)<=order.indexOf(kind)))
+ async function loadPapers(){
+  const printer=$('printer74').value,mine=++turn
+  papers=null;$('ok').disabled=true;$('error').textContent=''
+  $('sizes74').innerHTML='<small class="muted">Читаю форматы принтера…</small>'
+  try{
+   const result=await request('/print',{papers:true,printer})
+   if(mine!==turn||!$('sizes74'))return
+   papers=result.papers
+   $('sizes74').innerHTML=kinds.map(kind=>{
+    const list=allowed(kind),wanted=maps[printer]?.[kind],on=list.includes(wanted)?wanted:list.at(-1)
+    return '<label>'+(kind==='other'?'Другие (A4×3…)':kind)+'<select data-size74="'+kind+'" '+(list.length?'':'disabled')+'>'+(list.length?list.map(p=>option(p,'на '+p,p===on)).join(''):'<option value="">нет бумаги</option>')+'</select></label>'
+   }).join('')
+   $('ok').disabled=false
+  }catch(e){if(mine===turn&&$('sizes74')){$('sizes74').innerHTML='';$('error').textContent='Принтер не отвечает. '+e.message}}
+ }
+ modal('Печать · '+keys.length+' PDF','<div id="print74"><label>Принтер<select id="printer74">'+info.printers.map(p=>option(p,p+(p===info.default?' · по умолчанию':''),p===current)).join('')+'</select></label><label>Копий<input class="edit" id="copies74" type="number" min="1" max="20" value="1"></label><b>Формат листа → бумага</b><div id="sizes74"></div></div>'+absent+'<div class="review">'+keys.map(key=>'<p>'+esc(snapshot.files[key].split(/[\\/]/).pop())+' <small class="muted">'+esc(formats(key).join(' '))+'</small></p>').join('')+'</div>',()=>{
+  const printer=$('printer74').value,copies=Number($('copies74').value)
+  if(!Number.isInteger(copies)||copies<1||copies>20){$('error').textContent='Укажите от 1 до 20 копий';return false}
+  if(!papers)return false
+  const sizes=Object.fromEntries([...document.querySelectorAll('[data-size74]')].filter(x=>x.value).map(x=>[x.dataset.size74,x.value]))
+  maps[printer]=sizes;look.print74={printer,maps};savePrefs()
+  setTimeout(()=>task('Отправляю на печать…',async()=>{
+   const result=await request('/print',{keys,printer,sizes,copies})
+   modal(result.errors.length?'Печать · есть ошибки':'Отправлено на печать','<p>Документов · '+result.done.length+' · Листов · '+result.sheets+'</p><p class="muted">'+esc(printer)+'</p>'+(result.errors.length?'<div class="review">'+result.errors.map(x=>'<p class="err">'+esc(x)+'</p>').join('')+'</div>':''))
+  }),0)
+ },'Печатать')
+ $('printer74').onchange=loadPapers
+ loadPapers()
+}
+function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
  const rail=wrap.querySelector('.rail45'), list=$('list45')
  const kind=body.id
  const saved=(look.viewerNav??={})[kind]??={}
@@ -46,6 +91,14 @@ function viewerNavigation(body,start,wrap,display){
  rail.append(counts)
  let quick=null
  const originals=viewerEntries(body)
+ // Marks start from a multiple selection in the table and stay independent of it afterwards.
+ const marked=new Set(),batch74=scope42(false)
+ for(const e of originals){
+  const on=e.item?batch74.drawKeys.includes(e.item.key):kind==='specRows'?batch74.specs.includes(e.tr.dataset.spec):e.tr.dataset.spw42?!!e.tr.querySelector?.('[data-sp42]')?.checked:selected.has(e.model?.id)
+  if(on)marked.add(e.id)
+ }
+ if(marked.size<2)marked.clear()
+ let lastMark=null
  const viewerModels71=new Map([...$('rows').rows].filter(t=>t.dataset.id!=null).map(t=>[+t.dataset.id,t]))
  const candidates=[]
  const ownersInView=new Set()
@@ -108,7 +161,7 @@ function viewerNavigation(body,start,wrap,display){
  nav.innerHTML='<button type="button" aria-label="Переключить дерево и список"></button><select aria-label="Вхождение" title="Вхождение"><option value="">Все сборки</option></select>'
  rail.prepend(nav)
  const [toggle,owner]=nav.children
- list.innerHTML='<table class="viewerTable"><colgroup><col><col></colgroup><thead><tr><th><button type="button" data-code>Обозначение</button><button type="button" data-sort="idx" aria-label="Сортировать по внутреннему индексу">↕</button><i class="resize"></i></th><th><button type="button" data-sort="name">Наименование</button><i class="resize"></i></th></tr></thead><tbody></tbody></table>'
+ list.innerHTML='<table class="viewerTable"><colgroup><col><col></colgroup><thead><tr><th><input type="checkbox" data-mark-all title="Отметить все видимые"><button type="button" data-code>Обозначение</button><button type="button" data-sort="idx" aria-label="Сортировать по внутреннему индексу">↕</button><i class="resize"></i></th><th><button type="button" data-sort="name">Наименование</button><i class="resize"></i></th></tr></thead><tbody></tbody></table>'
  const table=list.firstElementChild, rows=table.tBodies[0], cols=[...table.querySelectorAll('col')]
  const widths=saved.widths??={}
  function size(){
@@ -168,7 +221,7 @@ function viewerNavigation(body,start,wrap,display){
   const r=entry.model
   owner.add(new Option('　'.repeat(modelDepth64(r))+(r.name||shortIndex(r)||r.mark),id))
  }
- let visible=[]
+ let visible=[],syncMarks
  function arrange(branchChanged=false){
   all=filteredEntries();rebuild70()
   const selected=branch===null?null:headers.get(branch)
@@ -205,18 +258,31 @@ function viewerNavigation(body,start,wrap,display){
    const fold=kids.length?'<button class="plain treeSlot64" data-view-fold aria-expanded="'+!foldedBranches.has(entry.id)+'" aria-label="Переключить ветку">'+icon(foldedBranches.has(entry.id)?'right':'down')+'</button>':'<i class="treeSlot64"></i>'
    const changed=entry.item?[decimal?'mark':null,'name'].filter(Boolean).some(k=>propertyChanged(entry.item.draft,entry.item.original,k)):propertyChanged(entry.model,initial[entry.model?.id],decimal?'mark':'idx')
    const nameChanged=entry.item?propertyChanged(entry.item.draft,entry.item.original,'name'):propertyChanged(entry.model,initial[entry.model?.id],'name')
-   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
+   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(entry.tr?'<input type="checkbox" data-mark '+(marked.has(entry.id)?'checked':'')+' title="Отметить для печати · Пробел — текущий файл · Shift — диапазон">':'<i class="markSlot74"></i>')+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
   }).join('')
   rows.onclick=e=>{
    const tr=e.target.closest('tr[data-view-row]')
    if(!tr)return
    const {entry,kids}=lines[+tr.dataset.viewRow]
+   if(e.target.matches('[data-mark]')){
+    const at=visible.indexOf(entry),from=e.shiftKey?visible.findIndex(x=>x.id===lastMark):-1
+    for(const x of from<0?[entry]:visible.slice(Math.min(at,from),Math.max(at,from)+1))e.target.checked?marked.add(x.id):marked.delete(x.id)
+    lastMark=entry.id;syncMarks()
+    return
+   }
    if(e.target.closest('[data-view-fold]')||!entry.tr&&kids.length){
     if(foldedBranches.has(entry.id))foldedBranches.delete(entry.id)
     else foldedBranches.add(entry.id)
     arrange()
    }else if(entry.tr)select(entry)
   }
+  syncMarks=()=>{
+   for(const tr of rows.rows){const box=tr.querySelector('[data-mark]');if(box)box.checked=marked.has(lines[+tr.dataset.viewRow].entry.id)}
+   const on=visible.filter(e=>marked.has(e.id)).length,every=table.querySelector('[data-mark-all]')
+   every.checked=on>0&&on===visible.length;every.indeterminate=on>0&&on<visible.length
+   onMarks(marked.size)
+  }
+  syncMarks()
   function select(entry){
    active=entry
    const idx=lines.findIndex(x=>x.entry===entry)
@@ -236,6 +302,10 @@ function viewerNavigation(body,start,wrap,display){
   }
  }
  let step
+ table.querySelector('[data-mark-all]').onclick=e=>{
+  for(const x of visible)e.target.checked?marked.add(x.id):marked.delete(x.id)
+  syncMarks()
+ }
  toggle.onclick=()=>{flatView=!flatView;sort='';persist();arrange()}
  owner.onchange=()=>{branch=owner.value===''?null:Number(owner.value);arrange(true)}
  table.querySelector('[data-code]').onclick=()=>{decimal=!decimal;persist();arrange()}
@@ -248,7 +318,13 @@ function viewerNavigation(body,start,wrap,display){
  })
  active=all.find(e=>e.tr===start)
  arrange()
- return {step:delta=>step(delta),disconnect:()=>observer.disconnect(),current:()=>active?.tr}
+ return {step:delta=>step(delta),disconnect:()=>observer.disconnect(),current:()=>active?.tr,
+  mark:()=>{
+   if(!active?.tr||!visible.includes(active))return
+   if(!marked.delete(active.id))marked.add(active.id)
+   lastMark=active.id;syncMarks()
+  },
+  toPrint:()=>marked.size?[...new Map([...candidates,...originals].map(e=>[e.id,e])).values()].filter(e=>marked.has(e.id)):active?.tr?[active]:[]}
 }
 
 
@@ -272,6 +348,10 @@ function browse45(body,start){
   else modal('PDF','Для строки не найден документ')
  }
  wm.oncontextmenu=watermark43
+ const printer=document.createElement('button')
+ printer.textContent='Печать';printer.title='Отмеченные PDF или текущий документ · Ctrl+P'
+ printer.onclick=()=>printPdfs74(nav.toPrint())
+ pane.firstChild.insertBefore(printer,pane.firstChild.lastChild)
  pane.firstChild.insertBefore(wm,pane.firstChild.lastChild)
  const nav=viewerNavigation(body,start,wrap,(tr,i,count)=>{
   wm.disabled=!tr
@@ -283,13 +363,13 @@ function browse45(body,start){
   image.textContent=pdf||r?.file?'…':tr?'Нет предпросмотра':'Нет документов'
   pages42(pane,image,pdf)
   if(pdf||r?.file)previewSource37(image,r.file,+r.emb,null,1,pdf)
- })
+ },count=>{printer.textContent='Печать'+(count?' · '+count:'')})
  function close(){
   const tr=nav.current()
   image.token36=null;nav.disconnect();wrap.remove();wide45=null
   if(tr?.isConnected&&!tr.hidden){indicateRow40(tr);followRow42(tr);showDock36(body,tr,true)}
  }
- wide45={close,step:nav.step,pane}
+ wide45={close,step:nav.step,mark:nav.mark,pane,print:()=>printer.click()}
  pane.firstChild.lastElementChild.onclick=close
  image.addEventListener('click',e=>{
   e.stopImmediatePropagation()
@@ -306,6 +386,9 @@ function browse45(body,start){
 }
 window.addEventListener('keydown',e=>{
  if(!wide45||$('dlg').open||e.target.matches('select')||!pop.hidden)return
+ if(e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.code==='KeyP'){e.preventDefault();e.stopImmediatePropagation();wide45.print();return}
+ // Space marks the current file even when a button or a checkbox has focus.
+ if(e.code==='Space'&&!e.ctrlKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)wide45.mark();return}
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Escape'].includes(e.key))return
  e.preventDefault();e.stopImmediatePropagation()
  if(e.key==='Escape')wide45.close()

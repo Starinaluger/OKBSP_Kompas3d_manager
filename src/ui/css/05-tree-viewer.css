@@ -28,7 +28,7 @@ main:not(.drawMode):not(:has(#outside:not([hidden]))) #tools65:not(:has(.shop)) 
 #tools65.center65{grid-template-columns:minmax(0,1fr);padding:5px 0 0;gap:0}
 #tools65.center65 .search{grid-column:1;grid-row:1;justify-self:center;width:clamp(160px,24vw,288px)}
 #tools65.center65:has(.shop) .search,main:has(#outside:not([hidden])) #tools65.center65 .search{grid-row:1}
-main:has(#outside:not([hidden])) #tools65 #toolbar,#candidates tr[hidden]{display:none!important}
+#candidates tr[hidden]{display:none!important}
 #tools65.center65:has(.shop),main:has(#outside:not([hidden])) #tools65.center65{padding:0}
 
 

@@ -84,7 +84,6 @@ if(on){
 $('paintModels').hidden=true
 table.parentNode.hidden=true
 for(let id of ['choose','export','reset','undo','review'])$(id).hidden=true
-$('tree').classList.remove('active');$('flat').classList.remove('active')
 document.querySelector('footer .hint').hidden=true
 showBuy()
 }

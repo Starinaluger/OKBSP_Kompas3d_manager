@@ -1,0 +1,6 @@
+/.venv/
+/build/
+/dist/
+/Профиль песочницы/
+__pycache__/
+*.pyc

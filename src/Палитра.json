@@ -1,0 +1,316 @@
+{
+  "profiles": {
+    "metal": [
+      100,
+      60,
+      80,
+      80,
+      0,
+      0
+    ],
+    "other": [
+      100,
+      80,
+      20,
+      10,
+      10,
+      0
+    ],
+    "glass": [
+      100,
+      50,
+      50,
+      50,
+      10,
+      70
+    ]
+  },
+  "rules": [
+    {
+      "id": "al",
+      "name": "Алюминий",
+      "hex": "#C8C8C8",
+      "profile": "metal",
+      "aliases": [
+        "алюминий",
+        "алюминиевый",
+        "Д16",
+        "Д16Т",
+        "Д16АТ",
+        "Д16АМ",
+        "АМг",
+        "АМг2",
+        "АМг3",
+        "АМг5",
+        "АМг6",
+        "АМц",
+        "В95",
+        "В95Т1",
+        "АД31",
+        "АК12",
+        "6061",
+        "7075"
+      ]
+    },
+    {
+      "id": "steel",
+      "name": "Сталь, нержавейка",
+      "hex": "#6E6E6E",
+      "profile": "metal",
+      "aliases": [
+        "сталь",
+        "стали",
+        "нержавеющая",
+        "нержавейка",
+        "12Х18Н10Т",
+        "14Х17Н2",
+        "08Х18Н10",
+        "40Х",
+        "30ХГСА",
+        "ШХ15",
+        "AISI"
+      ]
+    },
+    {
+      "id": "titanium",
+      "name": "Титан",
+      "hex": "#8282AA",
+      "profile": "metal",
+      "aliases": [
+        "титан",
+        "ВТ1-0",
+        "ВТ6",
+        "ОТ4"
+      ]
+    },
+    {
+      "id": "copper",
+      "name": "Медь",
+      "hex": "#B45032",
+      "profile": "metal",
+      "aliases": [
+        "медь",
+        "М1",
+        "М1Т",
+        "М2"
+      ]
+    },
+    {
+      "id": "brass",
+      "name": "Латунь/бронза",
+      "hex": "#C2922B",
+      "profile": "metal",
+      "aliases": [
+        "латунь",
+        "бронза",
+        "Л63",
+        "ЛС59-1",
+        "Л68",
+        "БрОЦС",
+        "БрАЖ9-4"
+      ]
+    },
+    {
+      "id": "tungsten",
+      "name": "Вольфрам",
+      "hex": "#55585F",
+      "profile": "metal",
+      "aliases": [
+        "вольфрам"
+      ]
+    },
+    {
+      "id": "ceramic",
+      "name": "Керамика",
+      "hex": "#F0F0E6",
+      "profile": "other",
+      "aliases": [
+        "керамика",
+        "керамический"
+      ]
+    },
+    {
+      "id": "plastic",
+      "name": "Пластики (PA, PTFE, ABS, POM и др.)",
+      "hex": "#5096FF",
+      "profile": "other",
+      "aliases": [
+        "пластик",
+        "капpoлон",
+        "капролон",
+        "полиамид",
+        "фторопласт",
+        "фторопласт-4",
+        "ABS",
+        "POM",
+        "PA",
+        "PA6",
+        "PA66",
+        "PETG",
+        "PLA",
+        "PTFE",
+        "поликарбонат",
+        "полиэтилен",
+        "ПВХ",
+        "полиацеталь"
+      ]
+    },
+    {
+      "id": "glue",
+      "name": "Клея, компаунды",
+      "hex": "#958B4F",
+      "profile": "other",
+      "aliases": [
+        "клей",
+        "компаунд"
+      ]
+    },
+    {
+      "id": "rubber",
+      "name": "Резина, силикон",
+      "hex": "#4A5050",
+      "profile": "other",
+      "aliases": [
+        "резина",
+        "силикон",
+        "силиконовый",
+        "каучук",
+        "VMQ",
+        "NBR"
+      ]
+    },
+    {
+      "id": "pcb",
+      "name": "Печатные платы (FR-4)",
+      "hex": "#2C6E2C",
+      "profile": "other",
+      "aliases": [
+        "FR-4",
+        "FR4",
+        "стеклотекстолит"
+      ]
+    },
+    {
+      "id": "cable",
+      "name": "Кабели, жгуты",
+      "hex": "#242424",
+      "profile": "other",
+      "aliases": [
+        "кабель",
+        "жгут"
+      ]
+    },
+    {
+      "id": "fast",
+      "name": "Стандартные изделия и крепёж",
+      "hex": "#C8BEAA",
+      "profile": "metal",
+      "aliases": []
+    },
+    {
+      "id": "catalog",
+      "name": "Покупные — каталожные",
+      "hex": "#7C8B9A",
+      "profile": "other",
+      "aliases": []
+    },
+    {
+      "id": "special",
+      "name": "Покупные — специализированные",
+      "hex": "#5F5A87",
+      "profile": "other",
+      "aliases": []
+    },
+    {
+      "id": "unknown",
+      "name": "Неопределённое/временное",
+      "hex": "#A0A0A0",
+      "profile": "other",
+      "aliases": []
+    },
+    {
+      "id": "glass",
+      "name": "Обычное оптическое стекло (BK7, кварц, сапфир)",
+      "hex": "#E0F0FF",
+      "profile": "glass",
+      "aliases": [
+        "BK7",
+        "кварц",
+        "сапфир",
+        "К8",
+        "оптическое стекло"
+      ]
+    },
+    {
+      "id": "yagnd",
+      "name": "YAG:Nd",
+      "hex": "#FF6A6A",
+      "profile": "glass",
+      "aliases": [
+        "YAG:Nd",
+        "Nd:YAG"
+      ]
+    },
+    {
+      "id": "yagcr",
+      "name": "YAG:Cr",
+      "hex": "#6B3A2D",
+      "profile": "glass",
+      "aliases": [
+        "YAG:Cr",
+        "Cr:YAG"
+      ]
+    },
+    {
+      "id": "yt",
+      "name": "Yt:Er стекло",
+      "hex": "#FF99CC",
+      "profile": "glass",
+      "aliases": [
+        "Yt:Er"
+      ]
+    },
+    {
+      "id": "linbo",
+      "name": "LiNbO₃, KDP, BBO",
+      "hex": "#C080FF",
+      "profile": "glass",
+      "aliases": [
+        "LiNbO3",
+        "KDP",
+        "BBO"
+      ]
+    },
+    {
+      "id": "caf",
+      "name": "CaF₂, MgF₂",
+      "hex": "#B0E0FF",
+      "profile": "glass",
+      "aliases": [
+        "CaF2",
+        "MgF2"
+      ]
+    },
+    {
+      "id": "unknownGlass",
+      "name": "Неопределённая оптика",
+      "hex": "#CCCCCC",
+      "profile": "glass",
+      "aliases": [
+        "оптика",
+        "стекло",
+        "кристалл"
+      ]
+    },
+    {
+      "id": "znse",
+      "name": "Селенид цинка (ZnSe)",
+      "hex": "#FFB450",
+      "profile": "glass",
+      "aliases": [
+        "ZnSe",
+        "селенид цинка"
+      ]
+    }
+  ]
+}

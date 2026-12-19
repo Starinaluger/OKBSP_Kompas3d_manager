@@ -156,9 +156,11 @@ function updateOwnerCaption59(){
 let selected44=data.filter(r=>filters.owner44?.has(r.uid))
 $('owner44').textContent=(selected44.length===1?selected44[0].name:selected44.length?'Вхождение · '+selected44.length:'Вхождение')+' ▾'
 $('owner44').classList.toggle('active',!!selected44.length)
+$('owner44').title='Отобрать по сборке · Колёсико листает сборки'
 }
 $('owner44').onclick=()=>{
- let list=data.filter(x=>x.a),prev=filters.owner44,levels=new Map()
+ const wanted=buy?new Set(ownerSteps111(true).concat(ownerSteps111(false))):null
+ let list=data.filter(x=>x.a&&(!wanted||wanted.has(x)||filters.owner44?.has(x.uid))),prev=filters.owner44,levels=new Map()
  const panel=$('ownerPopup73')||document.createElement('div')
  panel.id='ownerPopup73';panel.popover='auto'
  if(panel.matches(':popover-open')){panel.hidePopover();return}
@@ -181,7 +183,7 @@ $('owner44').onclick=()=>{
  let boxes=[...$('list44').querySelectorAll('input')]
  function tally(){
  let counts=new Map()
- for(let x of data)for(let p=data[x.parent];p;p=data[p.parent]){
+ for(let x of data)if(!buy||bought111(x))for(let p=data[x.parent];p;p=data[p.parent]){
  counts.set(p.uid,(counts.get(p.uid)||0)+1)
  if(!$('nested44').checked)break
  }

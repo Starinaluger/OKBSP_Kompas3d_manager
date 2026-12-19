@@ -2,6 +2,8 @@ const pop=$('rowMenu')
 function dismiss(){pop.hidden=true;pop.replaceChildren()}
 function openMenu(e,title,actions){
 e.preventDefault();dismiss()
+// Dialogs and popups lie above the page, so the menu opens inside them.
+;(e.target?.closest?.(':popover-open,dialog[open]')||document.body).append(pop)
 let heading=document.createElement('strong');heading.textContent=title;pop.append(heading)
 for(let action of actions){
 if(!action){pop.append(document.createElement('hr'));continue}
@@ -15,6 +17,7 @@ pop.style.left=Math.max(6,Math.min(e.clientX,innerWidth-pop.offsetWidth-7))+'px'
 pop.style.top=Math.max(6,Math.min(e.clientY,innerHeight-pop.offsetHeight-7))+'px'
 }
 document.addEventListener('pointerdown',e=>{if(!pop.contains(e.target))dismiss()},true)
+pop.onmousedown=e=>e.preventDefault()
 // Escape closes the topmost popup, also while a field inside it has focus.
 window.addEventListener('keydown',e=>{
  if(e.key!=='Escape'||e.isComposing)return

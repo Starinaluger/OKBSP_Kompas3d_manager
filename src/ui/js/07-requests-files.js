@@ -120,7 +120,7 @@ async function loadLayers71(s){
   if(result.unread)noteStatus('Слои недоступны для сборок · '+result.unread+'. Проверки для них оставлены включёнными.')
  }catch(e){if(snapshot===s)noteStatus('Не удалось прочитать слои · '+e.message)}
 }
-const compact71=new Set(),recorded71=new Map()
+const compact71=new Set(),recorded71=new Map(),seen111=new Set()
 function track71(key,row,version,patch){
  const before=recorded71.get(key)
  const fields=before?.version===row.version?before.fields:{}

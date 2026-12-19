@@ -218,6 +218,8 @@ function drawBadge(){
  $('drawingTab').title=count?'Несохранённых чертежей · '+count:'Открыть чертежи'
 }
 function drawingMode(on){
+ // The drawings may finish reading after another mode was opened.
+ if(on&&inFolder111())folderMode111(false)
  if(!on&&drawingsOpen)$('dwBody').keepView77?.()
 drawingsOpen=on
  dwPanel.hidden=!on

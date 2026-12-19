@@ -217,7 +217,7 @@ function branchIds60(rootId){
 // Rows take one line. What was squeezed or opened by hand stays as it is.
 const manual77=new Map()
 let issues80=new Map(),pairs83=new Set(),notes88=new Map()
-function isCompact80(r){return manual77.get(r.uid)??!look.rowsOpen80}
+function isCompact80(r){return manual77.get(r.uid)??(!look.rowsOpen80&&!keepsOpen111(r))}
 function foldRow60(row){
  const id=row.a?row.id:row.parent
  if(flat||id==null||!data.some(item=>item.parent===id))return
@@ -425,7 +425,13 @@ sync()
 }
 
 // The wheel button on «Свернуть всё» squeezes all the rows, foldTarget107 handles one row.
-function drawCompact80(){for(const tr of $('rows').querySelectorAll('tr[data-id]'))tr.classList.toggle('compact77',isCompact80(data[+tr.dataset.id]));syncSqueeze104()}
+function drawCompact80(){
+ for(const tr of $('rows').querySelectorAll('tr[data-id]')){
+  const size=rowSize111(data[+tr.dataset.id]).trim()
+  for(const name of ['compact77','open111'])tr.classList.toggle(name,name===size)
+ }
+ syncSqueeze104()
+}
 function toggleRow77(r){
  const next=!isCompact80(r)
  manual77.delete(r.uid)
@@ -437,7 +443,8 @@ $('fold').addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();sq
 function squeezeRows104(){
  if(specMode||outside||buy||drawingsOpen)return
  const rows=[...$('rows').querySelectorAll('tr[data-id]')].map(tr=>data[+tr.dataset.id])
- look.rowsOpen80=!rows.some(r=>!isCompact80(r))
+ const rest=rows.filter(r=>!keepsOpen111(r))
+ look.rowsOpen80=rest.length?rest.every(isCompact80):!look.rowsOpen80
  manual77.clear();savePrefs();drawCompact80()
 }
 // The icon on «Свернуть всё» does the same as the middle button and shows whether the rows are squeezed.
@@ -449,13 +456,14 @@ function showSqueeze104(id,on,ready=true){
  mark.title=on?'Компактный режим включён · щёлкните, чтобы развернуть строки':'Компактный режим · сжать строки в одну линию'
 }
 function syncSqueeze104(){
- const rows=[...$('rows').querySelectorAll('tr[data-id]')]
- showSqueeze104('fold',rows.length>0&&rows.every(tr=>tr.classList.contains('compact77')),!specMode&&!outside&&!buy)
+ const rows=[...$('rows').querySelectorAll('tr[data-id]')],rest=rows.filter(tr=>!keepsOpen111(data[+tr.dataset.id]))
+ showSqueeze104('fold',rows.length>0&&(rest.length?rest.every(tr=>tr.classList.contains('compact77')):!look.rowsOpen80),!specMode&&!outside&&!buy)
 }
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
 if(e.target.closest('button,input'))return
+if(!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
 if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
 if(e.target.closest('.ownerText'))return
 const td=e.target.closest('[data-k]')
@@ -469,10 +477,10 @@ $('batch').onclick=()=>edit([...selected],['mat'])
 $('more').onclick=()=>edit([...selected],['color','layer'])
 function syncView74(){
  const button=$('flat'),list=drawingsOpen?$('dwGrouping').value==='list':flat
- $('tree').classList.toggle('active',!drawingsOpen&&!outside&&!specMode&&!buy)
+ $('tree').classList.toggle('active',!drawingsOpen&&!outside&&!specMode&&!buy&&!inFolder111())
  button.innerHTML=icon(list?'list':'tree')+(list?'Список':'Дерево')
  button.title=list?'Показать деревом':'Показать списком'
- button.disabled=outside||!!buy
+ button.disabled=outside||!!buy||inFolder111()
 }
 $('tree').onclick=()=>{buy='';specSwitch(false);setOutside(false);render()}
 $('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}render()}

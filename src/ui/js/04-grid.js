@@ -64,7 +64,7 @@ function setColWidth(k,w){width[widthKey(k)]=Math.round(w)}
 
 function size(){
 table.style.width=((look.mainGap36||35)+visibleCols().reduce((a,k)=>a+colWidth(k),0))+'px'
-$('columns').innerHTML='<col style="width:'+(look.mainGap36||35)+'px">'+visibleCols().map(k=>'<col style="width:'+colWidth(k)+'px">').join('')
+$('columns').innerHTML='<col style="width:'+(look.brackets111!==false&&!flat?Math.max(46,look.mainGap36||0):look.mainGap36||35)+'px">'+visibleCols().map(k=>'<col style="width:'+colWidth(k)+'px">').join('')
 }
 // Modes of a column under its title. A narrow column shows the current one only, and a click takes the next.
 const ownerModes80=[['idx','Внутр.','Внутренний индекс'],['mark','Децим.','Децимальный номер'],['name','Наим.','Наименование']]
@@ -279,7 +279,7 @@ const issue77=issues.get(r.id),pair80=issue77?pairs80(r,issue77):{}
 let idx='<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon(r.a?'tree':'box')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||esc(code))+'</span>'+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span></div>'
 
 let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r):'',parentName:parentCell(r),comment:'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110())}
-return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([baseName77(r.filename),skipped71(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+(isCompact80(r)?'compact77 ':'')+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(r.id===root.id?'root ':'')+(Object.keys(labels).some(k=>propertyChanged(r,initial[r.id],k))?'edited99 ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
+return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([baseName77(r.filename),skipped71(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+rowSize111(r)+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(r.id===root.id?'root ':'')+(Object.keys(labels).some(k=>propertyChanged(r,initial[r.id],k))?'edited99 ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
 let note33=k==='idx'?tips33.get(r.id):'',issue=issues.get(r.id),warn=issue&&(k==='idx'||k==='fname'||issue.fields.includes(k))
 const indexTitle=k==='idx'?indexTooltip63(r,[note33,warn?issue.tip:'']):k==='fname'&&r.file?fullFileName(r)+(warn?'\n\n⚠ '+issue.tip:''):''
 let key=r.id+'-'+k,editKey=k==='idx'&&look.decimal60?'mark':k==='fname'&&r.file?'idx':k,c=paint[key]
@@ -291,7 +291,7 @@ return '<td title="'+esc(indexTitle||(note33?note33+(warn?' · '+issue.tip:''):w
 $('empty').textContent=onlyIssues&&!issues.size?'Для выбранных типов расхождений нет. Нажмите «Все строки», чтобы вернуться.':'Ничего не найдено. Измените запрос или фильтры.'
 $('empty').hidden=!!displayed.length
 $('allRows43').textContent=shown.length<data.length?'Показать всё · '+shown.length+' из '+data.length:'Все позиции · '+data.length
-$('owner44').hidden=$('allRows43').hidden=!!buy||specMode||outside
+$('owner44').hidden=specMode||outside;$('allRows43').hidden=!!buy||specMode||outside
 updateOwnerCaption59()
 mainSpecs42(foldSet);tallyFiles();observeThumbs($('rows'))
 $('titleidx').textContent=shortIndex(data[root.id])
@@ -302,7 +302,7 @@ $('review').disabled=!diffs().length
 $('fold').disabled=flat
 $('fold').textContent=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
 $('fold').title=$('fold').textContent+' · СКМ — сжать или развернуть строки'
-sync();tintCells76();syncSqueeze104()
+sync();tintCells76();syncSqueeze104();brackets111()
 }
 // One strength for every filled cell. The text colour follows the resulting shade.
 function fillAlpha76(){const n=look.fillAlpha76;return Number.isInteger(n)&&n>=10&&n<=100?n:40}

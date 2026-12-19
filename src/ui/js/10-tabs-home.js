@@ -134,6 +134,7 @@ views.set(snapshot.project,{data,selected,closed,flat,historyList,filters,picked
 }
 function activate(s){
 closeHome56()
+if(inFolder111())folderMode111(false)
 if(drawingsOpen)drawingMode(false)
 blankTab=false
 $('buySearch').value=''

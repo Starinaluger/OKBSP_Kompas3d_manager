@@ -8,7 +8,7 @@ try {
         --name 'Менеджер проекта' --version-file "$PSScriptRoot/version.txt" --icon "$PSScriptRoot/src/Cat.ico" `
         --collect-all webview --collect-all pythonnet --collect-all clr_loader `
         --hidden-import win32timezone --hidden-import win32com.client.makepy `
-        --hidden-import win32com.client.genpy --hidden-import win32com.gen_py `
+        --hidden-import win32com.client.genpy --hidden-import win32com.gen_py --hidden-import win32com.shell.shell `
         --add-data "$PSScriptRoot/src/Палитра.json;." --add-data "$PSScriptRoot/src/ui;ui" --add-data "$PSScriptRoot/src/Cat.png;." `
         --add-data "$PSScriptRoot/build/Настройки.json;." `
         --distpath $Output --workpath build --specpath build 'src/Менеджер проекта.pyw'

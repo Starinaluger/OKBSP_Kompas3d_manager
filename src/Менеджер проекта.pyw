@@ -2537,8 +2537,207 @@ def change46(params):
 
 
 
+# Sharp sheets of the specifications. KOMPAS writes a PDF into the cache of the program, the project is not touched.
+def spec_sheet(p):return storage/'Листы спецификаций'/(ident((str(p).casefold(),pathstat(p)))+'.pdf')
+def spec_preview(params):
+    key=params.get('key')
+    require(any(key in r.get('spw',[]) for r in snapshot['rows']),'Обновите список спецификаций.')
+    p=Path(snapshot['files'].get(key,''))
+    require(p.suffix.lower()=='.spw' and p.is_file(),'Спецификация не найдена')
+    sheet=spec_sheet(p)
+    if not sheet.is_file():
+        # A preview never starts KOMPAS by itself.
+        try:connect()
+        except ValueError:return dict(state='off')
+        sheet.parent.mkdir(exist_ok=True)
+        temp=sheet.with_name(uuid.uuid4().hex+'.pdf')
+        try:
+            app.Converter(r'C:\Program Files\ASCON\KOMPAS-3D v23\Bin\Pdf2d.dll').Convert(str(p),str(temp),0,False)
+            require(temp.is_file() and temp.read_bytes()[:5]==b'%PDF-','КОМПАС не подготовил лист')
+            temp.replace(sheet)
+        finally:
+            if temp.exists():temp.unlink()
+        for old in sorted(sheet.parent.glob('*.pdf'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[300:]:
+            try:old.unlink()
+            except OSError:pass
+    return dict(state='ready',formats=pdf_formats(sheet) or 'А4',version=pathstat(sheet))
+
+# «Папка проекта»: the files of the project as in Explorer. Nothing outside the folder of the main assembly is reachable.
+KOMPAS111=('.m3d','.a3d','.cdw','.spw','.frw','.kdw','.t3d')
+PROGRAMS111={'.exe','.bat','.cmd','.com','.ps1','.vbs','.vbe','.js','.jse','.wsf','.msi','.scr','.lnk','.url','.reg','.hta','.pif','.cpl','.jar'}
+def project_item(rel,folder=None):
+    folder=folder or rootfile().parent
+    require(isinstance(rel,str) and len(rel)<2000,'Неверный путь')
+    part=Path(rel)
+    require(not part.anchor and '..' not in part.parts and ':' not in rel,'Путь вне папки проекта')
+    p=folder/part
+    require((folder.resolve()/part)==p.resolve(),'Путь вне папки проекта')
+    require(p.exists(),'Не найдено: '+(p.name or str(p))+'. Обновите список.')
+    return p
+def hidden_item(entry):
+    try:return entry.name.startswith('~$') or entry.name=='.git' or bool(entry.stat(follow_symlinks=False).st_file_attributes&6)
+    except OSError:return True
+def files_usage():
+    """Files known to the project: path -> (what it is, uid of the model)."""
+    known={}
+    for r in snapshot['rows']:
+        if r['file']:known.setdefault(r['filename'].casefold(),('Сборка' if r['a'] else 'Модель в составе',r['uid']))
+        for field,title in (('docs','Чертёж'),('spw','Спецификация'),('pdf','PDF чертежа')):
+            for k in r.get(field,()):
+                if k in snapshot['files']:known.setdefault(snapshot['files'][k].casefold(),(title+' · '+r['name'],''))
+    return known
+def file_item(entry,folder,known):
+    info=entry.stat();path=str(entry.path);is_dir=entry.is_dir()
+    used=known.get(path.casefold(),('',''))
+    return dict(name=entry.name,path=str(Path(path).relative_to(folder)),dir=is_dir,size=0 if is_dir else info.st_size,time=int(info.st_mtime*1000),ext='' if is_dir else Path(path).suffix.lower(),used=used[0],uid=used[1],key=ident(path.casefold()),version=str(info.st_mtime_ns)+':'+str(info.st_size))
+def files_scan(top,depth=40):
+    stack=[(top,0)]
+    while stack:
+        directory,level=stack.pop()
+        try:entries=sorted(os.scandir(directory),key=lambda e:e.name.casefold())
+        except OSError:continue
+        for entry in entries:
+            if hidden_item(entry) or entry.is_symlink():continue
+            yield entry
+            if entry.is_dir() and level<depth:stack.append((entry.path,level+1))
+def files_inside(p,known):
+    paths=[p] if p.is_file() else [Path(x) for top,_,names in os.walk(p) for x in (os.path.join(top,n) for n in names)]
+    return len(paths),[dict(name=x.name,used=known[str(x).casefold()][0],kompas=x.suffix.lower() in KOMPAS111) for x in paths if str(x).casefold() in known]
+def file_name(name):
+    name=(name or '').strip()
+    require(name and len(name)<=250 and not re.search(r'[<>:"/\\|?*\x00-\x1f]',name) and not name.endswith('.') and not Path(name).is_reserved(),'Недопустимое имя. Нельзя использовать \\ / : * ? " < > |')
+    return name
+def recycle(paths):
+    """Only the Windows recycle bin: a disk without it is refused, nothing is erased for good."""
+    from win32com.shell import shell,shellcon
+    for p in paths:require(ctypes.windll.kernel32.GetDriveTypeW(p.anchor)==3,'На диске '+p.anchor+' нет корзины Windows. Удалите файл через Проводник.')
+    flags=shellcon.FOF_ALLOWUNDO|shellcon.FOF_NOCONFIRMATION|shellcon.FOF_WANTNUKEWARNING
+    code,aborted=shell.SHFileOperation((0,shellcon.FO_DELETE,'\0'.join(map(str,paths))+'\0',None,flags,None,None))
+    require(not code and not aborted,'Windows не переместила файлы в корзину. Возможно, файл открыт в другой программе.')
+def files_action(params):
+    root=rootfile();folder=root.parent
+    require(folder.is_dir() and folder!=folder.parent,'Папка проекта недоступна · '+str(folder))
+    action=params.get('action')
+    favourites=storage/'favourites.json'
+    if action in ('tree','star'):
+        try:saved=json.loads(favourites.read_text('utf8'))
+        except (OSError,ValueError):saved={}
+        mark=ident(str(folder).casefold())
+        if action=='star':
+            rel=params.get('path');own=saved.get(mark,[])
+            if rel in own:own.remove(rel)
+            else:
+                project_item(rel);own.append(rel)
+            saved[mark]=own;save_json(favourites,saved)
+            return dict(stars=own)
+        dirs=[]
+        for entry in files_scan(folder):
+            if entry.is_dir():dirs.append(str(Path(entry.path).relative_to(folder)))
+            if len(dirs)>=3000:break
+        stars=[dict(path=rel,dir=(folder/rel).is_dir()) for rel in saved.get(mark,[]) if (folder/rel).exists()]
+        return dict(folder=str(folder),name=folder.name,dirs=sorted(dirs,key=str.casefold),stars=stars)
+    known=files_usage()
+    if action=='list':
+        top=project_item(params.get('path',''));query=str(params.get('query') or '').strip().casefold();items=[];more=False
+        require(top.is_dir(),'Это не папка')
+        for entry in (files_scan(top) if query else (e for e in os.scandir(top) if not hidden_item(e))):
+            if query and query not in entry.name.casefold():continue
+            if len(items)>=(600 if query else 5000):
+                more=True;break
+            try:items.append(file_item(entry,folder,known))
+            except OSError:pass
+        return dict(items=items,more=more)
+    if action=='make':
+        target=project_item(params.get('path',''))/file_name(params.get('name'))
+        require(not target.exists(),'Уже существует: '+target.name)
+        target.mkdir();return dict(path=str(target.relative_to(folder)))
+    paths=[project_item(rel) for rel in params.get('paths',[])]
+    require(paths and folder not in paths,'Выберите файлы или папки')
+    if action=='open':
+        p=paths[0]
+        require(p.suffix.lower() not in PROGRAMS111,'Программы и ярлыки запускайте через Проводник.')
+        if p.suffix.lower() in ('.m3d','.a3d','.cdw','.spw') and p.is_file():
+            doc=open_for_edit(p);return dict(message=('КОМПАС открыл файл только для чтения · ' if doc.ReadOnly else 'Открыто в КОМПАСе · ')+p.name)
+        os.startfile(str(p));return dict(message='Открыто · '+p.name)
+    if action=='show':
+        subprocess.Popen('explorer.exe /select,"'+str(paths[0])+'"');return {}
+    info=[(p,*files_inside(p,known)) for p in paths]
+    used=[u for _,_,inside in info for u in inside]
+    if action=='check':return dict(count=sum(n for _,n,_ in info),used=used[:200],more=len(used),root=any(root==p or p in root.parents for p in paths))
+    linked=[u['name'] for u in used if u['kompas']]
+    if action=='delete':
+        require(not any(root==p or p in root.parents for p in paths),'Главная сборка проекта не удаляется.')
+        require(len(used)<=int(params.get('used',0)),'Состав папки изменился. Повторите удаление.')
+        recycle(paths);return dict(count=len(paths))
+    if action=='rename':
+        p=paths[0];name=file_name(params.get('name'));target=p.with_name(name)
+        require(name!=p.name,'Имя не изменилось')
+        require(not target.exists() or name.casefold()==p.name.casefold(),'Уже существует: '+name)
+        require(not linked,'Файл связан с проектом. Его переименование должно обновить ссылки.' if p.is_file() else 'В папке есть файлы сборки: '+', '.join(linked[:3])+'. Переименование порвёт ссылки.')
+        require(p.is_dir() or p.suffix.lower() not in KOMPAS111 or target.suffix.lower()==p.suffix.lower(),'Расширение файла КОМПАСа менять нельзя.')
+        p.rename(target);return dict(path=str(target.relative_to(folder)))
+    if action=='paste':
+        target=project_item(params.get('target',''));move=params.get('move') is True
+        require(target.is_dir(),'Выберите папку')
+        if move:require(not linked,'Перемещение порвёт ссылки сборки: '+', '.join(linked[:3])+'. Такие файлы можно только копировать.')
+        for p in paths:require(target!=p and p not in target.parents,'Папку нельзя поместить в саму себя: '+p.name)
+        plan=[]
+        for p in paths:
+            dest=target/p.name
+            if move:
+                if p.parent==target:continue
+                require(not dest.exists(),'Уже существует: '+p.name)
+            else:
+                n=1
+                while dest.exists() or dest in [d for _,d in plan]:
+                    dest=target/(p.stem+' — копия'+(f' ({n})' if n>1 else '')+p.suffix if p.is_file() else p.name+' — копия'+(f' ({n})' if n>1 else ''));n+=1
+            plan.append((p,dest))
+        for p,dest in plan:
+            if move:shutil.move(str(p),str(dest))
+            elif p.is_dir():shutil.copytree(p,dest)
+            else:shutil.copy2(p,dest)
+        return dict(count=len(plan),paths=[str(d.relative_to(folder)) for _,d in plan])
+    raise ValueError('Неизвестная команда')
+def picture_thumb(path,large):
+    try:
+        from PIL import Image,ImageOps
+        from io import BytesIO
+        with Image.open(str(path)) as im:
+            if im.width*im.height>120000000:return None
+            im.draft('RGB',(1600,1600))
+            im=ImageOps.exif_transpose(im);im.thumbnail((1600,1600) if large else (420,420))
+            if im.mode in ('RGBA','LA','P'):
+                im=im.convert('RGBA');back=Image.new('RGBA',im.size,'white');back.alpha_composite(im);im=back
+            dest=BytesIO();im.convert('RGB').save(dest,'JPEG',quality=88);return dest.getvalue()
+    except Exception:return None
+def file_thumb(handler):
+    where,_,query=handler.path.partition('?')
+    sid,_,rel=where[len('/file111/'):].partition('/')
+    if sid not in projects:return handler.reply(404,'')
+    try:p=project_item(unquote(rel),Path(projects[sid]['rows'][0]['filename']).parent)
+    except ValueError:return handler.reply(404,'')
+    ext=p.suffix.lower();large='hq=1' in query.split('&')
+    if ext=='.pdf':make=lambda:pdf_thumb(p,large)
+    elif ext in ('.m3d','.a3d','.cdw','.spw','.frw'):make=lambda:model_thumb(p)
+    elif ext in ('.png','.jpg','.jpeg','.bmp','.gif','.webp','.tif','.tiff'):make=lambda:picture_thumb(p,large)
+    else:return handler.reply(204,'')
+    send_thumb(handler,('file111',p,pathstat(p),large),make,large and ext=='.pdf')
+
+def clipboard_text():
+    """Text for the «Вставить» command. WebView does not give the clipboard to the page without a question."""
+    import win32clipboard
+    for attempt in range(5):
+        try:win32clipboard.OpenClipboard();break
+        except Exception:
+            if attempt==4:raise ValueError('Буфер обмена занят другой программой')
+            time.sleep(.05)
+    try:return win32clipboard.GetClipboardData(win32clipboard.CF_UNICODETEXT) if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_UNICODETEXT) else ''
+    finally:win32clipboard.CloseClipboard()
 def operation(path,params):
     if path=='/home56':return home_action(params)
+    if path=='/clipboard':return dict(text=clipboard_text())
+    if path=='/files111':return files_action(params)
+    if path=='/specPreview':return spec_preview(params)
     if path=='/project79':return project_action(params)
     if path=='/change46':return change46(params)
     if path=='/repair45':return repair45(params)
@@ -2631,12 +2830,18 @@ def preview_request(handler):
     pdf=p.suffix.lower()=='.pdf'
     spec=p.suffix.lower()=='.spw' and any(key in r.get('spw',[]) for r in state.get('rows',()))
     if not p.is_file() or not (pdf or spec or row and p.suffix.lower() in ('.a3d','.m3d')):return handler.reply(404,'')
-    large=pdf and 'hq=1' in handler.path.partition('?')[2].split('&')
+    hq='hq=1' in handler.path.partition('?')[2].split('&')
+    if spec and hq:
+        p=spec_sheet(p);pdf=True
+        if not p.is_file():return handler.reply(404,'')
+    large=pdf and hq
     index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if large else 0
     token=(p,pathstat(p) if pdf or spec else row.get('version'),large,index)
+    send_thumb(handler,token,lambda:pdf_thumb(p,large,index) if pdf else model_thumb(p),large)
+def send_thumb(handler,token,make,large=False):
     if token not in thumb_cache:
         if sum(not f.done() for f in thumb_cache.values())>=6:return handler.reply(202,'')
-        thumb_cache[token]=thumb_pool.submit(pdf_thumb,p,large,index) if pdf else thumb_pool.submit(model_thumb,p)
+        thumb_cache[token]=thumb_pool.submit(make)
         while len(thumb_cache)>256:thumb_cache.popitem(last=False)
     thumb_cache.move_to_end(token)
     job=thumb_cache[token]
@@ -2792,6 +2997,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host')!=url[7:]:return self.reply(404,'')
         if self.path.startswith('/preview/'):return preview_request(self)
+        if self.path.startswith('/file111/'):return file_thumb(self)
         if self.path.startswith('/pdf/'):
             key=self.path.split('/')[2]
             p=Path(next((s['files'][key] for s in projects.values() if key in s['files']),''))
@@ -2820,15 +3026,15 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last=time.monotonic()
         if self.path=='/ping':return self.reply(200,'')
         sid=self.headers.get('X-Project')
-        if sid and self.path not in ('/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
+        if sid and self.path not in ('/clipboard','/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/clipboard','/files111','/specPreview','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
                 params=json.loads(self.rfile.read(size) or '{}')
-                self.server.writing=self.path in ('/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
+                self.server.writing=self.path in ('/files111','/specPreview','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
                 try:result=operation(self.path,params)
                 finally:self.server.writing=False
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')

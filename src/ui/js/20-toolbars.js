@@ -13,7 +13,10 @@ function mountSearch65(){
  clear.className='plain'
  clear.title='Очистить поиск'
  clear.textContent='×'
- label.append($('dwQuery'),$('buySearch'),outsideInput,clear)
+ const folderInput=document.createElement('input')
+ folderInput.id='query111'
+ folderInput.placeholder='Поиск в папке проекта'
+ label.append($('dwQuery'),$('buySearch'),outsideInput,folderInput,clear)
  const inputs=[...label.querySelectorAll('input')]
  for(const input of inputs){
   input.type='search'
@@ -105,10 +108,10 @@ function mountBars72(){
  label.querySelector('span').title='Перетащите поиск за значок лупы'
  
  const drawing='dwGrouping dwReplace49 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
- const modes='tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
+ const modes='folder111 tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
  const exports=['quick42','water42','formats42']
  const initialGroups=[
-  ['tree','flat'],['specTab','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
+  ['folder111','tree','flat'],['specTab','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
  ]
  const presets=()=>[
   initialGroups.map(ids=>({ids:[...ids]})),
@@ -149,7 +152,15 @@ function mountBars72(){
   }
   return bars
  }
- layers98(outside75(prefs))
+ // «Папка проекта» stands before «Структура».
+ function folder111(bars){
+  if(bars.rows.flat().some(g=>g.ids.includes('folder111')))return bars
+  const g=bars.rows.flat().find(g=>g.ids.includes('tree'))
+  if(g){g.ids.splice(g.ids.indexOf('tree'),0,'folder111');if(g.w)g.w+=44}
+  return bars
+ }
+ $('folder111').innerHTML=icon('folder')
+ folder111(layers98(outside75(prefs)))
  mountLayers98()
  prefs.extra??=[false,false,false]
  prefs.left73??=[];prefs.right73??=[]
@@ -164,7 +175,7 @@ function mountBars72(){
   defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
  }
  normalize75()
- const labels={search73:'Поиск',preview55:'Предпросмотр',water42:'PDF с водяным знаком',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
+ const labels={search73:'Поиск',folder111:'Папка проекта',preview55:'Предпросмотр',water42:'PDF с водяным знаком',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){
   const b=$(id),el=b.closest('label')||b
   labels[id]??=el.textContent.trim().split(' · ')[0]||el.title||id
@@ -650,7 +661,7 @@ function mountBars72(){
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
   take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),
   apply:bars=>{
-   Object.assign(prefs,standard75(),layers98(outside75(copy75(bars))))
+   Object.assign(prefs,standard75(),folder111(layers98(outside75(copy75(bars)))))
    normalize75();rebuild()
   }
  }

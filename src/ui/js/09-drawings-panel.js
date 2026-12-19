@@ -246,6 +246,9 @@ async function showDrawings(items,session){
  }
  rows.forEach((r,i)=>{if(!owners[i].size){let g=group(-1);owners[i].add(g);g.ids.add(i)}})
  const assemblies=new Map(),savedKey=r=>JSON.stringify([sid,r.key])
+ // A drawing opens squeezed. What was opened by hand stays open.
+ if(look.dwOpen111!==true)for(const r of rows)if(!seen111.has(savedKey(r)))compact71.add(savedKey(r))
+ for(const r of rows)seen111.add(savedKey(r))
  function identity(x){return x?.file||'node-'+(x?.id??-1)}
  function assembly(x){
   let key=identity(x)
@@ -293,7 +296,7 @@ async function showDrawings(items,session){
   let button=$('dwOwners')
   button.classList.toggle('active',!!selected.length)
   button.textContent=(selected.length===1?ownerText(selected[0].x):'Вхождение'+(selected.length?' · '+selected.length:''))+' ▾'
-  button.title=selected.length?selected.map(a=>a.x?.name||'Без сборки').join(', '):'Выберите сборки'
+  button.title=(selected.length?selected.map(a=>a.x?.name||'Без сборки').join(', '):'Выберите сборки')+' · Колёсико листает сборки'
  }
  let pop=$('dwOwnerMenu'),search=$('dwOwnerSearch')
  function tallyOwners(){
@@ -371,6 +374,12 @@ async function showDrawings(items,session){
   pop.showPopover();search.focus()
  }
  $('dwOwnerDone').onclick=()=>pop.hidePopover()
+ $('dwOwners').step111=dir=>{
+  const list=[null,...choices.filter(a=>(nested?a.branch:a.direct).size)],at=chosen.size===1?list.findIndex(a=>a&&chosen.has(a.key)):0
+  const next=list[(Math.max(0,at)+dir+list.length)%list.length]
+  chosen.clear();if(next)chosen.add(next.key)
+  applyOwners()
+ }
  drawOwnerButton()
  function groupTitle(g){
   if(!chosen.size){
@@ -741,7 +750,7 @@ async function showDrawings(items,session){
   drawKeys=look.dwKeys=keys
   if(!keys.includes(sort.key))sort={key:'',dir:1}
   for(let k in filters)if(!keys.includes(k==='mark'?'file':k))delete filters[k]
-  savePrefs();build()
+  savePrefs();build();drawQuick111()
  }
  $('dwBody').hidePreview42=()=>commit(drawKeys.filter(k=>k!=='preview'))
  function replaceDrawingText(){
@@ -860,7 +869,8 @@ async function showDrawings(items,session){
  $('dwHead').column106={
   sort:()=>sort,
   setSort(key,dir){sort={key,dir};build();dwGrid.scrollTop=0},
-  hide:k=>commit(drawKeys.filter(x=>x!==k))
+  hide:k=>commit(drawKeys.filter(x=>x!==k)),
+  set:commit
  }
  function rename70(r,mode){
   if(pending().length||diffs().length)return modal('Есть изменения','Сначала примените или отмените правки текущего проекта.')
@@ -883,7 +893,7 @@ async function showDrawings(items,session){
     const added=items.filter(x=>!known.has(x.key)),key=items.some(x=>x.key===r.key)?r.key:added.length===1?added[0].key:''
     if(key&&key!==r.key){
      for(const map of [look.check42,look.drawingPaint])if(map?.[r.key]){map[key]=map[r.key];delete map[r.key]}
-     if(compact71.has(savedKey(r)))compact71.add(savedKey({key}))
+     if(compact71.has(savedKey(r)))compact71.add(savedKey({key}));seen111.add(savedKey({key}))
      savePrefs()
     }
     if(key)kept.checked.add(key)

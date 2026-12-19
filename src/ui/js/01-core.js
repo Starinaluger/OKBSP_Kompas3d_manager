@@ -4,6 +4,8 @@ list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',tree:'M4 3h6v5H4zM7 8v11h6M7 12
 refresh:'M4 11a8 8 0 1 1 2 6M4 4v7h7',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',fold:'M6 3l6 6 6-6M6 21l6-6 6 6',edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',sliders:'M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z',doc:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h4',down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 Object.assign(paths,{
+ folder:'M3 5.5h6.5l2 2.5H21v11.5H3zM3 11h18',
+ star:'M12 3l2.8 5.8 6.2.8-4.6 4.4 1.2 6.3L12 17.2 6.4 20.3l1.2-6.3L3 9.6l6.2-.8z',
  squeeze:'M4 12h16M12 2.5v6M9 6l3 3 3-3M12 21.5v-6M9 18l3-3 3 3',
  layers:'M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5',
  link:'M9 15l6-6M11 7l2-2a4.5 4.5 0 0 1 6.4 6.4l-2.4 2.4M13 17l-2 2a4.5 4.5 0 0 1-6.4-6.4l2.4-2.4',
@@ -235,8 +237,8 @@ let specMode=false,specClosed=new Set(),specSort=0,specDirection=1,previousView=
 function specSwitch(on){
 if(on===specMode)return
 if(on){
-previousView={query:$('query').value,filters};filters={};$('query').value=''
-}else if(previousView){$('query').value=previousView.query;filters=previousView.filters}
+previousView={query:$('query').value,filters,flat};filters={};$('query').value='';flat=true
+}else if(previousView){$('query').value=previousView.query;filters=previousView.filters;flat=!!previousView.flat}
 specMode=on;clearSelection()
 }
 function adjustView(){

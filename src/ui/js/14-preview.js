@@ -80,6 +80,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback){
  }
  if(view&&cache36.has(id)){paint(cache36.get(id),true);return}
  embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
+ if(priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
  if(!view)return
  setTimeout(()=>{
   if(!valid())return
@@ -92,6 +93,29 @@ function display36(b,key,emb,url,priority,pdf=false,fallback){
   }})
   waiting36.set(id,job);pump36()
  },priority?60:400)
+}
+// The embedded picture of a specification is small. KOMPAS makes a sharp sheet, it replaces the picture.
+const sharp111=new Map()
+function sharpSpec111(b,key,valid){
+ if(look.sharpSpw111===false||!local)return
+ const id=key+'|'+snapshot.stamp,known=sharp111.get(id)
+ const done=known&&(known.formats||performance.now()-known.at<30000)?known:null
+ clearTimeout(b.sharp111)
+ b.sharp111=setTimeout(async()=>{
+  while(document.body.classList.contains('busy'))await new Promise(r=>setTimeout(r,200))
+  if(!valid())return
+  let result=done
+  if(!result){
+   try{result=await request('/specPreview',{key})}catch(error){result={text:error.message}}
+   result.at=performance.now();sharp111.set(id,result)
+  }
+  if(!valid())return
+  if(!result.formats){b.title=result.state==='off'?'Запустите КОМПАС, чтобы увидеть чёткий лист':'Чёткий лист не получен · '+result.text;return}
+  ;(snapshot.pdfFormats??={})[key]=result.formats
+  const pane=b.closest('.dock36')
+  if(pane)pages42(pane,b,key)
+  display36(b,key,0,previewUrl37(key,result.version)+'&hq=1',1,true)
+ },done?0:350)
 }
 const docks36=new Map()
 for(let body of [$('rows'),$('dwBody'),$('specRows')]){

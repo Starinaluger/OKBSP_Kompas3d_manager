@@ -83,6 +83,11 @@ function advanced33(){
  card74('Расположение',
   setting74('Таблицы',select('align38',opt({left:'Слева',right:'Справа'},look.align38||'left')))+
   setting74('Высота строки, px','<input type="number" min="22" max="140" id="rowH" value="'+(look.rowH||32)+'">')+
+  setting74('Развёрнутая строка в мини-режиме, px','<input type="number" min="22" max="200" id="openH111" value="'+(look.openH111||look.rowH||32)+'">','Сборки и строки, развёрнутые вручную')+
+  switch74('asmOpen111','Не сжимать сборки в мини-режиме',look.asmOpen111!==false)+
+  switch74('dwMini111','Открывать чертежи в мини-режиме',look.dwOpen111!==true)+
+  switch74('dwQuickOn111','Кнопки столбцов над чертежами',look.dwQuickOff111!==true,'Набор кнопок меняется шестерёнкой справа от них')+
+ switch74('brackets111','Скобки у галочек в структуре',look.brackets111!==false,'Показывают, где начинается и заканчивается подсборка')+
   switch74('centerSearch65','Поле поиска по центру')+
   switch74('hidePki38','Скрыть кнопку «ПКИ»',look.hidePki38)+
   switch74('hideOther38','Скрыть кнопку «Прочие»',look.hideOther38))+
@@ -94,6 +99,7 @@ function advanced33(){
   setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии'},look.thumbStyle||'normal')))+
   switch74('pair41','Вторая проекция в режиме линий',look.pair41!==false)+
   switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
+  switch74('sharpSpw111','Чёткие листы спецификаций',look.sharpSpw111!==false,'Нужен запущенный КОМПАС')+
   '<p class="muted">Shift + колесо меняет масштаб изображения. ПКМ по панели или столбцу меняет вид. Для других исполнений остаётся встроенная миниатюра.</p>')+
  card74('Предпросмотр при наведении',
   switch74('hover3','Включить во всех режимах',look.hover3)+
@@ -146,11 +152,13 @@ function read33(){
  for(let id of ['hoverCol','thumbStyle'])look[id]=$(id).value
  setTimeout(refresh36,0)
  look.ra=$('ra33').value.trim();delete look.glass;look.rowH=Number($('rowH').value||32)
+ look.openH111=Math.min(200,Math.max(22,Number($('openH111').value||look.rowH)));look.asmOpen111=$('asmOpen111').checked;look.dwOpen111=!$('dwMini111').checked;look.brackets111=$('brackets111').checked;look.dwQuickOff111=!$('dwQuickOn111').checked;drawQuick111();look.sharpSpw111=$('sharpSpw111').checked
  pdf33Settings();height33();setTimeout(()=>{if(drawingsOpen)rebuild33?.()},0)
 }
 let rebuild33=null,wheelSave33
 function height33(){
  document.body.style.setProperty('--row33',(look.rowH||32)+'px')
+ document.body.style.setProperty('--open111',(look.openH111||look.rowH||32)+'px')
  document.body.style.setProperty('--dw-row38',(look.dwRow38||48)+'px')
  document.body.style.setProperty('--dw-thumb38',(look.dwRow38||92)+'px')
  document.body.toggleAttribute('data-dw-height38',!!look.dwRow38)
@@ -162,9 +170,9 @@ window.addEventListener('wheel',e=>{
  if(e.target.closest('.picture36,#bigThumb,#hover33,.modelThumb'))return
  if(!e.shiftKey||!e.target.closest('.panel,.dwGrid')||$('dlg').open)return
  e.preventDefault();e.stopImmediatePropagation()
- let k=e.target.closest('.dwGrid')?'dwRow38':'rowH'
+ let k=e.target.closest('.dwGrid')?'dwRow38':look.rowsOpen80||specMode||buy?'rowH':'openH111'
  let delta=Math.sign(e.deltaY||e.deltaX)
- look[k]=Math.min(200,Math.max(22,(look[k]||(k==='dwRow38'?92:32))-delta*6))
+ look[k]=Math.min(200,Math.max(22,(look[k]||(k==='dwRow38'?92:look.rowH||32))-delta*6))
  height33()
  if(k==='dwRow38'){scheduleTT();$('dwStatus').textContent='Высота строк · '+look[k]+' px'}
  else $('msg').textContent='Высота строк · '+look[k]+' px'

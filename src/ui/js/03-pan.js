@@ -2,7 +2,7 @@ const table=document.querySelector('table'),heads=$('heads')
 const panDefaults={right:{mode:'auto',invert:true,speed:100},middle:{mode:'drag',invert:false,speed:100}}
 function panOptions(key){
  let o=look.pan?.[key],d=panDefaults[key]
- return {mode:['auto','drag','off'].includes(o?.mode)?o.mode:d.mode,invert:o?.invert??d.invert,speed:Math.max(10,Math.min(300,Number(o?.speed)||100))}
+ return {mode:['auto','classic','drag','off'].includes(o?.mode)?o.mode:d.mode,invert:o?.invert??d.invert,speed:Math.max(10,Math.min(300,Number(o?.speed)||100))}
 }
 // What folds a row, a column or a card of a drawing into the small view.
 const foldButtons107={middle:['Щелчок колёсиком','СКМ'],right:['Правая кнопка','ПКМ'],alt:['Alt + левая кнопка','Alt + ЛКМ'],off:['Отключено','']}
@@ -13,13 +13,13 @@ function foldTarget107(target){
  const row=target.closest('#rows tr[data-id]'),card=target.closest('#dwBody tr[data-copy]')
  return row?()=>toggleRow77(data[+row.dataset.id]):card?()=>$('dwBody').fold107(+card.dataset.copy):null
 }
-const panHints107={auto:'Нажмите и отведите мышь: таблица едет в ту сторону, чем дальше, тем быстрее.',drag:'Таблица движется вместе с мышью, как лист под рукой.',off:'Эта кнопка таблицу не двигает.'}
+const panHints107={classic:'Как было раньше: нажмите и ведите мышь в сторону прокрутки. Без метки и без смены указателя, колёсиком — только по свободному месту.',auto:'Нажмите и отведите мышь: таблица едет в ту сторону, чем дальше, тем быстрее.',drag:'Таблица движется вместе с мышью, как лист под рукой.',off:'Эта кнопка таблицу не двигает.'}
 function panPanel(){
  const speed=(id,min,max,step)=>'<span class="range74"><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" id="'+id+'Speed"><output id="'+id+'Value"></output></span>'
  return '<section id="panPanel" hidden>'+
  card74('Мини-режим',setting74('Чем сворачивать','<select id="fold107">'+Object.entries(foldButtons107).map(([k,[name]])=>'<option value="'+k+'">'+name+'</option>').join('')+'</select>','Строку, столбец или карточку чертежа')+'<p class="muted" id="foldHint107"></p>')+
  Object.keys(panDefaults).map(key=>card74(key==='right'?'Перемещение правой кнопкой':'Перемещение колёсиком',
- setting74('Режим','<select id="'+key+'Mode"><option value="auto">Браузерный стиль</option><option value="drag">Рука — схватить и двигать</option><option value="off">Отключено</option></select>')+
+ setting74('Режим','<select id="'+key+'Mode"><option value="auto">Браузерный стиль</option><option value="classic">Прежний стиль</option><option value="drag">Рука — схватить и двигать</option><option value="off">Отключено</option></select>')+
  '<p class="muted" id="'+key+'Hint"></p>'+
  setting74('Скорость',speed(key,10,300,5))+switch74(key+'Invert','Обратное направление'))).join('')+
  card74('Вращение колеса',setting74('Скорость прокрутки',speed('wheel',30,300,10))+
@@ -30,7 +30,7 @@ function fillPan(reset=false){
  for(let key in panDefaults){
   let o=reset?panDefaults[key]:panOptions(key),mode=$(key+'Mode'),inv=$(key+'Invert'),speed=$(key+'Speed')
   // The natural direction differs: the page follows the hand, but scrolls towards the cursor.
-  mode.value=o.mode;inv.checked=o.invert!==(o.mode==='auto');speed.value=o.speed
+  mode.value=o.mode;inv.checked=o.invert!==(o.mode==='auto'||o.mode==='classic');speed.value=o.speed
   mode.onchange=speed.oninput=sync
  }
  let wheel=$('wheelSpeed'),rate=$('rowSpeed43'),fold=$('fold107')
@@ -55,11 +55,11 @@ function readPan(){
  look.rowSpeed43=+$('rowSpeed43').value;look.wheel107=+$('wheelSpeed').value;look.fold107=$('fold107').value
  return Object.fromEntries(Object.keys(panDefaults).map(k=>{
   const mode=$(k+'Mode').value
-  return [k,{mode,invert:$(k+'Invert').checked!==(mode==='auto'),speed:+$(k+'Speed').value}]
+  return [k,{mode,invert:$(k+'Invert').checked!==(mode==='auto'||mode==='classic'),speed:+$(k+'Speed').value}]
  }))
 }
 function installRightPan(){
- let pan=null,blockMenu=false,frame=0,moved=false,swallow=false
+ let pan=null,blockMenu=false,frame=0,press=null,swallow=false
  const origin=document.createElement('i')
  origin.className='origin107';origin.hidden=true;document.body.append(origin)
  function end(){
@@ -73,7 +73,7 @@ function installRightPan(){
  }
  function start(){
   const auto=pan.mode==='auto'
-  pan.active=moved=true
+  pan.active=true
   pan.box.classList.add('rightPan');pan.box.classList.toggle('auto107',auto)
   if(auto&&!pan.rows43){origin.style.left=pan.x+'px';origin.style.top=pan.y+'px';origin.hidden=false}
  }
@@ -110,10 +110,26 @@ function installRightPan(){
   if(x||y)b.scrollBy(x,y)
   frame=requestAnimationFrame(tick)
  }
- function grid(e){return e.target.closest('.panel,.dwGrid')&&!e.target.closest('dialog,[popover]')?e.target.closest('.panel,.dwGrid'):null}
+ function grid(e){return e.target.closest('.panel,.dwGrid,.scroll111')&&!e.target.closest('dialog,[popover]')?e.target.closest('.panel,.dwGrid,.scroll111'):null}
  for(let event of ['mousedown','auxclick'])window.addEventListener(event,e=>{
   if(e.button===1&&grid(e))e.preventDefault()
  },true)
+ // One press does one thing. After any movement or scrolling its release does not fold.
+ const spot=t=>headerColumn38(t)?.join()||t.closest?.('#rows tr[data-id],#dwBody tr[data-copy]')||null
+ window.addEventListener('mousedown',e=>{
+  const chord=(e.buttons&(e.buttons-1))!==0
+  press={button:e.button,x:e.clientX,y:e.clientY,spot:spot(e.target),time:performance.now(),used:chord}
+ },true)
+ window.addEventListener('mousemove',e=>{
+  if(press&&e.buttons&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>4)press.used=true
+ },true)
+ window.addEventListener('wheel',e=>{
+  if(!e.buttons||!press)return
+  press.used=true
+  if(e.buttons&2&&grid(e))blockMenu=true
+ },{capture:true,passive:true})
+ document.addEventListener('scroll',()=>{if(press)press.used=true},true)
+ const short=e=>press&&!press.used&&press.button===e.button&&performance.now()-press.time<700&&press.spot&&press.spot===spot(e.target)
  // The press that stops the scrolling does nothing else.
  for(let event of ['mousedown','mouseup','click','auxclick','contextmenu'])window.addEventListener(event,e=>{
   if(swallow){e.preventDefault();e.stopImmediatePropagation()}
@@ -123,13 +139,13 @@ function installRightPan(){
  },true)
  window.addEventListener('pointerdown',e=>{
   swallow=!!pan?.latched
-  end();blockMenu=moved=false
+  end();blockMenu=false
   if(swallow){e.preventDefault();e.stopImmediatePropagation();return}
   if(![1,2].includes(e.button)||e.pointerType!=='mouse')return
   let box=grid(e)
   if(!box)return
   let o=panOptions(e.button===2?'right':'middle')
-  if(o.mode==='off')return
+  if(o.mode==='off'||o.mode==='classic'&&e.button===1&&e.target.closest('#rows tr[data-id],#dwBody tr[data-copy]'))return
   let rect=box.getBoundingClientRect(),scale=rect.width/box.offsetWidth||1
   if(e.clientX-rect.left>=(box.clientWidth+box.clientLeft)*scale||e.clientY-rect.top>=(box.clientHeight+box.clientTop)*scale)return
   pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:e.button===2?2:4,mode:o.mode,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}
@@ -152,7 +168,7 @@ function installRightPan(){
    if(n){pan.y43=base+n*size;for(let j=0;j<Math.min(Math.abs(n),30);j++)step43(n*Math.sign(gain))}
    return
   }
-  if(pan.mode==='auto'){
+  if(pan.mode!=='drag'){
    pan.dx=dx;pan.dy=dy
    if(!frame){pan.last=performance.now();frame=requestAnimationFrame(tick)}
   }else{
@@ -181,8 +197,13 @@ function installRightPan(){
   if(!run)return
   e.preventDefault();e.stopImmediatePropagation();run()
  }
- window.addEventListener('auxclick',e=>{if(e.button===1&&!moved&&foldButton107()==='middle')fold(e)},true)
- window.addEventListener('contextmenu',e=>{if(foldButton107()==='right'&&!e.ctrlKey&&e.button===2)fold(e)},true)
+ window.addEventListener('auxclick',e=>{if(e.button===1&&foldButton107()==='middle'&&short(e))fold(e)},true)
+ window.addEventListener('contextmenu',e=>{
+  if(foldButton107()!=='right'||e.ctrlKey||e.button!==2||!foldTarget107(e.target))return
+  if(short(e))return fold(e)
+  // A press that has scrolled the table or lasted long does nothing here.
+  e.preventDefault();e.stopImmediatePropagation()
+ },true)
  for(let event of ['mousedown','click','dblclick'])window.addEventListener(event,e=>{
   if(!e.altKey||e.button||foldButton107()!=='alt'||!foldTarget107(e.target))return
   if(event==='click')return fold(e)

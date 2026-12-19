@@ -1,0 +1,13 @@
+/* The mini mode keeps the assemblies open, their height has its own setting. */
+#rows tr.open111{--row33:var(--open111)}
+/* Brackets of the subassemblies beside the check boxes. */
+#rows.bracketed111{--bracket111:color-mix(in srgb,var(--ui-accent) 75%,transparent)}
+#rows.bracketed111 tr>td:first-child{padding-left:13px}
+/* Purchased parts: the name with its pencil. */
+#buyRows .edit111{display:inline-flex;vertical-align:middle;min-height:0;height:24px;padding:0 5px;margin-left:6px;opacity:.35}
+#buyRows .edit111 svg{width:15px;height:15px}
+#buyRows tr:hover .edit111,#buyRows .edit111:focus-visible{opacity:1;color:var(--ui-accent)}
+#buyRows .lock111{margin-left:8px;font-size:11px;color:var(--ui-muted)}
+#buyRows .buyText111.changed{color:var(--ui-accent);font-weight:600}
+#buyRows td.editing111{position:relative}
+#buyRows .inline111{position:absolute;inset:3px 6px 3px 32px;width:auto;height:auto;margin:0;z-index:2}

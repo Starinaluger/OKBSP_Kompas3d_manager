@@ -5,6 +5,7 @@ document.body.classList.toggle('busy',!!text)
 }
 async function request(path,obj={}){
 if(!local)throw Error('Для работы с КОМПАСом запустите «Менеджер проекта.exe».')
+if(path==='/cdw'&&!obj.quiet)cdwTurn77++
 let res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
 if(!res.ok)throw Error(await res.text())
 return res.json()

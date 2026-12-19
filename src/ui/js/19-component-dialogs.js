@@ -41,12 +41,10 @@ function islands46(){
  for(const group of groups)modes.append(group)
  const common=document.createElement('nav')
  common.id='common55'
- common.innerHTML='<button id="preview55" aria-pressed="false">Предпросмотр</button>'
+ common.innerHTML='<button id="preview55" aria-pressed="false" aria-label="Предпросмотр" title="Показать или скрыть предпросмотр"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18v14H3zM10 5v14"/><path d="M3 5h7v14H3z" fill="currentColor" fill-opacity=".35" stroke="none"/></svg></button>'
  modes.append(common)
- common.append(bar46)
  $('preview55').onclick=()=>{
   look.dock36=!look.dock36
   syncToolbars55();savePrefs();requestAnimationFrame(refresh36)
  }
- align42()
 }

@@ -1,4 +1,8 @@
+// session: a tab with unsaved edits. The view comes from drawingViews77, so it outlives every reading.
 async function showDrawings(items,session){
+ const kept=drawingViews77.get(snapshot.project),view=kept,base77=initial
+ const byUid77=new Map(initial.map(r=>[r.uid,r])),ids77=set=>new Set([...set||[]].map(uid=>uid==='-'?-1:byUid77.get(uid)?.id).filter(id=>id!==undefined))
+ let pinned77=new Set(kept?.focus?[kept.focus]:[])
  let box=$('drawingPanel'), rows=session?.rows||drawingRows(items),sid=snapshot.project
  if(session){
   let fresh=drawingRows(rows)
@@ -15,7 +19,7 @@ async function showDrawings(items,session){
  }
  let pending=()=>rows.filter(r=>Object.keys(drawPatch(r)).length)
  let info=$('dwInfo'),status=$('dwStatus')
-  let checked=new Set(),lastLine34=null
+  let checked=new Set(rows.flatMap((r,i)=>kept?.checked.has(r.key)?[i]:[])),lastLine34=null
  rebuild33=build
  $('dwFill33').onclick=()=>drawFill33(rows,checked,paintChecks)
  function eligibleDrawings(g=null){
@@ -67,6 +71,23 @@ async function showDrawings(items,session){
   let t=e.target
   if(t.matches('[data-pick]'))toggleDraw([+t.dataset.pick],t.checked)
   if(t.matches('[data-pickgroup]'))toggleDraw(eligibleDrawings(groups.find(g=>g.id===+t.dataset.pickgroup)),t.checked)
+ }
+ // A click on the roughness opens the buttons; with marked rows the choice goes to all of them.
+ function quickRa94(index){
+  const ids=(checked.has(index)?[...checked]:[index]).filter(i=>!rows[i].error&&!rows[i].lock&&rows[i].draft.ra)
+  if(!ids.length)return editRa35(index)
+  const base=rows[ids.includes(index)?index:ids[0]],detail=rough33(base).detail
+  modal('Общая шероховатость','<div id="problems87"><p class="muted">'+(ids.length>1?'Чертежей · '+ids.length+' · изменится только то, что вы нажмёте':esc(base.file))+(detail&&ids.length===1?'<br>'+esc(detail):'')+'</p>'+roughBlock93()+'</div>',()=>{
+   const values=ids.map(i=>[i,pick.value(rows[i])])
+   if(values[0][1]===null){$('error').textContent='Укажите положительное число';return false}
+   const edits=values.filter(([i,v])=>v!==rows[i].draft.ra)
+   if(!edits.length)return
+   drawUndo.push(edits.map(([i])=>[i,'ra',rows[i].draft.ra]))
+   for(const [i,v] of edits){rows[i].draft.ra=v;updateLine(rows[i],i)}
+   refresh()
+   status.textContent='Шероховатость · изменено '+edits.length+' · нажмите «Применить и обновить»'
+  },'Внести в таблицу')
+  const pick=bindRough93($('rough93'),base)
  }
  function editRa35(index){
   let ids=index!=null&&!checked.has(index)?[index]:[...checked]
@@ -203,8 +224,8 @@ async function showDrawings(items,session){
  }
 
 
- let filters=session?.filters||{}, folded=session?.folded||new Set(), grouped=look.dwGrouped!==false
- let structure42=new Set(),placements=[],groups=[],lines=[],copies=[],fieldMap=[]
+ let filters=view?.filters||{}, folded=ids77(view?.folded), grouped=look.dwGrouped!==false
+ let structure42=ids77(view?.structure),placements=[],groups=[],lines=[],copies=[],fieldMap=[]
  let paths=new Map()
  function label(x){return [shortIndex(x),x.name].filter(Boolean).join(' · ')}
  function group(parent){
@@ -247,7 +268,15 @@ async function showDrawings(items,session){
   })
  }
  let choices=[...assemblies.values()].sort((a,b)=>(a.x?.id??-1)-(b.x?.id??-1))
- let chosen=session?.chosen||new Set(),nested=!!session?.nested
+ let chosen=new Set([...ids77(view?.chosen)].map(id=>identity(initial[id]))),nested=!!view?.nested
+ $('dwBody').items77=()=>rows.map(({draft,original,owners71,previewModel,model,reason,canFill,pdf33,failed,...item})=>({...item,fields:{...original}}))
+ $('dwBody').keepView77=()=>{
+  if(initial!==base77||snapshot.project!==sid)return
+  const uids=set=>new Set([...set].map(id=>id<0?'-':initial[id]?.uid).filter(Boolean))
+  drawingViews77.set(sid,{checked:new Set([...checked].map(i=>rows[i].key)),query:$('dwQuery').value,only:$('dwOnly').checked,editedOnly:$('dwEditedOnly').checked,
+   filters,folded:uids(folded),structure:uids(structure42),chosen:new Set(initial.filter(x=>chosen.has(identity(x))).map(x=>x.uid)),nested,sort,
+   top:dwGrid.scrollTop,left:dwGrid.scrollLeft,stamp:snapshot.stamp,items:$('dwBody').items77()})
+ }
  function relevant(g){
   return !chosen.size||(nested?g.chain:[g.chain.at(-1)]).some(p=>chosen.has(identity(p)))
  }
@@ -280,7 +309,7 @@ async function showDrawings(items,session){
   drawOwnerButton()
  }
  function applyOwners(){
-  folded.clear();delete filters.parent;delete filters.path
+  pinned77.clear();folded.clear();delete filters.parent;delete filters.path
   tallyOwners();build();dwGrid.scrollTop=0
  }
  function activeGroups(){
@@ -356,10 +385,18 @@ async function showDrawings(items,session){
  }
 
 
- function flags(r){
+ function badFields85(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k))}
+ // The number of fields to check is shown as a red badge, so the text can go without it.
+ function roughIssue87(r){return r.error||ignored33(r,'ra')?'':rough33(r).tip}
+ // Corrected fields stay in the list of problems until the drawing is saved.
+ function before95(r){return {...r,draft:r.original}}
+ function listed95(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k)||r.draft[k]!==r.original[k]&&drawFlag(before95(r),k))}
+ function listedRough95(r){return roughIssue87(r)||(r.draft.ra!==r.original.ra?roughIssue87(before95(r)):'')}
+ function lostLink88(r){return !r.error&&r.reason===lostText88}
+ function flags(r,counted=true){
   if(r.error)return r.error
-  let n=Object.keys(drawFields).filter(k=>drawFlag(r,k)).length
-  let why=ignored33(r,'ra')?'':rough33(r).tip
+  let n=counted?badFields85(r).length:0
+  let why=counted?roughIssue87(r):''
   return [r.failed,r.lock,r.reason,why?'Ra · '+why:'',n?'Проверить полей · '+n:''].filter(Boolean).join(' · ')
  }
  function valueAt({i,g},k){
@@ -411,7 +448,10 @@ async function showDrawings(items,session){
    if(field.value!==r.draft[k])field.value=r.draft[k]
    field.classList.toggle('warnField',!!flag);field.classList.toggle('dirtyField',propertyChanged(r.draft,r.original,k))
    if(field.nextElementSibling?.matches('.dwSource'))field.nextElementSibling.hidden=!flag&&r.draft[k]===r.original[k]
-   field.title=excluded71(r,k)?'Не проверялось · слой исключён':(r.lock?r.lock+' · ':'')+flag+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):'')
+   const pair=flag==='Расхождение'?pairText80(drawTarget(r,k),r.draft[k]):null,source=field.nextElementSibling
+   field.delta77=pair?pair[1]:''
+   if(source?.matches('.dwSource')&&drawTarget(r,k)){source.innerHTML='<span>'+(pair?pair[0]:esc(drawTarget(r,k)))+'</span><b>'+(drawCompare(drawTarget(r,k))===drawCompare(r.draft[k])?'✓':'↑')+'</b>'}
+   field.title=excluded71(r,k)?'Не проверялось · слой исключён':[r.lock,flag,drawTarget(r,k)?'В модели '+drawTarget(r,k):''].filter(Boolean).join(' · ')
    if(k==='mat'){
     field.title=[r.draft.mat,field.title].filter(Boolean).join(' · ')
    }
@@ -421,8 +461,8 @@ async function showDrawings(items,session){
    tr.querySelector('.dwCheck').title=dirty?'Есть несохранённые правки':saved?'Сохранено в этом сеансе':''
    const title69=tr.querySelector('.name69')
    if(title69){
-    title69.textContent=r.draft.name||r.model?.name||'—'
-    title69.title=title69.textContent
+    if(!title69.querySelector('.edit86'))title69.innerHTML=nameLines86(r)
+    title69.title=(r.draft.name||r.model?.name||'—')+(drawFlag(r,'name')==='Расхождение'?' · В модели '+drawTarget(r,'name'):'')
     title69.closest('td').classList.toggle('pending69',propertyChanged(r.draft,r.original,'name'))
    }
    let badge=tr.querySelector('.dwChange');if(badge)badge.textContent=dirty?'Изменено':saved?'Сохранено':''
@@ -433,13 +473,18 @@ async function showDrawings(items,session){
    compactLine71(tr,r,savedKey(r))
    tr.title=skipped71(r)
    tr.dataset.warn=message?'1':'0'
+   const bad=badFields85(r),list=bad.map(k=>drawFields[k]+' · '+drawFlag(r,k)+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):'')).join('\n'),rough=roughIssue87(r),lost=lostLink88(r),count=bad.length+Number(!!rough)+Number(lost)
+   const mark85=tr.querySelector('.document69>.count85')
+   const fixed=!count&&!!(listed95(r).length||listedRough95(r)),shown85=count||'✓'
+   if(mark85){mark85.hidden=!count&&!fixed;mark85.textContent=shown85;mark85.title=[fixed?'Исправлено, ещё не записано в чертёж':'',lost?r.reason:'',list,rough?'Шероховатость · '+rough:'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n')}
    tr.querySelectorAll('.dwProblem').forEach(el=>{
-    el.textContent=message
-    el.title=[message,skipped71(r),...Object.keys(drawFields).filter(k=>drawFlag(r,k)).map(k=>drawFields[k]+' · '+drawFlag(r,k)+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):''))].join('\n')
+    el.textContent=flags(r,false)
+    if((count||fixed)&&!el.closest('.file42'))el.insertAdjacentHTML('afterbegin','<button type="button" class="plain count85" data-problems87>'+shown85+'</button>')
+    el.title=[message,skipped71(r),list].filter(Boolean).join('\n')
    })
   }
  }
- let sort=session?.sort||{key:'',dir:1}
+ let sort=view?.sort||{key:'',dir:1}
  if(['tt','parent','path','sheetFormat'].includes(sort.key))sort={key:'',dir:1}
  const collator=new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
  function sortValue(i,g,k){
@@ -469,8 +514,8 @@ async function showDrawings(items,session){
   if(mass)title+=' · В штампе без единицы — кг'
   if(k==='file')title='Сменить индекс · Сейчас '+(look.drawFull70?'полное имя файла':look.drawDecimal69?'децимальный номер':'внутренний индекс')
   let filter=mass?'':'<button class="plain" data-filter="'+k+'" title="Фильтр · '+drawTitles[k]+'">⌄</button>'
-  let mode=k==='parent'?'<button type="button" class="plain" id="dwModeCycle" title="Переключить вид вхождения">'+({name:'Наим.',mark:'Дец.',idx:'Внутр.'})[modeOwner]+'</button>':''
-  return '<th draggable="true" data-col="'+k+'" aria-sort="'+(active?(sort.dir===1?'ascending':'descending'):'none')+'"><div class="dwTitle"><span '+(k==='file'?'data-code69 role="button" tabindex="0" ':'' )+(canSort?'data-sort="'+k+'" role="button" tabindex="0"':'')+' title="'+title+' · Перетащите для изменения порядка">'+drawTitles[k]+(active&&canSort?(sort.dir===1?' ↑':' ↓'):'')+'</span>'+(k==='file'?'<button class="plain" data-file-sort title="Сортировать по имени файла">'+(active?(sort.dir===1?'↑':'↓'):'↕')+'</button>':'')+mode+filter+'</div><span class="dwGrip"></span></th>'
+  let mode=k==='parent'?modes80(ownerModes80,modeOwner):k==='file'?modes80(fileModes70.map(([id,tip])=>[id,{internal:'Внутр.',decimal:'Децим.',full:'Полное'}[id],tip]),look.drawFull70?'full':look.drawDecimal69?'decimal':'internal'):''
+  return '<th draggable="true" data-col="'+k+'" aria-sort="'+(active?(sort.dir===1?'ascending':'descending'):'none')+'"><div class="dwTitle"><span '+(k==='file'?'data-code69 role="button" tabindex="0" ':'' )+(canSort?'data-sort="'+k+'" role="button" tabindex="0"':'')+' title="'+title+' · Перетащите для изменения порядка">'+drawTitles[k]+(active&&canSort?(sort.dir===1?' ↑':' ↓'):'')+'</span>'+(k==='file'?'<button class="plain" data-file-sort title="Сортировать по имени файла">'+(active?(sort.dir===1?'↑':'↓'):'↕')+'</button>':'')+filter+mode+'</div><span class="dwGrip"></span></th>'
  }
  function changeSort(k){
   sort=sort.key!==k?{key:k,dir:1}:sort.dir===1?{key:k,dir:-1}:{key:'',dir:1}
@@ -491,7 +536,7 @@ async function showDrawings(items,session){
   groups.forEach(g=>{g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
   placements.forEach((p,j)=>{
    let r=rows[p.i],tr=lines[j]
-   let hit=tr===focused||(p.g?relevant(p.g):[...owners[p.i]].some(relevant))&&((!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&matchesText(p,r,q,words)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
+   let hit=tr===focused||(p.g?relevant(p.g):[...owners[p.i]].some(relevant))&&(pinned77.has(r.key)||(!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&matchesText(p,r,q,words)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
    tr.dataset.viewerMatch=hit?'1':'0'
    tr.viewerOwners=(p.g?(p.g.sources||[p.g]):[...owners[p.i]].filter(relevant)).map(g=>g.chain.at(-1)?.id)
    if(hit){visible.add(p.i);if(p.g){p.g.count++;for(let a of [...p.g.anc42,p.g])a.total42.add(p.i)}}
@@ -523,12 +568,14 @@ async function showDrawings(items,session){
   toggle.title=grouped?'ЛКМ — сборки · СКМ — карточки чертежей':'Свернуть или развернуть карточки чертежей'
   toggle.textContent=groups.some(g=>g.total42.size&&!folded.has(g.id))?'Свернуть все':'Развернуть все'
   if(!grouped)toggle.textContent=lines.some(t=>!t.hidden&&!t.classList.contains('compact71'))?'Свернуть все':'Развернуть все'
+  const cards=lines.filter(t=>t.dataset.viewerMatch==='1')
+  showSqueeze104('dwFoldAll',cards.length>0&&cards.every(t=>compact71.has(savedKey(rows[+t.dataset.copy]))),cards.length>0)
   $('dwClear').hidden=!filtering
   $('dwNone').hidden=!!visible.size
   $('dwHead').querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',!!filters[b.dataset.filter]||b.dataset.filter==='file'&&!!filters.mark))
   paintChecks()
   let n=pending().length
-  if(n)drawingDrafts.set(sid,{rows,dirty:n,query:$('dwQuery').value,only:$('dwOnly').checked,editedOnly:$('dwEditedOnly').checked,filters,folded,chosen,nested,sort})
+  if(n)drawingDrafts.set(sid,{rows,dirty:n})
   else drawingDrafts.delete(sid)
   drawBadge()
   info.textContent='Чертежей '+visible.size+' из '+rows.length+' · Проверить '+[...visible].filter(i=>flags(rows[i])).length+' · Изменено '+n
@@ -537,7 +584,101 @@ async function showDrawings(items,session){
   $('dwSave').textContent='Применить и обновить · '+n
   scheduleTT()
  }
- $('dwQuery').value=session?.query||'';$('dwOnly').checked=!!session?.only;$('dwEditedOnly').checked=!!session?.editedOnly;status.textContent=session?'Возвращены несохранённые правки':''
+ $('dwQuery').value=view?.query||'';$('dwOnly').checked=!!view?.only;$('dwEditedOnly').checked=!!view?.editedOnly;status.textContent=session?'Возвращены несохранённые правки':''
+ // The names that the drawing can take. The chosen one is marked, the others stay until the changes are applied.
+ function names86(r){
+  const now=r.draft.name,old=r.original.name,model=drawTarget(r,'name'),same=(a,b)=>drawCompare(a)===drawCompare(b)
+  if(r.error||!model||ignored33(r,'name')||same(now,model)&&same(old,model))return null
+  const own=old&&!same(now,old)&&same(now,model)?old:now
+  return {own,model,chosen:same(now,own)?'own':'model'}
+ }
+ function nameLines86(r){
+  const n=names86(r)
+  if(!n)return esc(r.draft.name||r.model?.name||'—')
+  const line=(id,text,sign,tip,html)=>'<span class="pair80" data-name86="'+id+'">'+label86(text,r.lock?'':id,sign,tip,n.chosen===id)+'<span>'+(html||'—')+'</span></span>'
+  const pair=pairText80(n.model,n.own)
+  return line('own','Чертёж','↑','Оставить наименование чертежа',pair[1])+line('model','Модель','↑','Взять наименование из модели',pair[0])
+ }
+ // Everything that is wrong with one drawing, with the values of the drawing and of the model one under another.
+ function problems87(i){
+  const r=rows[i],keys=listed95(r),rough=listedRough95(r),start=r.original,same=(a,b)=>drawCompare(a)===drawCompare(b)
+  const section=(title,state,html,data='')=>'<section class="fix87" '+data+'><h4>'+title+'<small class="bad">'+state+'</small></h4>'+html+'</section>'
+  const row=(text,button)=>'<div class="line"><span class="grow">'+text+'</span>'+(r.lock?'':button)+'</div>'
+  // Every field can be typed by hand; the model is the only ready variant.
+  const block=k=>section(drawFields[k],'','<div class="pair80">'+label86('Чертёж',r.lock?'':'own','↺','Вернуть значение чертежа')+
+   '<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" aria-label="'+drawFields[k]+'" placeholder="Написать…" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea></div></div><div class="was96" hidden></div>'+
+   (drawTarget(r,k)?'<div class="pair80">'+label86('Модель',r.lock?'':'model','↑','Взять из модели')+'<span data-text87></span></div>':''),'data-fix87="'+k+'"')
+  const link=lostLink88(r)?section('Связь с моделью','Нарушена',row(r.links?.length?'Чертёж ссылается на '+r.links.map(x=>esc(x)).join('<br>'):'В чертеже нет ссылки на модель','<button type="button" id="relink88">Исправить связь…</button>')):''
+  const raEdit=!!rough&&!r.lock&&!!r.draft.ra,ra=raEdit?roughBlock93():rough?section('Шероховатость','Проверить',esc(rough)):''
+  const store=()=>{
+   const next=Object.fromEntries(keys.map(k=>[k,$('problems87').querySelector('[data-fix87="'+k+'"] textarea').value]))
+   if(raEdit){
+    next.ra=roughPick.value()
+    if(next.ra===null){$('error').textContent='Шероховатость: укажите положительное число';return false}
+   }
+   const undo=Object.keys(next).filter(k=>next[k]!==r.draft[k]).map(k=>[i,k,r.draft[k]])
+   if(!undo.length)return
+   drawUndo.push(undo)
+   for(const [,k] of undo)r.draft[k]=next[k]
+   updateLine(r,i);refresh()
+   status.textContent='Исправлено полей · '+undo.length+' · нажмите «Применить и обновить»'
+  }
+  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
+  const roughPick=raEdit?bindRough93($('rough93'),r):null
+  const draw=box=>{
+   const k=box.dataset.fix87,v=box.querySelector('textarea').value,target=drawTarget(r,k),note=box.querySelector('small')
+   const left=!drawCompare(v)?'Пусто':target&&!same(v,target)?'Расхождение':''
+   note.textContent=left||'Исправлено';note.classList.toggle('bad',!!left)
+   backText97(box.querySelector('textarea'),target&&v.trim()&&!same(v,target)?pairText80(v,target)[0]:'')
+   showEdit103(box.querySelector('textarea'),box.querySelector('.was96'),start[k]||'')
+   if(target)box.querySelector('[data-text87]').innerHTML=v.trim()?pairText80(v,target)[1]:esc(target)
+   const model=box.querySelector('[data-take83=model]'),own=box.querySelector('[data-take83=own]')
+   if(model){model.setAttribute('aria-pressed',String(same(v,target)));model.querySelector('b').textContent=same(v,target)?'✓':'↑'}
+   if(own)own.disabled=v===start[k]
+  }
+  const panel=$('problems87')
+  panel.querySelectorAll('[data-fix87]').forEach(draw)
+  panel.oninput=e=>{const box=e.target.closest('[data-fix87]');if(box)draw(box)}
+  panel.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.matches('textarea')&&e.target.closest('[data-fix87]').dataset.fix87!=='tt'){e.preventDefault();$('form').requestSubmit()}}
+  panel.onclick=e=>{
+   if(e.target.closest('#relink88')){$('dlg').close();relink88(r.key);return}
+   const button=e.target.closest('[data-take83]'),box=button?.closest('[data-fix87]')
+   if(!box)return
+   const k=box.dataset.fix87
+   box.querySelector('textarea').value=button.dataset.take83==='own'?start[k]:drawTarget(r,k)
+   draw(box)
+  }
+ }
+ function takeName86(i,value,source){
+  const r=rows[i]
+  if(r.lock||value===r.draft.name)return
+  drawUndo.push([[i,'name',r.draft.name]]);set({dataset:{row:i,k:'name'}},value);refresh()
+  status.textContent=source+' · «'+value+'»'
+ }
+ function editName86(i,line){
+  const r=rows[i],n=names86(r),span=line.querySelector(':scope>span'),box=line.closest('.name69')
+  if(r.lock||!n||!span)return
+  const input=document.createElement('input')
+  input.type='text';input.className='edit86';input.value=line.dataset.name86==='own'?r.draft.name===n.own?r.draft.name:n.own:n[line.dataset.name86]
+  input.setAttribute('aria-label','Наименование чертежа')
+  let done=false
+  const finish=save=>{
+   if(done)return
+   done=true
+   const value=input.value.trim()
+   input.remove();box.innerHTML=nameLines86(r)
+   if(save&&value)takeName86(i,value,'Наименование чертежа')
+  }
+  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter')}}
+  input.onblur=()=>finish(false)
+  span.replaceChildren(input);input.focus({preventScroll:true});input.select()
+ }
+ // The drawing is named after its model; assembly drawings may end with «СБ».
+ function fileDelta77(r,stem){
+  const own=r.model?.file&&r.links?.length&&!ignored33(r,'name')&&!fileExcluded72(r.model)?r.model.idx:''
+  const norm77=s=>drawCompare(s).replace(/[\s_–—-]*сб$/u,'')
+  return own&&norm77(own)!==norm77(stem)?pairText80(own,stem)[1]:esc(stem)
+ }
  function cell(p,k){
   let i=p.i,r=rows[i]
   if(k==='file'){
@@ -545,10 +686,10 @@ async function showDrawings(items,session){
    const format=formats.length?formats[0]+(formats.length>1?' ('+formats.length+')':''):'PDF'
    const stem=r.file.split(/[\\/]/).pop().replace(/\.cdw$/i,'')
    const code=look.drawFull70?r.file:shortIndex({idx:stem})||stem
-   const title=esc([formats.join(' '),snapshot.files[r.pdf33]].filter(Boolean).join(' · '))
+   const title=esc([formats.join(' '),baseName77(snapshot.files[r.pdf33])].filter(Boolean).join(' · '))
    const pdf=r.pdf33?'<button type="button" class="plain pdf pdfFormat66" data-pdf33="'+esc(r.pdf33)+'" title="Открыть PDF · '+title+'">'+esc(format)+'</button>':'<span class="missing69" title="Нет PDF · '+title+'">'+esc(formats.length?format:'—')+'</span>'
    const cdw='<button class="plain dwFile" data-open="'+i+'" title="Открыть CDW · '+esc(r.file)+'" aria-label="Открыть CDW">'+icon('doc')+'</button>'
-   return '<div class="document69"><div class="description69'+(look.drawDecimal69?' decimal69':'')+'"><span class="code69" title="'+esc(r.file)+' · Двойной щелчок — перейти к модели · Alt + двойной щелчок — правка обозначения">'+esc(code)+'</span>'+cell(p,'mark')+'<span class="name69"></span></div><div class="links69">'+cdw+pdf+'</div></div><div class="dwChange"></div><div class="dwProblem"></div>'
+   return '<div class="document69"><button type="button" class="plain count85" data-problems87 hidden></button><div class="description69'+(look.drawDecimal69?' decimal69':'')+'"><span class="code69" title="'+esc(r.file)+' · Двойной щелчок — перейти к модели · Alt + двойной щелчок — правка обозначения">'+esc(code)+'</span>'+cell(p,'mark')+'<span class="name69"></span></div><div class="links69">'+cdw+pdf+'</div></div>'+(look.drawFull70?'':'<div class="fullName76" title="'+esc(r.file)+'">'+fileDelta77(r,stem)+'.cdw</div>')+'<div class="dwChange"></div><div class="dwProblem"></div>'
   }
   if(k==='idx')return '<span class="dwNum">'+esc(valueAt(p,k))+'</span>'
    if(k==='ra')return raCell35(r)
@@ -559,11 +700,16 @@ async function showDrawings(items,session){
   if(!Object.hasOwn(drawFields,k))return esc(valueAt(p,k)||'—')
   if(r.error)return '<span title="'+esc(r.error)+'">Ошибка чтения</span>'
   let v=drawTarget(r,k)
-  const editable='<textarea aria-label="'+drawFields[k]+'" data-row="'+i+'" data-k="'+k+'" rows="'+(k==='mark'?1:2)+'" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea>'+(v?'<button class="plain dwSource" '+(drawCompare(v)===drawCompare(r.draft[k])&&r.draft[k]===r.original[k]?'hidden ':'')+'data-row="'+i+'" data-src="'+k+'" title="Взять из модели" '+(r.lock?'disabled':'')+'>↑ '+esc(v)+'</button>':'')
+  const editable='<textarea aria-label="'+drawFields[k]+'" data-row="'+i+'" data-k="'+k+'" rows="'+(k==='mark'?1:2)+'" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea>'+(v?'<button class="plain dwSource" '+(drawCompare(v)===drawCompare(r.draft[k])&&r.draft[k]===r.original[k]?'hidden ':'')+'data-row="'+i+'" data-src="'+k+'" title="Взять из модели" '+(r.lock?'disabled':'')+'><span>'+esc(v)+'</span><b>↑</b></button>':'')
   return editable
  }
 
+ let sorted110=false
  function build(){
+  // Sorting always shows the list, without sorting the former view comes back.
+  if(sort.key)grouped=false
+  else if(sorted110)grouped=look.dwGrouped!==false
+  sorted110=!!sort.key
   placements=[];groups=[];copies=rows.map(()=>[]);fieldMap=rows.map(()=>[])
   const view=$('dwGrouping')
   view.value=grouped?'group':'list'
@@ -710,28 +856,41 @@ async function showDrawings(items,session){
   savePrefs();build()
  }
  $('dwHead').refreshFile70=build
- $('dwHead').fileMenu70=e=>{
-  const current=look.drawFull70?'full':look.drawDecimal69?'decimal':'internal'
-  openMenu(e,'Файл',[
-   ...fileModes70.map(([k,label])=>[(k===current?'✓ ':'')+label,()=>fileMode70(k)]),
-   null,['Столбцы…',()=>dwChoose(commit)]
-  ])
+ // Used by the menu of a column.
+ $('dwHead').column106={
+  sort:()=>sort,
+  setSort(key,dir){sort={key,dir};build();dwGrid.scrollTop=0},
+  hide:k=>commit(drawKeys.filter(x=>x!==k))
  }
  function rename70(r,mode){
   if(pending().length||diffs().length)return modal('Есть изменения','Сначала примените или отмените правки текущего проекта.')
   const models=[...new Set(r.links||[])]
   const manual=mode==='manual',reverse=mode==='toModel'
   const stem=path=>path.split(/[\\/]/).pop().slice(0,-4)
-  const selector=manual?'<input type="text" style="width:100%" id="stem70" required value="'+esc(stem(r.file))+'">.cdw':
+  const selector=manual?'<input type="text" style="width:100%" id="stem70" required value="'+esc(stem(r.file))+'">':
    '<select id="model70" required style="width:100%">'+(models.length>1?'<option value="">Выберите связанную модель</option>':'')+models.map(path=>'<option value="'+esc(path)+'">'+esc(path)+'</option>').join('')+'</select>'
   modal(reverse?'Переименовать модель':'Переименовать чертёж','<div style="overflow-wrap:anywhere">'+esc(snapshot.files[r.key])+'</div><p>'+selector+'</p><p id="target70" style="overflow-wrap:anywhere"></p>Ссылки проверяются в пределах проекта. PDF останется под старым именем.',()=>{
    const args={mode,key:r.key,version:r.version,model:$('model70')?.value,stem:$('stem70')?.value}
    const payload={stamp:snapshot.stamp,root:root.filename,changes:[],drawingRename:args}
    setTimeout(()=>task('Переименовываю файл и проверяю ссылки…',async()=>{
+    $('dwBody').keepView77()
+    const kept=drawingViews77.get(sid),known=new Set(rows.map(x=>x.key))
     const result=await request('/apply',payload)
     loadMappedSnapshot(result)
     drawingMode(false)
-    await showDrawings((await request('/cdw')).items)
+    const items=await readDrawings77()
+    // A renamed drawing gets a new key. Its mark, colours and folding move to that key.
+    const added=items.filter(x=>!known.has(x.key)),key=items.some(x=>x.key===r.key)?r.key:added.length===1?added[0].key:''
+    if(key&&key!==r.key){
+     for(const map of [look.check42,look.drawingPaint])if(map?.[r.key]){map[key]=map[r.key];delete map[r.key]}
+     if(compact71.has(savedKey(r)))compact71.add(savedKey({key}))
+     savePrefs()
+    }
+    if(key)kept.checked.add(key)
+    const fresh=items.find(x=>x.key===key)
+    for(const f of Object.values(kept.filters))if(fresh&&f.values?.has(r.file))f.values.add(fresh.file)
+    kept.focus=key
+    await showDrawings(items)
     if(result.noteWarning)modal('Переименование выполнено',esc(result.noteWarning))
     else noteStatus('Файл переименован · резервная копия '+result.backup)
    }),0)
@@ -766,11 +925,7 @@ async function showDrawings(items,session){
   if(compact71.has(key))compact71.delete(key);else compact71.add(key)
   updateLine(rows[i],i);refresh()
  }
- $('dwBody').onauxclick=e=>{
-  const line=e.target.closest('tr[data-copy]')
-  if(e.button!==1||!line)return
-  e.preventDefault();e.stopPropagation();toggle71(+line.dataset.copy)
- }
+ $('dwBody').fold107=toggle71
  dwGrid.oncontextmenu=e=>{
   let tr=e.target.closest('tr[data-copy]'),td=e.target.closest('td')
   if(tr&&td?.cellIndex===0){
@@ -791,6 +946,8 @@ async function showDrawings(items,session){
     ['Дать чертежу имя модели…',()=>rename70(rows[i],'fromModel'),!!rows[i].lock||!rows[i].links?.length],
     ['Дать модели имя чертежа…',()=>rename70(rows[i],'toModel'),!!rows[i].lock||!rows[i].links?.length],null,
     ['Заливка…',()=>invoke('dwFill33')],
+    ['Копировать путь чертежа',()=>copyPaths90([snapshot.files[rows[i].key]])],
+    ['Копировать путь модели',()=>copyPaths90([rows[i].previewModel?.filename||rows[i].links[0]]),!rows[i].previewModel?.filename&&!rows[i].links?.length],
     ['Показать связи',()=>task('Читаю связи чертежа…',async()=>{
      const result=await request('/cdw',{inspectLinks:rows[i].key})
      const list=paths=>paths.length?'<ul>'+paths.map(path=>'<li style="overflow-wrap:anywhere">'+esc(path)+'</li>').join('')+'</ul>':'<p>Связей не найдено</p>'
@@ -816,13 +973,14 @@ async function showDrawings(items,session){
    look.drawDecimal69=look.drawFull70?false:!look.drawDecimal69;look.drawFull70=false
    savePrefs();build();return
   }
-  if(e.target.id==='dwModeCycle'){setOwnerMode(({name:'mark',mark:'idx',idx:'name'})[modeOwner]);return}
+  const mode=e.target.closest('[data-mode80]')
+  if(mode){const next=pickMode80(mode);if(next)mode.closest('th').dataset.col==='file'?fileMode70(next):setOwnerMode(next);return}
   if(!e.target.closest('button,input,.dwGrip')){
    let key=e.target.closest('th')?.querySelector('[data-sort]')?.dataset.sort
    if(key){changeSort(key);return}
   }
   let k=e.target.closest('button')?.dataset.filter
-  let openFilter=key=>dwFilter(key,placements.map(p=>valueAt(p,key)),filters,()=>{folded.clear();refresh()},commit,openFilter)
+  let openFilter=key=>dwFilter(key,placements.map(p=>valueAt(p,key)),filters,()=>{pinned77.clear();folded.clear();refresh()},commit,openFilter)
   if(k)openFilter(k==='file'&&filters.mark&&!filters.file?'mark':k)
  }
  let dragKey
@@ -856,9 +1014,10 @@ async function showDrawings(items,session){
  }
  $('dwGrouping').onchange=()=>{
   grouped=look.dwGrouped=$('dwGrouping').value==='group'
+  if(grouped)sort={key:'',dir:1}
   delete filters.path;delete filters.parent;savePrefs();build()
  }
- $('dwClear').onclick=()=>{chosen.clear();drawOwnerButton();filters={};$('dwQuery').value='';$('dwEditedOnly').checked=$('dwOnly').checked=false;folded.clear();build()}
+ $('dwClear').onclick=()=>{pinned77.clear();chosen.clear();drawOwnerButton();filters={};$('dwQuery').value='';$('dwEditedOnly').checked=$('dwOnly').checked=false;folded.clear();build()}
  function set(field,v){
   let i=+field.dataset.row,k=field.dataset.k
   rows[i].draft[k]=v;updateLine(rows[i],i)
@@ -897,6 +1056,8 @@ async function showDrawings(items,session){
   paintChecks()
  }
  $('dwBody').ondblclick=e=>{
+  const name86=e.target.closest('[data-name86]')
+  if(name86&&!e.altKey){if(!e.target.closest('button,input'))editName86(+e.target.closest('tr').dataset.copy,name86);return}
   const file=e.target.closest('td.file42')
   if((file||e.target.closest('.summary71'))&&!e.altKey&&!e.target.closest('button,input,textarea:not([data-k=mark])')){locate70(e.target.closest('tr'));return}
   const code=e.target.closest('.code69')
@@ -912,7 +1073,14 @@ async function showDrawings(items,session){
  }
  $('dwBody').onclick=e=>{
   let line=e.target.closest('tr[data-copy]')
-  if(line&&e.target.closest('.ra35')){editRa35(+line.dataset.copy);return}
+  if(line&&e.target.closest('.ra35')){quickRa94(+line.dataset.copy);return}
+  if(line&&e.target.closest('[data-problems87]')){problems87(+line.dataset.copy);return}
+  const take=line&&e.target.closest('[data-take83]')
+  if(take){
+   const i=+line.dataset.copy,n=names86(rows[i]),id=take.dataset.take83
+   if(n&&!saving&&e.detail<2)takeName86(i,n[id],{own:'Наименование чертежа',model:'Наименование из модели'}[id])
+   return
+  }
   if(line&&!e.target.closest('button,input:not([data-pick]),textarea,a')&&!window.getSelection().toString()){
    let input=line.querySelector('[data-pick]'),index=+line.dataset.copy
    if(input.disabled)return
@@ -969,7 +1137,7 @@ async function showDrawings(items,session){
   structure42=collapse?new Set(folded):new Set()
   refresh()
  }
- $('dwEditedOnly').onchange=$('dwOnly').onchange=$('dwQuery').oninput=()=>{folded.clear();refresh()}
+ $('dwEditedOnly').onchange=$('dwOnly').onchange=$('dwQuery').oninput=()=>{pinned77.clear();folded.clear();refresh()}
 
 
  $('dwFill').onclick=()=>{
@@ -1036,5 +1204,17 @@ async function showDrawings(items,session){
   }catch(e){status.textContent=e.message}
   finally{saving=false;busy('')}
  }
- drawingMode(true);build();zoomDraw(look.drawZoom||100);dwGrid.scrollTo(session?.left??(look.align38==='right'?dwGrid.scrollWidth-dwGrid.clientWidth:0),session?.top||0)
+ drawingMode(true);build();zoomDraw(look.drawZoom||100);dwGrid.scrollTo(view?.left??(look.align38==='right'?dwGrid.scrollWidth-dwGrid.clientWidth:0),view?.top||0)
+ if(kept?.focus){
+  // A renamed drawing stays visible even if the new name no longer passes the filters.
+  const own=tr=>rows[+tr.dataset.copy].key===kept.focus,find=()=>lines.find(tr=>!tr.hidden&&own(tr))
+  if(!find()){
+   const g=placements[lines.findIndex(own)]?.g
+   if(g){for(const a of [g,...g.anc42||[]]){folded.delete(a.id);structure42.delete(a.id)}refresh()}
+   rows.forEach((r,i)=>{if(r.key===kept.focus)checked.add(i)});paintChecks()
+  }
+  const line=find()
+  kept.focus=''
+  if(line){lastLine34=line;indicateRow40(line);followRow42(line)}
+ }
 }

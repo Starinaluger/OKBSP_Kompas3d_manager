@@ -1,0 +1,141 @@
+/* Modes of a column: all of them under the title, the current one filled. */
+:is(#heads,#specHeaders) .head:has(.modes80),#dwHead .dwTitle:has(.modes80){flex-wrap:wrap;row-gap:1px;container-type:inline-size;padding-block:3px}
+:is(#heads,#specHeaders) .head:has(.modes80)>span,#dwHead .dwTitle:has(.modes80)>span{padding-block:1px}
+:is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80{flex:1 0 100%;min-width:0;white-space:nowrap;overflow:hidden;text-align:inherit}
+:is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80 button{display:inline-block;margin:0 1px;height:18px;min-width:0;padding:0 6px;border:0;border-radius:4px;background:transparent;color:var(--ui-muted);font-size:11px!important;font-weight:400!important;line-height:18px;white-space:nowrap}
+:is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80 button:hover{color:var(--ui-text);background:color-mix(in srgb,var(--ui-accent) 12%,transparent)}
+:is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80 button[aria-pressed=true]{color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 20%,transparent);font-weight:600!important}
+@container (max-width:158px){.modes80[data-count80="3"] button[aria-pressed=false]{display:none!important}}
+@container (max-width:108px){.modes80 button[aria-pressed=false]{display:none!important}}
+/* Differing texts one under another. */
+#dwBody .pair80{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:6px;align-items:baseline;font-size:12px!important;line-height:1.4;opacity:1;overflow:hidden;cursor:text}
+#dwBody .pair80>i{font-style:normal;font-size:11px;color:var(--ui-muted)}
+#dwBody .pair80>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#rows,#dwBody,#keyGuide) .diff80{color:#a3142f;background:#d52e4926;border-radius:3px;box-shadow:0 0 0 1px #d52e4926}
+:is(.dark #rows,.dark #dwBody,.dark #keyGuide) .diff80{color:#ff9aa6;background:#ff768533;box-shadow:0 0 0 1px #ff768533}
+:is(#rows,#dwBody,#keyGuide) .gap80{display:inline-block;width:3px;height:.95em;vertical-align:-1px;margin:0 1px;background:#d52e49!important;box-shadow:none!important;border-radius:1px}
+#dwBody .dwSource>span{display:inline;min-width:0;pointer-events:none}
+#dwBody .dwSource .diff80{pointer-events:none}
+/* Drawings: the value of the model stands right under the value of the drawing, with the same font, edge and width. */
+#drawingPanel #dwBody textarea:has(+.dwSource:not([hidden])){text-align:left!important;min-height:0!important;padding:4px 26px 4px 5px!important}
+#drawingPanel #dwBody textarea.dirtyField.warnField{padding-left:3px!important}
+#drawingPanel #dwBody textarea+.dwSource:not([hidden]){position:relative;display:block;box-sizing:border-box;width:100%;max-width:100%;height:auto;margin:1px 0 0;padding:3px 26px 3px 5px;border:1px solid transparent;font:inherit!important;line-height:1.35!important;text-align:left!important;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ui-text)}
+#drawingPanel #dwBody textarea+.dwSource>span{text-align:left!important}
+#dwBody .name69 .pair80{grid-template-columns:74px minmax(0,1fr);cursor:text}
+#dwBody .name69 .pair80,#dwBody .name69 .pair80>span{text-align:left!important}
+#dwBody tr.compact71 .name69 .pair80{display:block}
+#dwBody tr.compact71 .name69 :is(.pair80:not(:has([aria-pressed=true])),.label86){display:none}
+#drawingPanel #dwBody .description69 textarea+.dwSource:not([hidden]){order:0;margin:-1px 0 2px}
+/* Fields are as high as their text, so it stands level with the other columns. */
+#drawingPanel #dwBody textarea:is([data-k=name],[data-k=mat],[data-k=first]){min-height:28px!important;height:auto;padding-block:4px}
+/* One left edge for the field and the plain text in the file column. */
+#drawingPanel #dwBody .document69 .description69 textarea[data-k=mark]{padding-left:5px}
+#drawingPanel #dwBody .description69>:is(.code69,.name69),#drawingPanel #dwBody .file42>:is(.fullName76,.dwProblem,.dwChange){padding-left:6px;text-align:left!important}
+#drawingPanel #dwBody .dwSource{padding-left:6px}
+/* The label of a line is a button with an arrow; the text beside it is edited by a double click. */
+#dwBody .pair80{align-items:center}
+#dwBody .label86{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-width:0;height:20px!important;min-height:0!important;margin:1px 0;padding:0 5px!important;border:0;border-radius:4px;font-size:11px!important;font-style:normal;font-weight:400!important;line-height:20px;color:var(--ui-muted)}
+#dwBody button.label86{cursor:pointer;color:var(--ui-text);background:color-mix(in srgb,var(--ui-accent) 15%,transparent)}
+#dwBody button.label86:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ui-accent) 38%,transparent)}
+#dwBody button.label86[aria-pressed=true]{background:var(--ui-accent);color:var(--actionInk)!important}
+.label86>span{font:inherit!important;color:inherit;padding:0}
+#dwBody .label86>b{font-size:15px!important;font-weight:700!important;line-height:1;color:var(--ui-accent)}
+#dwBody .label86[aria-pressed=true]>b{font-size:13px!important;color:inherit}
+#dwBody .edit86{box-sizing:border-box;width:100%;height:21px;padding:0 4px;font:inherit;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-accent);border-radius:3px;user-select:text}
+#drawingPanel #dwBody .dwSource>b{position:absolute;top:2px;right:3px;width:20px;height:20px;display:grid;place-items:center;border-radius:4px;font-size:15px!important;line-height:1;color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 15%,transparent);pointer-events:none}
+#drawingPanel #dwBody .dwSource:hover>b{background:color-mix(in srgb,var(--ui-accent) 38%,transparent)}
+#drawingPanel #dwBody .dwSource:not(:disabled):hover{background:color-mix(in srgb,var(--ui-accent) 16%,transparent)}
+.count85{display:inline-grid;place-items:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;border-radius:5px;background:#c9283e;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:19px;text-align:center!important;flex:none}
+.count85[hidden]{display:none!important}
+.dwProblem>.count85{margin-right:6px}
+#drawingPanel #dwBody .count85{cursor:pointer;border:0;min-height:0}
+#drawingPanel #dwBody .count85:is(:hover,:focus-visible){background:#e23a52}
+/* The badge stands in its own strip on the left, so the fields of all rows keep one edge. */
+#drawingPanel #dwBody tr[data-copy] td.file42{padding-left:calc(28px + min(42px,var(--level42)*10px))!important}
+#dwBody .document69{position:relative}
+#drawingPanel #dwBody .document69>.count85{position:absolute;left:-24px;top:50%;transform:translateY(-50%);width:20px;min-width:20px;height:22px;padding:0}
+#drawingPanel #dwBody .file42>:is(.fullName76,.dwProblem,.dwChange){position:relative}
+/* Window with the problems of one drawing. */
+#problems87{display:grid;gap:10px}
+#problems87>p{margin:0;overflow-wrap:anywhere}
+.fix87{border:1px solid var(--ui-edge);border-radius:8px;padding:9px 11px}
+.fix87 h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;font-size:13px}
+.fix87 small{font-size:11px;font-weight:400;color:var(--ui-accent)}
+.fix87 small.bad{color:#c9283e}.dark .fix87 small.bad{color:#ff9aa6}
+.fix87 .pair80{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:8px;align-items:start;margin-top:3px;font-size:14px}
+.fix87 .pair80>span{padding:4px 7px;border:1px solid transparent;line-height:20px;overflow-wrap:anywhere;white-space:pre-wrap}
+.fix87 textarea{box-sizing:border-box;width:100%;min-height:30px;padding:4px 7px;font:inherit;line-height:20px;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:5px;resize:none;field-sizing:content}
+.fix87 .label86{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:28px;margin:1px 0;padding:0 8px;border:0;border-radius:5px;font-size:12px;font-style:normal;color:var(--ui-text)}
+.fix87 button.label86{cursor:pointer;background:color-mix(in srgb,var(--ui-accent) 15%,transparent)}
+.fix87 button.label86:not(:disabled):is(:hover,:focus-visible){background:color-mix(in srgb,var(--ui-accent) 38%,transparent)}
+.fix87 button.label86[aria-pressed=true]{background:var(--ui-accent);color:var(--actionInk)}
+.fix87 button.label86:disabled{background:transparent;opacity:1;color:var(--ui-muted);cursor:default}
+.fix87 button.label86:disabled>b{visibility:hidden}
+.fix87 .label86>b{font-size:16px;color:var(--ui-accent)}
+.fix87 .label86[aria-pressed=true]>b{color:inherit}
+.fix87 .diff80{color:#a3142f;background:#d52e4926;border-radius:3px}
+.dark .fix87 .diff80{color:#ff9aa6;background:#ff768533}
+.fix87 .gap80{display:inline-block;width:3px;height:.95em;vertical-align:-1px;margin:0 1px;background:#d52e49;border-radius:1px}
+/* Marks of a row in «Структура»: red for the problems, green for the links. */
+#rows .marks88{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:20px;margin-right:3px}
+#rows tr.compact77 .marks88{flex-direction:row}
+#rows .marks88 .count85{cursor:pointer;border:0;min-height:0;min-width:20px;height:18px;padding:0 4px;line-height:18px;font-size:11px!important}
+#rows .marks88 .count85:is(:hover,:focus-visible){background:#e23a52}
+.count85.good88{background:#1f8a5b2e;color:#12673f!important}
+.dark .count85.good88{background:#3fbf8533;color:#7fe0b0!important}
+#rows .marks88 .good88:is(:hover,:focus-visible){background:#1f8a5b;color:#fff!important}
+body[data-palette] #rows tr:is(.root,.asm) .good88{background:#1f8a5b;color:#fff!important}
+#links88{display:grid;gap:10px}
+.link88{display:flex;align-items:center;gap:8px;padding:3px 0}
+.link88>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.link88 small{display:block}
+#relinkBox88{display:grid;gap:8px;overflow-wrap:anywhere}#relinkBox88 p{margin:0}#relinkBox88 input{box-sizing:border-box;width:100%;margin-top:4px}
+.rough93{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px}
+.pick93{display:inline-flex;gap:3px}
+body #dlg #rough93 .rough93 button{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:30px;min-height:0;padding:0 7px;border:1px solid var(--ui-edge);border-radius:6px;background:transparent;color:var(--ui-text);font-size:13px;font-weight:400}
+body #dlg #rough93 .rough93 button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ui-accent) 25%,transparent)}
+body #dlg #rough93 .rough93 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk)!important}
+body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d52e49}
+.rough93 input{box-sizing:border-box;width:62px;height:30px;padding:0 7px}
+.rough93 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rough93 .roughSign38{color:inherit}
+.result93{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:14px;color:var(--ui-accent)}
+.was96{margin:1px 0 2px 100px;font-size:12px;color:var(--ui-muted);overflow-wrap:anywhere}.was96[hidden]{display:none}
+/* Differences behind the text of a field. */
+.field97{display:grid;min-width:0;border-radius:5px;background:var(--ui-bg)}
+.field97>*{grid-area:1/1;min-width:0}
+#dlg .field97>textarea{position:relative;background:transparent!important}
+.back97{box-sizing:border-box;padding:4px 7px;border:1px solid transparent;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:transparent;pointer-events:none;user-select:none}
+.fix87 .back97 .diff80{color:transparent;background:#d52e4940;box-shadow:0 0 0 1px #d52e4966}
+.dark .fix87 .back97 .diff80{color:transparent;background:#ff76855c;box-shadow:0 0 0 1px #ff768566}
+.fix87 .back97 .gap80{width:0;margin:0;box-shadow:0 0 0 1.5px #d52e49}
+/* «Слои»: which marks of the rows are shown. */
+#layersMenu98{inset:auto;position:fixed;margin:0;padding:8px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 12px 32px #0004;font:inherit}
+#layersMenu98:popover-open{display:grid;gap:2px}
+#layersMenu98 label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}
+#layersMenu98 label:hover{background:color-mix(in srgb,var(--ui-accent) 14%,transparent)}
+#layersMenu98 label:nth-child(3){margin-left:18px}
+#layersMenu98 label:has(:disabled){opacity:.5;cursor:default}
+#rows .good88>svg{display:none;width:13px!important;height:13px!important;color:inherit!important}
+.noCount98 #rows .good88>span{display:none}.noCount98 #rows .good88>svg{display:block}
+.noCheck98 #rows .marks88>:not(.good88),.noLinks98 #rows .marks88>.good88,.noCheck98.noLinks98 #rows .marks88,.noCheck98 #drawingPanel #dwBody .count85{display:none!important}
+.noLinks98 #rows .marks88{min-width:0}.noLinks98 #rows .marks88:not(:has(>:not(.good88))){display:none}
+.noCheck98 #drawingPanel #dwBody tr[data-copy] td.file42{padding-left:calc(7px + min(42px,var(--level42)*10px))!important}
+.link88>[data-path98]{cursor:pointer;border-radius:4px}
+.link88>[data-path98]:is(:hover,:focus-visible){color:var(--ui-accent);text-decoration:underline}
+#heads th.folded38 .modes80{display:none!important}
+#heads th.folded38 .head:has(.modes80){flex-wrap:nowrap}
+/* What an edit took away is red, what it added is green. */
+:is(.was96,.plan22) .gap80,#dlg .new97 .gap80{display:none}
+:is(.was96,.plan22 del) .diff80{color:#a3142f;background:#d52e4926;border-radius:3px;text-decoration:line-through}
+.dark :is(.was96,.plan22 del) .diff80{color:#ff9aa6;background:#ff768533}
+.plan22 ins .diff80{color:inherit;background:#1f8a5b33;border-radius:3px}
+.dark .plan22 ins .diff80{background:#3fbf8550}
+#dlg .new97 .diff80{color:transparent;background:#1f8a5b2e;box-shadow:0 2px 0 #1f8a5b;border-radius:2px}
+.dark #dlg .new97 .diff80{background:#3fbf8540;box-shadow:0 2px 0 #3fbf85}
+/* The compact mode of the rows on the button «Свернуть всё». */
+.squeeze104{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:calc(var(--level72) - 12px);max-height:30px;margin:1px;border-radius:4px;cursor:pointer;color:var(--ui-muted)}
+.squeeze104 svg{width:17px;height:17px}
+.squeeze104:is(:hover,:focus-visible){color:var(--ui-accent);background:var(--ui-sub)}
+.squeeze104[aria-pressed=true]{color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 20%,transparent)}
+.squeeze104.off104{opacity:.36;pointer-events:none}

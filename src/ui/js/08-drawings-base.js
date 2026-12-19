@@ -1,3 +1,4 @@
+const lostText88='Проверьте связь с моделью'
 function drawingRows(items){
  return items.map(item=>{
   let owners=initial.filter(r=>r.docs.includes(item.key))
@@ -13,7 +14,7 @@ function drawingRows(items){
    model={a:refs[0].a}
    for(let k of ['name','mat','mark'])if(refs.every(x=>drawCompare(x[k])===drawCompare(refs[0][k])))model[k]=refs[0][k]
   }
-  let reason=!model?'Неоднозначная связь':!exact.length?'Проверьте связь с моделью':ambiguous?'Несколько исполнений · только общие поля':''
+  let reason=!model?'Неоднозначная связь':!exact.length?lostText88:ambiguous?'Несколько исполнений · только общие поля':''
   let stem=x=>String(x).split(/[\\/]/).pop().slice(0,-4).toLowerCase()
   let pdfs=[...new Set(refs.flatMap(x=>x.pdf||[]))].filter(k=>!/ — Спецификация/i.test(snapshot.files[k]))
   let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file))||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
@@ -38,6 +39,35 @@ function drawPatch(row){
  return Object.fromEntries(Object.entries(row.draft).filter(([k,v])=>v!==row.original[k]))
 }
 const drawingDrafts=new Map()
+// The last view of the drawings of every project. Assemblies are kept by uid, drawings by key.
+const drawingViews77=new Map()
+let cdwTurn77=0
+// Reads the drawings in portions, so that the progress is visible.
+async function readDrawings77(fresh=false,progress=true){
+ const items=new Map()
+ let part=await request('/cdw',{budget:true,fresh,quiet:!progress}),order=part.order,total=(order||part.items).length
+ for(;;){
+  for(const x of part.items)items.set(x.key,x)
+  if(!part.rest?.length)break
+  if(progress)busy('Читаю чертежи · '+(total-part.rest.length)+' из '+total)
+  part=await request('/cdw',{budget:true,fresh,keys:part.rest,quiet:!progress})
+ }
+ return (order||[...items.keys()]).map(k=>items.get(k)).filter(Boolean)
+}
+// Red letters over a field that differs from the model. The field itself stays editable.
+function paintDeltas77(fields){
+ for(const t of fields){
+  let layer=t.parentNode.querySelector('.delta77[data-for="'+t.dataset.k+'"]')
+  const html=t.delta77
+  t.classList.toggle('hasDelta77',!!html)
+  if(!html){layer?.remove();continue}
+  if(!layer){layer=document.createElement('div');layer.className='delta77';layer.dataset.for=t.dataset.k;layer.setAttribute('aria-hidden','true');t.parentNode.append(layer)}
+  if(layer.source77!==html){layer.innerHTML=html;layer.source77=html}
+  const css=getComputedStyle(t)
+  for(const p of ['fontFamily','fontSize','fontWeight','fontStyle','lineHeight','textAlign','whiteSpace','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderRightWidth','borderBottomWidth','borderLeftWidth'])layer.style[p]=css[p]
+  Object.assign(layer.style,{left:t.offsetLeft+'px',top:t.offsetTop+'px',width:t.offsetWidth+'px',height:t.offsetHeight+'px'})
+ }
+}
 const dwPanel=$('drawingPanel'),dwGrid=dwPanel.querySelector('.dwGrid'),dwTable=dwGrid.querySelector('table')
 const drawTitles={ra:'Ra / Rz',file:'Файл',preview:'Предпросмотр',stampMass:'Масса',...drawFields,idx:'Внутр. индекс',parent:'Вхождение',path:'Путь сборки',modified:'Дата изменения',state:'Замечания'}
 const drawSizes={pdf:82,sheetFormat:105,ra:111,file:210,preview:159,stampMass:114,name:170,mark:160,mat:175,first:156,tt:355,idx:150,parent:220,path:330,modified:170,state:180}
@@ -98,6 +128,7 @@ function scheduleTT(){
    if(t.dataset.k==='mark'||!CSS.supports('field-sizing','content'))t.style.height=heights[i]+'px'
    if(align[i])t.closest('tr').style.setProperty('--dwAlign',align[i]+'px')
   })
+  paintDeltas77(fields)
  })
 }
 new ResizeObserver(scheduleTT).observe(dwGrid)
@@ -187,9 +218,7 @@ function drawBadge(){
  $('drawingTab').title=count?'Несохранённых чертежей · '+count:'Открыть чертежи'
 }
 function drawingMode(on){
- if(!on&&drawingsOpen&&drawingDrafts.has(snapshot.project)){
- let state=drawingDrafts.get(snapshot.project);state.top=dwGrid.scrollTop;state.left=dwGrid.scrollLeft
-}
+ if(!on&&drawingsOpen)$('dwBody').keepView77?.()
 drawingsOpen=on
  dwPanel.hidden=!on
  document.querySelector('main').classList.toggle('drawMode',on)
@@ -255,15 +284,35 @@ function reveal70(r){
 }
 function loadMappedSnapshot(result){
 let oldPaint=paint,oldRows=data
+const view77=drawingViews77.get(snapshot.project)
+if(view77)for(const k of ['folded','structure','chosen'])view77[k]=new Set([...view77[k]].map(uid=>result.mapping[uid]||uid))
+for(const [uid,on] of [...manual77])if(result.mapping[uid])manual77.set(result.mapping[uid],on)
+// The links of the drawings read earlier follow the renamed models.
+if(view77?.items){
+ const fresh95=new Map(result.snapshot.rows.map(r=>[r.uid,r.filename])),moved=new Map()
+ for(const r of initial){const to=fresh95.get(result.mapping[r.uid]||r.uid);if(r.file&&to&&to!==r.filename)moved.set(r.filename.toLowerCase(),to)}
+ if(moved.size)view77.items=view77.items.map(x=>({...x,links:(x.links||[]).map(l=>moved.get(l.toLowerCase())||l)}))
+}
+const before=initial,marked=new Set(selected),folded=new Set(closed),structure=closed.structure
+const panel=table.parentNode,top=panel.scrollTop,left=panel.scrollLeft
 loadSnapshot(result.snapshot)
 let next=new Map(data.map(r=>[r.uid,r.id]))
 for(let r of oldRows){
 let uid=result.mapping[r.uid]||r.uid
 if(!next.has(uid))continue
+const id=next.get(uid),renamed=before[r.id].filename!==initial[id].filename
+// The marks stay, and the renamed files are marked too.
+if(marked.has(r.id)||renamed)selected.add(id)
+if(folded.has(r.id))closed.add(id)
 
 for(let k in cols)if(oldPaint[r.id+'-'+k])paint[next.get(uid)+'-'+k]=oldPaint[r.id+'-'+k]
 }
 
+closed.structure=structure
+for(const id of selected)for(let p=data[data[id].parent];p;p=data[p.parent])closed.delete(p.id)
+anchor=selected.size?Math.min(...selected):null
 persist();render()
-
+panel.scrollTop=top;panel.scrollLeft=left
+const first=$('rows').querySelector('tr.sel')
+if(first&&panel.offsetWidth){indicateRow40(first);followRow42(first)}
 }

@@ -83,14 +83,15 @@ main .rail72 .item72[data-tool=tree]>button{width:8em!important}
  main .rail72.rail72 .item72>:is(button,label,#status){font-size:min(13px,var(--font72))}
 }
 
-main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=other33])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
+main .rail72 .item72:is([data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33])>button{width:9.6em!important;padding-inline:4px!important;flex:none}
 main .rail72 .item72:is([data-tool=owner44],[data-tool=dwOwners])>button{width:11em!important;overflow:hidden;text-overflow:ellipsis}
 main .rail72 .item72:is([data-tool=fold],[data-tool=dwFoldAll])>button{width:9.4em!important}
 main .rail72 .item72[data-tool=tree]>button{min-width:8em}
 /* Neutral dividers between buttons; the ones added by the user are brighter and wider. */
-main .rail72 .item72:not(.first74)::before,main .rail72 .item72.sepLeft73::before,main .rail72 .item72.sepRight73::after{content:'';flex:none;width:2px;height:calc(var(--level72)*.42);margin:0 3px;border-radius:1px;background:color-mix(in srgb,var(--ui-text) 20%,transparent);pointer-events:none}
-main .rail72 .item72.sepLeft73::before,main .rail72 .item72.sepRight73::after{margin:0 7px;background:color-mix(in srgb,var(--ui-text) 42%,transparent)}
-main .rail72 .item72.sepRight73+.item72:not(.sepLeft73)::before{content:none}
+main .rail72 .item72:not(.first74,.split75)::before,main .rail72 .sep75::before{content:'';flex:none;width:2px;height:calc(var(--level72)*.42);margin:0 3px;border-radius:1px;background:color-mix(in srgb,var(--ui-text) 20%,transparent);pointer-events:none}
+main .rail72 .sep75{display:flex;flex:none;align-items:center;align-self:stretch;cursor:ew-resize;touch-action:none}
+main .rail72 .sep75::before{margin:0 7px;background:color-mix(in srgb,var(--ui-text) 42%,transparent)}
+main .rail72 .sep75:is(:hover,.moving72)::before{background:var(--ui-accent)}
 /* The first bar must fit 1440 px together with its dividers. */
 @media(min-width:1551px) and (max-width:1850px){
  main .rail72.rail72[data-level="0"]{--pad72:8px!important}
@@ -99,7 +100,7 @@ main .rail72 .item72.sepRight73+.item72:not(.sepLeft73)::before{content:none}
 @media(max-width:1550px){
  main .rail72.rail72[data-level="0"]{--pad72:4px!important}
  main .rail72.rail72[data-level="0"] .item72>:is(button,label,#status){font-size:min(12.5px,var(--font72))}
- main .rail72[data-level="0"] .item72:not(.first74,.sepLeft73)::before{margin:0 2px}
+ main .rail72[data-level="0"] .item72:not(.first74,.split75)::before{margin:0 2px}
  main .rail72[data-level="0"] .item72[data-tool=tree]>button{width:7.4em!important;min-width:0}
 }
 main .rail72 .item72 #search73.search{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:0;width:clamp(170px,20vw,288px)!important;height:calc(var(--level72) - 12px)!important;padding:0 6px!important;margin:1px!important;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);cursor:grab}
@@ -129,3 +130,49 @@ main .rail72.rail72 .group72.sized75>.item72{flex:1 1 auto;min-width:min-content
 main .rail72.rail72 .group72.sized75>.item72[data-tool]>:is(button,label,#status){flex:1 1 auto;width:auto!important;min-width:min-content;max-width:none;padding-inline:4px!important}
 main .rail72.rail72 .group72.sized75>.item72:is([data-tool=owner44],[data-tool=dwOwners])>button{flex:1 1 11em;min-width:7em;width:0!important}
 main .rail72.rail72 .group72.sized75>.item72[data-tool=search73]>#search73.search{flex:1 1 auto;min-width:120px;width:100%!important}
+/* Secondary blocks stay small, the modes are the largest. */
+main .rail72.rail72.rail72 .group72.small75 .item72>button{height:28px;padding:0 7px!important;font-size:12px;font-weight:500;color:var(--ui-muted)}
+main .rail72 .group72.small75 .grip72{height:30px}
+main .rail72 .group72.small75 .item72:not(.first74,.split75)::before{height:14px;margin:0 1px}
+main .rail72.rail72.rail72 .item72[data-tool=preview55]>button{width:32px!important;flex:none;padding:0!important}
+main .rail72.rail72.rail72 .item72[data-tool=preview55]>button[aria-pressed=true]{box-shadow:none;background:transparent!important;color:var(--ui-accent)!important}
+main .rail72 .item72[data-tool=preview55]>button svg{width:18px;height:18px}
+/* One calm colour per mode icon; the caption keeps the text colour. */
+body{--mode-tree:#2868ad;--mode-spec:#0b776f;--mode-draw:#6750bd;--mode-fast:#a23a8d;--mode-pki:#586874;--mode-out:#b0472a}
+body.dark{--mode-tree:#82bbf5;--mode-spec:#6fd3c6;--mode-draw:#b9a8fa;--mode-fast:#ee9fdd;--mode-pki:#a7b6c2;--mode-out:#f59c7d}
+main .rail72 .item72:is([data-tool=tree],[data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33])>button svg{width:1.45em;height:1.45em;stroke-width:2}
+main .rail72 .item72[data-tool=tree]>button svg{color:var(--mode-tree)}
+main .rail72 .item72[data-tool=specTab]>button svg{color:var(--mode-spec)}
+main .rail72 .item72[data-tool=drawingTab]>button svg{color:var(--mode-draw)}
+main .rail72 .item72[data-tool=fast]>button svg{color:var(--mode-fast)}
+main .rail72 .item72[data-tool=pki]>button svg{color:var(--mode-pki)}
+main .rail72 .item72[data-tool=otherTab]>button svg{color:var(--mode-out)}
+/* Full file name at the bottom of an expanded drawing card. */
+#dwBody .fullName76{margin-top:5px;font-size:11px;line-height:14px;font-weight:400;text-align:left;color:color-mix(in srgb,var(--ui-muted) 80%,var(--ui-surface));overflow-wrap:anywhere;white-space:normal}
+#dwBody tr.compact71 .fullName76{display:none}
+#dwBody tr.dwMarked .fullName76{color:var(--ui-muted)}
+/* Differences between a drawing and its model, drawn over the field until it is edited. */
+#drawingPanel #dwBody tr[data-copy] td:not(:nth-child(2)):has(>.delta77){position:relative}
+#dwBody .description69:has(>.delta77){position:relative}
+#dwBody .delta77{position:absolute;z-index:1;box-sizing:border-box;border:0 solid transparent;overflow:hidden;overflow-wrap:anywhere;color:var(--ui-text);pointer-events:none}
+#dwBody textarea.hasDelta77:not(:focus){color:transparent!important}
+#dwBody textarea.hasDelta77:focus~.delta77{display:none}
+/* Third line of the designation: the file name that differs from the name. */
+/* One-line rows of the structure. */
+#rows tr.compact77{--row33:25px}
+#rows tr.compact77 td{height:25px!important;padding-block:0!important}
+#rows tr.compact77 .indexText63{display:flex;align-items:baseline;gap:8px}
+#rows tr.compact77 .indexCode63{flex:0 0 auto}
+#rows tr.compact77 .indexName63{flex:0 1 auto}
+#rows tr.compact77 td:not(:first-child){white-space:nowrap}
+#rows tr.compact77 .modelThumb{height:23px;min-height:0}
+#rows tr.compact77 .note{height:21px;min-height:0}
+#keyGuide .indexKey77{display:grid;font-size:12px;line-height:1.25}
+#keyGuide .indexKey77>span{font-size:11px}
+/* Owner column of the specifications. */
+#specHeaders .head{display:flex;align-items:center;gap:4px;min-width:0}
+#specHeaders .head>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#specHeaders .filter{padding:0 2px;flex:none}
+#specHeaders .filter svg{width:15px;height:15px}
+#specHeaders .filter.active{color:var(--ui-accent)}
+#specRows .ownerCopy70{display:block;width:100%;box-sizing:border-box;min-width:0;height:26px;padding:0 6px;font:inherit;text-align:inherit;color:inherit;background:color-mix(in srgb,var(--ui-bg) 55%,transparent);border:1px solid var(--ui-edge);border-radius:4px;text-overflow:ellipsis;user-select:text}

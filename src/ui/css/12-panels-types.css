@@ -5,11 +5,7 @@
 #modeBar55,#toolbar,.drawTools55{display:flex;align-items:center;gap:6px;min-height:44px;min-width:0}
 #modeBar55,#toolbar,.drawTools55{flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;justify-content:flex-start;scrollbar-width:thin}
 #modeBar55{padding:4px 8px;background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:6px}
-#modeBar55.right42,#toolbar[data-tool-side=right],.drawTools55[data-tool-side=right]{justify-content:safe flex-end}
-#modeBar55.center46,#toolbar[data-tool-side=center],.drawTools55[data-tool-side=center]{justify-content:safe center}
-.purchaseHeader[data-tool-side=center]{justify-content:center}
-.purchaseHeader[data-tool-side=right]{justify-content:flex-end}
-.purchaseHeader[data-tool-side]>.grow,#toolbar>.grow,.drawTools55>.grow{display:none}
+.purchaseHeader>.grow,#toolbar>.grow,.drawTools55>.grow{display:none}
 #modeBar55 nav,.drawTools55>*{flex-shrink:0}
 .drawTools55>div:last-child{flex-wrap:nowrap!important;margin-left:0!important}
 #modeBar55 button,#toolbar button,.drawTools55 button{height:32px;min-height:32px}
@@ -77,22 +73,23 @@ main:not(.drawMode) #toolbar .drawingTool59{display:none!important}
 #rows tr.asm>td:first-child{white-space:nowrap;padding-inline:0}
 #heads .sort60{padding:0 3px;min-width:18px}#heads [data-index60]{cursor:pointer}
 .fileLinks{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;max-width:100%;overflow-x:auto;vertical-align:middle;scrollbar-width:thin}.fileLinks>button{flex:none}
-#rows .docGrid61{display:grid;grid-template-columns:28px 28px minmax(64px,1fr);align-items:center;gap:3px;white-space:nowrap;overflow:hidden;font-size:12px;line-height:20px;text-align:left}
-#rows .docGrid61>button,#rows .docGrid61>span{display:flex;align-items:center;justify-content:center;min-width:0;height:22px;padding:0;border:0;background:transparent;color:inherit;line-height:20px}
-#rows .docGrid61>:last-child{justify-content:flex-start;padding-inline:3px}
-body{--doc-model:#39658D;--doc-drawing:#6B508D;--doc-pdf:#785C33;--doc-missing:#62676D;--doc-hover-mix:#171717}
-body.dark{--doc-model:#84A9CF;--doc-drawing:#B5A0D1;--doc-pdf:#C5AE89;--doc-missing:#B2B7BD;--doc-hover-mix:#FFFFFF}
-#rows [data-open]{--doc-ink:var(--doc-model)}
-#rows [data-doc],#dwBody .dwFile,#specRows [data-sopen],#rows [data-spw42] [data-sopen]{--doc-ink:var(--doc-drawing)}
-body[data-palette] .pdf,#rows [data-pdf]{--doc-ink:var(--doc-pdf);color:var(--doc-pdf)}
-#rows [data-open],#dwBody .dwFile,#specRows [data-sopen]{color:var(--doc-ink)}
-#rows .docGrid61>button,#rows .docGrid61>span{height:min(26px,var(--row33,32px));border-radius:4px}
-#rows .docGrid61>button{color:var(--doc-ink);cursor:pointer;transition:color 110ms ease,background-color 110ms ease}
-#rows .docGrid61>button:is(:hover,:focus-visible){color:color-mix(in srgb,var(--doc-ink),var(--doc-hover-mix) 17%);background:color-mix(in srgb,var(--doc-ink) 14%,transparent)}
-#rows .docGrid61>button:active{background:color-mix(in srgb,var(--doc-ink) 20%,transparent)}
-#rows .docGrid61 svg{width:17px;height:17px;flex:none}
-#rows .docGrid61 .docMissing61{color:var(--doc-missing);opacity:.23;cursor:default}
-@media (prefers-reduced-motion:reduce){#rows .docGrid61>button{transition:none}}
+:is(#rows,#specRows) .docGrid61{display:grid;grid-template-columns:28px 28px minmax(64px,1fr);align-items:center;gap:3px;white-space:nowrap;overflow:hidden;font-size:12px;line-height:20px;text-align:left}
+:is(#rows,#specRows) .docGrid61>button,:is(#rows,#specRows) .docGrid61>span{display:flex;align-items:center;justify-content:center;min-width:0;height:22px;padding:0;border:0;background:transparent;color:inherit;line-height:20px}
+:is(#rows,#specRows) .docGrid61>:last-child:is([data-pdf],.noPdf110){justify-content:flex-start;padding-inline:3px}
+#rows [data-spw110]{--doc-ink:var(--doc-spec)}
+body{--doc-model:#39658D;--doc-drawing:#6B508D;--doc-pdf:#785C33;--doc-spec:#24706A;--doc-missing:#62676D;--doc-hover-mix:#171717}
+body.dark{--doc-model:#84A9CF;--doc-drawing:#B5A0D1;--doc-pdf:#C5AE89;--doc-spec:#8CCBC3;--doc-missing:#B2B7BD;--doc-hover-mix:#FFFFFF}
+:is(#rows,#specRows) [data-open]{--doc-ink:var(--doc-model)}
+:is(#rows,#specRows) [data-doc],#dwBody .dwFile,#specRows [data-sopen],#rows [data-spw42] [data-sopen]{--doc-ink:var(--doc-drawing)}
+body[data-palette] .pdf,:is(#rows,#specRows) [data-pdf]{--doc-ink:var(--doc-pdf);color:var(--doc-pdf)}
+:is(#rows,#specRows) [data-open],#dwBody .dwFile,#specRows [data-sopen]{color:var(--doc-ink)}
+:is(#rows,#specRows) .docGrid61>button,:is(#rows,#specRows) .docGrid61>span{height:min(26px,var(--row33,32px));border-radius:4px}
+:is(#rows,#specRows) .docGrid61>button{color:var(--doc-ink);cursor:pointer;transition:color 110ms ease,background-color 110ms ease}
+:is(#rows,#specRows) .docGrid61>button:is(:hover,:focus-visible){color:color-mix(in srgb,var(--doc-ink),var(--doc-hover-mix) 17%);background:color-mix(in srgb,var(--doc-ink) 14%,transparent)}
+:is(#rows,#specRows) .docGrid61>button:active{background:color-mix(in srgb,var(--doc-ink) 20%,transparent)}
+:is(#rows,#specRows) .docGrid61 svg{width:17px;height:17px;flex:none}
+:is(#rows,#specRows) .docGrid61 .docMissing61{color:var(--doc-missing);opacity:.23;cursor:default}
+@media (prefers-reduced-motion:reduce){:is(#rows,#specRows) .docGrid61>button{transition:none}}
 #rows .indexText63{min-width:0;display:grid;line-height:1.16;text-align:left;overflow:hidden}
 #rows .indexCode63,#rows .indexName63{display:block;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:inherit}
 #rows .indexName63{font-size:.87em!important;font-weight:400;color:inherit;opacity:.72}
@@ -135,3 +132,23 @@ body[data-palette] #rows tr[data-assembly-level64] .rail:before,body[data-palett
 #appearance .typeTable64 th:nth-child(2){width:24%}
 #appearance .typeTable64 th:nth-child(3),#appearance .typeTable64 th:nth-child(4){width:13%}
 #appearance .typeText64{width:100%;min-width:0;height:26px;padding:2px 5px}
+/* The add tile has the size of a project tile. */
+#homeTiles56 :is(article,.addTile69){flex:0 1 300px;width:300px;max-width:100%;height:184px;box-sizing:border-box;border-radius:12px;transition:border-color .15s,background-color .15s}
+body[data-palette] #homeTiles56 .addTile69{gap:4px;border:2px dashed var(--ui-edge);background:var(--ui-surface);color:var(--ui-text)}
+body[data-palette] #homeTiles56 .addTile69:is(:hover,:focus-visible){border-color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 7%,transparent)!important}
+#homeTiles56 .addTile69 span{position:relative;width:auto;height:auto;margin-bottom:12px;border-radius:0;background:none}
+#homeTiles56 .addTile69 .folder76{width:58px;height:48px;transition:transform .15s}
+#homeTiles56 .addTile69:hover .folder76{transform:translateY(-2px)}
+#homeTiles56 .addTile69 i{position:absolute;right:-9px;bottom:-5px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ui-accent);color:var(--actionInk);font:600 17px/1 "Segoe UI";box-shadow:0 0 0 3px var(--ui-surface)}
+#homeTiles56 .addTile69 strong{font-size:14px;font-weight:600}
+#homeTiles56 .addTile69 small{font-size:12px;font-weight:400;color:var(--ui-muted)}
+.path76{display:flex;align-items:center;width:min(480px,78vw);max-width:100%;height:44px;box-sizing:border-box;padding:0 5px 0 12px;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-bg)}
+.path76:focus-within{border-color:var(--ui-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-accent) 22%,transparent)}
+#dlg .path76 input{flex:1;width:auto;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;text-align:left;cursor:text}
+body[data-palette] #dlg .path76 button{flex:none;width:36px;height:34px;padding:0;justify-content:center;border:0;border-radius:7px;background:transparent}
+body[data-palette] #dlg .path76 button:is(:hover,:focus-visible){background:var(--ui-sel)!important}
+.path76 .folder76{width:24px;height:20px}
+.add76{padding:28px 24px 20px;border:2px dashed var(--ui-edge);border-radius:16px;text-align:center}.add76>.folder76{width:62px;height:52px}.add76>.muted{margin:12px 0 18px}
+.pathLabel76{display:grid;gap:6px}.pathLabel76 .path76{width:100%}
+.name76{margin:10px 2px 0;color:var(--ui-muted);overflow-wrap:anywhere}.name76 strong{color:var(--ui-text);font-weight:600}
+#homeTiles56 article{grid-template-rows:minmax(0,1fr)}#homeTiles56 .homeOpen56{grid-template-rows:94px 20px 17px 28px}

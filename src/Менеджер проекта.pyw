@@ -339,12 +339,16 @@ def client_file():
     return Path.home()/'Documents'/'ОКБСП'/'Менеджер проекта'/'settings.json'
 prefsFile=storage/'settings45.json'
 prefsBackup=storage/'settings.json'
+prefsCopies=storage/'Копии настроек'
 def prefs_load():
-    for path in (prefsFile,prefsBackup):
+    # Damaged files are skipped. The last source holds the defaults built into the EXE.
+    try:copies=sorted(prefsCopies.glob('*.json'),reverse=True)
+    except OSError:copies=[]
+    for path in (prefsFile,prefsBackup,*copies,assets/'Настройки.json'):
         try:
             result=json.loads(path.read_text(encoding='utf-8-sig'))
             if isinstance(result,dict) and result:
-                if path==prefsBackup:
+                if path!=prefsFile:
                     try:prefs_save(result)
                     except OSError:pass
                 return result
@@ -353,6 +357,15 @@ def prefs_load():
 def prefs_save(params):
     names=('okbsp3','okbspThemes','okbspLook','okbsp.tree.order')
     result={k:params[k] for k in names if k in params and isinstance(params[k],dict)}
+    require(result.get('okbspLook'),'Получены неполные настройки')
+    # One copy a day, taken before the first change. The last ten are kept.
+    try:
+        copy=prefsCopies/(time.strftime('%Y-%m-%d')+'.json')
+        if not copy.is_file() and isinstance(json.loads(prefsFile.read_text(encoding='utf-8-sig')).get('okbspLook'),dict):
+            prefsCopies.mkdir(exist_ok=True)
+            copy.write_bytes(prefsFile.read_bytes())
+            for old in sorted(prefsCopies.glob('*.json'),reverse=True)[10:]:old.unlink()
+    except (OSError,ValueError,AttributeError):pass
     save_json(prefsBackup,result)
     prefsFile.parent.mkdir(parents=True,exist_ok=True)
     save_json(prefsFile,result)
@@ -1013,6 +1026,135 @@ def densities():
             match=re.match(r'^\s*(.+?)\s*=\s*(\d+(?:[.,]\d+)?)',line)
             if match:result[match[1].strip()]=float(match[2].replace(',','.'))
     return result
+# Material libraries of the fastener manager, «Материалы.json». They are only read here.
+material_cache={}
+optDefaults=dict(Ambient=.5,Diffuse=.6,Specularity=.8,Shininess=.8,Emission=.5,Transparency=1.)
+lookalikes=str.maketrans('abcehkmoptxyё','авсенкмортхуе')
+def plain(text):return ' '.join(str(text).casefold().translate(lookalikes).split())
+def library_title(path):
+    return path.parent.parent.name if path.parent.name.casefold()=='база данных' else path.stem
+def material_library(path):
+    path=Path(path)
+    try:stat=path.stat()
+    except OSError:raise ValueError('Файл библиотеки недоступен')
+    stamp=(stat.st_mtime_ns,stat.st_size)
+    saved=material_cache.get(path)
+    if saved and saved['stamp']==stamp:return saved
+    require(stat.st_size<300000000,'Файл слишком большой для библиотеки материалов')
+    try:
+        source=json.loads(path.read_text(encoding='utf-8-sig'))['items']
+        nodes={r['id']:r for r in source if isinstance(r['name'],str) and isinstance(r['id'],str) and r['name'].strip()}
+    except OSError:raise ValueError('Файл библиотеки недоступен')
+    except (ValueError,KeyError,TypeError):raise ValueError('Это не библиотека материалов. Выберите файл «Материалы.json» менеджера крепежа')
+    trails={'':()}
+    def trail(key):
+        chain=[]
+        while key not in trails:
+            if key not in nodes or key in chain:
+                trails[key]=();break
+            chain.append(key);key=nodes[key].get('parent') or ''
+        for k in reversed(chain):
+            trails[k]=trails[nodes[k].get('parent') or '']+(k,)
+        return trails[chain[0]] if chain else trails[key]
+    folders={};rows=[];density={}
+    for key,r in nodes.items():
+        if 'density' not in r:
+            folders[key]=dict(id=key,name=' '.join(r['name'].split()),parent=r.get('parent') or '',count=0)
+    for key,r in nodes.items():
+        if key in folders:continue
+        name=' '.join(r['name'].split())
+        try:rho=float(r['density'] or 0)
+        except (TypeError,ValueError):rho=0
+        if not math.isfinite(rho) or rho<=0:rho=0
+        path_ids=trail(r.get('parent') or '')
+        try:
+            optics=[max(0,min(1,float((r.get('optics') or {}).get(k,v)))) for k,v in optDefaults.items()]
+            finish=[round(v*100) for v in optics];finish[-1]=100-finish[-1]
+        except (TypeError,ValueError,AttributeError):finish=[]
+        color=str(r.get('color') or '').lower()
+        where=' / '.join(folders[k]['name'] for k in path_ids if k in folders)
+        steel=re.match(r'сталь (\d[\w-]*)',plain(name))
+        rows.append(dict(id=key,name=name,parent=r.get('parent') or '',where=where,rho=rho,
+            color=color if re.fullmatch('#[a-f0-9]{6}',color) else '',finish=','.join(map(str,finish)),
+            plain=plain(name)+(' ст'+steel[1] if steel else ''),
+            full=plain(' '.join((name,str(r.get('grade') or ''),str(r.get('standard') or ''),where)))+(' ст'+steel[1] if steel else '')))
+        if rho:
+            density.setdefault(name,rho)
+            for k in path_ids:
+                if k in folders:folders[k]['count']+=1
+    require(rows,'В библиотеке нет материалов')
+    result=dict(stamp=stamp,rows=rows,folders=folders,density=density,trail=trail)
+    material_cache[path]=result
+    return result
+def material_libs():
+    paths=prefs_load().get('okbspLook',{}).get('matLibs78',[])
+    return [p for p in paths if isinstance(p,str) and p] if isinstance(paths,list) else []
+def fastener_library():
+    # The fastener manager keeps the folder of its shared library in its own settings.
+    try:
+        root=json.loads((storage.parent/'Крепёж'/'Настройки.json').read_text(encoding='utf-8-sig'))['library']
+        path=Path(root)/'База данных'/'Материалы.json'
+        return str(path) if root and path.is_file() else ''
+    except (OSError,ValueError,KeyError,TypeError):return ''
+def library_info(path):
+    info=dict(path=path,title=library_title(Path(path)))
+    try:
+        lib=material_library(path)
+        info.update(count=len(lib['rows']),ready=sum(bool(r['rho']) for r in lib['rows']))
+    except ValueError as e:info['error']=str(e)
+    return info
+def library_search(lib,query,folder=''):
+    words=plain(query).split()
+    def test(text):
+        # «латунь» also finds the folder «Латуни».
+        return all(re.search(r'(?<!\w)'+w+r'(?!\d)',text) if re.fullmatch(r'ст\d+',w) else w in text or len(w)>4 and w.isalpha() and w[:-1] in text for w in words)
+    found=[r for r in lib['rows'] if test(r['full']) and (not folder or folder in lib['trail'](r['parent']))]
+    start=' '.join(words)
+    edge=[re.compile(r'(?<!\w)'+re.escape(w)) for w in words]
+    whole=[re.compile(r'(?<![\w-])'+re.escape(w)+r'(?![\w-])') for w in words]
+    found.sort(key=lambda r:(not r['rho'],not test(r['plain']),not all(e.search(r['plain']) for e in edge),not all(e.search(r['plain']) for e in whole),not r['plain'].startswith(start),len(r['name']),r['name']))
+    return found
+def material_action(params):
+    show=lambda r:{k:r[k] for k in ('id','name','where','rho','color','finish')}
+    if params.get('pick'):
+        import webview
+        require(native is not None,'Выбор файла доступен в окне программы.')
+        suggestion=fastener_library()
+        chosen=native.create_file_dialog(webview.OPEN_DIALOG,directory=str(Path(suggestion).parent) if suggestion else '',allow_multiple=False,file_types=('Библиотека материалов (*.json)',))
+        if not chosen:return {}
+        path=str(Path(chosen if isinstance(chosen,str) else chosen[0]))
+        material_library(path)
+        return library_info(path)
+    if 'paths' in params:
+        found=fastener_library()
+        return dict(items=[library_info(p) for p in params['paths'][:20]],found=library_info(found) if found else None)
+    query=str(params.get('q') or '')[:200]
+    libs=material_libs()
+    if 'lib' not in params:
+        items=[]
+        for path in libs if query.strip() else ():
+            try:items+=[show(r) for r in library_search(material_library(path),query)[:20] if r['rho']]
+            except ValueError:pass
+        return dict(items=items[:30])
+    require(params['lib'] in libs,'Подключите библиотеку в настройках')
+    lib=material_library(params['lib'])
+    folder=params.get('folder') or ''
+    require(not folder or folder in lib['folders'],'Папка не найдена. Откройте окно выбора заново')
+    if query.strip():found=library_search(lib,query,folder);folders=[]
+    else:
+        found=[r for r in lib['rows'] if r['parent']==folder]
+        folders=[dict(id=f['id'],name=f['name'],count=f['count']) for f in lib['folders'].values() if f['parent']==folder]
+    return dict(folders=folders,items=[show(r) for r in found[:200]],total=len(found),
+        trail=[dict(id=k,name=lib['folders'][k]['name']) for k in lib['trail'](folder) if k in lib['folders']])
+def known_densities():
+    # A connected library comes before the KOMPAS reference file. Materials already used in the models come last.
+    result=densities()
+    for path in reversed(material_libs()):
+        try:result.update(material_library(path)['density'])
+        except ValueError:pass
+    for r in snapshot['rows']:
+        if r['mat'] and r.get('rho',0)>0:result.setdefault(r['mat'],r['rho'])
+    return result
 def pathstat(p):
     try:return str(p.stat().st_mtime_ns)+':'+str(p.stat().st_size)
     except OSError:return ''
@@ -1096,15 +1238,17 @@ def apply_changes(params):
     edits=defaultdict(dict)
     layerplans=defaultdict(list)
     renames={}
-    density=densities()
-    for r in snapshot['rows']:
-        if r['mat'] and r.get('rho',0)>0:density.setdefault(r['mat'],r['rho'])
+    density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     def protected(p):
         return not p.is_file() or p.resolve()!=p or not p.is_relative_to(folder) or p.suffix.lower() not in ('.m3d','.a3d')
     for ch in params['changes']:
         r=byid[ch['uid']]
         k=ch['k'];v=ch['value'].strip()
-        require(k in ('finish','color','mat','name','mark','idx','layer') and v and len(v)<=250 and '\0' not in v,'Проверьте значение '+k)
+        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика'}.get(k)
+        require(label,'Неизвестное свойство: '+k)
+        # Only the designation may be cleared.
+        require(v or k=='mark',label+' · '+r['name']+'. Значение не может быть пустым.')
+        require(len(v)<=250 and '\0' not in v,label+' · '+r['name']+'. Слишком длинное значение или недопустимый символ.')
         p=Path(r['filename'])
         require(r['file'] and p.is_file(),'Нет файла: '+r['name'])
         if k=='layer':
@@ -1123,7 +1267,7 @@ def apply_changes(params):
             require(p not in renames or renames[p]==to,'Заданы разные имена одного файла.')
             renames[p]=to
             continue
-        if k=='mat':require(not r['a'] and density.get(v,0)>0,'Для материала нет проверенных данных: '+v+'. Выберите материал из справочника.')
+        if k=='mat':require(not r['a'] and density.get(v,0)>0,'Нет плотности материала: '+v+'. Выберите материал из библиотеки или справочника.')
         if k=='finish':require(not r['a'] and re.fullmatch(r'(?:100|[0-9]{1,2})(?:,(?:100|[0-9]{1,2})){5}',v),'Проверьте оптические параметры')
         if k=='color':require(re.fullmatch(r'#[a-fA-F0-9]{6}',v),'Неверный цвет')
         dest=edits[p].setdefault(r['emb'] or 0,{})
@@ -1216,7 +1360,7 @@ def apply_changes(params):
                     if set(changes)-{'mat'}:t.Update()
                     checked_part=useemb(d,num)
                     actual=dict(finish=optical(checked_part) if "finish" in changes else "",name=checked_part.Name,mark=checked_part.Marking,mat=checked_part.Material,color=colorhex(checked_part))
-                    require(all(str(actual[k]).casefold()==v.casefold() for k,v in changes.items()),'Свойство не принято: '+p.name)
+                    require(all(str(actual[k] or '').casefold()==v.casefold() for k,v in changes.items()),'Свойство не принято: '+p.name)
                 for num,r,v in layerplans.get(p,[]):
                     t=useemb(d,num)
                     n=layerid(d,v)
@@ -1317,7 +1461,7 @@ def apply_changes(params):
 
 
 from xml.sax.saxutils import escape
-from zipfile import ZipFile,ZIP_DEFLATED
+from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
 reports={}
 def excel_export(params):
     headers=params['headers'];rows=params['rows']
@@ -1441,6 +1585,7 @@ def preflight(params):
     errors={}
     connect()
     docs=opened()
+    density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     for ch in params['changes']:
         r=byid[ch['uid']]
         if ch['k']=='layer' and r['parent']!=None:r=snapshot['rows'][r['parent']]
@@ -1452,6 +1597,7 @@ def preflight(params):
         elif r.get('version') and r['version']!=pathstat(p):reason='Изменён после считывания'
         elif p in docs and docs[p].Changed:reason='Есть несохранённые изменения'
         elif ch['k']=='idx' and p.with_name(ch['value']+p.suffix).exists():reason='Имя уже занято'
+        elif ch['k']=='mat' and not density.get(ch['value'].strip(),0)>0:reason='Нет плотности материала'
         if reason:errors[ch['uid']+':'+ch['k']]=reason+' · '+p.name
     return errors
 
@@ -1711,9 +1857,67 @@ def close_drawings(known,docs,keys,folder):
     return dict(items=result)
 
 
+# Data read from the drawings. A file with the same date and size is not opened in KOMPAS again.
+def drawing_cache77(folder):
+    file=storage/('drawings77-'+ident(str(folder).casefold())+'.json')
+    try:
+        saved=json.loads(file.read_text('utf8'))
+        items=saved['items'] if saved.get('format')==1 else {}
+    except (OSError,ValueError,KeyError,AttributeError):items={}
+    return file,items if isinstance(items,dict) else {}
+def read_drawing77(p,docs,item):
+    """Fill item from KOMPAS. Returns the part that may be cached, or None after an incomplete reading."""
+    with document(p,docs) as d:
+        data=dict(fields=cdw_read(d),rough=rough(d),locals35=local_marks35(d),sheetFormat=sheet_formats(d),stampMass=stamp_mass(d),continued=cdw_continued(d))
+        whole=not data['rough'].get('error') and data['locals35']['complete'] and '?' not in data['sheetFormat']
+        try:data['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
+        except Exception:data['links']=[];whole=False
+        if p in docs and d.Changed:whole=False
+    item.update(data)
+    return data if whole and item['version'] and pathstat(p)==item['version'] else None
+def list_drawings77(known,docs,folder,params,offline):
+    """With "budget" the answer comes after about a second, "rest" holds the keys that are still to be read."""
+    file,cache=drawing_cache77(folder)
+    keys=[k for k in params.get('keys') or known if k in known]
+    deadline=time.monotonic()+1 if params.get('budget') else None
+    out=[];rest=[];changed=False;done=0
+    for key in keys:
+        p=known[key]
+        item=dict(key=key,file=p.name,version=pathstat(p))
+        try:
+            require(p.is_file() and p.suffix.lower()=='.cdw','Файл не найден')
+            saved=cache.get(str(p),{})
+            if p not in docs and not params.get('fresh') and saved.get('version')==item['version']:item.update(saved['data'])
+            else:
+                if done and deadline and time.monotonic()>deadline:
+                    rest.append(key);continue
+                if offline:raise offline
+                done+=1
+                data=read_drawing77(p,docs,item)
+                if data:cache[str(p)]=dict(version=item['version'],data=data);changed=True
+                elif cache.pop(str(p),None):changed=True
+            item['opened']=p in docs
+            if p in docs and docs[p].Changed:item['lock']='Есть несохранённые правки в КОМПАСе. Сохраните и перечитайте.'
+            elif not p.is_relative_to(folder) or p.resolve()!=p:item['lock']='Внешний файл защищён'
+            elif not os.access(p,os.W_OK):item['lock']='Только чтение'
+        except Exception as e:
+            if e is offline:raise
+            item['error']=str(e)
+        out.append(item)
+    if changed:
+        for path in [x for x in cache if not Path(x).is_file()]:del cache[path]
+        try:save_json(file,dict(format=1,items=cache))
+        except OSError:pass
+    return dict(items=out,rest=rest,order=list(known))
+
 def cdw_action(params):
-    connect()
-    docs=opened()
+    offline=None
+    try:connect()
+    except ValueError as e:
+        # Saved data of unchanged drawings can be shown without KOMPAS.
+        if params.get('fresh') or any(k in params for k in ('searchReplace','inspectLinks','closeKeys','edits')):raise
+        offline=e
+    docs={} if offline else opened()
     folder=rootfile().parent
     known={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r['docs']}
     specifications={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r.get('spw',[]) if key in snapshot['files']}
@@ -1736,28 +1940,7 @@ def cdw_action(params):
                 errors.append(spec.name)
         return dict(models=sorted(map(str,models)),specs=sorted(map(str,specs)),unread=errors)
     if 'closeKeys' in params:return close_drawings(known,docs,params['closeKeys'],folder)
-    if not params.get('edits'):
-        out=[]
-        for key,p in known.items():
-            item=dict(key=key,file=p.name,version=pathstat(p))
-            try:
-                require(p.is_file() and p.suffix.lower()=='.cdw','Файл не найден')
-                with document(p,docs) as d:
-                    item['fields']=cdw_read(d)
-                    item['rough']=rough(d)
-                    item['locals35']=local_marks35(d)
-                    item['sheetFormat']=sheet_formats(d)
-                    item['stampMass']=stamp_mass(d)
-                    item['opened']=p in docs
-                    item['continued']=cdw_continued(d)
-                    try:item['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
-                    except Exception:item['links']=[]
-                if p in docs and docs[p].Changed:item['lock']='Есть несохранённые правки в КОМПАСе. Сохраните и перечитайте.'
-                elif not p.is_relative_to(folder) or p.resolve()!=p:item['lock']='Внешний файл защищён'
-                elif not os.access(p,os.W_OK):item['lock']='Только чтение'
-            except Exception as e:item['error']=str(e)
-            out.append(item)
-        return dict(items=out)
+    if not params.get('edits'):return list_drawings77(known,docs,folder,params,offline)
     result=[]
     backup=newfolder(storage,'Резервные копии')
     saved={}
@@ -2091,12 +2274,22 @@ def repair45(params):
         if r['file'] and p.is_relative_to(folder) and p.is_file() and p.resolve()==p and p.suffix.lower() in ('.m3d','.a3d'):
             models[token(p.stem)].add(p)
     files=[f for f in projectfiles(folder) if f.suffix.lower()=='.cdw' and not set(x.casefold() for x in f.relative_to(folder).parts[:-1])&{'old','backup','резервные копии'}]
+    # One drawing with the model at the path given by the user, or all the drawings with the models of the same names.
+    only=params.get('key');picked=None
+    if only:
+        require(any(only in r['docs'] for r in snapshot['rows']) and only in snapshot['files'],'Чертёж отсутствует в проекте.')
+        files=[f for f in files if f==Path(snapshot['files'][only])]
+        require(files,'Чертёж вне папки проекта защищён.')
+        picked=Path(os.path.normpath(str(params.get('model') or '').strip().strip('"')))
+        require(picked.is_absolute() and picked.suffix.lower() in ('.m3d','.a3d'),'Нужен полный путь к файлу .m3d или .a3d')
+        require(picked.is_file(),'Файл модели не найден · '+str(picked))
+    owners={Path(r['filename']) for r in snapshot['rows'] if r['file']}
     chosen=set(params.get('apply',[]))
     candidates=[];done=[];issues=[];verified=0;seen=set()
     active=opened()
     def modelrefs(d):return {f for f in links(d) if f.suffix.lower() in ('.a3d','.m3d')}
     for f in files:
-        choices=models.get(token(f.stem),set())
+        choices={picked} if only else models.get(token(f.stem),set())
         if not choices:continue
         try:
             require(len(choices)==1,'Несколько одноимённых моделей')
@@ -2110,10 +2303,10 @@ def repair45(params):
             require(len(refs)==1,'Несколько исходных моделей')
             old=next(iter(refs))
             require(old.suffix.lower()==target.suffix.lower(),'Разные типы моделей')
-            require(not old.is_file(),'Чертёж ссылается на существующий файл '+old.name)
+            require(only or not old.is_file(),'Чертёж ссылается на существующий файл '+old.name)
             code=ident((str(f),filehash(f),str(old),str(target),filehash(target)))
             seen.add(code)
-            candidates.append(dict(id=code,file=str(f.relative_to(folder)),old=str(old),model=str(target.relative_to(folder))))
+            candidates.append(dict(id=code,file=str(f.relative_to(folder)),old=str(old),exists=old.is_file(),model=str(target.relative_to(folder) if target.is_relative_to(folder) else target),outside=target not in owners))
             if code not in chosen:continue
             require(target not in active or not active[target].Changed,'Есть несохранённые изменения модели')
             backup=newfolder(storage,'Резервные копии')
@@ -2137,7 +2330,8 @@ def repair45(params):
             done.append(f.name)
             key=ident(str(f).casefold())
             snapshot['files'][key]=str(f)
-            for row in snapshot['rows']:
+            # A drawing of a model outside the project stays with its former row.
+            for row in snapshot['rows'] if target in owners else []:
                 if key in row['docs']:row['docs'].remove(key)
                 if Path(row['filename'])==target:row['docs'].append(key)
         except Exception as err:issues.append(f.name+' · '+str(err))
@@ -2345,6 +2539,7 @@ def change46(params):
 
 def operation(path,params):
     if path=='/home56':return home_action(params)
+    if path=='/project79':return project_action(params)
     if path=='/change46':return change46(params)
     if path=='/repair45':return repair45(params)
     if path=='/views':return dict(names=custom_views(preview_model(params.get('key'))[0],True))
@@ -2354,6 +2549,7 @@ def operation(path,params):
         file=here/'Палитра.json'
         return json.loads((file if file.is_file() else assets/'Палитра.json').read_text(encoding='utf-8-sig'))
     if path=='/preflight':return preflight(params)
+    if path=='/materials':return material_action(params)
     if path=='/history':return history_action(params)
     if path=='/cdw':return cdw_action(params)
     if path=='/prefs':return prefs_save(params)
@@ -2624,10 +2820,10 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last=time.monotonic()
         if self.path=='/ping':return self.reply(200,'')
         sid=self.headers.get('X-Project')
-        if sid and self.path not in ('/notes','/prefs','/tabs','/add','/select','/close','/home56'):
+        if sid and self.path not in ('/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
@@ -2702,6 +2898,93 @@ def receive_drop(name):
             return Path(path)
         time.sleep(.025)
     raise ValueError('Не получен путь к сборке. Выберите A3D через Проводник.')
+# Menu of a project tab. The archive is written in a background thread next to the project folder.
+archive_lock=threading.Lock()
+archive_job={}
+def packager():
+    found=sorted(Path(r'C:\Program Files\ASCON').glob('KOMPAS-3D v*/Utils/KDPackageBuilder/KDPackageBuilder.exe'))
+    return found[-1] if found else None
+def project_folder(sid):
+    require(sid in projects,'Откройте проект заново')
+    folder=Path(projects[sid]['rows'][0]['filename']).parent
+    require(folder.is_dir(),'Папка проекта недоступна · '+str(folder))
+    return folder
+def archive_list(folder):
+    files=[];errors=[]
+    for top,dirs,names in os.walk(folder,onerror=lambda e:errors.append(str(e.filename))):
+        for name in names:
+            p=Path(top)/name
+            try:files.append((p,p.stat().st_size))
+            except OSError:errors.append(str(p))
+        if not names and not dirs:files.append((Path(top),-1))
+    return files,errors
+def archive_target(folder):
+    require(folder.parent!=folder,'Проект лежит в корне диска. Перенесите его в отдельную папку.')
+    base=folder.name+' '+time.strftime('%Y-%m-%d')
+    for tail in ('',' '+time.strftime('%H-%M'),' '+time.strftime('%H-%M-%S')):
+        target=folder.parent/(base+tail+'.zip')
+        if not target.exists():return target
+    raise ValueError('Архив с таким именем уже есть. Повторите через секунду.')
+def archive_run(job,folder):
+    part=Path(job['path']+'.part');created=False
+    try:
+        files,errors=archive_list(folder)
+        job.update(total=sum(max(0,n) for _,n in files),count=len([1 for _,n in files if n>=0]))
+        with ZipFile(part,'x',ZIP_DEFLATED,compresslevel=6,strict_timestamps=False) as z:
+            created=True
+            for p,size in files:
+                name=str(Path(folder.name)/p.relative_to(folder))
+                if size<0:
+                    z.write(p,name);continue
+                try:
+                    info=ZipInfo.from_file(p,name,strict_timestamps=False)
+                    info.compress_type=ZIP_DEFLATED
+                    source=p.open('rb')
+                except OSError:
+                    errors.append(str(p));continue
+                with source,z.open(info,'w') as out:
+                    while True:
+                        if job['stop']:raise InterruptedError
+                        try:block=source.read(1<<20)
+                        except OSError:
+                            errors.append(str(p)+' · прочитан не полностью');break
+                        if not block:break
+                        out.write(block);job['done']+=len(block)
+        part.rename(job['path'])
+        job.update(size=Path(job['path']).stat().st_size,errors=errors[:200],state='ready')
+    except InterruptedError:job['state']='stopped'
+    except Exception as e:job.update(state='failed',error='Недостаточно места на диске' if getattr(e,'errno',0)==28 else str(e))
+    finally:
+        if created and part.exists():
+            try:part.unlink()
+            except OSError:pass
+def project_action(params):
+    action=params.get('action')
+    if action=='state':return {k:v for k,v in archive_job.items() if k!='stop'}
+    if action=='stop':
+        if archive_job:archive_job['stop']=True
+        return {}
+    if action=='show':
+        path=Path(archive_job.get('path',''))
+        require(archive_job.get('state')=='ready' and path.is_file(),'Архив не найден')
+        subprocess.Popen('explorer.exe /select,"'+str(path)+'"');return {}
+    if action=='pack':
+        exe=packager()
+        require(exe,'Комплектовщик документов не найден. Он устанавливается вместе с КОМПАС-3D.')
+        subprocess.Popen([str(exe)],cwd=str(exe.parent));return {}
+    folder=project_folder(params.get('sid'))
+    if action=='folder':
+        os.startfile(str(folder));return {}
+    if action=='plan':
+        files,errors=archive_list(folder)
+        return dict(folder=str(folder),path=str(archive_target(folder)),count=sum(n>=0 for _,n in files),size=sum(max(0,n) for _,n in files),free=shutil.disk_usage(folder.parent).free,errors=len(errors))
+    require(action=='archive','Неизвестная команда')
+    with archive_lock:
+        require(archive_job.get('state')!='running','Дождитесь окончания текущего архива')
+        job=dict(state='running',path=str(archive_target(folder)),done=0,total=0,count=0,stop=False)
+        archive_job.clear();archive_job.update(job)
+        threading.Thread(target=archive_run,args=(archive_job,folder),daemon=True).start()
+    return {}
 def home_path(value):
     require(isinstance(value,str) and 0<len(value)<=4096,'Укажите путь к сборке')
     path=Path(value)
@@ -2734,6 +3017,7 @@ def remember_home(root):
     save_json(storage/'home-projects.json',tiles)
 
 def home_action(params):
+    if params.get('action')=='pick':return dict(path=str(pick_assembly() or ''))
     tiles=home_catalog()
     action=params.get('action')
     key=params.get('id')
@@ -2833,6 +3117,12 @@ home_thumbs={}
 home_pool=ThreadPoolExecutor(max_workers=1)
 
 
+def pick_assembly():
+    import webview
+    require(native is not None,'Открытие файла доступно в EXE.')
+    paths=native.create_file_dialog(webview.OPEN_DIALOG,allow_multiple=False,file_types=('Сборка КОМПАС (*.a3d)',))
+    return Path(paths if isinstance(paths,str) else paths[0]) if paths else None
+
 def choose_assembly(params):
     if params.get('pick') or params.get('drop') or params.get('homePath'):
         if params.get('homePath'):
@@ -2840,11 +3130,8 @@ def choose_assembly(params):
         elif params.get('drop'):
             p=receive_drop(params['drop'])
         else:
-            import webview
-            require(native is not None,'Открытие файла доступно в EXE.')
-            paths=native.create_file_dialog(webview.OPEN_DIALOG,allow_multiple=False,file_types=('Сборка КОМПАС (*.a3d)',))
-            if not paths:return None
-            p=Path(paths if isinstance(paths,str) else paths[0])
+            p=pick_assembly()
+            if not p:return None
         require(p.is_file() and p.suffix.lower()=='.a3d','Выберите файл сборки.')
         p=p.resolve()
         try:connect()
@@ -2885,20 +3172,47 @@ def tabs_action(path,params):
         if current==sid:select_tab(next(iter(projects)))
         save_tabs()
         return dict(active=current)
+class Server(HTTPServer):
+    # HTTPServer lets a second program listen on the same port in Windows. The window then gets answers from both.
+    allow_reuse_address=False
+    def server_bind(self):
+        import socket
+        self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
+        super().server_bind()
+def page_version(page):
+    found=re.search(r'Версия ([\d.]+)',page)
+    return found[1] if found else '?'
+def port_owners():
+    out=subprocess.run(['netstat','-ano','-p','tcp'],stdout=subprocess.PIPE,creationflags=0x08000000).stdout.decode('ascii','ignore')
+    return sorted({int(x.split()[-1]) for x in out.splitlines() if f'{host}:{port} ' in x and '0.0.0.0:0' in x})
+def other_copy():
+    """Shows the window of the running copy. Returns a message if that copy is not the same program."""
+    import urllib.request,win32gui,win32con,win32process
+    owners=port_owners();mine=page_version(ui_page())
+    try:
+        page=urllib.request.urlopen(url,timeout=4).read().decode()
+        theirs=page_version(page) if 'Менеджер проекта ОКБСП' in page else ''
+    except (OSError,ValueError):theirs=None
+    if theirs=='':return f'Порт {port} занят другой программой. Номер процесса · {", ".join(map(str,owners))}'
+    windows=[]
+    def focus(hwnd,_):
+        if win32gui.GetClassName(hwnd).startswith('WindowsForms') and win32gui.IsWindowVisible(hwnd) and win32process.GetWindowThreadProcessId(hwnd)[1] in owners:windows.append(hwnd)
+    win32gui.EnumWindows(focus,None)
+    for hwnd in windows[:1]:
+        win32gui.ShowWindow(hwnd,win32con.SW_RESTORE if win32gui.IsIconic(hwnd) else win32con.SW_SHOW)
+        try:win32gui.SetForegroundWindow(hwnd)
+        except Exception:pass
+    if len(owners)==1 and windows and theirs==mine:return ''
+    return f'Уже работает другая копия программы{", версия "+theirs if theirs else ""}.\n\n'+(
+        'Закройте её окно' if len(windows)==len(owners) else 'Она работает в фоне без окна. Завершите её в диспетчере задач')+\
+        f' и снова запустите версию {mine}.\n\nНомер процесса · {", ".join(map(str,owners))}'
 def run():
     global native
     setup_tabs()
-    try:server=HTTPServer((host,port),Handler)
+    try:server=Server((host,port),Handler)
     except OSError:
-        import urllib.request
-        if 'Менеджер проекта ОКБСП' not in urllib.request.urlopen(url,timeout=4).read().decode():raise
-        import win32gui,win32con
-        def focus(hwnd,_):
-            if win32gui.GetWindowText(hwnd).endswith('Менеджер проекта ОКБСП') and win32gui.GetClassName(hwnd).startswith('WindowsForms'):
-                win32gui.ShowWindow(hwnd,win32con.SW_RESTORE if win32gui.IsIconic(hwnd) else win32con.SW_SHOW)
-                try:win32gui.SetForegroundWindow(hwnd)
-                except Exception:pass
-        win32gui.EnumWindows(focus,None)
+        text=other_copy()
+        if text:ctypes.windll.user32.MessageBoxW(0,text,'Менеджер проекта',48)
         return
     server.last=time.monotonic()
     def worker():
@@ -2910,6 +3224,10 @@ def run():
     th.start()
     try:
         if frozen or '--desktop' in sys.argv:
+            # Follow the scale of the current monitor. Otherwise Windows stretches the window after a monitor change
+            # and the mouse no longer matches the picture. pywebview would fix the scale at the start.
+            try:ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+            except AttributeError:pass
             import webview
             native=webview.create_window('Менеджер проекта ОКБСП',url,width=1380,height=830,min_size=(1040,620),background_color='#1B1B1B')
             from webview.dom import _dnd_state
@@ -2923,6 +3241,9 @@ def run():
             def closing():
                 if getattr(server,'writing',False):
                     ctypes.windll.user32.MessageBoxW(0,'Дождитесь окончания записи документов.','Менеджер проекта',48)
+                    return False
+                if archive_job.get('state')=='running':
+                    ctypes.windll.user32.MessageBoxW(0,'Создаётся архив проекта. Дождитесь окончания или остановите его через меню вкладки.','Менеджер проекта',48)
                     return False
             native.events.closing+=closing
             webview.start(gui='edgechromium',private_mode=False,storage_path=str(storage/'WebView'))

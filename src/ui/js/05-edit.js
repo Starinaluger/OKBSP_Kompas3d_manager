@@ -7,7 +7,7 @@ $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent='
 $('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
 $('ok').textContent=save?ok:'Закрыть'
 $('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').close()}
-$('dlg').showModal()
+if(!$('dlg').open)$('dlg').showModal()
 const input=$('body').querySelector('input');if(input){input.focus();if(input.type==='text')input.select()}
 }
 $('cancel').onclick=()=>$('dlg').close()
@@ -214,6 +214,10 @@ function branchIds60(rootId){
  for(const row of data)if(ids.has(row.parent))ids.add(row.id)
  return ids
 }
+// Rows take one line. What was squeezed or opened by hand stays as it is.
+const manual77=new Map()
+let issues80=new Map(),pairs83=new Set(),notes88=new Map()
+function isCompact80(r){return manual77.get(r.uid)??!look.rowsOpen80}
 function foldRow60(row){
  const id=row.a?row.id:row.parent
  if(flat||id==null||!data.some(item=>item.parent===id))return
@@ -222,11 +226,11 @@ function foldRow60(row){
  render()
 }
 function canInline60(cell,key=cell?.dataset.k){
- if(!cell||cell.classList.contains('folded38')||cell.closest('tr.context'))return false
+ if(!cell||cell.classList.contains('folded38'))return false
  const row=data[+cell.closest('tr').dataset.id]
  if(!row||!['idx','mark','mat','name','layer'].includes(key))return false
  if(key==='layer'&&row.parent==null)return false
- return key!=='idx'||!!row.file&&row.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase())
+ return key!=='idx'||inProject83(row)
 }
 function inlineEdit60(cell,key=cell?.dataset.k){
  if(!canInline60(cell,key)||cell.querySelector('.inline60'))return
@@ -235,7 +239,7 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  const row=targets[0],input=document.createElement('input')
  const original=targets.every(r=>r[key]===row[key])?row[key]:''
  input.type='text'
- input.className='inline60'+(cell.classList.contains('indexTwo63')?(key==='name'?' indexEditName63':' indexEditCode63'):'')
+ input.className='inline60'
  input.setAttribute('aria-label',labels[key])
  input.value=key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
  input.placeholder=targets.length>1?'Материал для '+targets.length+' деталей':''
@@ -248,43 +252,53 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  tip.style.top=Math.max(4,Math.min(bounds.bottom,innerHeight-tip.offsetHeight-6))+'px'
  tip.hidden=!tip.textContent
  const pane=cell.closest('.panel')
- const hideTip=()=>{tip.hidden=true}
+ const finder=key==='mat'?materialSearch78(input,cell):null
+ if(finder){tip.hidden=true;input.placeholder='Найти материал'}
+ const hideTip=()=>{tip.hidden=true;finder?.hide()}
  pane?.addEventListener('scroll',hideTip,{passive:true})
+ const lost=()=>{if(document.hasFocus())cancel()}
  const cancel=()=>{
+  input.removeEventListener('blur',lost)
   pane?.removeEventListener('scroll',hideTip)
-  input.removeEventListener('blur',cancel);input.remove();tip.remove()
+  finder?.remove();input.remove();tip.remove()
  }
- input.addEventListener('blur',cancel,{once:true})
+ // Another window, for example KOMPAS, may take the focus for a moment. The typed text must survive.
+ input.addEventListener('blur',lost)
  input.onkeydown=e=>{
+  if(finder?.key(e))return
   if(!['Escape','Enter','Tab'].includes(e.key))return
   e.preventDefault();e.stopPropagation()
   if(e.key==='Escape'){cancel();return}
   let change
   try{change=validateEdit60(row,key,input.value,targets.length>1)}
   catch(error){tip.textContent=error.message;tip.hidden=false;return}
-  const keys=[...$('rows').querySelectorAll('td[data-k]')].filter(canInline60)
-  const second=!!cell.querySelector('[data-index-name63]')
-  const sameCell=second&&(e.shiftKey?key==='name':key!=='name')
+  const keys=[...$('rows').querySelectorAll('td[data-k]')].filter(td=>canInline60(td))
+  const fields=[cell.dataset.k,...(cell.querySelector('[data-index-name63]')?['name']:[])]
+  const following=fields[fields.indexOf(key)+(e.shiftKey?-1:1)],sameCell=!!following
   const next=sameCell?cell.dataset.key:keys[keys.indexOf(cell)+(e.shiftKey?-1:1)]?.dataset.key
-  const nextField=sameCell?(e.shiftKey?cell.dataset.k:'name'):undefined
+  const nextField=following
   const changed=targets.some(r=>r[key]!==change)
   cancel()
-  if(changed)applyEdit60(targets,{[key]:change})
+  if(changed)applyEdit60(targets,key==='mat'?materialChanges78(known78.get(change)||{name:change}):{[key]:change})
   if(e.key==='Tab'&&next){
    const nextCell=$('rows').querySelector('[data-key="'+CSS.escape(next)+'"]')
    nextCell?.scrollIntoView({block:'nearest',inline:'nearest'})
    inlineEdit60(nextCell,nextField)
   }
  }
- if(key==='mat'){
-  let list=$('inlineMaterials60')
-  if(!list){list=document.createElement('datalist');list.id='inlineMaterials60';document.body.append(list)}
-  list.replaceChildren(...mats.map(value=>{const option=document.createElement('option');option.value=value;return option}))
-  input.setAttribute('list',list.id)
- }
  cell.append(input)
+ // The field covers the line that is edited.
+ const spots=[...cell.querySelectorAll('.indexText63>span')].filter(x=>x.offsetHeight)
+ if(spots.length>1){
+  const spot=cell.querySelector(key==='name'?'[data-index-name63]':'.indexCode63')||spots[0]
+  const a=spot.getBoundingClientRect(),b=cell.getBoundingClientRect(),h=Math.max(22,a.height+4)
+  Object.assign(input.style,{top:Math.max(0,Math.min(b.height-h,a.top-b.top+a.height/2-h/2))+'px',bottom:'auto',height:h+'px'})
+ }
  input.focus({preventScroll:true})
- if(key==='idx')input.setSelectionRange(0,shortIndex(row).length||row.idx.length)
+ // The file name line selects the text after the index, because that is the part that differs.
+ const title=key==='idx'&&cell.dataset.k!=='idx'&&compareNames(row)?.fileTitle
+ if(title)input.setSelectionRange(row.idx.length-title.length,row.idx.length)
+ else if(key==='idx')input.setSelectionRange(0,shortIndex(row).length||row.idx.length)
  else input.select()
 }
 
@@ -293,6 +307,7 @@ function edit(ids,keys,proposal){
 let targets=ids.map(i=>data[i]).filter(r=>!keys.includes('mat')||!r.a)
 if(keys.length===1&&keys[0]==='layer'&&targets[0]?.parent===null){modal('Слой','<p>У главной сборки нет родительского слоя.</p>');return}
 if(!targets.length)return
+if(keys.length===1&&keys[0]==='mat')return pickMaterial78(targets,ids.length-targets.length)
 let first=targets[0], multi=targets.length>1
 if(keys.includes('idx')&&(!first.file||!first.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))){modal('Переименование недоступно','<p>Выберите модель с отдельным файлом в папке проекта.</p>');return}
 let html='<p>'+esc(multi?'Выбрано объектов для правки — '+targets.length:first.name)+(ids.length>targets.length?' · Сборки пропущены':'')+'</p>'
@@ -303,8 +318,7 @@ html+='<p style="overflow-wrap:anywhere">Было · '+esc(k==='idx'?fullFileNam
 value=proposal
 }
 if(k==='idx')value+=first.filename.slice(-4)
-html+='<label>'+labels[k]+'<input id="f'+k+'" class="edit" type="'+(k==='color'?'color':'text')+'" value="'+esc(value||(k==='color'?first.color:''))+'" placeholder="Разные значения" '+(k==='mat'?'list="materials"':'')+'></label>'
-if(k==='mat')html+='<datalist id="materials">'+mats.map(m=>'<option>'+esc(m)+'</option>').join('')+'</datalist><p class="muted">Материалы сборки и справочник КОМПАСа GRAPHIC.DNS. Масса пересчитается после применения.<br><select id="matlist" style="width:100%;margin-top:8px"><option value="">Выбрать из списка…</option>'+mats.map(m=>'<option>'+esc(m)+'</option>').join('')+'</select></p>'
+html+='<label>'+labels[k]+'<input id="f'+k+'" class="edit" type="'+(k==='color'?'color':'text')+'" value="'+esc(value||(k==='color'?first.color:''))+'" placeholder="Разные значения"></label>'
 if(k==='layer')html+='<select class="edit" id="layers42"><option value="">Загрузка слоёв…</option></select><p class="muted">Номер или название слоя в родительской сборке. Новый слой будет создан при записи.</p>'
 if(k==='name')html+='<p class="muted">Файл · '+esc(first.filename.split('\\').pop())+'<br>Изменится свойство «Наименование» в КОМПАСе. Имя файла и обозначение сохранятся.</p>'
 if(k==='idx'&&proposal!==undefined)html+='<p class="muted">Сохранены исходный префикс и расширение. Обозначение и наименование в КОМПАСе не изменятся.</p>'
@@ -332,7 +346,6 @@ if($('layers42')){
  sel.onchange=()=>{if(sel.value){$('flayer').value=sel.value;$('flayer').dataset.edited=1}}
  request('/layers',{parents:[...new Set(targets.map(r=>data[r.parent]?.uid).filter(Boolean))]}).then(xs=>sel.innerHTML='<option value="">Выбрать слой…</option>'+xs.map(x=>'<option>'+esc(x)+'</option>').join('')).catch(e=>sel.options[0].textContent=e.message)
 }
-if($('matlist'))$('matlist').onchange=()=>{$('fmat').value=$('matlist').value}
 $('body').querySelectorAll('input').forEach(x=>x.oninput=()=>x.dataset.edited=1)
 }
 function rect(a,b){
@@ -355,12 +368,28 @@ function selectPicked(){selected=new Set([...picked].map(x=>Number(x.split('-')[
 $('rows').onmouseover=e=>{let td=e.target.closest('[data-key]');if(trail&&td&&!td.closest('tr.context')&&e.buttons===1){picked=new Set([...trail.keep,...rect(trail.start,td.dataset.key)]);selectPicked()}}
 window.addEventListener('mouseup',()=>trail=null)
 window.addEventListener('blur',()=>trail=null)
+// Colour sets of the cell fill, eight colours in a row. The set is chosen in the settings.
+const fillSets76={
+ classic:['Прежний','ffffff e2e8f0 b9d8fa bbe9eb b9ebc6 fff3a8 ffd5b0 f8cede cdd5df 859bb4 7ab7f9 6bd0c8 86d581 ffe44d f6a36e ee8daa 364859 173854 1e6ac2 047d87 23815d e9aa16 d9561d a33565'],
+ pastel:['Пастельный','f1f3f5 dce8f5 d8eeec dcefdc f6f0cf f8e3d0 f6dbe0 e6def3 cbd3dc b5d0ea b0dad6 b9ddb8 ebdfa0 efc7a5 eab7c1 cbbce6 9eabb8 8bb1d8 85c2bc 93c592 d9c777 e0a67c d88f9f a996d3'],
+ earth:['Природный','f2ede4 e6dccb dfe3cf cfdccb cddad8 e8d3c2 e3c8bd d9cdd0 cdbfa8 c2a987 b3bb8c 93ab8a 8fb0ab cf9f7c c08a78 a98f98 8a7a66 8c6f4e 7d8650 5f7d5c 56807c a8683f 96564a 7a5f6c'],
+ cool:['Холодный','eef2f6 dde7f2 d3e6ee d2ebe8 d9e0f3 e0dcf2 e8e0ee dfe5e9 bfcddb a9c4e2 9fcadb 9ad3cc aab8e4 b9aee0 cbb2d8 b4c2cb 7f94aa 6f9ccb 62a8c2 5fb3a9 7c8fce 9180c8 a883bd 869aa7']
+}
+function fillSet76(){return Object.hasOwn(fillSets76,look.fillSet76)?look.fillSet76:'classic'}
+function fillPanel76(){
+ return card74('Набор цветов для заливки','<p class="muted">Эти цвета предлагает окно «Заливка». Уже залитые ячейки свой цвет не меняют.</p>'+
+  Object.entries(fillSets76).map(([k,[name,colors]])=>'<label class="set74"><span><input type="radio" name="fillSet76" value="'+k+'" '+(k===fillSet76()?'checked':'')+'> '+name+'</span><span class="strip76">'+colors.split(' ').map(c=>'<i style="--paint:#'+c+'"></i>').join('')+'</span></label>').join(''))
+}
 $('fill').onclick=()=>{
 let keys=picked.size?[...picked]:[...selected].flatMap(id=>visibleCols().map(k=>id+'-'+k))
-let colors='ffffff e2e8f0 b9d8fa bbe9eb b9ebc6 fff3a8 ffd5b0 f8cede cdd5df 859bb4 7ab7f9 6bd0c8 86d581 ffe44d f6a36e ee8daa 364859 173854 1e6ac2 047d87 23815d e9aa16 d9561d a33565'.split(' ')
-modal('Заливка ячеек · '+keys.length,'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="background:#'+c+'"></button>').join('')+'</div><div class="line"><button type="button" id="erase">Без заливки</button><span class="grow"></span>Свой цвет <input id="custom" type="color" value="#ffeb78"></div>',()=>apply($('custom').value))
+let colors=fillSets76[fillSet76()][1].split(' ')
+modal('Заливка ячеек · '+keys.length,'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="--paint:#'+c+'"></button>').join('')+'</div>'+
+ setting74('Насыщенность','<span class="fill76"><input type="range" id="fillAlpha76" min="10" max="100" step="5" value="'+fillAlpha76()+'"><output>'+fillAlpha76()+' %</output></span>','Чем меньше, тем прозрачнее. Действует на все залитые ячейки сразу')+
+ '<p class="muted">Набор цветов меняется в «Настройки» → «Оформление».</p><div class="line"><button type="button" id="erase">Без заливки</button><span class="grow"></span>Свой цвет <input id="custom" type="color" value="#ffeb78"></div>',()=>apply($('custom').value))
 function apply(c){saveStep();keys.forEach(k=>{if(c)paint[k]=c;else delete paint[k]});persist();render();$('dlg').close()}
 $('erase').onclick=()=>apply(null)
+$('fillAlpha76').oninput=e=>{look.fillAlpha76=+e.target.value;e.target.nextElementSibling.value=e.target.value+' %';tintCells76()}
+$('fillAlpha76').onchange=()=>savePrefs()
 $('body').querySelectorAll('[data-color]').forEach(x=>x.onclick=()=>apply(x.dataset.color))
 }
 const local=location.origin==='http://127.0.0.1:49288'
@@ -379,9 +408,13 @@ $('rows').onclick=e=>{
 let tr=e.target.closest('tr');if(!tr)return
 let id=+tr.dataset.id,r=data[id]
 if(e.target.closest('[data-branch60]'))return selectBranch(r)
+if(e.target.closest('[data-problems88]'))return problems88(r)
+if(e.target.closest('[data-links88]'))return links88(r)
+if(e.target.closest('[data-card105]'))return card105(r)
 if(e.target.closest('[data-open]'))return openFile(r.file)
 if(e.target.closest('[data-doc]'))return showLinked(r,'docs')
 if(e.target.closest('[data-pdf]'))return showLinked(r,'pdf')
+if(e.target.closest('[data-spw110]'))return showLinked(r,'spw')
 if(e.target.closest('[data-fold]'))return foldRow60(r)
 if(!e.target.closest('input[type=checkbox]'))return
 picked.clear();originCell=null
@@ -391,17 +424,40 @@ else{selected.has(id)?selected.delete(id):selected.add(id);anchor=id}
 sync()
 }
 
-$('rows').addEventListener('auxclick',e=>{
- const tr=e.target.closest('tr[data-id]')
- if(e.button!==1||!tr)return
- e.preventDefault();foldRow60(data[+tr.dataset.id])
-})
+// The wheel button on «Свернуть всё» squeezes all the rows, foldTarget107 handles one row.
+function drawCompact80(){for(const tr of $('rows').querySelectorAll('tr[data-id]'))tr.classList.toggle('compact77',isCompact80(data[+tr.dataset.id]));syncSqueeze104()}
+function toggleRow77(r){
+ const next=!isCompact80(r)
+ manual77.delete(r.uid)
+ if(isCompact80(r)!==next)manual77.set(r.uid,next)
+ drawCompact80()
+}
+$('fold').addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})
+$('fold').addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();squeezeRows104()}})
+function squeezeRows104(){
+ if(specMode||outside||buy||drawingsOpen)return
+ const rows=[...$('rows').querySelectorAll('tr[data-id]')].map(tr=>data[+tr.dataset.id])
+ look.rowsOpen80=!rows.some(r=>!isCompact80(r))
+ manual77.clear();savePrefs();drawCompact80()
+}
+// The icon on «Свернуть всё» does the same as the middle button and shows whether the rows are squeezed.
+function showSqueeze104(id,on,ready=true){
+ const mark=document.querySelector('.squeeze104[data-for="'+id+'"]')
+ if(!mark)return
+ mark.classList.toggle('off104',!ready)
+ mark.setAttribute('aria-pressed',String(ready&&on))
+ mark.title=on?'Компактный режим включён · щёлкните, чтобы развернуть строки':'Компактный режим · сжать строки в одну линию'
+}
+function syncSqueeze104(){
+ const rows=[...$('rows').querySelectorAll('tr[data-id]')]
+ showSqueeze104('fold',rows.length>0&&rows.every(tr=>tr.classList.contains('compact77')),!specMode&&!outside&&!buy)
+}
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
 if(e.target.closest('button,input'))return
 if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
-if(e.target.closest('tr.context,.ownerText'))return
+if(e.target.closest('.ownerText'))return
 const td=e.target.closest('[data-k]')
 if(!td)return
 const id=+td.parentNode.dataset.id

@@ -1,14 +1,17 @@
-﻿param([string]$Python = 'python')
+﻿param([string]$Python = 'python', [string]$Output = 'dist')
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
+    & $Python defaults.py "$PSScriptRoot/build/Настройки.json"
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось подготовить настройки по умолчанию' }
     & $Python -m PyInstaller --noconfirm --clean --windowed --onefile `
         --name 'Менеджер проекта' --version-file "$PSScriptRoot/version.txt" --icon "$PSScriptRoot/src/Cat.ico" `
         --collect-all webview --collect-all pythonnet --collect-all clr_loader `
         --hidden-import win32timezone --hidden-import win32com.client.makepy `
         --hidden-import win32com.client.genpy --hidden-import win32com.gen_py `
         --add-data "$PSScriptRoot/src/Палитра.json;." --add-data "$PSScriptRoot/src/ui;ui" --add-data "$PSScriptRoot/src/Cat.png;." `
-        --distpath dist --workpath build --specpath build 'src/Менеджер проекта.pyw'
+        --add-data "$PSScriptRoot/build/Настройки.json;." `
+        --distpath $Output --workpath build --specpath build 'src/Менеджер проекта.pyw'
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller завершился с кодом $LASTEXITCODE" }
 } finally {
     Pop-Location

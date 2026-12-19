@@ -258,7 +258,7 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
    const fold=kids.length?'<button class="plain treeSlot64" data-view-fold aria-expanded="'+!foldedBranches.has(entry.id)+'" aria-label="Переключить ветку">'+icon(foldedBranches.has(entry.id)?'right':'down')+'</button>':'<i class="treeSlot64"></i>'
    const changed=entry.item?[decimal?'mark':null,'name'].filter(Boolean).some(k=>propertyChanged(entry.item.draft,entry.item.original,k)):propertyChanged(entry.model,initial[entry.model?.id],decimal?'mark':'idx')
    const nameChanged=entry.item?propertyChanged(entry.item.draft,entry.item.original,'name'):propertyChanged(entry.model,initial[entry.model?.id],'name')
-   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,entry.model?.filename].filter(Boolean).join(' · '))+'"><div class="branch">'+(entry.tr?'<input type="checkbox" data-mark '+(marked.has(entry.id)?'checked':'')+' title="Отметить для печати · Пробел — текущий файл · Shift + щелчок или пробел — диапазон">':'<i class="markSlot74"></i>')+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
+   return '<tr data-view-row="'+j+'"'+(entry.assembly?assemblyAppearance64(entry.model,modelDepth64(entry.model)):'')+'><td class="'+(changed?'changed':'')+'" title="'+esc([idx,mark,baseName77(entry.model?.filename)].filter(Boolean).join(' · '))+'"><div class="branch">'+(entry.tr?'<input type="checkbox" data-mark '+(marked.has(entry.id)?'checked':'')+' title="Отметить для печати · Пробел — текущий файл · Shift + щелчок или пробел — диапазон">':'<i class="markSlot74"></i>')+(!flatView?railMarkup64(rails)+fold:'')+'<span class="modelSlot64">'+badge+'</span><span class="viewerText">'+esc(text)+'</span></div></td><td class="'+(nameChanged?'changed':'')+'" title="'+esc(entry.name||'')+'">'+esc(entry.name||'—')+'</td></tr>'
   }).join('')
   rows.onclick=e=>{
    const tr=e.target.closest('tr[data-view-row]')
@@ -400,25 +400,3 @@ window.addEventListener('keydown',e=>{
 for(let [body,dock] of docks36){
  dock.querySelector('.picture36').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();browse45(body,dock.row45)},true)
 }
-$('repair45').onclick=()=>task('Проверяю связи CDW и моделей…',async()=>{
- if(diffs().length||drawingDrafts.get(snapshot.project)?.dirty)return modal('Восстановить связи','Сначала завершите редактирование проекта.')
- const res=await request('/repair45')
- const issues=r=>r.issues.map(x=>'<p class="err">'+esc(x)+'</p>').join('')
- let html='<p>Чертежей в проекте · '+res.count+'　 Совпадающих связей · '+res.verified+'</p><p>Проверяются одноимённые модели в дереве. Восстанавливаются только оборванные ссылки. Перед записью создаётся резервная копия.</p><div class="review">'+res.candidates.map(c=>'<label class="option"><input type="checkbox" class="link45" value="'+c.id+'" checked><span><b>'+esc(c.file)+'</b><br><small>'+esc(c.old)+'</small><br>→ '+esc(c.model)+'</span></label>').join('')+issues(res)+'</div>'
- if(!res.candidates.length)return modal('Нет однозначных замен',html)
- modal('Восстановить связи',html,()=>{
-  let apply=[...document.querySelectorAll('.link45:checked')].map(x=>x.value)
-  if(!apply.length)return false
-  setTimeout(()=>task('Восстанавливаю и проверяю связи…',async()=>{
-   let result=await request('/repair45',{apply})
-   if(result.done.length){
-    drawingDrafts.delete(snapshot.project)
-    let fresh=await request('/state')
-    loadSnapshot(fresh)
-   }
-   modal('Восстановлено · '+result.done.length,'<div class="review">'+result.done.map(f=>'<p>'+esc(f)+'</p>').join('')+issues(result)+'</div>')
-  }),0)
- },'Восстановить')
-})
-
-

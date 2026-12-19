@@ -187,9 +187,55 @@ function rough33(r){
  let diff=!tip&&look.diffRa===true&&/^Ra\s*/i.test(v)&&(look.ra??'3,2')&&num(v)!==num(look.ra??'3,2')
  return {missing,detail,text:(v||(a.created?'Знак':'—')),extra:a.extra,tip:tip||(diff?'В чертеже '+v+' · Выбрано Ra '+(look.ra??'3,2'):''),diff}
 }
+// Roughness right in the window of problems: the values and the signs are buttons.
+const roughValues93={Ra:['0,8','1,6','3,2','6,3','12,5','25'],Rz:['10','20','40','80','160','320']}
+const roughSigns93=[['Без указания обработки',''],['С удалением материала','<path d="M3.5 11h10"/>'],['Без удаления материала','<circle cx="8.6" cy="12.6" r="3.1"/>']]
+function signIcon93(i){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l5.5 9L18 3h4"/>'+roughSigns93[i][1]+'</svg>'}
+function roughBlock93(){
+ return '<section class="fix87" id="rough93"><h4>Шероховатость<small></small></h4><div class="rough93"><span class="pick93" role="group" aria-label="Параметр">'+Object.keys(roughValues93).map(u=>'<button type="button" data-unit93="'+u+'">'+u+'</button>').join('')+'</span>'+
+  '<span class="pick93" data-values93 role="group" aria-label="Значение"></span><input type="text" inputmode="decimal" aria-label="Своё значение" placeholder="Своё"></div>'+
+  '<div class="rough93"><span class="pick93" role="group" aria-label="Тип знака">'+roughSigns93.map(([name],i)=>'<button type="button" data-sign93="'+i+'" title="'+name+'" aria-label="'+name+'">'+signIcon93(i)+'</button>').join('')+'</span>'+
+  '<button type="button" data-extra93 title="Знак в скобках: на остальных поверхностях по местным обозначениям">'+roughSymbol38+'</button><b class="result93"></b></div></section>'
+}
+// value() gives the new roughness, the old one when nothing is chosen, or null for a wrong number.
+// For another drawing it changes only what has been chosen here.
+function bindRough93(box,r){
+ const a=currentRa35(r),found=/^(Ra|Rz)\s*(\d[\d.,]*)$/i.exec(a.text.trim())
+ let unit=found&&/^rz$/i.test(found[1])?'Rz':'Ra',num=found?found[2].replace('.',','):'',text=a.text,sign=a.sign,extra=a.extra,bad=false
+ const touched=new Set(),input=box.querySelector('input')
+ const value=(row=r)=>{
+  if(bad)return null
+  const old=currentRa35(row),next=[touched.has('text')?text:old.text,touched.has('sign')?sign:old.sign,touched.has('extra')?extra:old.extra,true]
+  return old.created||next[0]?JSON.stringify(next):row.draft.ra
+ }
+ const draw=()=>{
+  const press=(el,on)=>el.setAttribute('aria-pressed',String(on))
+  box.querySelector('[data-values93]').innerHTML=roughValues93[unit].map(v=>'<button type="button" data-value93="'+v+'">'+v+'</button>').join('')
+  box.querySelectorAll('[data-value93]').forEach(b=>press(b,b.dataset.value93===num))
+  box.querySelectorAll('[data-unit93]').forEach(b=>press(b,b.dataset.unit93===unit))
+  box.querySelectorAll('[data-sign93]').forEach(b=>press(b,+b.dataset.sign93===sign))
+  const next={...r,draft:{...r.draft,ra:value()||r.draft.ra}},state=rough33(next),toggle=box.querySelector('[data-extra93]'),note=box.querySelector('small')
+  press(toggle,!!extra);toggle.classList.toggle('need93',state.missing&&!extra)
+  note.textContent=bad?'Проверьте число':state.tip||(value()===r.original.ra?'Без замечаний':'Исправлено');note.classList.toggle('bad',bad||!!state.tip)
+  box.querySelector('.result93').innerHTML=text?esc(text)+' '+signIcon93(sign in roughSigns93?sign:0)+(extra?' '+roughSymbol38:''):a.created?'':'Выберите значение'
+ }
+ const choose=v=>{num=v;bad=!!v&&!(/^\d{1,4}(,\d{1,5})?$/.test(v)&&Number(v.replace(',','.'))>0);if(v)touched.add('text');else touched.delete('text');text=v?unit+' '+v:a.text;$('error').textContent='';draw()}
+ box.onclick=e=>{
+  const b=e.target.closest('button')
+  if(!b)return
+  if(b.dataset.unit93){unit=b.dataset.unit93;choose(num)}
+  else if(b.dataset.value93){input.value='';choose(b.dataset.value93)}
+  else if(b.dataset.sign93){sign=+b.dataset.sign93;touched.add('sign');draw()}
+  else{extra=!extra;touched.add('extra');draw()}
+ }
+ input.oninput=()=>choose(input.value.trim().replace('.',','))
+ if(num&&!roughValues93[unit].includes(num))input.value=num
+ draw()
+ return {value}
+}
 function raCell35(r){
  let a=rough33(r),why=ignored33(r,'ra')?'':a.tip
- let t=[excluded71(r,'ra')?'Не проверялось':why||a.text,a.detail,r.lock,'ПКМ · Выбрать Ra, Rz или знак'].filter(Boolean).join('\n')
+ let t=[excluded71(r,'ra')?'Не проверялось':why||a.text,a.detail,r.lock,'Щелчок · Изменить','ПКМ · Подробное окно'].filter(Boolean).join('\n')
  return '<button type="button" class="plain ra35 '+(why?'raWarn ':'')+(r.draft.ra!==r.original.ra?'changed35':'')+'" title="'+esc(t)+'">'+(why?(a.diff?'≠ ':'⚠ '):'')+esc(a.text)+(a.extra?' '+roughSymbol38:'')+'</button>'
 }
 
@@ -295,9 +341,13 @@ $('projects').ondrop=e=>{
  for(let k of ids){let s=tabs.get(k);tabs.delete(k);tabs.set(k,s)}
  look.tabOrder=ids;dragTab33=null;savePrefs();paintTabs()
 }
-const specTitles33=['Документ','Тип','Обозначение сборки','Вхождение','PDF','Предпросмотр']
+const specTitles33=['Документ','Тип','Обозначение сборки','Вхождение','PDF','Предпросмотр','Документы']
 function specCols33(){
- const ids=look.specCols||[0,1,2,3,4]
+ if(!look.specDocs77){
+  look.specDocs77=true
+  if(look.specCols&&!look.specCols.includes(6))look.specCols=look.specCols.flatMap(k=>k===4?[6,4]:[k]),look.specCols.includes(6)||look.specCols.push(6)
+ }
+ const ids=look.specCols||[0,1,2,3,6,4]
  return !ids.includes(5)&&look.specPreview42!==false&&visibleCols().includes('preview')?[...ids,5]:ids
 }
 function specWidths36(){
@@ -309,11 +359,13 @@ function specWidths36(){
   if(look.specWidths36?.[key])return look.specWidths36[key]
   let measured=measure(specTitles33[key])+28
   if(key===5)return Math.max(108,measured)
+  if(key===6)return Math.max(144,measured)
+  if(key===3)measured+=70
   for(const row of liveRows){
    const cell=row.cells[index+1]
    if(!cell)continue
    const padding=key===0?44+14*Number(row.dataset.depth||0):key===4?36:20
-   measured=Math.max(measured,measure(cell.textContent.trim())+padding)
+   measured=Math.max(measured,measure(cell.querySelector('.ownerCopy70')?.value??cell.textContent.trim())+padding)
   }
   return Math.min([330,130,220,280,230][key],measured)
  })
@@ -370,7 +422,7 @@ function pdf33Settings(){
 }
 pdf33Settings()
 function pdfLink33(key,formats=false){
- return key?'<button class="plain pdf" data-pdf33="'+esc(key)+'" title="'+esc(snapshot.files[key])+'">'+icon('doc')+esc(formats?pdf33Title(key):'PDF')+'</button>':'—'
+ return key?'<button class="plain pdf" data-pdf33="'+esc(key)+'" title="'+esc(baseName77(snapshot.files[key]))+'">'+icon('doc')+esc(formats?pdf33Title(key):'PDF')+'</button>':'—'
 }
 document.addEventListener('click',e=>{
  let link=e.target.closest('[data-pdf33]')

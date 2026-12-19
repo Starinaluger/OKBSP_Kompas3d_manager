@@ -10,18 +10,19 @@ if(e.clientX<=range.getBoundingClientRect().right+3){hideCol(k);return}
 $('choose').click()
 }
 $('rows').addEventListener('input',e=>{
-if(!e.target.matches('.note'))return
-let r=data[+e.target.closest('tr').dataset.id]
+if(e.target.matches('.note'))typeNote105(data[+e.target.closest('tr').dataset.id],e.target.value)
+})
+$('rows').addEventListener('keydown',e=>{if(e.target.matches('.note')&&e.key==='Enter'){e.target.blur();render()}})
+}
+function typeNote105(r,text){
 let session=noteSession,key=r.noteKey,item=session?.items.get(key)
 if(!item||item.conflict)return
 session.version++
-item.text=e.target.value;item.dirty=true
+item.text=text;item.dirty=true
 saveDraft(session,key,item)
 clearTimeout(item.timer)
 item.timer=setTimeout(()=>sendNote(session,key),600)
 noteStatus('Сохраняю общий комментарий…')
-})
-$('rows').addEventListener('keydown',e=>{if(e.target.matches('.note')&&e.key==='Enter'){e.target.blur();render()}})
 }
 function loadSnapshot(s){
  queueMicrotask(()=>{if(s===snapshot)loadLayers71(s)})
@@ -92,32 +93,85 @@ function prepare43(){
  }
 }
 function filenameColumn(r){return (fullFile?fullFileName(r):shortIndex(r)||r.idx)||'—'}
-function indexTooltip63(r){
- return ['Внутренний индекс · '+(shortIndex(r)||r.idx||'—'),
-  'Децимальное обозначение · '+(r.mark||'—'),
-  'Наименование · '+(r.name||'—'),
-  'Файл · '+(fullFileName(r)||r.filename||'—')].join('\n')
+function baseName77(path){return String(path||'').split(/[\\/]/).pop()}
+function indexTooltip63(r,notes=[]){
+ const list=notes.filter(Boolean)
+ return ['Внутренний: '+(shortIndex(r)||'—'),'Децимальный: '+(r.mark||'—'),'Наименование: '+(r.name||'—'),'','Файл: '+(fullFileName(r)||'нет отдельного файла'),
+  ...(list.length?['',...list.map(x=>'⚠ '+x)]:[])].join('\n')
 }
-function nameDelta(expected,actual){
-const chars=v=>Array.from(String(v??'').normalize('NFC').trim().replace(/\s+/gu,' '))
-let a=chars(expected),b=chars(actual),n=a.length,m=b.length
-let eq=(i,j)=>a[i].toLowerCase()===b[j].toLowerCase()
-let d=Array.from({length:n+1},()=>new Uint32Array(m+1))
-for(let i=n;i>=0;i--)for(let j=m;j>=0;j--)
- d[i][j]=i===n?m-j:j===m?n-i:eq(i,j)?d[i+1][j+1]:1+Math.min(d[i+1][j+1],d[i+1][j],d[i][j+1])
-let out='',i=0,j=0
-while(i<n||j<m){
- if(i<n&&j<m&&eq(i,j)){out+=esc(b[j++]);i++;continue}
- let next=d[i][j]-1
- if(i<n&&j<m&&d[i+1][j+1]===next){
- out+='<span class="ndWrong" title="Ожидается «'+esc(a[i++])+'»">'+esc(b[j++])+'</span>'
- }else if(i<n&&d[i+1][j]===next){
- let missing=a[i++]
- while(i<n&&d[i][j]===d[i+1][j]+1)missing+=a[i++]
- out+='<span class="ndGap" data-missing="'+esc(missing)+'" title="Пропущено «'+esc(missing)+'»"></span>'
- }else out+='<span class="ndExtra" title="Лишний символ">'+esc(b[j++])+'</span>'
+// Says in one line how the text of the file name differs from the name.
+function nameDiff77(expected,actual){
+ const tidy=s=>String(s||'').normalize('NFC').trim().replace(/\s+/gu,' ')
+ const a=tidy(expected),b=tidy(actual),low=s=>s.toLowerCase(),letter=/[\p{L}\p{N}]/u
+ let i=0,j=0
+ while(i<a.length&&i<b.length&&low(a[i])===low(b[i]))i++
+ while(j<a.length-i&&j<b.length-i&&low(a.at(-1-j))===low(b.at(-1-j)))j++
+ // Several extra or missing letters in a row are shown as they are, everything else by whole words.
+ const added=i+j===a.length?b.slice(i,b.length-j).trim():'',lost=i+j===b.length?a.slice(i,a.length-j).trim():''
+ if(added.length>2)return 'В имени файла лишнее: «'+added+'»'
+ if(lost.length>2)return 'В имени файла не хватает: «'+lost+'»'
+ const cut=(s,n)=>n>0&&n<s.length&&letter.test(s[n-1])&&letter.test(s[n])
+ while(i>0&&(cut(a,i)||cut(b,i)))i--
+ while(j>0&&(cut(a,a.length-j)||cut(b,b.length-j)))j--
+ const need=a.slice(i,a.length-j).trim(),extra=b.slice(i,b.length-j).trim()
+ return !need?'В имени файла лишнее: «'+extra+'»':!extra?'В имени файла не хватает: «'+need+'»':'В имени файла «'+extra+'», а в наименовании «'+need+'»'
 }
-return out
+// Marks what differs in two texts, in both of them. Texts with nothing in common stay as they are.
+function pairText80(a,b){
+ const words=s=>String(s||'').normalize('NFC').trim().split(/\s+/u).filter(Boolean),low=s=>s.toLowerCase()
+ const x=words(a),y=words(b),n=x.length,m=y.length,out=[[],[]],mark=s=>'<span class="diff80">'+esc(s)+'</span>'
+ const best=Array.from({length:n+1},()=>new Array(m+1).fill(0))
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)best[i][j]=low(x[i])===low(y[j])?best[i+1][j+1]+1:Math.max(best[i+1][j],best[i][j+1])
+ let common=best[0][0],left=[],right=[]
+ const flush=()=>{
+  for(let k=0;k<Math.max(left.length,right.length);k++){
+   const p=left[k]&&[...left[k]],q=right[k]&&[...right[k]]
+   let i=0,j=0
+   if(p&&q){
+    while(i<p.length&&i<q.length&&low(p[i])===low(q[i]))i++
+    while(j<p.length-i&&j<q.length-i&&low(p.at(-1-j))===low(q.at(-1-j)))j++
+    if((i+j)*2>=Math.max(p.length,q.length))common++;else i=j=0
+   }
+   ;[p,q].forEach((w,side)=>{
+    if(!w)return
+    const mid=w.slice(i,w.length-j).join('')
+    out[side].push(esc(w.slice(0,i).join(''))+(mid?mark(mid):'<span class="diff80 gap80"></span>')+esc(w.slice(w.length-j).join('')))
+   })
+  }
+  left=[];right=[]
+ }
+ let i=0,j=0
+ while(i<n||j<m){
+  if(i<n&&j<m&&low(x[i])===low(y[j])){flush();out[0].push(esc(x[i++]));out[1].push(esc(y[j++]))}
+  else if(j>=m||i<n&&best[i+1][j]>=best[i][j+1])left.push(x[i++])
+  else right.push(y[j++])
+ }
+ flush()
+ return common?out.map(side=>side.join(' ')):[esc(a),esc(b)]
+}
+// The text before an edit and after it: what was taken away is marked in the first one, what was added in the second.
+function edited103(old,value){
+ const a=String(old??''),b=String(value??''),whole=s=>s?'<span class="diff80">'+esc(s)+'</span>':'',pair=pairText80(a,b)
+ return a===b?[esc(a),esc(b)]:pair.some(x=>x.includes('diff80'))?pair:[whole(a),whole(b)]
+}
+function inProject83(r){return !!r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase())}
+// A corrected row stays in the list of differences until the changes are applied.
+function listed83(r,issue){
+ const old=initial[r.id]
+ return !!(issue||old&&['idx','name','mark'].some(k=>propertyChanged(r,old,k))&&compareNames(old))
+}
+function pairs80(r,issue){
+ const result={}
+ for(const k of ['mark','name'])if(issue.fields.includes(k)){const [own,file]=pairText80(r[k],issue.fileTitle);result[k]=own;result.file=file}
+ return result
+}
+// The label of a text in the windows of the checks and in the drawings. With an arrow it puts this text in place of the other one.
+function label86(text,to,sign,tip,on){
+ return to?'<button type="button" class="plain label86" data-take83="'+to+'" aria-pressed="'+!!on+'" title="'+tip+'"><span>'+text+'</span><b>'+(on?'✓':sign)+'</b></button>':'<i class="label86">'+text+'</i>'
+}
+function fileTitle77(r){
+ const code=shortIndex(r),rest=r.idx.slice(code.length).replace(/^[\s_–—-]+/u,'')
+ return !r.file?'':look.fileIndex77===false&&code&&rest?rest:r.idx
 }
 function compareNames(r){
 if(!nameTypes.has(kind(r))||fileExcluded72(r))return null
@@ -131,7 +185,7 @@ let fields=[]
 if(!ignored33(r,'name')&&clean(r.name)!==expected)fields.push('name')
 if(!/^[A-ZА-ЯЁ]{4}\.\d{6}\.\d{3}(?:-\d{2})?(?:\s*СБ)?$/iu.test(mark)&&!ignored33(r,'mark')&&clean(mark)!==expected)fields.push('mark')
 if(!fields.length)return null
-return {fields,fileTitle,tip:['Имя файла · '+fullFileName(r),'Без индекса · '+fileTitle,...fields.map(k=>labels[k]+' · '+(r[k]||'—'))].join('\n')}
+return {fields,fileTitle,tip:[...(fields.includes('name')?[nameDiff77(r.name,fileTitle)]:[]),...(fields.includes('mark')?['Обозначение «'+(mark||'—')+'» не совпадает с именем файла']:[])].join('\n⚠ ')}
 }
 const nameViews=new Map()
 $('nameCheck').onclick=()=>{
@@ -192,4 +246,4 @@ function modifiedLabel(r){
  let ms=modifiedTime(r)
  return ms===null?'—':modifiedFormat.format(ms).replace(',','')
 }
-const value=(r,k)=>k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
+const value=(r,k)=>k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')

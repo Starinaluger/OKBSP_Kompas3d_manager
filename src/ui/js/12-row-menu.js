@@ -38,11 +38,11 @@ for(let i=0;i<4;i++)$('format42'+i).checked=fmt==='pdf'?i===0:i>=2
 }
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
-if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Открыть папку',()=>folder43(tr.dataset.spw42)]])
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
 if(!tr||e.target.matches('input.note'))return
 let r=data[+tr.dataset.id]
 let corrections=nameActions(r,e.target.closest('td.nameMismatch'))
-if(tr.classList.contains('context'))return openMenu(e,r.name,[...corrections,['Открыть папку',()=>folder43(r.file),!r.file],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file],['Снять фильтры',()=>$('clear').click()]])
+if(tr.classList.contains('context'))return openMenu(e,r.name,[...corrections,['Открыть папку',()=>folder43(r.file),!r.file],['Копировать путь',()=>copyPaths90([r.filename]),!r.file],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file],['Снять фильтры',()=>$('clear').click()]])
 if(!selected.has(r.id)){
 clearSelection();selected.add(r.id);anchor=r.id
 let cell=e.target.closest('[data-key]')
@@ -56,15 +56,16 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
  ['Взять наименования из имён файлов…',()=>batchNames(rows,'name')],
  ['Переименовать файлы по наименованиям…',()=>batchNames(rows,'idx')],null]
 if(single){
-actions.push(['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
-if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
+actions.push(['Карточка объекта…',()=>card105(r)],[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
+if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
 if(r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
-if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')])
+if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
 if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
 actions.push(null)
 }
+else actions.push(['Копировать пути',()=>copyPaths90(rows.filter(x=>x.file).map(x=>x.filename)),!rows.some(x=>x.file)],null)
 actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null,
 ['Заливка ячеек…',()=>$('fill').click()],['Цвет и слой модели…',()=>$('more').click()])
 rowTrashActions(actions,rows)

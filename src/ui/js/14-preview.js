@@ -165,7 +165,7 @@ function previewMenu41(event,key,emb,header){
    ...['left','right'].map((side,i)=>[(panelSide42()===side?'✓  ':'')+'Панель '+(i?'справа':'слева'),()=>{change36({panelSide42:side,dock36:true});gridSide38(true)}]),
    ['Настройки предпросмотра…',settings36]
   ]
-  if(header)actions.push(null,['Скрыть столбец «Предпросмотр»',hidePreview42,drawingsOpen?drawKeys.length===1:!specMode&&visibleCols().length===1],['Выбор столбцов…',()=>$(drawingsOpen?'dwColumns':specMode?'specChoose':'choose').click()])
+  if(header){const kind=drawingsOpen?'draw':specMode?'spec':'main',id=specMode&&!drawingsOpen?5:'preview';actions.push(null,[foldedColumn38(kind,id)?'Развернуть столбец':'Свернуть столбец',()=>toggleColumn38(kind,id)],['Скрыть столбец «Предпросмотр»',hidePreview42,drawingsOpen?drawKeys.length===1:!specMode&&visibleCols().length===1],['Выбор столбцов…',()=>$(drawingsOpen?'dwColumns':specMode?'specChoose':'choose').click()])}
   openMenu(event,'Предпросмотр',actions)
  }
  function options(single){
@@ -235,7 +235,7 @@ function enter36(td,x,y){
  let tr=td.closest('tr'),i=td.cellIndex,col=look.hoverCol||'idx',body=tr.parentNode
  let r=model36(tr),fields
  if(body===$('dwBody'))fields=[null,...drawKeys].map(k=>({stampMass:'mass',parent:'parentName',file:'docs'}[k]||k))
- else if(body===$('specRows'))fields=[null,...specCols33().map(k=>['docs','type','mark','parentName','pdf','preview'][k])]
+ else if(body===$('specRows'))fields=[null,...specCols33().map(k=>['docs','type','mark','parentName','pdf','preview','docs'][k])]
  else if(body===$('buyRows')){fields=['name','mark','mat','parentName','total'];r=body.groups42?.[tr.dataset.buyRow]}
  else if(body===$('candidates')){if(tr.style.opacity)return;fields=[null,'docs','type','size','parentName'];r={file:tr.querySelector('input')?.value,emb:1}}
  else fields=[null,...visibleCols()]

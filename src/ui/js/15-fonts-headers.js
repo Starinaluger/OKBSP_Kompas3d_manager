@@ -51,7 +51,7 @@ function updateHeaders38(){
   [$('buyHeader'),$('buyRows'),'buy',(td,i)=>i],
   [$('outside').querySelector('thead tr'),$('candidates'),'outside',(td,i)=>i]
  ]
- const specKeys=['spDocument','type','spMark','spParent','pdf','preview']
+ const specKeys=['spDocument','type','spMark','spParent','pdf','preview','docs']
  const outsideKeys=['','docs','type','size','parentName']
  for(let [header,body,kind,getKey] of sections){
   let cells=[...header.cells],keys=cells.map(getKey),folded=keys.map(k=>k!==undefined&&foldedColumn38(kind,k))
@@ -61,7 +61,7 @@ function updateHeaders38(){
    cell.classList.toggle('folded38',folded[i])
    if(folded[i]){
     if(!('title38' in cell.dataset))cell.dataset.title38=cell.title
-    cell.title='Развернуть · '+(cell.textContent.trim()||extraGroups38[kind==='buy'?'buyHeader':'outside']?.title[i]||'Столбец')
+    cell.title='Развернуть · '+((cell.querySelector(':is(.head,.dwTitle)>span')||cell).textContent.trim()||extraGroups38[kind==='buy'?'buyHeader':'outside']?.title[i]||'Столбец')
    }else if('title38' in cell.dataset){cell.title=cell.dataset.title38;delete cell.dataset.title38}
   }
   for(let row of body.rows){
@@ -99,14 +99,47 @@ function headerColumn38(target){
  if(th.closest('#buyHeader'))return ['buy',th.cellIndex,th]
  if(th.closest('#outside')&&th.cellIndex)return ['outside',th.cellIndex,th]
 }
-document.addEventListener('contextmenu',e=>{
- if(e.target.closest('#dwHead th[data-col=file]')){
-  e.preventDefault();e.stopImmediatePropagation();$('dwHead').fileMenu70?.(e);return
+// The right button opens the menu of a column.
+function columnMenu106(e,kind,key,th){
+ const folded=foldedColumn38(kind,key),title=kind==='spec'?specTitles33[key]:extraGroups38[kind==='buy'?'buyHeader':'outside'].title[key]
+ const name=kind==='main'?cols[key][0]:kind==='draw'?drawTitles[key]:title
+ const actions=[[folded?'Развернуть столбец':'Свернуть столбец',()=>toggleColumn38(kind,key)]]
+ // The header may be drawn again while the menu is open, so its buttons are looked up on the click.
+ const header=th.parentNode,at=th.cellIndex,press=selector=>()=>header.cells[at]?.querySelector(selector)?.click()
+ if(!folded){
+  const modes=[...th.querySelectorAll('[data-mode80]')]
+  if(modes.length)actions.push(null,...modes.map(b=>{
+   const on=b.getAttribute('aria-pressed')==='true'
+   return [(on?'✓  ':'')+(b.title||b.textContent),on?()=>{}:press('[data-mode80="'+b.dataset.mode80+'"]')]
+  }))
+  const draw=$('dwHead').column106,buyKey=th.dataset.buySort
+  const sorting=kind==='main'&&!['preview','docs'].includes(key)?[sortKey===key?direction:0,dir=>sortMain110(key,dir),true]:
+   kind==='draw'&&th.querySelector('[data-sort],[data-file-sort]')?[draw.sort().key===key?draw.sort().dir:0,dir=>draw.setSort(dir?key:'',dir||1),true]:
+   kind==='spec'&&+key<5?[flat&&specSort===+key?specDirection:0,dir=>sortSpecs110(+key,dir),true]:
+   kind==='buy'&&buyKey?[buySort===buyKey?buyDir:0,dir=>{buySort=buyKey;buyDir=dir;showBuy()}]:null
+  if(sorting){
+   const [now,set,reset]=sorting
+   actions.push(null,...[[1,'По возрастанию'],[-1,'По убыванию']].map(([dir,text])=>[(now===dir?'✓  ':'')+text,()=>set(dir)]))
+   if(reset&&now)actions.push(['Снять сортировку',()=>set(0)])
+  }
+  const filter=['.filter','[data-filter]','[data-spec-filter77]'].find(x=>th.querySelector(x)),grip=th.querySelector('.resize,.dwGrip')
+  if(filter||grip)actions.push(null)
+  if(filter)actions.push(['Фильтр…',press(filter)])
+  if(grip)actions.push(['Сбросить ширину',()=>header.cells[at]?.querySelector('.resize,.dwGrip')?.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))])
  }
+ if(kind==='main')actions.push(null,['Скрыть столбец',()=>hideCol(key),visibleCols().length<=1],['Выбор столбцов…',()=>$('choose').click()])
+ if(kind==='draw')actions.push(null,['Скрыть столбец',()=>$('dwHead').column106.hide(key),drawKeys.length<=1],['Выбор столбцов…',()=>$('dwColumns').click()])
+ if(kind==='spec')actions.push(null,['Скрыть столбец',()=>{
+  if(+key===5)look.specPreview42=false
+  look.specCols=specCols33().filter(k=>k!==+key);savePrefs();renderSpecs()
+ },+key===0],['Выбор столбцов…',()=>$('specChoose').click()])
+ openMenu(e,name||'Столбец',actions)
+}
+document.addEventListener('contextmenu',e=>{
  const col=headerColumn38(e.target)
  if(!col)return
  e.preventDefault();e.stopImmediatePropagation()
- toggleColumn38(col[0],col[1])
+ columnMenu106(e,...col)
 },true)
 document.addEventListener('click',e=>{
  const col=headerColumn38(e.target)

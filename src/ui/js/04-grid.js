@@ -9,37 +9,50 @@ function measureCells(el){
   return cache.get(text)
  }
 }
-function modelLinks(r){
+// The icons of the documents in the chosen order. The button of the specification belongs to the assemblies of the structure.
+const docIcons110={model:'Модель',doc:'Чертёж',spec:'Спецификация',pdf:'PDF'}
+function docOrder110(){
+ const own=(Array.isArray(look.docOrder110)?look.docOrder110:[]).filter((k,i,all)=>Object.hasOwn(docIcons110,k)&&all.indexOf(k)===i)
+ return [...own,...Object.keys(docIcons110).filter(k=>!own.includes(k))]
+}
+function showsSpecs110(){return look.marks98?.specs!==false}
+function modelLinks(r,specs=false){
  const hasModel=!!r.file&&/[.](a3d|m3d)$/i.test(r.filename)
  const modelIcon=icon(r.a?'tree':'box')
- const absent=(label,content)=>'<span class="docMissing61" title="'+esc(label)+'" role="img" aria-label="'+esc(label)+'">'+content+'</span>'
+ const absent=(label,content,cls='')=>'<span class="docMissing61'+cls+'" title="'+esc(label)+'" role="img" aria-label="'+esc(label)+'">'+content+'</span>'
  const active=(attribute,label,content,tooltip=label)=>'<button type="button" class="plain" '+attribute+' aria-label="'+esc(label)+'" title="'+esc(tooltip)+'">'+content+'</button>'
- const model=hasModel?active('data-open','Открыть модель',modelIcon,'Открыть модель · '+r.filename):absent('Нет 3D-модели',modelIcon)
+ const model=hasModel?active('data-open','Открыть модель',modelIcon,'Открыть модель · '+baseName77(r.filename)):absent('Нет 3D-модели',modelIcon)
  const count=r.docs.length
  const drawing=count?active('data-doc',count===1?'Открыть чертёж':'Выбрать чертёж',icon('doc'),
-  count===1?'Открыть чертёж · '+(snapshot.files[r.docs[0]]||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
+  count===1?'Открыть чертёж · '+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
  const key=r.pdf[0],formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
  const label=formats.length?formats[0]+(formats.length>1?' ('+formats.length+')':''):'PDF'
  const tip=[formats.length?'Форматы листов · '+formats.join(' '):'Форматы листов недоступны',
-  formats.length?'Всего листов · '+formats.length:'',snapshot.files[key]||''].filter(Boolean).join('\n')
- const pdf=key?active('data-pdf','Открыть PDF',esc(label),tip):absent('Нет PDF','PDF')
- return '<span class="docGrid61">'+model+drawing+pdf+'</span>'
+  formats.length?'Всего листов · '+formats.length:'',baseName77(snapshot.files[key])].filter(Boolean).join('\n')
+ const pdf=key?active('data-pdf','Открыть PDF',esc(label),tip):absent('Нет PDF','PDF',' noPdf110')
+ const sheets=r.spw||[]
+ const spec=!r.a?'<span aria-hidden="true"></span>':sheets.length?active('data-spw110',sheets.length===1?'Открыть спецификацию':'Выбрать спецификацию','СП',
+  sheets.length===1?'Открыть спецификацию · '+(baseName77(snapshot.files[sheets[0]])||'SPW'):'Спецификаций · '+sheets.length):absent('Нет спецификации','СП')
+ const cells={model,doc:drawing,spec,pdf},order=docOrder110().filter(k=>k!=='spec'||specs)
+ return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>cells[k]).join('')+'</span>'
 }
 let fitted={}
 function longer60(a,b,measure){return measure(a)>=measure(b||'')?a:b}
 function fitModels(){
  let measure=measureCells(table)
- let limits={idx:fullFile?490:330,name:325,mat:290,mark:275,parentName:300,comment:250}
+ let limits={idx:fullFile?514:pairs83.size?444:354,fname:380,name:325,mat:290,mark:275,parentName:300,comment:250}
  for(let k of visibleCols()){
   if(width[widthKey(k)])continue
-  if(k==='docs'){fitted[k]=Math.max(144,measure(cols[k][0])+36);continue}
-  let heading=measure(cols[k][0])+(k==='qty'?40:k==='idx'||k==='parentName'?70:52)
+  if(k==='docs'){fitted[k]=Math.max(showsSpecs110()?175:144,measure(cols[k][0])+36);continue}
+  let heading=measure(cols[k][0])+(k==='qty'?40:k==='idx'||k==='parentName'?70:k==='fname'?122:52)
   let w={preview:130,pdf:73,comment:130,type:135}[k]||0
   if(k==='pdf'&&look.pdfSheets!==false)for(let r of data)if(r.pdf.length)w=Math.max(w,Math.min(295,measure(pdf33Title(r.pdf[0]))+45))
   if(!['preview','docs','pdf','color'].includes(k))for(let r of data){
-   let pad=k==='idx'?68:k==='type'?35:24
+   let pad=k==='idx'?92:k==='type'?35:24
    if(k==='idx'&&!flat)for(let par=r.parent;par!=null;par=data[par].parent)pad+=18
    w=Math.max(w,measure(k==='idx'?longer60(longer60(filenameColumn(r),r.mark,measure),indexShowsName63()?r.name:'',measure):k==='mat'?materialShort60(r.mat):k==='type'?typeLabel60(r):value(r,k))+pad)
+   // The differing part of a name is often at its end, so the whole line has to fit.
+   if(k==='idx'&&pairs83.has(r.id))w=Math.max(w,measure(look.decimal60?r.mark:filenameColumn(r))+measure(r.name)+pad+12)
   }
   fitted[k]=Math.max(heading,Math.min(w,limits[k]||320))
  }
@@ -53,23 +66,44 @@ function size(){
 table.style.width=((look.mainGap36||35)+visibleCols().reduce((a,k)=>a+colWidth(k),0))+'px'
 $('columns').innerHTML='<col style="width:'+(look.mainGap36||35)+'px">'+visibleCols().map(k=>'<col style="width:'+colWidth(k)+'px">').join('')
 }
+// Modes of a column under its title. A narrow column shows the current one only, and a click takes the next.
+const ownerModes80=[['idx','Внутр.','Внутренний индекс'],['mark','Децим.','Децимальный номер'],['name','Наим.','Наименование']]
+function modes80(list,current){
+ return '<div class="modes80" role="group" data-count80="'+list.length+'">'+list.map(([k,text,tip])=>'<button type="button" class="plain" data-mode80="'+k+'" aria-pressed="'+(k===current)+'" title="'+tip+'">'+text+'</button>').join('')+'</div>'
+}
+function pickMode80(button){
+ const all=[...button.parentNode.querySelectorAll('[data-mode80]')],on=button.getAttribute('aria-pressed')==='true'
+ if(!on)return button.dataset.mode80
+ return all.some(x=>x!==button&&x.offsetWidth)?null:all[(all.indexOf(button)+1)%all.length].dataset.mode80
+}
 function makeHead(){
 fitModels();size()
 heads.innerHTML='<th class="center"><input type="checkbox" id="all" title="Все видимые строки · ПКМ — выбрать столбцы"></th>'+visibleCols().map(k=>{
  const active=sortKey===k,dir=active?(direction>0?'↑':'↓'):'↕'
- const sort=k==='idx'||k==='qty'||k==='parentName'
- const parent=k==='parentName'?'<button class="plain toggleParent" title="Изменить вид вхождения">'+({idx:'Внутр.',name:'Наим.',mark:'Дец.'})[parentMode]+'</button>':''
- const title=k==='idx'?'Переключить внутренний индекс и децимальный номер. Сейчас '+(look.decimal60?'децимальный номер':'внутренний индекс'):'Сортировать · убывание, возрастание, дерево'
- const filter=k==='qty'?'':'<button class="plain filter '+(filters[k]?'active':'')+'" title="Фильтр · '+esc(cols[k][0])+'">'+icon('down')+'</button>'
- return '<th data-col="'+k+'" '+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+parent+filter+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
+ const sort=k==='idx'||k==='qty'||k==='parentName'||k==='fname'
+ const modes=k==='parentName'?modes80(ownerModes80,parentMode):k==='idx'?modes80(ownerModes80.slice(0,2),look.decimal60?'mark':'idx'):k==='fname'?modes80([['full','С инд.','Имя файла с индексом'],['bare','Без инд.','Имя файла без индекса']],look.fileIndex77===false?'bare':'full'):''
+ const title=k==='idx'?'Переключить внутренний индекс и децимальный номер. Сейчас '+(look.decimal60?'децимальный номер':'внутренний индекс'):k==='fname'?'Показать имя файла '+(look.fileIndex77===false?'с индексом':'без индекса'):'Сортировать · убывание, возрастание, дерево'
+ const filter=['qty','idx'].includes(k)?'':'<button class="plain filter '+(filters[k]?'active':'')+'" title="Фильтр · '+esc(cols[k][0])+'">'+icon('down')+'</button>'
+ return '<th data-col="'+k+'" '+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':k==='fname'?'data-file77 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':k==='fname'?'Сортировать по имени файла':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+filter+modes+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
 }).join('')
 $('all').onchange=()=>{picked.clear();shown.forEach(({r})=>$('all').checked?selected.add(r.id):selected.delete(r.id));sync()}
 }
 function toggleIndex60(){look.decimal60=!look.decimal60;delete filters.idx;savePrefs();render()}
-heads.addEventListener('keydown',e=>{if(e.target.matches('[data-index60]')&&['Enter',' '].includes(e.key)){e.preventDefault();toggleIndex60()}})
-heads.onclick=e=>{if(e.target.closest('[data-index60]'))return toggleIndex60()
+function toggleFile77(){look.fileIndex77=look.fileIndex77===false;delete filters.fname;savePrefs();render()}
+heads.addEventListener('keydown',e=>{if(e.target.matches('span[data-file77]')&&['Enter',' '].includes(e.key)){e.preventDefault();toggleFile77()}if(e.target.matches('[data-index60]')&&['Enter',' '].includes(e.key)){e.preventDefault();toggleIndex60()}})
+heads.onclick=e=>{
+ const mode=e.target.closest('[data-mode80]')
+ if(mode){
+  const next=pickMode80(mode),col=mode.closest('th').dataset.col
+  if(next&&col==='idx')toggleIndex60()
+  if(next&&col==='fname')toggleFile77()
+  if(next&&col==='parentName'){changeParentMode(next);clearSelection();persist();render()}
+  return
+ }
+ if(e.target.closest('[data-index60]'))return toggleIndex60()
+ if(e.target.closest('[data-file77]'))return toggleFile77()
  const sort=e.target.closest('[data-sort60]')
- if(sort){cycleModelSort63(sort.dataset.sort60);return}if(e.target.closest('.toggleParent')){changeParentMode(({idx:'name',name:'mark',mark:'idx'})[parentMode]);clearSelection();persist();render();return}if(e.target.closest('.filter'))filterBox(e.target.closest('th').dataset.col)}
+ if(sort){cycleModelSort63(sort.dataset.sort60);return}if(e.target.closest('.filter'))filterBox(e.target.closest('th').dataset.col)}
 heads.ondblclick=e=>{
  if(!e.target.matches('.resize'))return
  delete width[widthKey(e.target.parentNode.dataset.col)];fitModels();size();persist()
@@ -191,11 +225,12 @@ $('summary').textContent=''
 $('specPanel').hidden=true
 $('specTab').classList.remove('active')
 let q=$('query').value.trim().toLowerCase(),filter=q||Object.keys(filters).length
-prepare43();let issues=new Map(),dupes=duplicates33(),tips33=new Map()
+prepare43();pairs83=new Set();let issues=issues80=new Map(),dupes=duplicates33(),tips33=notes88=new Map(),drawn88=drawings88()
 for(let r of data){let issue=compareNames(r);if(issue)issues.set(r.id,issue)
+if(listed83(r,issue))pairs83.add(r.id)
 let duplicate=dupes.get(r.filename)||(snapshot.duplicates?.[r.filename]?'Возможный дубль · '+snapshot.duplicates[r.filename]:'')
 if(duplicate&&!ignored33(r,'dup'))tips33.set(r.id,duplicate)
-if(!fileExcluded72(r)&&ambiguous43.has(r.id)&&!ignored33(r,'idx'))tips33.set(r.id,ambiguous43.get(r.id)+' · '+r.filename)
+if(!fileExcluded72(r)&&ambiguous43.has(r.id)&&!ignored33(r,'idx'))tips33.set(r.id,ambiguous43.get(r.id))
 if(r.file&&!fileExcluded72(r)&&nameTypes.has(kind(r))&&!shortIndex(r)&&!ignored33(r,'idx')&&!/PolynomLib|PLib_/i.test(r.filename))tips33.set(r.id,[tips33.get(r.id),'Нет внутреннего индекса в имени файла'].filter(Boolean).join(' · '))}
 let check=$('nameCheck'),onlyIssues=!!filters.nameCheck
 check.hidden=outside||specMode||!!buy
@@ -205,7 +240,7 @@ check.textContent=onlyIssues?'Все строки · ×':!nameTypes.size?'Про
 check.title=(onlyIssues?'Вернуть предыдущий вид':'Показать расхождения по всему изделию')+' · Строк с расхождениями: '+issues.size
 if(!onlyIssues)check.title=nameTypes.size?check.title+' · '+[...nameTypes].map(k=>checkLabels[k]).join(', '):'Выбрать типы для проверки имён'
 makeHead();$('clear').hidden=!filter
-let baseMatch=r=>(!q||[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentLabel(r),notes[r.uid],modifiedLabel(r)].join(' ').toLowerCase().includes(q))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='nameCheck'?issues.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k)))
+let baseMatch=r=>(!q||[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentLabel(r),notes[r.uid],modifiedLabel(r)].join(' ').toLowerCase().includes(q))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='nameCheck'?pairs83.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k)))
 matchForCount=baseMatch
 let match=r=>baseMatch(r)&&(!filters.quick||quickMatch(r,[...filters.quick][0]))
 const signature=JSON.stringify([snapshot.project,q,Object.entries(filters).map(([k,v])=>[k,[...v]])])
@@ -240,14 +275,15 @@ const level=modelDepth64(r)
 const lines=railMarkup64(rails)
 const secondLine=indexShowsName63()&&r.name
 const code=look.decimal60?r.mark||'—':filenameColumn(r)
-let idx='<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+(r.file?'<button class="plain open modelSlot64" data-open title="Открыть в КОМПАСе · '+esc(r.filename)+'">'+icon(r.a?'tree':'box')+'</button>':'<span class="modelSlot64 missingModel64" title="Нет отдельного файла · '+esc(r.filename)+'">'+icon(r.a?'tree':'box')+'</span>')+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+esc(code)+'</span>'+(secondLine?'<span class="indexName63" data-index-name63>'+esc(r.name)+'</span>':'')+'</span></div>'
+const issue77=issues.get(r.id),pair80=issue77?pairs80(r,issue77):{}
+let idx='<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon(r.a?'tree':'box')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||esc(code))+'</span>'+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span></div>'
 
-let cells={idx,preview:visibleCols().includes('preview')?thumbCell(r):'',parentName:parentCell(r),comment:'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(snapshot.files[r.pdf[0]])+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r)}
-return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([r.filename,skipped71(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(r.id===root.id?'root ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
-let note33=k==='idx'?tips33.get(r.id):'',issue=issues.get(r.id),warn=issue&&(k==='idx'||issue.fields.includes(k))
-const indexTitle=k==='idx'?[indexTooltip63(r),note33,warn?issue.tip:''].filter(Boolean).join('\n'):''
-let key=r.id+'-'+k,editKey=k==='idx'&&look.decimal60?'mark':k,c=paint[key],ink=c&&parseInt(c.slice(1,3),16)*.299+parseInt(c.slice(3,5),16)*.587+parseInt(c.slice(5),16)*.114<135?'white':'#162f46'
-return '<td title="'+esc(indexTitle||(note33?note33+(warn?' · '+issue.tip:''):warn?issue.tip:k==='parentName'?(parentNumber(r)||'—'):k==='qty'?'Количество в родительской сборке':k==='total'?'Количество по этой ветке':k==='mass'?'Масса одной единицы, г':k==='idx'&&r.file?'Двойной щелчок — переименовать · '+r.idx+r.filename.slice(-4):k==='type'||k==='idx'?(r.file?'Открыть · ':'Нет отдельного файла · ')+r.filename:value(r,k)))+'" data-key="'+key+'" '+(labels[editKey]&&!(r.a&&k==='mat')?'data-k="'+editKey+'"':'')+' class="'+(['qty','mass','total'].includes(k)?'num':['docs','pdf','color'].includes(k)?'center':'')+((labels[editKey]&&propertyChanged(r,initial[r.id],editKey)||k==='idx'&&indexShowsName63()&&propertyChanged(r,initial[r.id],'name'))?' changed':'')+(note33?' pos33':'')+(k==='idx'&&secondLine?' indexTwo63':'')+(warn?' nameMismatch':'')+(c?' painted':'')+'" style="'+(c?'--paint:'+c+';--ink:'+ink:'')+'">'+(warn&&k!=='idx'?'<span class="ndText">'+(k==='mark'&&/^[A-ZА-ЯЁ]{4}[.]\d+/iu.test(r.mark.trim())?esc(r.mark):nameDelta(issue.fileTitle,r[k]))+'</span>':(cells[k]??esc(value(r,k))))+'</td>'
+let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r):'',parentName:parentCell(r),comment:'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110())}
+return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([baseName77(r.filename),skipped71(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+(isCompact80(r)?'compact77 ':'')+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(r.id===root.id?'root ':'')+(Object.keys(labels).some(k=>propertyChanged(r,initial[r.id],k))?'edited99 ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
+let note33=k==='idx'?tips33.get(r.id):'',issue=issues.get(r.id),warn=issue&&(k==='idx'||k==='fname'||issue.fields.includes(k))
+const indexTitle=k==='idx'?indexTooltip63(r,[note33,warn?issue.tip:'']):k==='fname'&&r.file?fullFileName(r)+(warn?'\n\n⚠ '+issue.tip:''):''
+let key=r.id+'-'+k,editKey=k==='idx'&&look.decimal60?'mark':k==='fname'&&r.file?'idx':k,c=paint[key]
+return '<td title="'+esc(indexTitle||(note33?note33+(warn?' · '+issue.tip:''):warn?'⚠ '+issue.tip:k==='parentName'?(parentNumber(r)||'—'):k==='qty'?'Количество в родительской сборке':k==='total'?'Количество по этой ветке':k==='mass'?'Масса одной единицы, г':k==='idx'&&r.file?'Двойной щелчок — переименовать · '+r.idx+r.filename.slice(-4):k==='type'||k==='idx'?(r.file?'Открыть · '+baseName77(r.filename):'Нет отдельного файла'):value(r,k)))+'" data-key="'+key+'" '+(labels[editKey]&&!(r.a&&k==='mat')?'data-k="'+editKey+'"':'')+' class="'+(['qty','mass','total'].includes(k)?'num':['docs','pdf','color'].includes(k)?'center':'')+((labels[editKey]&&propertyChanged(r,initial[r.id],editKey)||k==='idx'&&(indexShowsName63()&&propertyChanged(r,initial[r.id],'name')||propertyChanged(r,initial[r.id],'idx')||propertyChanged(r,initial[r.id],'mark')))?' changed':'')+(note33?' pos33':'')+(k==='idx'&&secondLine?' indexTwo63':'')+(warn?' nameMismatch':'')+(c?' painted':'')+'" style="'+(c?'--paint:'+c:'')+'">'+(warn&&!['idx','fname'].includes(k)?'<span class="ndText">'+(k==='mark'&&/^[A-ZА-ЯЁ]{4}[.]\d+/iu.test(r.mark.trim())?esc(r.mark):pairs80(r,issue)[k])+'</span>':(cells[k]??esc(value(r,k))))+'</td>'
 }).join('')+'</tr>'
 }).join('')
 
@@ -264,9 +300,21 @@ $('undo').disabled=!historyList.length
 $('review').textContent='Применить изменения · '+diffs().length
 $('review').disabled=!diffs().length
 $('fold').disabled=flat
-$('fold').title=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
-$('fold').textContent=$('fold').title
-sync()
+$('fold').textContent=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
+$('fold').title=$('fold').textContent+' · СКМ — сжать или развернуть строки'
+sync();tintCells76();syncSqueeze104()
+}
+// One strength for every filled cell. The text colour follows the resulting shade.
+function fillAlpha76(){const n=look.fillAlpha76;return Number.isInteger(n)&&n>=10&&n<=100?n:40}
+function tintCells76(){
+ // Pastels on a dark background turn muddy grey, so dark themes get a weaker fill.
+ const style=document.body.style,a=fillAlpha76()/100*(dark?.55:1)
+ style.setProperty('--fill76',a*100+'%')
+ for(const td of $('rows').querySelectorAll('td.painted')){
+  const base=style.getPropertyValue('--ui-'+(td.parentNode.dataset.assemblyLevel64||'surface')).trim(),color=td.style.getPropertyValue('--paint').trim()
+  const part=(c,i)=>parseInt(c.slice(i,i+2),16)
+  td.style.setProperty('--ink',ink('#'+[1,3,5].map(i=>Math.round(part(color,i)*a+part(base,i)*(1-a)).toString(16).padStart(2,'0')).join('')))
+ }
 }
 function sync(){
 $('export').textContent=selected.size?'Экспорт · '+selected.size:'Экспорт'
@@ -297,25 +345,46 @@ $('batch').disabled=![...selected].some(i=>!data[i].a)
 $('more').disabled=!selected.size
 }
 $('legend').onclick=()=>{
-const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'
-const tag=t=>'<span class="tag '+t+'">'+t+'</span>'
-modal('Легенда таблицы','<div id="keyGuide"><h3>Иерархия и типы</h3>'+
-line(icon('tree')+'Главная сборка','Корень проекта. Линии слева показывают, куда входит каждый компонент.','','background:var(--ui-root);color:var(--rootInk);font-weight:600')+
-line('└─ <span class="tag Сборка">Подсборка</span>','Сборка внутри другой сборки. Стрелка раскрывает или сворачивает ветку.','','background:var(--ui-sub)')+
-line('　└─ <span class="tag Сборка">Подсборка</span>','Фон строки отмечает вложенность на втором уровне и глубже.','','background:var(--ui-deep)')+
-line(tag('Деталь')+tag('ПКИ'),'Деталь или покупное комплектующее изделие (ПКИ).')+
-line(tag('Крепёж'),'Винты, болты, гайки и другие крепёжные изделия.')+
-'<h3>Состояние и выбор</h3>'+
-line('⊘ '+tag('Деталь'),'Зачёркнутый компонент исключён в КОМПАСе. Его ветка пропускается в закупке и Excel.','dim')+
-line('↳　Родитель','Строка вне фильтра показывает путь к совпадению. В общий выбор она не входит.')+
-line('☑　Строка','Галочка отмечает выбранную строку. Подсветка также появляется при наведении.','','background:var(--ui-sel)')+
-line('Рамка ячейки','Ячейка выделена для работы с её содержимым или заливкой.','keySelect')+
-line('Дата изменения','Время последнего сохранения файла модели на диске при считывании сборки. Чтобы получить свежие даты, нажмите «Обновить». Прочерк означает, что дата недоступна.')+
-line('Правки чертежей','Жёлтая строка — несохранённые правки. Зелёная — чертёж записан в этом сеансе. Прочерк в предпросмотре означает, что миниатюра недоступна.')+line('Расхождение','Красная полоса отмечает различие между именем файла без индекса и названием в КОМПАСе. Красным выделена замена, зачёркнут лишний символ. Жёлтая черта отмечает пропуск. Наведите на неё для подсказки. Выберите одну или несколько строк и нажмите ПКМ для переноса названий из файлов или из КОМПАСа. Обозначение редактируется отдельно. Кнопка «Расхождения» покажет такие строки.','nameMismatch')+
-line('Правка','Свойство изменено в таблице. Для записи в модель нажмите «Применить изменения».','keyChange')+
-line('Заливка','Цвет, заданный вручную, виден только вам. Цвет модели задаётся отдельно.','','background:#c9d7ff;color:#162f46')+
-'<h3>Файлы и закупка</h3>'+
-line('◇　/　—','Ромб — нет отдельного файла модели. Прочерк — нет значения или связанного документа.')+
-line(icon('doc')+'CDW · SPW · <span class="pdf">PDF</span>','Чертёж, спецификация и PDF. Двойной щелчок по типу открывает модель, по строке SPW — спецификацию.')+
-line('<span style="color:#d69028;font-size:18px">△</span> Материал','В закупке материал указан не для всех вхождений. Раскройте строку для проверки.')+'</div>')
+ const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'
+ const tone=(mode,name)=>'<span style="color:var(--mode-'+mode+');display:flex">'+icon(name)+'</span>'
+ modal('Легенда','<div id="keyGuide"><h3>Иерархия и типы</h3>'+
+ line(icon('tree')+badge64('root'),'Главная сборка. Линии слева показывают, куда входит каждый компонент.','','background:var(--ui-root);color:var(--assembly-root-ink64)')+
+ line(icon('tree')+badge64('sub'),'Подсборка. Стрелка раскрывает или сворачивает ветку.','','background:var(--ui-sub);color:var(--assembly-sub-ink64)')+
+ line('└─ '+icon('tree')+badge64('sub'),'Другой фон отмечает вложенность на втором уровне и глубже.','','background:var(--ui-deep);color:var(--assembly-deep-ink64)')+
+ line(icon('box'),'Значок перед обозначением открывает карточку объекта: свойства, связи, состав, замечания и комментарий. Файл открывается из столбца «Документы».')+
+ line(badge64('part')+badge64('bought'),'Деталь и покупное комплектующее изделие (ПКИ).')+
+ line(badge64('fastener')+badge64('spec'),'Крепёж и спецификация. Подписи и цвета меняются в настройках.')+
+ '<h3>Обозначение и имя файла</h3>'+
+ line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[0]+'</span>','Наименование не совпадает с именем файла, отличие подсвечено. Исправить можно в окне красной кнопки. Двойной щелчок по тексту открывает правку.')+
+ line('<span>'+pairText80('Крышка','Крышкаа')[0]+'</span>','Черта отмечает место, где в другой строке есть лишние буквы.')+
+ line('<span>'+modes80(ownerModes80.slice(0,2),'idx')+'</span>','Режим столбца под его заголовком. Подсвечен текущий. В узком столбце виден только он, щелчок включает следующий.')+
+ line('Заголовок',(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' сворачивает столбец или строку. ':'')+'Щелчок по узкой полоске раскрывает столбец. '+(foldButton107()==='right'?'Ctrl + ':'')+'ПКМ открывает меню столбца: режим, сортировка, фильтр, ширина и выбор столбцов.')+
+ line('Расхождение','Красная полоса отмечает ячейки с расхождением. Кнопка «Расхождения» покажет только такие строки. ПКМ переносит названия из файлов или из КОМПАСа.','nameMismatch')+
+ line('Имя файла','Столбец без расширения. Щелчок по заголовку скрывает или возвращает индекс.')+
+ '<h3>Состояние и выбор</h3>'+
+ line('⊘ '+badge64('part'),'Компонент исключён в КОМПАСе. Его ветка пропускается в закупке и Excel.','dim')+
+ line('↳　Родитель','Строка вне отбора показывает путь к совпадению. Её можно править, но в общий выбор она не входит.')+
+ line('☑　Строка','Отмеченная строка. Стрелки переходят по строкам, пробел ставит отметку.','','background:var(--ui-sel)')+
+ line('Рамка ячейки','Ячейка выделена для работы с её содержимым или заливкой.','keySelect')+
+ line('Правка','Свойство изменено в таблице. Для записи в модель нажмите «Применить изменения».','keyChange')+
+ line('Заливка','Цвет, заданный вручную, виден только вам. Цвет модели задаётся отдельно.','','background:#c9d7ff;color:#162f46')+
+ line('Дата изменения','Время последнего сохранения файла модели. Чтобы получить свежие даты, нажмите «Обновить».')+
+ '<h3>Документы</h3>'+
+ line('<span style="color:var(--doc-model);display:flex">'+icon('box')+'</span><span style="color:var(--doc-drawing);display:flex">'+icon('doc')+'</span><span style="color:var(--doc-pdf)">А3 (2)</span>','Модель, чертёж и PDF. Рядом с PDF указаны формат и число листов. Щелчок открывает файл, бледный значок означает, что файла нет.')+
+ line('—','Нет значения или связанного документа.')+
+ '<h3>Чертежи</h3>'+
+ line('Жёлтая строка','Есть несохранённые правки чертежа.','','background:linear-gradient(#ecac2833,#ecac2833),var(--ui-surface);box-shadow:inset 4px 0 #e9aa31')+
+ line('Зелёная строка','Чертёж записан в этом сеансе.','','background:linear-gradient(#35ae7629,#35ae7629),var(--ui-surface);box-shadow:inset 4px 0 #35ae76')+
+ line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[1]+'</span>','Подсвеченное в поле чертежа отличается от модели. Значение модели стоит под ним, ровно строка под строкой. Подпись или значение со стрелкой ставит этот вариант в чертёж.')+
+ line('<span class="count85">2</span>','Число замечаний к детали или чертежу. Галочка — исправлено, но ещё не применено. Щелчок открывает окно, где их можно исправить.')+
+ line('<span class="count85 good88">3</span>','Число связей: чертежи, спецификации, PDF и сборки, куда входит компонент. Щелчок открывает список.')+
+ line('Ra ⚠','Нет общего знака шероховатости, значения или знака в скобках.')+
+ '<h3>Мышь и клавиши</h3>'+
+ line('Колесо · нажать','Сжимает строку в одну линию или возвращает её. Для всех строк сразу — значок со встречными стрелками на кнопке «Свернуть всё».')+
+ line('Shift + колесо','Высота строк.')+
+ line('Двойной щелчок','Правка обозначения, наименования, имени файла и материала. Enter — принять, Esc — отменить, Tab — следующая ячейка.')+
+ line('Shift + пробел','Отмечает диапазон в просмотре.')+
+ '<h3>Режимы и закупка</h3>'+
+ line(tone('tree','tree')+tone('spec','doc')+tone('draw','doc'),'Структура, спецификации и чертежи. Вид чертежей сохраняется при переключении.')+
+ line('<span style="color:#d69028;font-size:18px">△</span> Материал','В закупке материал указан не для всех вхождений. Раскройте строку для проверки.')+'</div>')
 }

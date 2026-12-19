@@ -5,7 +5,7 @@ body[data-palette] #dwBody textarea.dirtyField{background:transparent!important;
 body[data-palette] #dwBody td:has(.dirtyField) .dwSource{color:var(--pending-ink)}
 body[data-palette] #dwBody td:has(.dirtyField) :is(.dwFile,.pdfFormat66){color:var(--pending-ink)}
 body[data-palette] #dwBody textarea.dirtyField.warnField{border-inline-start:3px solid #ca5255}
-body[data-palette] #rows tr td.changed:has(.ndText) .ndText{color:var(--pending-ink)}
+body[data-palette] #rows tr td.changed:has(.ndText) .ndText{color:var(--ui-text)}
 
 main:has(#toolbar.shop) #actions42{visibility:hidden;pointer-events:none}
 #toolbar .dwZoom{display:flex;align-items:center;gap:2px;flex:none}

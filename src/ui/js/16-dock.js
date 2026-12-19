@@ -103,16 +103,26 @@ document.addEventListener('pointerdown',event=>{
  const row=event.target.closest('tbody tr')
  if(row)indicateRow40(row)
 },true)
-// Space marks the current drawing. Controls reached with Tab keep their own Space action.
+// The table that the arrows and Space work with.
+function cursorBody76(){return drawingsOpen?$('dwBody'):outside?$('candidates'):specMode?$('specRows'):buy?$('buyRows'):$('rows')}
+// Space marks the current row. Controls reached with Tab keep their own Space action.
 document.addEventListener('keydown',event=>{
- if(event.code!=='Space'||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||!drawingsOpen)return
+ if(event.code!=='Space'||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
  if(event.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||
     event.target.matches('button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible')||
     document.querySelector('dialog[open]')||!pop.hidden||document.body.classList.contains('busy'))return
- const body=$('dwBody')
- if(!body.contains(cursorRow40)||cursorRow40.hidden||!cursorRow40.matches('[data-copy]'))return
+ const body=cursorBody76(),row=cursorRow40
+ if(!body.offsetWidth||!body.contains(row)||row.hidden||row.matches('.context'))return
+ if(drawingsOpen){
+  if(!row.matches('[data-copy]'))return
+  event.preventDefault()
+  if(!event.repeat)body.mark40?.(row)
+  return
+ }
+ const box=row.querySelector('input[type=checkbox]')
+ if(!box)return
  event.preventDefault()
- if(!event.repeat)body.mark40?.(cursorRow40)
+ if(!event.repeat&&!box.disabled)box.click()
 })
 document.addEventListener('keydown',event=>{
  const horizontal=['ArrowLeft','ArrowRight'].includes(event.key)
@@ -120,12 +130,13 @@ document.addEventListener('keydown',event=>{
  if((!horizontal&&!['ArrowUp','ArrowDown'].includes(event.key))||event.ctrlKey||event.metaKey||event.altKey)return
  if(event.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||
     $('dlg').open||!pop.hidden||document.body.classList.contains('busy'))return
- const body=drawingsOpen?$('dwBody'):outside?$('candidates'):specMode?$('specRows'):buy?$('buyRows'):$('rows')
+ const body=cursorBody76()
  if(!body.offsetWidth)return
  const rows=[...body.rows].filter(row=>!row.hidden&&!row.matches('.dwGroup,.breakdown')&&(horizontal||!row.matches('.context'))&&
    (row.matches('[data-id],[data-copy],[data-buy-row],[data-depth]')||row.querySelector('input[type=checkbox]')))
  if(!rows.length)return
  let index=rows.indexOf(cursorRow40)
+ if(index<0&&body===$('rows')&&anchor!=null)index=rows.findIndex(row=>+row.dataset.id===anchor)
  if(index<0)index=rows.findIndex(row=>row.matches('.sel,.dwMarked')||row.querySelector('input:checked'))
  const step=event.key==='ArrowDown'?1:-1
  const next=index<0?(step>0?0:rows.length-1):Math.max(0,Math.min(rows.length-1,index+step))
@@ -134,18 +145,17 @@ document.addEventListener('keydown',event=>{
   row=index<0?rows[0]:horizontalRow41(body,rows[index],event.key==='ArrowRight')
  }
  event.preventDefault()
+ // Space now belongs to the row, not to the control clicked before.
+ if(document.activeElement?.matches('button,input[type=checkbox]'))document.activeElement.blur()
  indicateRow40(row)
  if(body===$('rows')&&row.hasAttribute('data-id')){
   const id=+row.dataset.id
   const start=rows.findIndex(r=>+r.dataset.id===anchor)
-  if(row.classList.contains('context'))clearSelection()
-  else if(!horizontal&&event.shiftKey&&start>=0){
+  // Plain arrows keep the marks, so that Space can collect several parts.
+  if(!row.classList.contains('context')&&!horizontal&&event.shiftKey&&start>=0){
    selected=new Set(rows.slice(Math.min(start,next),Math.max(start,next)+1).map(r=>+r.dataset.id))
-   picked.clear()
-  }else{
-   clearSelection();selected.add(id);anchor=id
-  }
-  sync()
+   picked.clear();sync()
+  }else if(!row.classList.contains('context'))anchor=id
  }else if(body===$('dwBody'))body.navigate40?.(row,event.shiftKey)
  if(docks36.has(body)&&!docks36.get(body).hidden)showDock36(body,row)
  followRow42(row)

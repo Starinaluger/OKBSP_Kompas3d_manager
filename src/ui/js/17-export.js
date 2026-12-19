@@ -50,7 +50,7 @@ function mainSpecs42(fold){
  el.dataset.owner42=r.id
  let vals={idx:'<span style="padding-left:'+((+tr.dataset.depth+1)*16)+'px">'+icon('doc')+esc(shortIndex(r))+'</span>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name)}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
- if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=file;el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
+ if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))openFile(key)}
  $('rows').insertBefore(el,before)
  }
@@ -109,29 +109,12 @@ function export42(quick=false,wm=false,preview=null){
  if(quick)return preview?run(one,!!one.drawKeys.length,!!one.specs.length,false,false):run(one,!specMode,!drawingsOpen,false,false)
  modal('Экспорт файлов','<label class="option"><input type="radio" name="scope" id="one42" '+(has?'checked':'disabled')+'>Выделенные</label><label class="option"><input type="radio" name="scope" '+(has?'':'checked')+'>Все видимые</label><hr>'+['PDF из чертежей','PDF из спецификаций','STEP из деталей','STEP из сборок'].map((x,i)=>'<label class="option"><input type="checkbox" id="format42'+i+'" '+((!specMode&&!drawingsOpen||i===(specMode?1:0))?'checked':'')+'>'+x+'</label>').join('')+'<p>Папки экспорта · '+esc(Object.values(paths43()).join(' · '))+' . ПКМ по кнопке экспорта — настройки. Прежние версии → Old.</p>',()=>run($('one42').checked?one:many,...[0,1,2,3].map(i=>$('format42'+i).checked)),'Экспортировать')
 }
-$('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"><button title="Переместить панель режимов">↔</button></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="ПКМ — текст и прозрачность">PDF с водяным знаком</button><button id="formats42">Экспорт</button></nav>')
+$('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button><button id="formats42">Экспорт</button></nav>')
 $('settings').before($('move42'))
-const bar46=$('move42').querySelector('button')
 $('move42').insertAdjacentHTML('beforeend','<button id="side46" title="Поменять местами предпросмотр и таблицу">⇄</button>')
 $('side46').onclick=()=>{
  look.panelSide42=panelSide42()==='right'?'left':'right'
- look.align38=look.panelSide42==='left'?'right':'left'
  gridSide38(true);savePrefs();requestAnimationFrame(refresh36)
-}
-function align42(){
- let t=$('modeBar55')||$('toolbar')
- const side=sharedSide59()
- t.classList.toggle('right42',side==='right')
- t.classList.toggle('center46',side==='center')
- bar46.textContent={left:'⇤',center:'≡',right:'⇥'}[side]
- bar46.title='Положение кнопок · '+{left:'слева',center:'по центру',right:'справа'}[side]
- t.reorder46?.()
-}
-align42()
-bar46.onclick=()=>{
- const sides=['left','center','right']
- look.sharedToolSide59=sides[(sides.indexOf(sharedSide59())+1)%sides.length]
- align42();syncToolbars55();savePrefs()
 }
 $('quick42').onclick=()=>export42(true)
 $('formats42').onclick=$('export').onclick=()=>export42()
@@ -160,7 +143,7 @@ if(!look.layers42){hidden.delete('layer');look.layers42=true}
 function folder43(key){task('Открываю папку…',()=>request('/folder43',{key}))}
 function external44(k){
  let dir=snapshot.external44?.[k]
- return dir?'<span class="ext44" title="'+esc(snapshot.files[k])+'">↗ Спец. в другом проекте · '+esc(dir)+'</span>':''
+ return dir?'<span class="ext44" title="'+esc(baseName77(snapshot.files[k]))+'">↗ Спец. в другом проекте · '+esc(dir)+'</span>':''
 }
 function ownerMatch44(r,set){
  for(let p=data[r.parent];p;p=data[p.parent]){
@@ -213,7 +196,7 @@ function specPdf43(key){
  if(!key)return '—'
  let formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
  let label=formats.length?[...new Set(formats)].join(' ')+' ('+formats.length+')':'PDF'
- return '<button class="plain pdf" data-pdf33="'+esc(key)+'" title="'+esc(snapshot.files[key])+'">'+icon('doc')+esc(label)+'</button>'
+ return '<button class="plain pdf" data-pdf33="'+esc(key)+'" title="'+esc(baseName77(snapshot.files[key]))+'">'+icon('doc')+esc(label)+'</button>'
 }
 $('allRows43').onclick=()=>{
  flat=false;filters={};$('query').value='';closed.clear();closed.structure=false;filterClosed.clear();filterClosed.structure=false

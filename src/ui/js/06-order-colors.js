@@ -6,12 +6,13 @@ $('settings').onclick=()=>{
 let draft=groupOrder.slice()
 let palette=document.body.dataset.palette,def=paletteDefs[palette]
 let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div></section>'
-let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Прокрутка</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button><button type="button" id="barsTab">Кнопки</button></nav><section id="painting35" hidden></section>'+advanced33()+barsPanel75()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74"><span>Размер</span><select id="size"><option value="">Авто</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div><div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
+let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Мышь</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button><button type="button" id="barsTab">Кнопки</button><button type="button" id="matTab">Материалы</button></nav><section id="painting35" hidden></section>'+materialsPanel78()+advanced33()+barsPanel75()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74"><span>Размер</span><select id="size"><option value="">Авто</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div>'+fillPanel76()+'<div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
 modal('Настройки клиента',panel+'<section id="sorting"><div class="card74"><h4>Порядок групп</h4><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div>'+switch74('nativeOrder','Как в КОМПАСе, без группировки')+'<div class="actions74"><button type="button" id="reverseGroups">Обратный порядок</button><button type="button" id="defaultGroups">По умолчанию</button></div></div></section>',()=>{
 look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
 look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
 look.centerSearch65=$('centerSearch65').checked;syncSearch65()
-look.colors[palette]=readColors();saveTypes64();look.rows=readRowFonts();look.pan=readPan();read33()
+look.fillSet76=$('appearance').querySelector('[name=fillSet76]:checked').value
+look.colors[palette]=readColors();saveTypes64();look.rows=readRowFonts();look.pan=readPan();read33();saveMaterials78()
 try{localStorage.okbspLook=JSON.stringify(look)}catch{$('msg').textContent='Не удалось сохранить оформление'}
 theme()
 let nextTypes=new Set([...document.querySelectorAll('#checkPanel .option input:checked')].map(e=>e.value))
@@ -68,15 +69,16 @@ fillRowFonts(look.rows);fillPan()
 rules33().forEach(addRule33);$('addRule').onclick=()=>addRule33()
 $('rowFonts').oninput=rowExamples
 $('resetRowFonts').onclick=()=>fillRowFonts()
-const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',barsTab:'bars75',rulesTab:'rules33',paintingTab:'painting35'}
+const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',barsTab:'bars75',rulesTab:'rules33',paintingTab:'painting35',matTab:'materials78'}
 for(let id in panels)$(id).onclick=()=>{
 for(let tab in panels){$(panels[tab]).hidden=tab!==id;$(tab).classList.toggle('active',tab===id)}
 $(panels[id]).scrollTop=0
 if(id==='rowTab')rowExamples()
 if(id==='checkTab')listLayers72()
 if(id==='advTab')fillViewList39()
+if(id==='matTab')drawLibraries78()
 }
-const tabs71={lookTab:['Оформление','sliders'],rowTab:['Шрифты строк','list'],orderTab:['Структура','tree'],advTab:['Таблицы и панели','list'],barsTab:['Кнопки','sliders'],checkTab:['Проверки','search'],rulesTab:['Правила имён','doc'],paintingTab:['Покраска','box'],panTab:['Управление','sliders']}
+const tabs71={lookTab:['Оформление','sliders'],rowTab:['Шрифты строк','list'],orderTab:['Структура','tree'],advTab:['Таблицы и панели','list'],barsTab:['Кнопки','sliders'],checkTab:['Проверки','search'],rulesTab:['Правила имён','doc'],matTab:['Материалы','fill'],paintingTab:['Покраска','box'],panTab:['Мышь','sliders']}
 const nav71=$('orderTab').parentNode
 for(const [id,[label,glyph]] of Object.entries(tabs71)){
  const b=$(id)
@@ -111,7 +113,7 @@ function listLayers72(){
  if(parents.length&&local)request('/layers',{parents}).then(xs=>draw([...known,...xs])).catch(()=>{if(list72.isConnected)list72.append('Не удалось получить все слои. Введите названия через запятую.')})
 }
 $('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Исключаемые слои</h4>'+Object.entries(checks71).map(([k,label])=>'<label class="layerRule71 set74"><span>'+label+'</span><input type="text" aria-label="Исключаемые слои · '+label+'" id="layer71_'+k+'" placeholder="Названия через запятую" value="'+esc((look.layerRules71?.[k]||[]).join(', '))+'"></label>').join('')+'</div>')
-bindBars75()
+bindBars75();bindMaterials78()
 $('lookTab').click()
 $('dlg').addEventListener('close',()=>theme(),{once:true})
 paintingTab35()
@@ -157,12 +159,14 @@ function compareTable60(a,b){
  if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
  return direction*(numeric?x-y:collator60.compare(x,y))
 }
-function cycleModelSort63(key){
- if(sortKey!==key){sortKey=key;direction=-1;flat=true}
- else if(direction===-1)direction=1
- else{sortKey='';direction=1;flat=false}
+// Sorting always shows the list, so the tree keeps its order. Without sorting the former view comes back.
+let listBefore110=false
+function sortMain110(key,dir){
+ if(!sortKey)listBefore110=flat
+ sortKey=dir?key:'';direction=dir||1;flat=dir?true:listBefore110
  render()
 }
+function cycleModelSort63(key){sortMain110(key,sortKey!==key?-1:direction===-1?1:0)}
 heads.addEventListener('click',e=>{
  if(!e.target.closest('.head>span')||e.target.closest('button,[data-index60]'))return
  const key=e.target.closest('th')?.dataset.col

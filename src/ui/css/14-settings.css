@@ -79,3 +79,7 @@
 #dlg .shot75 small{display:block;font-size:12px;color:var(--ui-muted)}
 #dlg .saveShot75{display:flex;gap:8px}
 #dlg .saveShot75 input{flex:1}
+.palette button[data-color]{background:color-mix(in srgb,var(--paint) var(--fill76,40%),var(--ui-surface))}
+.fill76{display:flex;align-items:center;gap:10px}.fill76 input{width:190px;accent-color:var(--ui-accent)}.fill76 output{min-width:44px;text-align:right}
+.strip76{display:grid!important;grid-template-columns:repeat(8,22px);gap:3px}.strip76 i{height:14px;border-radius:3px;background:color-mix(in srgb,var(--paint) var(--fill76,40%),var(--ui-surface));box-shadow:0 0 0 1px var(--ui-edge)}
+.set74 input[name=fillSet76]{margin:0 6px 0 0;vertical-align:middle}

@@ -1,10 +1,33 @@
 function openDrawings(rescan=false){
  if(diffs().length){modal('Есть правки в таблице','<p>Для сравнения используются сохранённые значения моделей. Сначала примените или отмените правки.</p>');return}
  if(!rescan&&drawingDrafts.has(snapshot.project)){showDrawings([],drawingDrafts.get(snapshot.project));return}
- task('Считываю штампы и технические требования…',async()=>{
+ const kept=drawingViews77.get(snapshot.project)
+ if(!rescan&&kept?.items&&kept.stamp===snapshot.stamp){
+  showDrawings(kept.items).then(refreshDrawings77)
+  return
+ }
+ task(rescan?'Обновляю данные сборки…':'Читаю чертежи…',async()=>{
   if(rescan)loadSnapshot(await request('/update'))
-  await showDrawings((await request('/cdw')).items)
+  busy('Читаю чертежи…')
+  await showDrawings(await readDrawings77(rescan))
  })
+}
+// The table is already on the screen. Files changed since the last visit replace their rows.
+async function refreshDrawings77(){
+ const state=snapshot,turn=cdwTurn77
+ const same=()=>snapshot===state&&drawingsOpen&&turn===cdwTurn77
+ try{
+  const items=await readDrawings77(false,false)
+  if(!same())return
+  const face=x=>JSON.stringify([x.key,x.file,x.version,!!x.opened,x.lock||'',x.error||'',x.fields||{},x.links||[]])
+  const shown=$('dwBody').items77()
+  if(items.length===shown.length&&items.every((x,i)=>face(x)===face(shown[i])))return
+  if(drawingDrafts.has(state.project)||$('dlg').open||!pop.hidden||document.body.classList.contains('busy')||document.activeElement.closest('#drawingPanel textarea,#drawingPanel input:not([type=checkbox])')){
+   $('dwStatus').textContent='Чертежи изменились на диске · нажмите «Перечитать»';return
+  }
+  $('dwBody').keepView77()
+  await showDrawings(items)
+ }catch(e){if(same())$('dwStatus').textContent='Показаны прежние данные · '+e.message}
 }
 $('drawingTab').onclick=()=>drawingsOpen?drawingMode(false):openDrawings()
 $('historyBtn').onclick=()=>task('Открываю историю проекта…',async()=>{
@@ -43,8 +66,8 @@ let pack=({uid,k,value})=>({uid,k,value})
 task('Проверяю доступ к файлам…',async()=>{
 let errors=await request('/preflight',{changes:changes.map(pack)})
 let html='<p>Снимите отметки с правок, которые нужно пропустить. После записи пропущенные правки будут сброшены.</p><div class="review plan22">'+changes.map(({r,k,old,value,uid},i)=>{
- let error=errors[uid+':'+k]
- return '<label><input type="checkbox" value="'+i+'" '+(error?'disabled':'checked')+'> <b>'+esc(initial[r.id].idx||r.name)+'</b> · '+labels[k]+'<br><del>'+esc(old||'—')+'</del> → <ins>'+esc(value||'—')+'</ins>'+(error?'<small>Пропуск · '+esc(error)+'</small>':'<button type="button" class="plain" data-skipfile="'+i+'">Пропустить файл</button>')+'</label>'
+ let error=errors[uid+':'+k],text=['idx','name','mark','mat'].includes(k)?edited103(old,value):[esc(old),esc(value)]
+ return '<label><input type="checkbox" value="'+i+'" '+(error?'disabled':'checked')+'> <b>'+esc(initial[r.id].idx||r.name)+'</b> · '+labels[k]+'<br><del>'+(text[0]||'—')+'</del> → <ins>'+(text[1]||'—')+'</ins>'+(error?'<small>Пропуск · '+esc(error)+'</small>':'<button type="button" class="plain" data-skipfile="'+i+'">Пропустить файл</button>')+'</label>'
 }).join('')+'</div><p>Свойства изменятся во всех вхождениях. Слой задаётся в родительской сборке. Изменяемые документы будут переоткрыты.</p>'
 for(let {r,k,value} of changes)if(k==='idx'){
 let old=initial[r.id],file=old.filename.split('\\').pop()
@@ -87,9 +110,9 @@ document.querySelector('.plan22').onchange=e=>{
 }
 $('review').onclick=submitReview
 $('update').onclick=()=>{
-let act=async()=>{let on=outside,sc=table.parentNode,top=sc.scrollTop,left=sc.scrollLeft,structure35=closed.structure,folded=new Set([...closed].map(i=>data[i].uid)),saved=filters,q=$('query').value
+let act=async()=>{let on=outside,sc=table.parentNode,top=sc.scrollTop,left=sc.scrollLeft,structure35=closed.structure,folded=new Set([...closed].map(i=>data[i].uid)),marked=new Set([...selected].map(i=>data[i].uid)),saved=filters,q=$('query').value
 await task('Обновляю данные сборки…',async()=>{
-let s=await request('/update');tabs.set(s.project,s);loadSnapshot(s);filters=saved;$('query').value=q;closed=new Set(data.filter(r=>folded.has(r.uid)).map(r=>r.id));closed.structure=structure35;render()
+let s=await request('/update');tabs.set(s.project,s);loadSnapshot(s);filters=saved;$('query').value=q;closed=new Set(data.filter(r=>folded.has(r.uid)).map(r=>r.id));closed.structure=structure35;selected=new Set(data.filter(r=>marked.has(r.uid)).map(r=>r.id));render()
 sc.scrollTop=top;sc.scrollLeft=left
 if(on){busy('Проверяю зависимости проекта…');await auditNow()}else $('msg').textContent='Обновлено · '+s.stamp.split(' ')[1]
 })}
@@ -100,7 +123,7 @@ const tabs=new Map(),views=new Map()
 let nativeClient=false,buy='',buySearch='',buySort='name',buyDir=1,visiblePurchases=[],projectReady=false
 function paintTabs(){
 $('homeTab56').setAttribute('aria-pressed',String(homeVisible56))
-$('projects').innerHTML=[...tabs].map(([sid,s])=>'<div draggable="true" class="project '+(!homeVisible56&&!blankTab&&snapshot.project===sid?'current':'')+'"><button data-proj="'+sid+'" title="'+esc(s.rows[0].filename)+'">'+icon('tree')+esc(s.rows[0].name)+(views.get(sid)?.dirty?' •':'')+'</button>'+(tabs.size>1?'<button title="Закрыть вкладку" data-drop="'+sid+'">×</button>':'')+'</div>').join('')
+$('projects').innerHTML=[...tabs].map(([sid,s])=>'<div draggable="true" title="'+esc(s.rows[0].filename)+'" class="project '+(!homeVisible56&&!blankTab&&snapshot.project===sid?'current':'')+'"><button data-proj="'+sid+'" title="'+esc(s.rows[0].filename)+'">'+icon('tree')+esc(s.rows[0].name)+(views.get(sid)?.dirty?' •':'')+'</button>'+(tabs.size>1?'<button title="Закрыть вкладку" data-drop="'+sid+'">×</button>':'')+'</div>').join('')
 if(blankTab)$('projects').insertAdjacentHTML('beforeend','<div class="project current"><button id="emptyLabel">Новая вкладка</button>'+(tabs.size?'<button id="closeEmpty" title="Закрыть вкладку">×</button>':'')+'</div>')
 $('pickFile').hidden=!nativeClient
 }
@@ -162,12 +185,56 @@ let sid=btn.dataset.drop
 if(!sid)return
 stash()
 let close=()=>task('Закрываю вкладку…',async()=>{
-let result=await request('/close',{sid});tabs.delete(sid);views.delete(sid);drawingDrafts.delete(sid)
+let result=await request('/close',{sid});tabs.delete(sid);views.delete(sid);drawingDrafts.delete(sid);drawingViews77.delete(sid)
 if(snapshot.project===sid){let empty=blankTab;activate(tabs.get(result.active));if(empty)newTab()}
 else paintTabs()
 })
 if(views.get(sid)?.dirty||drawingDrafts.has(sid))modal('Закрыть вкладку?','<p>Неприменённые правки этой вкладки будут потеряны.</p>',()=>{setTimeout(close,0)},'Закрыть')
 else close()
+}
+$('projects').oncontextmenu=e=>{
+ const sid=e.target.closest('.project')?.querySelector('[data-proj]')?.dataset.proj
+ if(!sid)return
+ const send=action=>request('/project79',{sid,action}).catch(err=>modal('Не удалось выполнить','<p>'+esc(err.message)+'</p>'))
+ openMenu(e,tabs.get(sid).rows[0].name,[
+  ['Открыть папку проекта',()=>send('folder')],
+  ['Комплектовщик документов',()=>send('pack')],null,
+  archiving79?['Остановить архивирование',()=>send('stop')]:['Архивировать проект…',()=>archive79(sid)]])
+}
+let archiving79=false
+const bytes79=n=>n<1048576?Math.ceil(n/1024).toLocaleString('ru')+' КБ':n<1073741824?(n/1048576).toLocaleString('ru',{maximumFractionDigits:1})+' МБ':(n/1073741824).toLocaleString('ru',{maximumFractionDigits:2})+' ГБ'
+function archive79(sid){
+ task('Считаю размер проекта…',async()=>{
+  const p=await request('/project79',{sid,action:'plan'})
+  modal('Архивировать проект','<p>Папка проекта<br><span class="muted">'+esc(p.folder)+'</span></p><p>Файлов — '+p.count.toLocaleString('ru')+' · '+bytes79(p.size)+'</p><p>Архив<br><span class="muted">'+esc(p.path)+'</span></p>'+
+   (p.free<p.size?'<p class="err">Свободно '+bytes79(p.free)+'. Места может не хватить.</p>':'')+
+   '<p class="muted">В архив попадут сохранённые файлы. Если документы открыты в КОМПАСе с правками, сначала сохраните их. Исходная папка не меняется, во время архивирования можно работать.</p>',()=>{
+    setTimeout(async()=>{
+     try{await request('/project79',{sid,action:'archive'});watchArchive79()}
+     catch(e){modal('Не удалось создать архив','<p>'+esc(e.message)+'</p>')}
+    },0)
+   },'Создать архив')
+ })
+}
+async function watchArchive79(){
+ archiving79=true
+ const free=()=>!document.body.classList.contains('busy')
+ let job
+ while(true){
+  await new Promise(r=>setTimeout(r,700))
+  try{job=await request('/project79',{action:'state'})}catch{continue}
+  if(job.state!=='running')break
+  if(free())$('progress').textContent='Архив · '+(job.total?Math.floor(job.done/job.total*100):0)+' %'
+ }
+ archiving79=false
+ if(free())$('progress').textContent=''
+ if(job.state==='stopped'){noteStatus('Архивирование остановлено');return}
+ // The result must not replace a dialog the user is working in.
+ while($('dlg').open||!free())await new Promise(r=>setTimeout(r,400))
+ if(job.state!=='ready'){modal('Архив не создан','<p>'+esc(job.error||'Неизвестная ошибка')+'</p>');return}
+ modal(job.errors.length?'Архив создан не полностью':'Архив готов','<p style="overflow-wrap:anywhere">'+esc(job.path)+'</p><p>Файлов — '+job.count.toLocaleString('ru')+' · '+bytes79(job.size)+'</p>'+
+  (job.errors.length?'<p class="err">Не удалось прочитать — '+job.errors.length+'</p><div class="review">'+job.errors.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':''),
+  ()=>{setTimeout(()=>request('/project79',{action:'show'}).catch(e=>modal('Не удалось открыть папку','<p>'+esc(e.message)+'</p>')),0)},'Показать в папке')
 }
 $('addProject').onclick=()=>addProject(false)
 let blankTab=false
@@ -247,7 +314,7 @@ function drawHome56(items){
  homeTiles56=items
  $('homeStatus56').textContent=''
  $('homeTiles56').innerHTML=items.map(tile=>'<article draggable="true" data-tile="'+tile.id+'"><button class="homeOpen56" '+(tile.available?'':'disabled')+'><span class="homePreview56">'+icon('tree')+'</span><strong>'+esc(tile.name)+'</strong><span>'+esc(tile.mark||'')+'</span><small title="'+esc(tile.path)+'">'+esc(tile.path)+'</small></button><div class="homeActions56">'+(tile.available?'':'<span>Сборка недоступна</span>')+'<button data-edit aria-label="Настройки плитки" title="Настройки плитки">⚙</button><button data-remove title="Убрать плитку">×</button></div></article>').join('')
- $('homeTiles56').insertAdjacentHTML('beforeend','<button class="addTile69" data-add69><span>+</span>Добавить проект</button>')
+ $('homeTiles56').insertAdjacentHTML('beforeend','<button class="addTile69" data-add69><span>'+folderIcon76+'<i>+</i></span><strong>Добавить проект</strong><small>Сборка КОМПАС, .a3d</small></button>')
  const available=items.filter(tile=>tile.available)
  async function loadNext(){
   while(generation===homeLoad56&&homeVisible56&&available.length){
@@ -270,23 +337,51 @@ function drawHome56(items){
  }
  loadNext();loadNext()
 }
+const folderIcon76='<svg class="folder76" viewBox="0 0 48 40" aria-hidden="true"><path d="M3 7a4 4 0 0 1 4-4h10.5a4 4 0 0 1 2.9 1.2L24 8h17a4 4 0 0 1 4 4v20a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#e0a02f"/><path d="M8 12h32v12H8z" fill="#fff" fill-opacity=".85"/><path d="M3 19a4 4 0 0 1 4-4h34a4 4 0 0 1 4 4v13a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z" fill="#ffd266"/><path d="M15 37v-5a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v5h-5v-4h-8v4z" fill="#4aa3e0"/></svg>'
+function pathField76(path){
+ return '<div class="path76"><input class="edit" id="homePath56" required spellcheck="false" autocomplete="off" aria-label="Путь к сборке A3D" placeholder="Путь к сборке .a3d" value="'+esc(path||'')+'">'+
+  (nativeClient?'<button type="button" id="homePick76" title="Выбрать в Проводнике" aria-label="Выбрать в Проводнике">'+folderIcon76+'</button>':'')+'</div>'
+}
+// Explorer's "Copy as path" adds quotes.
+function homePath76(){return $('homePath56').value.trim().replace(/^"+|"+$/g,'').trim()}
+function bindPick76(picked){
+ const button=$('homePick76')
+ if(!button)return
+ button.onclick=async()=>{
+  button.disabled=true;$('error').textContent=''
+  try{
+   const {path}=await request('/home56',{action:'pick'})
+   if(path&&button.isConnected){$('homePath56').value=path;picked?.()}
+  }catch(error){if(button.isConnected)$('error').textContent=error.message}
+  finally{button.disabled=false}
+ }
+}
+function saveHome76(payload){
+ $('ok').disabled=true
+ request('/home56',{action:'save',...payload}).then(response=>{$('dlg').close();drawHome56(response.items)})
+  .catch(error=>{$('error').textContent=error.message;$('ok').disabled=false})
+ return false
+}
+// A new project needs only the path, the server names it after the file.
+function addHome76(){
+ modal('Добавить проект','<div class="add76">'+folderIcon76+'<p class="muted">Вставьте путь'+(nativeClient?' или выберите файл в Проводнике':' к файлу сборки')+'</p>'+pathField76()+'<p class="name76" id="homeHint76"></p></div>',()=>saveHome76({path:homePath76()}),'Добавить')
+ const hint=()=>{
+  const file=homePath76().split(/[\\/]/).pop(),ready=/.[.]a3d$/i.test(file)
+  $('homeHint76').innerHTML=ready?'Название: <strong>'+esc(file.slice(0,-4))+'</strong>':'Название возьмётся из имени файла'
+  $('ok').disabled=!ready
+ }
+ $('homePath56').oninput=hint;hint()
+ bindPick76(()=>{hint();$('ok').focus()})
+}
 function editHome56(tile){
+ if(!tile)return addHome76()
  const options=['saved','Сверху','Спереди','Справа','Снизу','Сзади','Слева','Изометрия','Диметрия']
  if(tile?.view?.startsWith('user:'))options.push(tile.view)
- modal(tile?'Настройки плитки':'Добавить проект',
-  '<div class="replaceFields"><label>Название<input class="edit" id="homeName56" value="'+esc(tile?.name||'')+'"></label><label>Путь к сборке A3D<input class="edit" id="homePath56" required value="'+esc(tile?.path||'')+'"></label></div>'+
+ modal('Настройки плитки',
+  '<div class="replaceFields"><label>Название<input class="edit" id="homeName56" value="'+esc(tile.name||'')+'"></label><div class="pathLabel76">Путь к сборке A3D'+pathField76(tile.path)+'</div></div>'+
   '<label>Вид <select id="homeView56">'+options.map(v=>'<option value="'+esc(v)+'" '+(v===tile?.view?'selected':'')+'>'+esc(v==='saved'?'Авто · пользовательский вид':v.replace(/^user:/,''))+'</option>').join('')+'</select></label>'+
-  (tile?.available?'<button type="button" id="homeViews56">Виды модели…</button>':''),()=>{
-   const path=$('homePath56').value.trim(),name=$('homeName56').value.trim(),view=$('homeView56').value
-   const payload={action:'save',id:tile?.id,path,name,view}
-   $('ok').disabled=true
-   request('/home56',payload).then(async response=>{
-    $('dlg').close()
-    drawHome56(response.items)
-
-   }).catch(error=>{$('error').textContent=error.message;$('ok').disabled=false})
-   return false
-  },'Сохранить')
+  (tile?.available?'<button type="button" id="homeViews56">Виды модели…</button>':''),()=>saveHome76({id:tile.id,path:homePath76(),name:$('homeName56').value.trim(),view:$('homeView56').value}),'Сохранить')
+ bindPick76()
  if($('homeViews56'))$('homeViews56').onclick=async()=>{
   try{
    const {names}=await request('/home56',{action:'views',id:tile.id})

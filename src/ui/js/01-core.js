@@ -4,6 +4,9 @@ list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',tree:'M4 3h6v5H4zM7 8v11h6M7 12
 refresh:'M4 11a8 8 0 1 1 2 6M4 4v7h7',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',fold:'M6 3l6 6 6-6M6 21l6-6 6 6',edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',sliders:'M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z',doc:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h4',down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 Object.assign(paths,{
+ squeeze:'M4 12h16M12 2.5v6M9 6l3 3 3-3M12 21.5v-6M9 18l3-3 3 3',
+ layers:'M12 3 3 8l9 5 9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5',
+ link:'M9 15l6-6M11 7l2-2a4.5 4.5 0 0 1 6.4 6.4l-2.4 2.4M13 17l-2 2a4.5 4.5 0 0 1-6.4-6.4l2.4-2.4',
  bolt:'M5 3h14v5H5zM9 8v10l3 3 3-3V8M9 12l6-2M9 16l6-2',
  chip:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4',
  other:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM17 14v6M14 17h6'
@@ -14,7 +17,7 @@ let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное �
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
 const defaults=()=>({})
 let order=modelKeys60(),width=defaults(),filters={},picked=new Set,originCell=null,drag=null,paint={},trail=null
@@ -41,6 +44,8 @@ try{const p=JSON.parse(localStorage.okbsp3);if(Array.isArray(p?.order)&&p.order.
 mergedLegacy60=p.order.includes('mark')||p.order.includes('pdf')
 const aliases={mark:'idx',pdf:'docs'}
 order=[...new Set([...p.order.map(k=>aliases[k]||k),...modelKeys60()])].filter(k=>modelKeys60().includes(k))
+// A new column takes its place next to the designation.
+if(!p.order.includes('fname')){order=order.filter(k=>k!=='fname');order.splice(order.indexOf('idx')+1,0,'fname')}
 width={...p.width};hidden=new Set(p.hidden||hiddenDefault)
 for(const [legacy,key] of Object.entries(aliases)){
  if(!p.order.includes(legacy))continue
@@ -75,7 +80,15 @@ midnight:['Полночь',1,'#0e1625','#152237','#1f314a','#31455e','#e3edf8','
 plum:['Слива',1,'#1d1924','#27212f','#342c41','#493c59','#eee8fa','#c8b9d6','#ccadff','#674090','#45345f','#38344f','#513b65'],
 paper:['Бумага',0,'#edf1f4','#ffffff','#f1f5f7','#d7e0e6','#172733','#4c6270','#087b70','#126358','#d6ede9','#e2f2ef','#caebe5'],
 sky:['Небо',0,'#eaf0f9','#ffffff','#eff5fd','#cad9eb','#1b334d','#526985','#1369bd','#154b78','#d3e8fc','#d8f1ef','#c6dffc'],
-sand:['Песок',0,'#f3efe5','#fffdf8','#f7f2e7','#e2d9c6','#342e27','#6b6052','#936029','#76502b','#ebdfc6','#eae7d7','#f0dfc0']}
+sand:['Песок',0,'#f3efe5','#fffdf8','#f7f2e7','#e2d9c6','#342e27','#6b6052','#936029','#76502b','#ebdfc6','#eae7d7','#f0dfc0'],
+fog:['Туман',0,'#eceef1','#fcfcfd','#f1f2f5','#d5d8df','#23272f','#59606d','#4b569f','#3d4674','#dde0ee','#e8e9ef','#d0d5ec'],
+olive:['Олива',0,'#f0f1e6','#fdfdf8','#f3f4e9','#d8dbc4','#2a2e1c','#5e6448','#5d6b1f','#4c5724','#e0e5c6','#ebeddb','#d5dfae'],
+rose:['Роза',0,'#f7edef','#fffcfd','#fbf1f3','#e8cfd5','#3b2229','#75545d','#a0395a','#7c3048','#f4d9df','#f5e6e4','#f3c9d4'],
+contrast:['Контраст',0,'#f2f2f2','#ffffff','#e9e9e9','#b4b4b4','#000000','#404040','#0049b0','#0b2f66','#d6e4fa','#e9eef6','#b9d3fb'],
+blueprint:['Синька',1,'#0b2140','#102c54','#193a69','#2f5488','#eaf3ff','#b2c8e6','#9ad4ff','#1f5fa3','#234b80','#1f4170','#2d5c99'],
+moss:['Мох',1,'#171a12','#1f2319','#2b3022','#424935','#eef0e2','#bcc2a6','#bccf7c','#4d5c24','#3a4428','#343a2c','#46522d'],
+cherry:['Вишня',1,'#201519','#2a1c21','#39272e','#563c45','#f8e9ed','#d5b4be','#f5a0b5','#7c2c45','#532f3b','#443038','#633646'],
+coal:['Уголь',1,'#0f0f10','#161718','#222426','#35383b','#e6e7e8','#a9adb1','#a6c3dc','#34495c','#28323b','#23282d','#31404d']}
 let schemes={light:'paper',dark:'graphite'}
 try{let p=JSON.parse(localStorage.okbspThemes);if(p&&paletteDefs[p.light]?.[1]===0&&paletteDefs[p.dark]?.[1]===1)schemes=p}catch{}
 const faces=['Segoe UI','Arial','Calibri','Verdana','Tahoma','Consolas','Times New Roman','GOST type A','GOST type B']
@@ -89,6 +102,10 @@ try{
   Object.assign(look,stored)
  }
 }catch{}
+// "Вне сборки" took the place of "Прочие"; the setting brings the latter back.
+if(!look.outside75){look.hideOther38=true;look.outside75=true}
+// Swapping the preview and the table used to push a narrow table away from the preview.
+if(!look.tableSide75){if(look.panelSide42!=='right')look.align38='left';look.tableSide75=true}
 if(mergedLegacy60){
  const mergeKeys=keys=>[...new Set([...keys,...(keys.includes('mark')?['idx']:[]),...(keys.includes('pdf')?['docs','file']:[])])]
  if(Array.isArray(look.fontColumns38))look.fontColumns38=mergeKeys(look.fontColumns38)
@@ -187,6 +204,7 @@ body.classList.toggle('usersize',!!look.size)
 body.style.setProperty('--face','"'+(look.font||'Segoe UI')+'"')
 body.style.setProperty('--size',(look.size||13)+'px')
 for(let [name,v] of [['rootInk','root'],['actionInk','accent']])body.style.setProperty('--'+name,ink(body.style.getPropertyValue('--ui-'+v)))
+tintCells76()
 $('theme').textContent=dark?'☀':'☾'
 $('theme').title=def[0]+' · Левый клик — сменить яркость, правый — выбрать тему'
 $('theme').setAttribute('aria-label',$('theme').title)
@@ -235,7 +253,7 @@ for(let id of ['choose','review','undo','reset','export','layout','open','fill',
 if(specs){
 $('clear').hidden=!$('query').value;$('fold').disabled=flat
 $('fold').title=specClosed.structure&&specClosed.size?'Развернуть всё':'Свернуть всё'
-$('fold').textContent=$('fold').title
+$('fold').textContent=$('fold').title;syncSqueeze104()
 renderSpecs()
 }
 buyView()
@@ -256,6 +274,14 @@ modal('Создано PDF · '+res.done.length,'<p>'+esc(res.folder)+'</p><div c
 let all=$('everySpec'),items=[...document.querySelectorAll('[name=spdf]')]
 all.onchange=()=>items.forEach(e=>e.checked=all.checked)
 items.forEach(e=>e.onchange=()=>{all.checked=items.every(x=>x.checked);all.indeterminate=!all.checked&&items.some(x=>x.checked)})
+}
+// The owner column works like the one of the drawings: the button switches name, decimal number and index.
+function specOwnerMode77(){return ['name','mark','idx'].includes(look.specOwnerMode77)?look.specOwnerMode77:look.dwOwnerMode||'name'}
+function specOwner77(r){const mode=specOwnerMode77();return (mode==='idx'?shortIndex(r):r[mode])||r.name||'—'}
+function specHead77(i){
+const text=esc(specTitles33[i])+(flat&&i===specSort?(specDirection===1?' ↑':' ↓'):'')
+if(i!==3)return text
+return '<div class="head"><span>'+text+'</span><button type="button" class="plain filter '+(filters.owner44?.size?'active':'')+'" data-spec-filter77 title="Отобрать по сборке">'+icon('down')+'</button>'+modes80(ownerModes80,specOwnerMode77())+'</div>'
 }
 function renderSpecs(){
 $('specChoose').onclick=specChoose33
@@ -286,27 +312,27 @@ function label(r){return [shortIndex(r)||r.mark,r.name].filter(Boolean).join(' �
 function has(s){return s.toLowerCase().includes(q)}
 function entry(r,key,depth){
 let doc=all.get(key)
-return {key,depth,r,cols:[doc.name,'SPW',r.mark||'—',label(r)],title:doc.file}
+return {key,depth,r,cols:[doc.name,'SPW',r.mark||'—',specOwner77(r)],find:label(r),title:baseName77(doc.file)}
 }
 const viewerSpecs=[]
 if(flat){
 for(let [key,doc] of all){
 let item=entry(doc.r,key,0)
-item.cols[3]=[...new Set(doc.owners.map(label))].join(', ')
+item.cols[3]=[...new Set(doc.owners.map(specOwner77))].join(', ');item.find=doc.owners.map(label).join(' ')
 item.cols[2]=[...new Set(doc.owners.map(x=>x.mark).filter(Boolean))].join(', ')||'—'
-if(has(item.cols.join(' '))){list.push(item);for(const r of doc.owners)viewerSpecs.push({r,key})}
+if(has(item.cols.join(' ')+' '+item.find)){list.push(item);for(const r of doc.owners)viewerSpecs.push({r,key})}
 }
 list.sort((a,b)=>specDirection*String(specSort===4?!!snapshot.specPdf?.[a.key]:a.cols[specSort]).localeCompare(String(specSort===4?!!snapshot.specPdf?.[b.key]:b.cols[specSort]),'ru',{numeric:true}))
 }else{
 function visit(r,depth,force=false){
 let docs=(r.spw||[]).filter(k=>all.has(k)),kids=children.get(r.id)||[],self=selectedAssembly(r)&&(force||has([label(r),r.mark].join(' ')))
-let nested=docs.map(k=>entry(r,k,depth+1)).filter(item=>self||has(item.cols.join(' ')))
+let nested=docs.map(k=>entry(r,k,depth+1)).filter(item=>self||has(item.cols.join(' ')+' '+item.find))
 viewerSpecs.push(...nested)
 for(let c of kids)nested.push(...visit(c,depth+1,self))
 if(!self&&!nested.length)return []
 num++
 let closed=(!q||specClosed.structure)&&specClosed.has(r.id)
-return [{depth,r,cols:[label(r),r.parent===null?'Главная сборка':'Подсборка',r.mark||'—',r.parent===null?'—':label(data[r.parent])],title:r.filename,closed,expand:!!(docs.length+(specClosed.structure?0:kids.length))},...(closed?specClosed.structure?nested.filter(x=>!x.key||x.r.id!==r.id):[]:nested)]
+return [{depth,r,cols:[label(r),r.parent===null?'Главная сборка':'Подсборка',r.mark||'—',r.parent===null?'—':specOwner77(data[r.parent])],title:baseName77(r.filename),closed,expand:!!(docs.length+(specClosed.structure?0:kids.length))},...(closed?specClosed.structure?nested.filter(x=>!x.key||x.r.id!==r.id):[]:nested)]
 }
 list=visit(data[0],0)
 }
@@ -316,16 +342,17 @@ if(!q)pdfChoices=[...all].map(([key,d])=>[key,d.file])
 $('specPdf').disabled=!pdfChoices.length
 let activeCols=specCols33()
 $('specPanel').querySelector('colgroup').innerHTML='<col>'.repeat(activeCols.length+1)
-$('specHeaders').innerHTML='<th class="center"><input type="checkbox" id="all42"></th>'+activeCols.map(i=>'<th draggable="true" data-spec-col="'+i+'">'+esc(specTitles33[i])+(flat&&i===specSort?(specDirection===1?' ↑':' ↓'):'')+'<i class="resize" title="Потяните для изменения ширины · Двойной щелчок для сброса"></i></th>').join('')
+$('specHeaders').innerHTML='<th class="center"><input type="checkbox" id="all42"></th>'+activeCols.map(i=>'<th draggable="true" data-spec-col="'+i+'">'+specHead77(i)+'<i class="resize" title="Потяните для изменения ширины · Двойной щелчок для сброса"></i></th>').join('')
 $('specRows').innerHTML=list.map(item=>{
 let {key,depth,r,cols,title,closed,expand}=item
 let btn=expand&&(!q||specClosed.structure)?'<button class="plain tw" data-sfold="'+r.id+'">'+icon(closed?'right':'down')+'</button>':'<span class="tw"></span>'
 let spec44=key||r.spw?.[0],source44=snapshot.external44?.[spec44],pdf44=spec44?snapshot.specPdf?.[spec44]:r.pdf?.[0]
-if(source44)title+=' · Спец. в другом проекте · '+snapshot.files[spec44]
+if(source44)title+=' · Спец. в другом проекте · '+baseName77(snapshot.files[spec44])
 let ownerNameChanged=!key&&['idx','name'].some(field=>propertyChanged(r,initial[r.id],field))
 let ownerMarkChanged=propertyChanged(r,initial[r.id],'mark')
-let cells=['<td'+(ownerNameChanged?' class="changed"':'')+'><div class="branch">'+('<i class="rail lineage"></i>'.repeat(Math.max(0,depth-1)))+(depth?'<i class="rail joint"></i>':'')+btn+(key?'<button class="plain" data-sopen>'+icon('doc')+'</button>':icon('tree'))+'<span class="txt">'+esc(cols[0])+'</span></div>'+external44(spec44)+'</td>','<td>'+badge64(key?'spec':typeKey64(r))+'</td>','<td'+(ownerMarkChanged?' class="changed"':'')+'>'+esc(cols[2])+'</td>','<td title="'+esc(cols[3])+'">'+esc(cols[3])+'</td>','<td>'+specPdf43(pdf44)+'</td>']
-if(activeCols.includes(5))cells.push('<td>'+thumbCell(spec44?{name:cols[0],file:spec44,emb:1,pdf:[pdf44]}:r)+'</td>')
+let cells=['<td'+(ownerNameChanged?' class="changed"':'')+'><div class="branch">'+('<i class="rail lineage"></i>'.repeat(Math.max(0,depth-1)))+(depth?'<i class="rail joint"></i>':'')+btn+(key?'<button class="plain" data-sopen>'+icon('doc')+'</button>':icon('tree'))+'<span class="txt">'+esc(cols[0])+'</span></div>'+external44(spec44)+'</td>','<td>'+badge64(key?'spec':typeKey64(r))+'</td>','<td'+(ownerMarkChanged?' class="changed"':'')+'>'+esc(cols[2])+'</td>','<td><input class="ownerCopy70" aria-label="Вхождение" type="text" readonly value="'+esc(cols[3]==='—'?'':cols[3])+'" title="'+esc(cols[3])+'" placeholder="—"></td>','<td>'+specPdf43(pdf44)+'</td>']
+if(activeCols.includes(6))cells[6]='<td class="center">'+(key&&!flat?'':modelLinks(r))+'</td>'
+if(activeCols.includes(5))cells[5]=('<td>'+thumbCell(spec44?{name:cols[0],file:spec44,emb:1,pdf:[pdf44]}:r)+'</td>')
 return '<tr data-owner42="'+r.id+'" data-font="'+(key?'spec':rowType(r))+'" class="'+(key?'specFile':r.parent===null?'asm root':'asm')+'" data-depth="'+depth+'"'+(key?'':assemblyAppearance64(r,depth))+' '+(key?'data-spec="'+key+'"':'')+' title="'+esc(!key&&!r.spw?.length&&!excluded71(r,'spw')?'Нет спецификации · '+title:[title,skipped71(r)].filter(Boolean).join(' · '))+'" '+(!key&&!r.spw?.length&&!excluded71(r,'spw')?'data-missing42':'')+'><td class="center">'+(key?'<input type="checkbox" data-sp42 value="'+key+'">':'')+'</td>'+activeCols.map(i=>cells[i]).join('')+'</tr>'
 }).join('')||'<tr><td class="center" colspan="'+activeCols.length+'">Спецификации не найдены</td></tr>'
 specWidths36();specs42();$('count').textContent='Спецификаций '+(flat?list.length:q?new Set(list.map(x=>x.key).filter(Boolean)).size:all.size)+' из '+all.size
@@ -333,12 +360,20 @@ $('count').title='Файлы SPW по имени, индексу или обоз
 $('summary').textContent='Двойной клик по SPW — открыть'
 observeThumbs($('specRows'))
 }
-$('specHeaders').onclick=e=>{if(flat&&e.target.matches('th[data-spec-col]')){let i=+e.target.dataset.specCol;if(i===5)return;specDirection=i===specSort?-specDirection:1;specSort=i;renderSpecs()}}
+$('specHeaders').onclick=e=>{
+const mode=e.target.closest('[data-mode80]');if(mode){const next=pickMode80(mode);if(next){look.specOwnerMode77=next;savePrefs();renderSpecs()}return}
+if(e.target.closest('[data-spec-filter77]')){$('owner44').click();return}
+if(!e.target.closest('button,.resize')&&e.target.closest('th[data-spec-col]')){let i=+e.target.closest('th').dataset.specCol;if(i>=5)return;sortSpecs110(i,!flat||i!==specSort?1:specDirection===1?-1:0)}}
+function sortSpecs110(i,dir){specSort=dir?i:0;specDirection=dir||1;flat=!!dir;render()}
 $('specRows').onclick=e=>{
 let b=e.target.closest('[data-sfold]');if(b){let i=+b.dataset.sfold;specClosed.has(i)?specClosed.delete(i):specClosed.add(i);if(!specClosed.size)specClosed.structure=false;adjustView();return}
+let tr=e.target.closest('tr'),r=data[+tr?.dataset.owner42]
+if(r&&e.target.closest('[data-open]'))return openFile(r.file)
+if(r&&e.target.closest('[data-doc]'))return showLinked(r,'docs')
+if(r&&e.target.closest('[data-pdf]'))return showLinked(r,'pdf')
 let row=e.target.closest('[data-spec]');if(row&&e.target.closest('[data-sopen]'))openFile(row.dataset.spec)
 }
-$('specRows').ondblclick=e=>{let row=e.target.closest('[data-spec]');if(row&&!e.target.closest('button'))openFile(row.dataset.spec)}
+$('specRows').ondblclick=e=>{let row=e.target.closest('[data-spec]');if(row&&!e.target.closest('button,input'))openFile(row.dataset.spec)}
 $('specTab').onclick=()=>{buy='';specSwitch(!specMode||outside);setOutside(false);render()}
 
 
@@ -347,7 +382,7 @@ if(visibleCols().length<=1)return
 hidden.add(k);delete filters[k];clearSelection();persist();render()
 }
 $('choose').onclick=()=>{
-modal('Видимые столбцы','<div class="ownerMode"><b>Вхождение</b><label><input type="radio" name="ownerMode" value="mark" '+(parentMode==='mark'?'checked':'')+'> Децимальный номер</label><label><input type="radio" name="ownerMode" value="idx" '+(parentMode==='idx'?'checked':'')+'> Внутренний индекс</label><label><input type="radio" name="ownerMode" value="name" '+(parentMode==='name'?'checked':'')+'> Наименование</label></div><div class="line"><button type="button" id="showAll" >Показать все</button><button type="button" id="common">Основные</button><button type="button" id="restoreWidth">Сброс вида</button></div><div class="choices">'+order.map(k=>'<label class="option"><input type="checkbox" value="'+k+'" '+(hidden.has(k)?'':'checked')+'>'+cols[k][0]+'</label>').join('')+'</div><p class="muted">Правый клик по заголовку сворачивает столбец. Нажмите на узкую полоску, чтобы раскрыть его. Правый клик по свободной области шапки открывает этот список.</p>',()=>{
+modal('Видимые столбцы','<div class="ownerMode"><b>Вхождение</b><label><input type="radio" name="ownerMode" value="mark" '+(parentMode==='mark'?'checked':'')+'> Децимальный номер</label><label><input type="radio" name="ownerMode" value="idx" '+(parentMode==='idx'?'checked':'')+'> Внутренний индекс</label><label><input type="radio" name="ownerMode" value="name" '+(parentMode==='name'?'checked':'')+'> Наименование</label></div><div class="line"><button type="button" id="showAll" >Показать все</button><button type="button" id="common">Основные</button><button type="button" id="restoreWidth">Сброс вида</button></div><div class="choices">'+order.map(k=>'<label class="option"><input type="checkbox" value="'+k+'" '+(hidden.has(k)?'':'checked')+'>'+cols[k][0]+'</label>').join('')+'</div><p class="muted">'+(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' на заголовке сворачивает столбец, щелчок':'Щелчок')+' по узкой полоске раскрывает его. Меню столбца открывается правой кнопкой.</p>',()=>{
 let off=boxes.filter(b=>!b.checked).map(b=>b.value)
 if(off.length===order.length){$('error').textContent='Оставьте хотя бы один столбец';return false}
 changeParentMode(document.querySelector('input[name=ownerMode]:checked').value)

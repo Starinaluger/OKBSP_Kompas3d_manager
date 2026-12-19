@@ -865,6 +865,7 @@ async function showDrawings(items,session){
   savePrefs();build()
  }
  $('dwHead').refreshFile70=build
+ $('dwBody').prints112=()=>[...eligibleDrawings()].filter(i=>checked.has(i)).map(i=>({name:rows[i].file,key:rows[i].pdf33}))
  // Used by the menu of a column.
  $('dwHead').column106={
   sort:()=>sort,

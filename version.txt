@@ -1,4 +1,4 @@
-VSVersionInfo(ffi=FixedFileInfo(filevers=(1,15,15,0),prodvers=(1,15,15,0),mask=0x3f,flags=0,OS=0x40004,fileType=1,subtype=0,date=(0,0)),kids=[StringFileInfo([StringTable('041904B0',[StringStruct('CompanyName','ОКБСП'),StringStruct('FileDescription','Менеджер проекта ОКБСП'),StringStruct('ProductName','Менеджер проекта ОКБСП'),StringStruct('FileVersion','1.15.15'),StringStruct('ProductVersion','1.15.15')])]),VarFileInfo([VarStruct('Translation',[1049,1200])])])
+VSVersionInfo(ffi=FixedFileInfo(filevers=(1,15,16,0),prodvers=(1,15,16,0),mask=0x3f,flags=0,OS=0x40004,fileType=1,subtype=0,date=(0,0)),kids=[StringFileInfo([StringTable('041904B0',[StringStruct('CompanyName','ОКБСП'),StringStruct('FileDescription','Менеджер проекта ОКБСП'),StringStruct('ProductName','Менеджер проекта ОКБСП'),StringStruct('FileVersion','1.15.16'),StringStruct('ProductVersion','1.15.16')])]),VarFileInfo([VarStruct('Translation',[1049,1200])])])
 
 
 

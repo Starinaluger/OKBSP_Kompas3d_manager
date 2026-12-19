@@ -50,7 +50,7 @@ async function refreshFolder111(keep=false){
  try{
   const tree=await ask111('tree'),list=await ask111('list',{path:files111.path,query:$('query111').value})
   if(turn!==files111.turn||project!==snapshot.project)return
-  Object.assign(files111,{dirs:tree.dirs,stars:tree.stars,name:tree.name,folder:tree.folder,items:list.items,more:list.more})
+  Object.assign(files111,{dirs:tree.dirs,stars:tree.stars,name:tree.name,folder:tree.folder,levels:tree.levels,work:tree.work,items:list.items,more:list.more})
   const here=new Set(list.items.map(x=>x.path))
   files111.sel=new Set(keep?[...files111.sel].filter(p=>here.has(p)):[])
   drawFolder111()
@@ -78,14 +78,14 @@ async function doFolder111(text,fun){
 function drawFolder111(){
  const box=$('folderView111')
  if(!box.firstChild){
-  box.innerHTML='<div class="fBar111"><button id="fUp111" title="На уровень выше · Backspace" aria-label="На уровень выше">'+icon('undo')+'</button><div id="fCrumbs111"></div><span class="grow"></span><select id="fSort111" title="Порядок файлов" aria-label="Порядок файлов"><option value="name">По имени</option><option value="time">По дате</option><option value="ext">По типу</option><option value="size">По размеру</option></select><div class="segments111" role="group" aria-label="Вид">'+Object.entries(fileViews111).map(([k,[name,d]])=>'<button data-view111="'+k+'" title="'+name+'" aria-label="'+name+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg></button>').join('')+'</div><button id="fNew111">+ Папка</button><button id="fShow111" title="Открыть эту папку в Проводнике">Проводник</button><button id="fFresh111" title="Обновить · F5" aria-label="Обновить">'+icon('refresh')+'</button></div>'+
+  box.innerHTML='<div class="fBar111"><button id="fUp111" title="На уровень выше · Backspace" aria-label="На уровень выше">'+icon('undo')+'</button><button id="fBase111" title="Выбрать папку проекта" aria-label="Выбрать папку проекта">'+icon('sliders')+'</button><div id="fCrumbs111"></div><span class="grow"></span><select id="fSort111" title="Порядок файлов" aria-label="Порядок файлов"><option value="name">По имени</option><option value="time">По дате</option><option value="ext">По типу</option><option value="size">По размеру</option></select><div class="segments111" role="group" aria-label="Вид">'+Object.entries(fileViews111).map(([k,[name,d]])=>'<button data-view111="'+k+'" title="'+name+'" aria-label="'+name+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg></button>').join('')+'</div><button id="fPrint111" title="Напечатать выбранные PDF · Ctrl+P">Печать</button><button id="fNew111">+ Папка</button><button id="fShow111" title="Открыть эту папку в Проводнике">Проводник</button><button id="fFresh111" title="Обновить · F5" aria-label="Обновить">'+icon('refresh')+'</button></div>'+
    '<div class="fBody111"><nav id="fTree111" class="scroll111" aria-label="Папки"></nav><div id="fileList111" class="scroll111" tabindex="0" aria-label="Файлы"></div><aside id="fInfo111"></aside></div><div class="fFoot111"><b id="fCount111"></b><span id="fileNote111"></span></div>'
   bindFolder111(box)
  }
  const prefs=files111Look()
  box.querySelectorAll('[data-view111]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view111===prefs.view)))
  $('fSort111').value=prefs.sort
- $('fUp111').disabled=!files111.path
+ $('fUp111').disabled=!files111.path;$('fBase111').disabled=(files111.levels||[]).length<2
  $('query111').placeholder=files111.path?'Поиск в «'+files111.path.split('\\').pop()+'»':'Поиск в папке проекта'
  const parts=files111.path?files111.path.split('\\'):[]
  $('fCrumbs111').innerHTML=[['',files111.name||'Папка проекта'],...parts.map((name,i)=>[parts.slice(0,i+1).join('\\'),name])].map(([path,name])=>'<button class="plain" data-go111="'+esc(path)+'">'+esc(name)+'</button>').join('<i>›</i>')
@@ -150,7 +150,8 @@ function drawInfo111(chosen){
  infoKey111=key
  if(!x){pane.innerHTML='<p class="muted">'+(chosen.length?'Выбрано файлов и папок · '+chosen.length:'Выберите файл, чтобы увидеть его')+'</p>';return}
  const facts=[['Тип',fileKind111(x)[2]],['Изменён',fileTime111(x.time)],...(x.dir?[]:[['Размер',fileSize111(x.size)]]),['Папка',upper111(x.path)||files111.name],...(x.used?[['В проекте',x.used]]:[])]
- pane.innerHTML='<div class="pic111">'+fileIcon111(x)+'</div><strong>'+esc(x.name)+'</strong><dl>'+facts.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><div class="line"><button class="primary" data-do111="open">Открыть</button><button data-do111="star">'+(starred111(x.path)?'Убрать из избранного':'В избранное')+'</button></div>'
+ pane.innerHTML='<div class="pic111">'+fileIcon111(x)+'</div><strong>'+esc(x.name)+'</strong><dl>'+facts.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><div class="line"><button class="primary" data-do111="open">Открыть</button><button data-do111="star">'+(starred111(x.path)?'Убрать из избранного':'В избранное')+'</button>'+(['.pdf','.cdw','.spw'].includes(x.ext)?'<button data-do111="print">Печать</button>':'')+'</div>'
+ pane.querySelector('[data-do111=print]')?.addEventListener('click',print112)
  pane.querySelector('[data-do111=open]').onclick=()=>openFile111(x)
  pane.querySelector('[data-do111=star]').onclick=()=>star111(x.path)
  if(!x.dir&&pictured111.has(x.ext))showPicture111(pane.querySelector('.pic111'),fileUrl111(x,true))
@@ -161,6 +162,15 @@ function openFile111(x){
  doFolder111('Открываю '+x.name+'…',async()=>folderNote111((await ask111('open',{paths:[x.path]})).message))
 }
 function star111(path){doFolder111('',async()=>{await ask111('star',{path});await refreshFolder111(true)})}
+function chooseBase111(){
+ const levels=files111.levels||[]
+ modal('Папка проекта','<p class="muted">Сборка лежит в папке «'+esc((files111.work||'').split('\\').pop())+'». Выберите папку, где лежит весь проект.</p><div id="bases111">'+baseList111(levels)+'</div>',()=>{
+  const folder=document.querySelector('#bases111 input:checked')?.value
+  if(!folder||folder===files111.folder)return
+  setTimeout(()=>doFolder111('Открываю папку…',async()=>{await ask111('base',{folder});files111.clip=null;files111.open=new Set(['']);await goFolder111('')}),0)
+ },'Выбрать')
+}
+function baseList111(levels){return levels.map(d=>'<label class="option" title="'+esc(d)+'"><input type="radio" name="base111" value="'+esc(d)+'" '+(d===files111.folder?'checked':'')+'> <b>'+esc(d.split('\\').pop())+'</b><small class="muted">'+esc(d)+'</small></label>').join('')}
 function makeFolder111(){
  modal('Новая папка','<input class="edit" type="text" id="name111" maxlength="250" value="Новая папка"><p class="muted">'+esc(files111.path||files111.name)+'</p>',()=>{
   const name=$('name111').value.trim()
@@ -220,10 +230,10 @@ function deleteFiles111(){
 }
 function fileMenu111(e,x){
  const list=chosen111(),one=list.length===1?x:null,clip=files111.clip?.project===snapshot.project
- if(!x)return openMenu(e,files111.path||files111.name,[['Вставить',()=>paste111(),!clip],['Новая папка…',makeFolder111],null,...Object.entries(fileViews111).map(([k,[name]])=>[(files111Look().view===k?'✓  ':'')+name,()=>view111(k)]),null,['Обновить',()=>refreshFolder111(true)]])
+ if(!x)return openMenu(e,files111.path||files111.name,[['Вставить',()=>paste111(),!clip],['Новая папка…',makeFolder111],null,...Object.entries(fileViews111).map(([k,[name]])=>[(files111Look().view===k?'✓  ':'')+name,()=>view111(k)]),null,['Папка проекта…',chooseBase111],['Обновить',()=>refreshFolder111(true)]])
  openMenu(e,one?x.name:'Выбрано · '+list.length,[
   ...(one?[['Открыть',()=>openFile111(x)],['Показать в Проводнике',()=>doFolder111('',()=>ask111('show',{paths:[x.path]}))],[starred111(x.path)?'Убрать из избранного':'В избранное',()=>star111(x.path)],null]:[]),
-  ['Вырезать',()=>clip111(true)],['Копировать',()=>clip111(false)],...(one?.dir?[['Вставить в папку',()=>paste111(x.path),!clip]]:[]),
+  ...(list.some(v=>['.pdf','.cdw','.spw'].includes(v.ext))?[['Печать…',print112],null]:[]),['Вырезать',()=>clip111(true)],['Копировать',()=>clip111(false)],...(one?.dir?[['Вставить в папку',()=>paste111(x.path),!clip]]:[]),
   [one?'Копировать путь':'Копировать пути',()=>copyPaths90(list.map(v=>files111.folder+'\\'+v.path))],null,
   ...(one?[['Переименовать…',()=>renameFile111(x)]]:[]),['Удалить в корзину…',deleteFiles111,false,'danger']])
 }
@@ -235,8 +245,10 @@ function bindFolder111(box){
  $('fSort111').onchange=e=>sortBy(e.target.value)
  $('fUp111').onclick=()=>goFolder111(upper111(files111.path))
  $('fNew111').onclick=makeFolder111
+ $('fBase111').onclick=chooseBase111
+ $('fPrint111').onclick=print112
  $('fFresh111').onclick=()=>refreshFolder111(true)
- $('fShow111').onclick=()=>files111.path?doFolder111('',()=>ask111('open',{paths:[files111.path]})):doFolder111('',()=>request('/project79',{sid:snapshot.project,action:'folder'}))
+ $('fShow111').onclick=()=>files111.path?doFolder111('',()=>ask111('open',{paths:[files111.path]})):doFolder111('',()=>ask111('folder'))
  $('fCrumbs111').onclick=e=>{const b=e.target.closest('[data-go111]');if(b)goFolder111(b.dataset.go111)}
  $('fTree111').onclick=e=>{
   const fold=e.target.closest('[data-open111]')?.dataset.open111

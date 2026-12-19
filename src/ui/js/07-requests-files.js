@@ -109,11 +109,46 @@ function skipped71(row){
  if(fileExcluded72(row))keys.unshift('fileNames')
  return keys.length?'Не проверялось · '+keys.map(k=>k==='fileNames'?'Имена файлов':checks71[k]).join(', '):''
 }
+// The project is shown at once. The links of new drawings and the names of the layers arrive in small portions.
+const rest112=ms=>new Promise(r=>setTimeout(r,ms))
+async function idle112(s){
+ await rest112(120)
+ while(snapshot===s&&(document.body.classList.contains('busy')||document.querySelector('dialog[open]')||document.activeElement?.matches('#rows input:not([type=checkbox]),#rows textarea')))await rest112(250)
+ return snapshot===s
+}
+async function settle112(s){
+ if(local&&s?.pending43){
+  const all=s.pending43
+  try{
+   let result
+   do{
+    if(!await idle112(s))return
+    noteStatus('Читаю связи чертежей · '+(all-(result?.left??all))+' из '+all)
+    result=await request('/links112',{project:s.project,stamp:s.stamp})
+    if(snapshot!==s)return
+    if(result.off){noteStatus('Связи новых чертежей не прочитаны · запустите КОМПАС и нажмите «Обновить»');break}
+   }while(result.left)
+   if(!result.off){
+    if(!await idle112(s))return
+    for(const k of ['files','specPdf','pdfFormats','unchecked43'])s[k]=result[k]
+    s.pending43=0
+    for(const list of [initial,data])for(const r of list)[r.docs,r.pdf]=result.rows[r.id].map(x=>x.slice())
+    if(!inFolder111())render()
+    noteStatus('Связи чертежей прочитаны')
+   }
+  }catch(e){if(snapshot===s)noteStatus('Связи чертежей не прочитаны · '+e.message)}
+ }
+ if(snapshot===s)loadLayers71(s)
+}
 async function loadLayers71(s){
  if(!local||!s?.project||!Object.values(look.layerRules71||{}).some(v=>v.length))return
  try{
-  const result=await request('/layers',{checks71:true,project:s.project,stamp:s.stamp})
-  if(snapshot!==s)return
+  let result
+  do{
+   if(!await idle112(s))return
+   result=await request('/layers',{checks71:true,project:s.project,stamp:s.stamp})
+   if(snapshot!==s)return
+  }while(result.left)
   for(const r of data)r.layerName71=initial[r.id].layerName71=result.names[r.uid]||''
   render()
   if(drawingsOpen)$('dwHead').refreshFile70?.()

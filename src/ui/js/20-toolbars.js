@@ -109,7 +109,7 @@ function mountBars72(){
  
  const drawing='dwGrouping dwReplace49 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
  const modes='folder111 tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
- const exports=['quick42','water42','formats42']
+ const exports=['quick42','water42','formats42','print112']
  const initialGroups=[
   ['folder111','tree','flat'],['specTab','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
  ]
@@ -119,7 +119,7 @@ function mountBars72(){
   [['owner44','dwOwners'],['fold','dwFoldAll','layers98','clear','dwClear'],['status','fill','more'],['search73']].map(ids=>({ids})),[],[],[]
  ]
  $('otherTab').insertAdjacentHTML('afterbegin',icon('other'))
- for(const [id,title] of [['dwReplace49','Заменить'],['dwRevert72','Вернуть всё'],['layers98','Слои']]){
+ for(const [id,title] of [['dwReplace49','Заменить'],['dwRevert72','Вернуть всё'],['layers98','Слои'],['print112','Печать']]){
   const b=document.createElement('button');b.id=id;b.textContent=title;heading.append(b)
  }
  const defaults=presets(),ids=defaults.flat().flatMap(g=>g.ids),nodes=new Map()
@@ -159,8 +159,15 @@ function mountBars72(){
   if(g){g.ids.splice(g.ids.indexOf('tree'),0,'folder111');if(g.w)g.w+=44}
   return bars
  }
+ // «Печать» joins the block with «Экспорт».
+ function print112(bars){
+  const groups=bars.rows.flat(),g=groups.find(g=>g.ids.includes('formats42'))
+  if(g&&!groups.some(g=>g.ids.includes('print112'))){g.ids.splice(g.ids.indexOf('formats42')+1,0,'print112');if(g.w)g.w+=76}
+  return bars
+ }
+ $('print112').title='Напечатать выбранные документы · Ctrl+P'
  $('folder111').innerHTML=icon('folder')
- folder111(layers98(outside75(prefs)))
+ print112(folder111(layers98(outside75(prefs))))
  mountLayers98()
  prefs.extra??=[false,false,false]
  prefs.left73??=[];prefs.right73??=[]
@@ -661,7 +668,7 @@ function mountBars72(){
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
   take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),
   apply:bars=>{
-   Object.assign(prefs,standard75(),folder111(layers98(outside75(copy75(bars)))))
+   Object.assign(prefs,standard75(),print112(folder111(layers98(outside75(copy75(bars))))))
    normalize75();rebuild()
   }
  }

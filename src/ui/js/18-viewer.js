@@ -36,10 +36,15 @@ function viewerEntries(body){
 
 async function printPdfs74(entries){
  if(document.body.classList.contains('busy')||$('dlg').open)return
- const found=entries.map(e=>e.item?.pdf33||model36(e.tr)?.pdf?.[0]).map(key=>snapshot.files[key]?key:null)
- const keys=[...new Set(found.filter(Boolean))],missing=entries.filter((e,i)=>!found[i])
+ return printFiles112(entries.map(e=>({name:e.name,key:e.item?.pdf33||model36(e.tr)?.pdf?.[0]})))
+}
+// list: {name, key of a project file or path inside the project folder}
+async function printFiles112(list){
+ if(document.body.classList.contains('busy')||$('dlg').open)return
+ const ready=x=>x.path||snapshot.files[x.key],files=[...new Map(list.filter(ready).map(x=>[x.path||x.key,x])).values()],missing=list.filter(x=>!ready(x))
+ const keys=files.filter(x=>!x.path).map(x=>x.key),paths=files.filter(x=>x.path).map(x=>x.path)
  const absent=missing.length?'<p class="muted" title="'+esc(missing.map(e=>e.name).join('\n'))+'">Без PDF, будут пропущены · '+missing.length+'</p>':''
- if(!keys.length)return modal('Печать','<p>У выбранных строк нет PDF.</p>')
+ if(!files.length)return modal('Печать',list.length?'<p>У выбранных документов нет PDF.</p>':'<p>Выберите документы для печати.</p>')
  let info
  try{info=await request('/print',{list:true})}catch(e){return modal('Печать','<p>'+esc(e.message)+'</p>')}
  if(!info.printers.length)return modal('Печать','<p>В Windows не найдены принтеры.</p>')
@@ -65,14 +70,14 @@ async function printPdfs74(entries){
    $('ok').disabled=false
   }catch(e){if(mine===turn&&$('sizes74')){$('sizes74').innerHTML='';$('error').textContent='Принтер не отвечает. '+e.message}}
  }
- modal('Печать · '+keys.length+' PDF','<div id="print74"><label>Принтер<select id="printer74">'+info.printers.map(p=>option(p,p+(p===info.default?' · по умолчанию':''),p===current)).join('')+'</select></label><label>Копий<input class="edit" id="copies74" type="number" min="1" max="20" value="1"></label><b>Формат листа → бумага</b><div id="sizes74"></div></div>'+absent+'<div class="review">'+keys.map(key=>'<p>'+esc(snapshot.files[key].split(/[\\/]/).pop())+' <small class="muted">'+esc(formats(key).join(' '))+'</small></p>').join('')+'</div>',()=>{
+ modal('Печать · '+files.length+' PDF','<div id="print74"><label>Принтер<select id="printer74">'+info.printers.map(p=>option(p,p+(p===info.default?' · по умолчанию':''),p===current)).join('')+'</select></label><label>Копий<input class="edit" id="copies74" type="number" min="1" max="20" value="1"></label><b>Формат листа → бумага</b><div id="sizes74"></div></div>'+absent+'<div class="review">'+files.map(x=>'<p>'+esc((x.path||snapshot.files[x.key]).split(/[\\/]/).pop())+' <small class="muted">'+esc(x.path?'':formats(x.key).join(' '))+'</small></p>').join('')+'</div>',()=>{
   const printer=$('printer74').value,copies=Number($('copies74').value)
   if(!Number.isInteger(copies)||copies<1||copies>20){$('error').textContent='Укажите от 1 до 20 копий';return false}
   if(!papers)return false
   const sizes=Object.fromEntries([...document.querySelectorAll('[data-size74]')].filter(x=>x.value).map(x=>[x.dataset.size74,x.value]))
   maps[printer]=sizes;look.print74={printer,maps};savePrefs()
   setTimeout(()=>task('Отправляю на печать…',async()=>{
-   const result=await request('/print',{keys,printer,sizes,copies})
+   const result=await request('/print',{keys,paths,printer,sizes,copies})
    modal(result.errors.length?'Печать · есть ошибки':'Отправлено на печать','<p>Документов · '+result.done.length+' · Листов · '+result.sheets+'</p><p class="muted">'+esc(printer)+'</p>'+(result.errors.length?'<div class="review">'+result.errors.map(x=>'<p class="err">'+esc(x)+'</p>').join('')+'</div>':''))
   }),0)
  },'Печатать')

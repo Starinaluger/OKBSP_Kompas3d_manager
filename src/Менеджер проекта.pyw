@@ -40,7 +40,7 @@ def token(s):
 def index(stem):
     m=re.match(r'^(\S+?\.\d+\.\d+\.\d+(?:-\d{2})?)(?=[ -]|$)',stem)
     return m[1] if m else stem
-def scan(active,expected=None):
+def scan(active,expected=None,later=False):
     if not active or active.DocumentType!=5:raise ValueError('Откройте сборку A3D в КОМПАСе и сделайте её активной.')
     path=Path(active.PathName)
     if not path.is_file():raise ValueError('Для чтения нужна сохранённая сборка.')
@@ -138,7 +138,7 @@ def scan(active,expected=None):
     used=set()
     _,r,children=walk(CastTo(active,'IKompasDocument3D').TopPart,folder,0)
     flatten(r,children,None,1,'')
-    return find_specs(dict(rows=rows,files=files,warnings=warnings,materials=materials(),stamp=time.strftime('%d.%m.%Y %H:%M:%S')))
+    return find_specs(dict(rows=rows,files=files,warnings=warnings,materials=materials(),stamp=time.strftime('%d.%m.%Y %H:%M:%S')),later=later)
 
 
 
@@ -189,11 +189,11 @@ def document(p,docs):
     finally:
         if own:d.Close(0)
 def rootfile():return Path(snapshot['rows'][0]['filename'])
-def update():
+def update(later=False):
     global snapshot
     connect()
     p=rootfile()
-    with document(p,opened()) as d:result=scan(d,p)
+    with document(p,opened()) as d:result=scan(d,p,later)
     snapshot=result
     snapshot['project']=current
     keepstate()
@@ -406,7 +406,9 @@ def export_dirs43(root,options):
         dirs[k]=q
     return dirs
 
-def match43(state,read=False):
+failed43=set()
+def match43(state,read=False,deadline=None):
+    """Links of the drawings. New and changed files are read in KOMPAS until the deadline, the rest is counted in pending43."""
     root=Path(state['rows'][0]['filename']).parent
     if not root.is_dir():return
     try:pdfdir=export_dirs43(root,prefs_load().get('okbspLook',{}).get('export43',{}))['PDF']
@@ -422,7 +424,7 @@ def match43(state,read=False):
     try:cache=json.loads(cacheFile.read_text('utf8'))
     except Exception:cache={}
     active=None
-    missing=[]
+    missing=[];pending=0;done=0
     for d in {root,root/'CDW',root/'Чертежи'}|{p.parent for p in bypath if p.is_relative_to(root)}:
         if not d.is_dir() or d.resolve()!=d:continue
         for f in d.glob('*.cdw'):
@@ -433,13 +435,19 @@ def match43(state,read=False):
                 version=[st.st_size,st.st_mtime_ns]
                 saved=cache.get(str(f),{})
                 if saved.get('version')!=version:
-                    if not read:continue
+                    mark=(str(f),tuple(version),state.get('stamp'))
+                    if mark in failed43:
+                        missing.append(f.name);continue
+                    if not read or deadline is not None and time.monotonic()>=deadline and (done or not deadline):
+                        pending+=1;continue
+                    done+=1;failed43.add(mark)
                     if active is None:
                         connect()
                         active=opened()
                     with document(f,active) as doc:
                         refs=[str(x) for x in links(doc) if x.suffix.lower() in ('.a3d','.m3d')]
                     saved={'version':version,'refs':refs}
+                    failed43.discard(mark)
                     if f not in active or not active[f].Changed:cache[str(f)]=saved
                 refs=[Path(x) for x in saved['refs']]
                 if len({x.name.casefold() for x in refs})!=1:continue
@@ -457,6 +465,7 @@ def match43(state,read=False):
         try:save_json(cacheFile,cache)
         except OSError:pass
         state['unchecked43']=missing
+    state['pending43']=pending
     for r in state['rows']:
         for k in r.get('spw',[])+r.get('docs',[]):
             if k not in state['files']:continue
@@ -486,7 +495,7 @@ def extras43(folder,rows,tree,state):
             except OSError:pass
 
 
-def find_specs(state,read=True):
+def find_specs(state,read=True,later=False):
     state['specPdf']={};state['external44']={}
     rootDir=Path(state['rows'][0]['filename']).parent
     dirs={Path(row['filename']).parent for row in state['rows'] if row.get('file') and Path(row['filename']).is_relative_to(rootDir)}
@@ -542,7 +551,7 @@ def find_specs(state,read=True):
                             state['specPdf'][k]=pk
                             break
                 break
-    match43(state,read)
+    match43(state,read,0 if later else None)
     state['pdfFormats']={k:pdf_formats(Path(v)) for k,v in state['files'].items() if v.lower().endswith('.pdf')}
     return state
 
@@ -814,29 +823,59 @@ def archive42(parent,out,fmt,row,spec,marked,occupied,destinations):
         if temp.exists():temp.unlink()
     return str(file.relative_to(parent))
 
+def links_next(params):
+    """The table is already shown. Read the next drawings for about a second and return the links found so far."""
+    require(snapshot['project']==params['project'] and snapshot['stamp']==params['stamp'],'Проект обновлён')
+    if snapshot.get('pending43'):
+        try:connect()
+        except ValueError:return dict(off=True)
+        links_finish(time.monotonic()+.8)
+        if not snapshot['pending43']:keepstate()
+    return dict(left=snapshot.get('pending43',0),rows=[[r.get('docs',[]),r.get('pdf',[])] for r in snapshot['rows']],**{k:snapshot.get(k) for k in ('files','specPdf','pdfFormats','unchecked43')})
+def links_finish(deadline=None):
+    match43(snapshot,True,deadline)
+    snapshot['pdfFormats']={k:pdf_formats(Path(v)) for k,v in snapshot['files'].items() if v.lower().endswith('.pdf')}
+failed71=set()
 def check_layers71(params):
     require(snapshot['project']==params['project'] and snapshot['stamp']==params['stamp'],'Проект обновлён')
-    connect()
-    docs=opened()
     groups=defaultdict(list)
     for r in snapshot['rows']:
         if r['parent'] is None or r.get('layer','')=='':continue
         parent=snapshot['rows'][r['parent']]
         if parent['file']:groups[Path(parent['filename'])].append(r)
-    names={}
-    unread=0
+    # The names of the layers are kept, so KOMPAS opens only new and changed assemblies, about a second per request.
+    file=storage/'layers112.json'
+    try:cache=json.loads(file.read_text('utf8'))
+    except (OSError,ValueError):cache={}
+    names={};unread=left=done=0;docs=None;changed=False
+    deadline=time.monotonic()+.8
     for path,children in groups.items():
-        try:
-            with document(path,docs) as doc:
-                layers=getlayers(doc)
-                lookup={}
-                for i in range(layers.Count):
-                    item=layers.Layer3D(i)
-                    lookup[str(item.Number)]=item.Name or ''
-                for child in children:names[child['uid']]=lookup.get(str(child['layer']),'')
-        except Exception:
-            unread+=1
-    return dict(names=names,unread=unread)
+        version=pathstat(path);mark=(str(path),version,snapshot['stamp'])
+        saved=cache.get(str(path),{})
+        if not version or saved.get('version')!=version:
+            if not version or mark in failed71:
+                unread+=1;continue
+            if done and time.monotonic()>=deadline:
+                left+=1;continue
+            done+=1
+            try:
+                if docs is None:
+                    connect();docs=opened()
+                with document(path,docs) as doc:
+                    layers=getlayers(doc);lookup={}
+                    for i in range(layers.Count):
+                        item=layers.Layer3D(i)
+                        lookup[str(item.Number)]=item.Name or ''
+                    saved=dict(version=version,names=lookup)
+                    if path not in docs or not docs[path].Changed:
+                        cache[str(path)]=saved;changed=True
+            except Exception:
+                failed71.add(mark);unread+=1;continue
+        for child in children:names[child['uid']]=saved['names'].get(str(child['layer']),'')
+    if changed:
+        try:save_json(file,{k:v for k,v in cache.items() if Path(k).is_file()})
+        except OSError:pass
+    return dict(names=names,unread=unread,left=left)
 
 def layer_list42(params):
     if params.get('checks71'):return check_layers71(params)
@@ -2565,8 +2604,27 @@ def spec_preview(params):
 # «Папка проекта»: the files of the project as in Explorer. Nothing outside the folder of the main assembly is reachable.
 KOMPAS111=('.m3d','.a3d','.cdw','.spw','.frw','.kdw','.t3d')
 PROGRAMS111={'.exe','.bat','.cmd','.com','.ps1','.vbs','.vbe','.js','.jse','.wsf','.msi','.scr','.lnk','.url','.reg','.hta','.pif','.cpl','.jar'}
+def folder_levels(root):
+    """The folders above the assembly that may be chosen as the folder of the project."""
+    wide={Path.home(),*Path.home().parents}
+    found=[]
+    for d in (root.parent,*root.parent.parents):
+        if d==d.parent or d in wide:break
+        found.append(d)
+        if len(found)>=4:break
+    return found or [root.parent]
+def project_base(root):
+    levels=folder_levels(root)
+    try:saved=json.loads((storage/'project-folders.json').read_text('utf8')).get(ident(str(root).casefold()))
+    except (OSError,ValueError,AttributeError):saved=None
+    chosen=next((d for d in levels if str(d)==saved),None)
+    if chosen:return chosen
+    # «01 РКД» is usually one of the folders of the project.
+    common={Path.home()/n for n in ('Desktop','Documents','Downloads','OneDrive','YandexDisk')}
+    if len(levels)>1 and re.search(r'(^|[^а-яё])р?кд([^а-яё]|$)',root.parent.name,re.I) and levels[1] not in common:return levels[1]
+    return root.parent
 def project_item(rel,folder=None):
-    folder=folder or rootfile().parent
+    folder=folder or project_base(rootfile())
     require(isinstance(rel,str) and len(rel)<2000,'Неверный путь')
     part=Path(rel)
     require(not part.anchor and '..' not in part.parts and ':' not in rel,'Путь вне папки проекта')
@@ -2615,27 +2673,40 @@ def recycle(paths):
     code,aborted=shell.SHFileOperation((0,shellcon.FO_DELETE,'\0'.join(map(str,paths))+'\0',None,flags,None,None))
     require(not code and not aborted,'Windows не переместила файлы в корзину. Возможно, файл открыт в другой программе.')
 def files_action(params):
-    root=rootfile();folder=root.parent
+    root=rootfile();folder=project_base(root)
     require(folder.is_dir() and folder!=folder.parent,'Папка проекта недоступна · '+str(folder))
     action=params.get('action')
     favourites=storage/'favourites.json'
+    if action=='base':
+        chosen=next((d for d in folder_levels(root) if str(d)==params.get('folder')),None)
+        require(chosen and chosen.is_dir(),'Папка недоступна')
+        file=storage/'project-folders.json'
+        try:saved=json.loads(file.read_text('utf8'))
+        except (OSError,ValueError):saved={}
+        saved[ident(str(root).casefold())]=str(chosen);save_json(file,saved)
+        return {}
+    if action=='folder':
+        os.startfile(str(folder));return {}
     if action in ('tree','star'):
         try:saved=json.loads(favourites.read_text('utf8'))
         except (OSError,ValueError):saved={}
-        mark=ident(str(folder).casefold())
+        # Full paths, so the marks survive a change of the project folder.
+        mark=ident(str(root).casefold())
+        if mark not in saved:saved[mark]=[str(root.parent/rel) for rel in saved.get(ident(str(root.parent).casefold()),[])]
+        own=saved[mark]
         if action=='star':
-            rel=params.get('path');own=saved.get(mark,[])
-            if rel in own:own.remove(rel)
+            item=str(folder/str(params.get('path')))
+            if item in own:own.remove(item)
             else:
-                project_item(rel);own.append(rel)
-            saved[mark]=own;save_json(favourites,saved)
-            return dict(stars=own)
+                project_item(params.get('path'));own.append(item)
+            save_json(favourites,saved)
+            return {}
         dirs=[]
         for entry in files_scan(folder):
             if entry.is_dir():dirs.append(str(Path(entry.path).relative_to(folder)))
             if len(dirs)>=3000:break
-        stars=[dict(path=rel,dir=(folder/rel).is_dir()) for rel in saved.get(mark,[]) if (folder/rel).exists()]
-        return dict(folder=str(folder),name=folder.name,dirs=sorted(dirs,key=str.casefold),stars=stars)
+        stars=[dict(path=str(Path(x).relative_to(folder)),dir=Path(x).is_dir()) for x in own if Path(x).is_relative_to(folder) and Path(x).exists()]
+        return dict(levels=[str(d) for d in folder_levels(root)],work=str(root.parent),folder=str(folder),name=folder.name,dirs=sorted(dirs,key=str.casefold),stars=stars)
     known=files_usage()
     if action=='list':
         top=project_item(params.get('path',''));query=str(params.get('query') or '').strip().casefold();items=[];more=False
@@ -2714,7 +2785,7 @@ def file_thumb(handler):
     where,_,query=handler.path.partition('?')
     sid,_,rel=where[len('/file111/'):].partition('/')
     if sid not in projects:return handler.reply(404,'')
-    try:p=project_item(unquote(rel),Path(projects[sid]['rows'][0]['filename']).parent)
+    try:p=project_item(unquote(rel),project_base(Path(projects[sid]['rows'][0]['filename'])))
     except ValueError:return handler.reply(404,'')
     ext=p.suffix.lower();large='hq=1' in query.split('&')
     if ext=='.pdf':make=lambda:pdf_thumb(p,large)
@@ -2733,7 +2804,11 @@ def clipboard_text():
             time.sleep(.05)
     try:return win32clipboard.GetClipboardData(win32clipboard.CF_UNICODETEXT) if win32clipboard.IsClipboardFormatAvailable(win32clipboard.CF_UNICODETEXT) else ''
     finally:win32clipboard.CloseClipboard()
+# These requests do not need the links of all drawings. Any other one waits until they are read.
+QUICK112={'/home56','/clipboard','/files111','/specPreview','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
 def operation(path,params):
+    if path not in QUICK112 and snapshot.get('pending43'):links_finish()
+    if path=='/links112':return links_next(params)
     if path=='/home56':return home_action(params)
     if path=='/clipboard':return dict(text=clipboard_text())
     if path=='/files111':return files_action(params)
@@ -2761,7 +2836,7 @@ def operation(path,params):
         os.startfile(str(file));return {}
     if path=='/pin':return pin_window(params)
     if path=='/apply':return apply_changes(params)
-    if path=='/update':return update()
+    if path=='/update':return update(True)
     if path=='/audit':return audit()
     if path=='/remove':return remove_component(params)
     if path=='/trash':return trash(params['ids'])
@@ -2966,11 +3041,12 @@ def print_action(params):
     require(printer in printers,'Принтер недоступен')
     require(type(copies)==int and 1<=copies<=20,'Укажите от 1 до 20 копий')
     require(isinstance(sizes,dict),'Неверные настройки бумаги')
-    require(isinstance(keys,list) and keys,'Выберите PDF')
+    jobs=[(Path(snapshot['files'].get(key,'')),None) for key in dict.fromkeys(keys or [])]+[(Path(rel),rel) for rel in dict.fromkeys(params.get('paths') or [])]
+    require(jobs,'Выберите PDF')
     done=[];errors=[];sheets=0
-    for key in dict.fromkeys(keys):
-        path=Path(snapshot['files'].get(key,''))
+    for path,rel in jobs:
         try:
+            if rel is not None:path=project_item(rel)
             require(path.suffix.lower()=='.pdf' and path.is_file(),'PDF не найден. Обновите проект.')
             sheets+=print_pdf(path,printer,copies,sizes)
             done.append(path.name)
@@ -3029,7 +3105,7 @@ class Handler(BaseHTTPRequestHandler):
         if sid and self.path not in ('/clipboard','/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/clipboard','/files111','/specPreview','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/clipboard','/links112','/files111','/specPreview','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
@@ -3345,10 +3421,10 @@ def choose_assembly(params):
             global app
             app=gencache.EnsureDispatch('Kompas.Application.7')
             app.Visible=True
-        with document(p,opened()) as d:result=scan(d,p)
+        with document(p,opened()) as d:result=scan(d,p,True)
     else:
         connect()
-        result=scan(app.ActiveDocument)
+        result=scan(app.ActiveDocument,later=True)
     sid=next((k for k,v in projects.items() if Path(v['rows'][0]['filename'])==Path(result['rows'][0]['filename'])),None)
     if sid and sid in params.get('dirty',[]):
         select_tab(sid)
@@ -3368,7 +3444,7 @@ def tabs_action(path,params):
     if path=='/select':
         select_tab(params['sid']);save_tabs()
         if not snapshot.get('_ready43'):
-            find_specs(snapshot)
+            find_specs(snapshot,later=True)
             snapshot['_ready43']=True
         return snapshot
     if path=='/close':

@@ -25,7 +25,7 @@ item.timer=setTimeout(()=>sendNote(session,key),600)
 noteStatus('Сохраняю общий комментарий…')
 }
 function loadSnapshot(s){
- queueMicrotask(()=>{if(s===snapshot)loadLayers71(s)})
+ queueMicrotask(()=>{if(s===snapshot)settle112(s)})
 tabs.set(s.project,s)
 specClosed.clear();specClosed.structure=false;snapshot=s;initial=s.rows;root=initial[0];data=structuredClone(initial)
 mats=[...new Set([...data.map(r=>r.mat).filter(Boolean),...s.materials])]

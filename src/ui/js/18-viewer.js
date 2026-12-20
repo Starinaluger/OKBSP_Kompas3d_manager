@@ -77,7 +77,7 @@ async function printFiles112(list){
   const sizes=Object.fromEntries([...document.querySelectorAll('[data-size74]')].filter(x=>x.value).map(x=>[x.dataset.size74,x.value]))
   maps[printer]=sizes;look.print74={printer,maps};savePrefs()
   setTimeout(()=>task('Отправляю на печать…',async()=>{
-   const result=await request('/print',{keys,paths,printer,sizes,copies})
+   const result=await request('/print',{keys,paths,printer,sizes,copies,view:paths.length&&inFolder111()?files111.view:'',free:!!paths.length&&free111})
    modal(result.errors.length?'Печать · есть ошибки':'Отправлено на печать','<p>Документов · '+result.done.length+' · Листов · '+result.sheets+'</p><p class="muted">'+esc(printer)+'</p>'+(result.errors.length?'<div class="review">'+result.errors.map(x=>'<p class="err">'+esc(x)+'</p>').join('')+'</div>':''))
   }),0)
  },'Печатать')

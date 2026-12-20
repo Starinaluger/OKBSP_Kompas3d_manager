@@ -11,8 +11,11 @@ function card105(r){
  const issue=compareNames(r),lost=lostDocs88(r),problems=[...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lost.length?'Нарушена связь чертежа с моделью':''].filter(Boolean)
  const layer=r.layerName71?r.layer+' · '+r.layerName71:r.layer,skipped=skipped71(r),links=linkGroups88(r),note=noteSession?.items.get(r.noteKey)
  const color=r.color?'<i class="dot105" style="background:'+esc(r.color)+'"></i>'+prop('color'):''
+ // Back to the assembly the component stands in.
+ const up=r.parent==null?null:data[r.parent]
+ const back=up?'<button type="button" class="plain up105" data-part105="'+up.id+'" title="Карточка сборки · '+esc([shortIndex(up),up.name].filter(Boolean).join(' '))+'">'+icon('back105')+'<span>'+esc([shortIndex(up),up.name].filter(Boolean).join(' · '))+'</span></button>':''
  modal((shortIndex(r)||r.name||'Без имени')+(shortIndex(r)&&r.name?' · '+r.name:''),
-  '<div id="card105"><div class="side105"><div class="view105">'+thumbCell(r,true)+'</div>'+
+  '<div id="card105">'+back+'<div class="side105"><div class="view105">'+thumbCell(r,true)+'</div>'+
    '<div class="tags105">'+badge64(key)+'<span>'+esc(types64[key][0])+'</span></div>'+(r.excluded?'<p class="bad105">⊘ Исключён из расчётов в КОМПАСе</p>':'')+
    (r.file?'<button type="button" class="primary" data-act105="open">Открыть в КОМПАСе</button><button type="button" data-act105="folder">Открыть папку</button><button type="button" data-act105="path">Копировать путь</button>':'<p class="muted">Нет отдельного файла</p>')+'</div><div class="info105">'+
    (problems.length?section('Замечания','<ul>'+problems.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>',act('names','Исправить…'),'bad105'):'')+
@@ -24,11 +27,16 @@ function card105(r){
    (inside.length?section('Состав<small>'+inside.length+'</small>','<div class="parts105">'+branchOrder(inside).map(x=>'<button type="button" class="plain" data-part105="'+x.id+'">'+badge64(typeKey64(x))+'<span>'+esc([shortIndex(x),x.name].filter(Boolean).join(' '))+'</span><b>'+x.qty+' шт.</b></button>').join('')+'</div>'):'')+
    (links?'<div id="cardLinks105">'+links+'</div>':'')+
    section('Комментарий<small>Общий для всех</small>','<textarea id="cardNote105" rows="2" maxlength="8000" placeholder="Написать…" '+(note&&!note.conflict?'':'readonly')+'>'+esc(notes[r.uid]||'')+'</textarea>')+
+   skipBox113(r)+
    (r.file?'<p class="muted path105">'+esc(r.filename)+(skipped?'<br>'+esc(skipped):'')+'</p>':'')+'</div></div>')
+ // A click past the card closes it.
+ $('dlg').dataset.lightDismiss='true'
  const box=$('card105'),thumb=box.querySelector('[data-thumb]')
  if(thumb&&local)previewSource37(thumb,thumb.dataset.model35,+thumb.dataset.emb35,thumb.dataset.thumb,1,thumb.dataset.previewPdf)
  if(links)bindLinks88($('cardLinks105'),r)
  $('cardNote105').oninput=e=>typeNote105(r,e.target.value)
+ // The card is drawn again, so the remarks appear or go away.
+ bindSkip113(box,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)})
  // The picture grows inside the card, so the card is not lost.
  box.querySelector('.view105').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();box.classList.toggle('large105')},true)
  // After an edit the card comes back with the new values.

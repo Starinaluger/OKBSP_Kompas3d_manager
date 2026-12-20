@@ -73,6 +73,7 @@ function advanced33(){
  return '<section hidden id="advanced33">'+
  card74('Обозначения и файлы',
   setting74('Столбец «Файл» в чертежах',select('file70',opt(files,fileMode)))+
+  setting74('Обозначение сборочного чертежа',select('sbSep33',opt({'':'АШСД.09.00.00СБ',' ':'АШСД.09.00.00 СБ','-':'АШСД.09.00.00-СБ','.':'АШСД.09.00.00.СБ'},look.sbSep33??'')),'Разделитель перед «СБ». Обозначение без «СБ» тоже не ошибка')+
   switch74('fullIndex60','Полное имя файла вместо внутреннего индекса',fullFile)+
   switch74('internalName63','Наименование второй строкой',look.internalName63,'В режиме внутреннего индекса')+
   switch74('decimalName63','Наименование второй строкой',look.decimalName63,'В режиме децимального номера')+
@@ -116,6 +117,7 @@ function addRule33(rule={}){
 function rules33(){return look.rules33??[{text:'[ПРОЧИЕ]',idx:true}]}
 function ignored33(r,k){
  if(excluded71(r,k))return true
+ if(asmDraw33(r)&&(k==='ra'||k==='mat'))return true
  let file=String(r?.filename||r?.file||'').split(/[\\/]/).pop().toLowerCase()
  return rules33().some(rule=>rule[k]&&file.includes(rule.text.toLowerCase()))
 }
@@ -123,6 +125,7 @@ function read33(){
  look.layerRules71=Object.fromEntries(Object.keys(checks71).map(k=>[k,parseLayers71($('layer71_'+k).value)]))
  look.layerRules71.fileNames=parseLayers71($('names72').value)
  queueMicrotask(()=>loadLayers71(snapshot))
+ look.sbSep33=$('sbSep33').value
  look.drawFull70=$('file70').value==='full'
  look.drawDecimal69=$('file70').value==='decimal'
  if(drawingsOpen)requestAnimationFrame(()=>$('dwHead').refreshFile70?.())
@@ -336,19 +339,8 @@ function paintDialog(p){
 }
 
 $('paintModels').onclick=()=>task('Читаю палитру…',async()=>paintDialog(await request('/palette')))
-let dragTab33,dragSpec33
-$('projects').ondragstart=e=>{let b=e.target.closest('.project')?.querySelector('[data-proj]');if(!b)return;dragTab33=b.dataset.proj;e.dataTransfer.setData('text/plain',dragTab33)}
-$('projects').ondragover=e=>{if(dragTab33)e.preventDefault()}
-$('projects').ondragend=()=>dragTab33=null
-$('projects').ondrop=e=>{
- let id=e.target.closest('.project')?.querySelector('[data-proj]')?.dataset.proj
- if(!id||!dragTab33)return
- e.preventDefault()
- let ids=[...tabs.keys()],to=ids.indexOf(id)
- ids.splice(ids.indexOf(dragTab33),1);ids.splice(to,0,dragTab33)
- for(let k of ids){let s=tabs.get(k);tabs.delete(k);tabs.set(k,s)}
- look.tabOrder=ids;dragTab33=null;savePrefs();paintTabs()
-}
+// The tabs of the projects move with the mouse: bindTabMove111 in 10-projects.js.
+let dragSpec33
 const specTitles33=['Документ','Тип','Обозначение сборки','Вхождение','PDF','Предпросмотр','Документы']
 function specCols33(){
  if(!look.specDocs77){

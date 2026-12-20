@@ -1,0 +1,102 @@
+ function sortValue(i,g,k){
+  let r=rows[i]
+  if(k==='stampMass'){
+   let m=drawCompare(r.stampMass).replace(/\s/g,'').match(/^(\d+(?:[.,]\d+)?)(мг|mg|г|g|кг|kg|т|t)?\.?$/u)
+   if(!m)return null
+   return Number(m[1].replace(',','.'))*({мг:0.001,mg:0.001,г:1,g:1,кг:1000,kg:1000,т:1000000,t:1000000}[m[2]]??1000)
+  }
+  if(k==='modified')return modifiedTime(r)
+  return drawCompare(valueAt({i,g},k))
+ }
+ function sortedIds(ids,g){
+  let list=[...ids]
+  // Without sorting the drawing of the assembly itself comes first in its group.
+  if(!sort.key){
+   const own=i=>!!g&&g.id>=0&&!!initial[g.id]?.a&&initial[g.id].docs.includes(rows[i].key)
+   return [...list.filter(own),...list.filter(i=>!own(i))]
+  }
+  let values=new Map(list.map(i=>[i,sortValue(i,g,sort.key)]))
+  return list.sort((a,b)=>{
+   let x=values.get(a),y=values.get(b),blank=v=>v==null||v===''||v==='—'
+   if(blank(x)||blank(y))return Number(blank(x))-Number(blank(y))
+   let d=typeof x==='number'?x-y:collator.compare(x,y)
+   return d*sort.dir||collator.compare(rows[a].file,rows[b].file)
+  })
+ }
+ function drawHeader(k){
+  let active=sort.key===k,canSort=!['preview','tt','parent','path','file'].includes(k),mass=k==='stampMass'
+  let title=canSort?'Нажмите для сортировки · Повторно для смены порядка · Третий клик сбрасывает сортировку':''
+  if(mass)title+=' · В штампе без единицы — кг'
+  if(k==='file')title='Сменить индекс · Сейчас '+(look.drawFull70?'полное имя файла':look.drawDecimal69?'децимальный номер':'внутренний индекс')
+  let filter=mass?'':'<button class="plain" data-filter="'+k+'" title="Фильтр · '+drawTitles[k]+'">⌄</button>'
+  let mode=k==='parent'?modes80(ownerModes80,modeOwner):k==='file'?modes80(fileModes70.map(([id,tip])=>[id,{internal:'Внутр.',decimal:'Децим.',full:'Полное'}[id],tip]),look.drawFull70?'full':look.drawDecimal69?'decimal':'internal'):''
+  return '<th draggable="true" data-col="'+k+'" aria-sort="'+(active?(sort.dir===1?'ascending':'descending'):'none')+'"><div class="dwTitle"><span '+(k==='file'?'data-code69 role="button" tabindex="0" ':'' )+(canSort?'data-sort="'+k+'" role="button" tabindex="0"':'')+' title="'+title+' · Перетащите для изменения порядка">'+drawTitles[k]+(active&&canSort?(sort.dir===1?' ↑':' ↓'):'')+'</span>'+(k==='file'?'<button class="plain" data-file-sort title="Сортировать по имени файла">'+(active?(sort.dir===1?'↑':'↓'):'↕')+'</button>':'')+filter+mode+'</div><span class="dwGrip"></span></th>'
+ }
+ function changeSort(k){
+  sort=sort.key!==k?{key:k,dir:1}:sort.dir===1?{key:k,dir:-1}:{key:'',dir:1}
+  build();dwGrid.scrollTop=0
+ }
+ const searchWords=text=>drawCompare(text).replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+ function matchesText(p,r,q,words){
+  if(!q)return true
+  if(words&&searchWords(r.draft.tt).includes(words))return true
+  return [r.file,r.stampMass,...Object.values(r.draft),materialShort60(r.draft.mat),valueAt(p,'path'),valueAt(p,'idx'),valueAt(p,'parent')].some(v=>drawCompare(v).includes(q))
+ }
+
+
+ function refresh(){
+  let q=drawCompare($('dwQuery').value),words=searchWords(q),visible=new Set(),active=Object.keys(filters).length
+  let focused=document.activeElement?.closest('#dwBody tr')
+  let filtering=chosen.size||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
+  groups.forEach(g=>{g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
+  placements.forEach((p,j)=>{
+   let r=rows[p.i],tr=lines[j]
+   let hit=tr===focused||(p.g?relevant(p.g):[...owners[p.i]].some(relevant))&&(pinned77.has(r.key)||(!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&matchesText(p,r,q,words)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
+   tr.dataset.viewerMatch=hit?'1':'0'
+   tr.viewerOwners=(p.g?(p.g.sources||[p.g]):[...owners[p.i]].filter(relevant)).map(g=>g.chain.at(-1)?.id)
+   if(hit){visible.add(p.i);if(p.g){p.g.count++;for(let a of [...p.g.anc42,p.g])a.total42.add(p.i)}}
+   tr.hidden=!hit||!!(p.g&&(p.g.block42||folded.has(p.g.id)))
+   tr.classList.remove('branchEnd')
+   if(!tr.hidden&&p.g)p.g.last=tr
+  })
+  for(let g of groups){
+   g.el.hidden=!g.total42.size||g.block42;g.el.classList.toggle('collapsed',!g.last)
+   if(g.last)g.last.classList.add('branchEnd')
+   g.el.querySelector('button').setAttribute('aria-expanded',String(!folded.has(g.id)))
+   g.el.querySelector('button').textContent=folded.has(g.id)?'▸':'▾'
+   g.el.querySelector('.dwGroupTotal').textContent=g.total42.size
+  }
+  const endings=new Map()
+  for(let j=placements.length-1;j>=0;j--){
+   const tr=lines[j],group=placements[j].g
+   if(tr.hidden||!group||chosen.size){tr.style.removeProperty('--branches55');continue}
+   const rails=group.chain.map((owner,depth)=>{
+    const end=!endings.has(owner.id)
+    endings.set(owner.id,true)
+    return 'linear-gradient(var(--ui-accent),var(--ui-accent)) '+(6+depth*8)+'px top/1px '+(end?'55%':'100%')
+   })
+   tr.style.setProperty('--branches55',rails.join(','))
+  }
+  let toggle=$('dwFoldAll')
+  toggle.hidden=false
+  toggle.disabled=!visible.size
+  toggle.title=grouped?'ЛКМ — сборки · СКМ — карточки чертежей':'Свернуть или развернуть карточки чертежей'
+  toggle.textContent=groups.some(g=>g.total42.size&&!folded.has(g.id))?'Свернуть все':'Развернуть все'
+  if(!grouped)toggle.textContent=lines.some(t=>!t.hidden&&!t.classList.contains('compact71'))?'Свернуть все':'Развернуть все'
+  const cards=lines.filter(t=>t.dataset.viewerMatch==='1')
+  showSqueeze104('dwFoldAll',cards.length>0&&cards.every(t=>compact71.has(savedKey(rows[+t.dataset.copy]))),cards.length>0)
+  $('dwClear').hidden=!filtering
+  $('dwNone').hidden=!!visible.size
+  $('dwHead').querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',!!filters[b.dataset.filter]||b.dataset.filter==='file'&&!!filters.mark))
+  paintChecks()
+  let n=pending().length
+  if(n)drawingDrafts.set(sid,{rows,dirty:n})
+  else drawingDrafts.delete(sid)
+  drawBadge()
+  info.textContent='Чертежей '+visible.size+' из '+rows.length+' · Проверить '+[...visible].filter(i=>flags(rows[i])).length+' · Изменено '+n
+  $('dwRevert72').disabled=!n
+  $('dwSave').disabled=!n
+  $('dwSave').textContent='Применить и обновить · '+n
+  scheduleTT()
+ }
+ $('dwQuery').value=view?.query||'';$('dwOnly').checked=!!view?.only;$('dwEditedOnly').checked=!!view?.editedOnly;status.textContent=session?'Возвращены несохранённые правки':''

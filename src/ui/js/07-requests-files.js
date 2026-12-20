@@ -30,7 +30,7 @@ let rows=report.rows
 $('location').textContent=report.folder
 $('stats').textContent='Проверено документов — '+report.checked+' · Моделей вне дерева — '+rows.filter(r=>!r.extra43).length+' · Для обзора — '+rows.filter(r=>r.extra43).length+' · Доступно для переноса — '+rows.filter(r=>!r.status).length
 $('issue').textContent=report.errors.length?'Не проверено документов — '+report.errors.length+'. Перенос заблокирован. '+report.errors[0]:''
-$('candidates').innerHTML=rows.map(r=>'<tr data-font="outside" '+(r.extra43?'style="opacity:.56"':'')+' ><td class="center"><input type="checkbox" value="'+r.id+'" '+(r.status?'disabled':'')+'></td><td class="outname '+(r.duplicate&&!ignored33(r,'dup')?'pos33':'')+'" title="'+esc(r.duplicate&&!ignored33(r,'dup')?'Возможный дубль · '+r.duplicate:r.file)+'">'+esc(r.file)+'</td><td>'+esc(r.file.includes('.')?r.file.split('.').pop().toUpperCase():'—')+'</td><td>'+Math.ceil(r.size/1024).toLocaleString('ru')+'</td><td class="'+(r.status?'':'safe')+'">'+esc(r.status||'Ссылок в проекте не найдено')+'</td></tr>').join('')||'<tr><td colspan="5" class="center">Все модели входят в сборку.</td></tr>'
+outFilters65();$('candidates').innerHTML=outRows65().map(r=>'<tr data-font="outside" '+(r.extra43?'style="opacity:.56"':'')+' ><td class="center"><input type="checkbox" value="'+r.id+'" '+(r.status?'disabled':'')+'></td><td class="outname '+(r.duplicate&&!ignored33(r,'dup')?'pos33':'')+'" title="'+esc(r.duplicate&&!ignored33(r,'dup')?'Возможный дубль · '+r.duplicate:r.file)+'">'+esc(r.file)+'</td><td>'+esc(r.file.includes('.')?r.file.split('.').pop().toUpperCase():'—')+'</td><td>'+Math.ceil(r.size/1024).toLocaleString('ru')+'</td><td class="'+(r.status?'':'safe')+'">'+esc(r.status||'Ссылок в проекте не найдено')+'</td></tr>').join('')||'<tr><td colspan="5" class="center">Все модели входят в сборку.</td></tr>'
 filterOutside65()
 }
 function eligible(){return [...$('candidates').querySelectorAll('tr:not([hidden]) input:not(:disabled)')]}
@@ -93,10 +93,26 @@ function drawCompare(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerC
 function parseLayers71(text){
  return [...new Set(String(text||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))]
 }
+// An object taken out of the checks by hand (card and red button). Kept by the file of the model on this computer.
+function key113(r){return r?(r.file?r.filename:'uid:'+r.uid).toLowerCase():''}
+function unchecked113(r){
+ const list=look.unchecked113
+ if(!list?.length||!r)return false
+ const off=x=>!!x&&list.includes(key113(x))
+ if(r.owners71)return r.owners71.length>0&&r.owners71.every(id=>off(initial[id]))
+ return off(r)
+}
+function setUnchecked113(r,on){
+ const key=key113(r),list=(look.unchecked113||[]).filter(x=>x!==key)
+ if(on)list.push(key)
+ look.unchecked113=list;savePrefs();render()
+ if(drawingsOpen)rebuild33?.()
+}
 function fileExcluded72(r){
- return !!r?.layerName71&&!!look.layerRules71?.fileNames?.includes(r.layerName71.trim().toLowerCase())
+ return unchecked113(r)||!!r?.layerName71&&!!look.layerRules71?.fileNames?.includes(r.layerName71.trim().toLowerCase())
 }
 function excluded71(row,key){
+ if(unchecked113(row))return true
  const layers=look.layerRules71?.[key]
  if(!layers?.length)return false
  const skip=r=>!!r?.layerName71&&layers.includes(r.layerName71.trim().toLowerCase())
@@ -104,6 +120,7 @@ function excluded71(row,key){
  return row.owners71.length>0&&row.owners71.every(id=>skip(initial[id]))
 }
 function skipped71(row){
+ if(unchecked113(row))return 'Не проверяется · исключён вручную'
  if(!look.layerRules71)return ''
  const keys=Object.keys(checks71).filter(k=>excluded71(row,k))
  if(fileExcluded72(row))keys.unshift('fileNames')

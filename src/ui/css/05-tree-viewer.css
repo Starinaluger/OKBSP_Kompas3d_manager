@@ -81,3 +81,10 @@ main:not(.drawMode):not(:has(#outside:not([hidden]))) #tools65:not(:has(.shop)) 
 #list45 .viewerTable tr:hover td{background:var(--ui-sel)}
 #list45 .viewerTable tr[data-assembly-level64]:hover td{background:color-mix(in srgb,var(--assembly-bg64) 91%,var(--assembly-ink64))}
 #list45 .viewerTable tr.active td{outline:1px solid var(--ui-accent);outline-offset:-1px}
+/* «Вне дерева»: folder and type filters, sorting by a column (outRows65 in 20-toolbars.js). */
+#outFilter65{gap:14px;margin:4px 0;flex-wrap:wrap}
+#outFilter65 label{display:flex;align-items:center;gap:6px}
+#outFilter65 select{max-width:340px}
+#outside th[data-sort65]{cursor:pointer;user-select:none}
+#outside th[data-sort65]:hover{color:var(--ui-accent)}
+#outside th[data-sort65][data-arrow65]:not([data-arrow65=""])::after{content:' ' attr(data-arrow65);font-size:10px;color:var(--ui-accent)}

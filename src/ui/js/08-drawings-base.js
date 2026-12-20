@@ -16,23 +16,36 @@ function drawingRows(items){
   }
   let reason=!model?'Неоднозначная связь':!exact.length?lostText88:ambiguous?'Несколько исполнений · только общие поля':''
   let stem=x=>String(x).split(/[\\/]/).pop().slice(0,-4).toLowerCase()
-  let pdfs=[...new Set(refs.flatMap(x=>x.pdf||[]))].filter(k=>!/ — Спецификация/i.test(snapshot.files[k]))
-  let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file))||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
+  // A PDF of an assembly named as its specification and of A4 sheets only is the specification (spec_sheets in 05-export-find.py).
+  // A drawing on A4 with its own name (…СБ) keeps its PDF.
+  const specs=new Set(refs.flatMap(x=>(x.spw||[]).map(s=>stem(snapshot.files[s]||'.spw'))))
+  const a4=k=>refs.some(x=>x.a)&&specs.has(stem(snapshot.files[k]||''))&&(()=>{const p=(snapshot.pdfFormats?.[k]||'').split(/\s+/).filter(Boolean);return p.length>0&&p.every(v=>v==='А4')})()
+  let pdfs=[...new Set(refs.flatMap(x=>x.pdf||[]))].filter(k=>!/ — Спецификация/i.test(snapshot.files[k])&&!a4(k))
+  let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file)&&!a4(k))||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
   const linked=links.size?initial.filter(x=>links.has(x.filename.toLowerCase())):owners
   if(links.size>new Set(linked.map(x=>x.filename.toLowerCase())).size)linked.push({id:-1})
   return {...item,owners71:linked.map(x=>x.id),pdf33,previewModel:model?.file?model:sameFile?refs[0]:null,model,reason,canFill:!!(exact.length&&model),original:{...item.fields},draft:{...item.fields},error:item.error||''}
  })
 }
+// The drawing of an assembly (СБ): no roughness and no material, the mark may end with СБ, the name with «Сборочный чертёж».
+function asmDraw33(row){return !!row?.model?.a}
+function sbMark33(mark){return mark?mark+(look.sbSep33??'')+'СБ':''}
+function sbName33(v){return drawCompare(v).replace(/\s*сборочный\s+черт[её]ж\s*$/,'')}
 function drawTarget(row,k){
  let m=row.model
  if(!m||!['name','mat','mark'].includes(k)||k==='mat'&&m.a)return ''
  let v=String(m[k]||'').trim()
- return ['—','не определено'].includes(drawCompare(v))?'':v
+ if(['—','не определено'].includes(drawCompare(v)))return ''
+ return k==='mark'&&m.a&&!/сб$/i.test(v)?sbMark33(v):v
 }
 function drawFlag(row,k){
  if(ignored33(row,k))return ''
  let v=drawCompare(row.draft[k]),target=drawCompare(drawTarget(row,k))
  if(!v)return k==='mat'&&row.model?.a?'':'Пусто'
+ if(asmDraw33(row)&&target){
+  if(k==='name'&&sbName33(v)===sbName33(target))return ''
+  if(k==='mark'&&v===drawCompare(row.model.mark))return ''
+ }
  return target&&v!==target?'Расхождение':''
 }
 function drawPatch(row){

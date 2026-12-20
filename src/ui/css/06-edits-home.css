@@ -82,3 +82,9 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #drawingPanel #dwBody .document69 span.code69{cursor:pointer}
 #drawingPanel #dwBody .document69 span.name69{font-size:inherit}
 
+/* Dragging tiles (bindTileMove56 in 10-projects.js). */
+#homeTiles56 article{touch-action:none}
+#homeTiles56 article.moving56{position:relative;z-index:5;pointer-events:none;opacity:.85;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:none}
+#homeTiles56.moving56{cursor:grabbing;user-select:none}
+#homeTiles56 article.before56{box-shadow:inset 4px 0 var(--ui-accent)}
+#homeTiles56 article.after56{box-shadow:inset -4px 0 var(--ui-accent)}

@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id),paths={fill:"M3 12 12 3l9 9-9 9zM3 12h18M5 2l8 8M20 17l-2 4h4z",
-box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',
+box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',card105:'M3 5h18v14H3zM6 9h6M6 12.5h5M6 16h4M14.5 9h3.5v4h-3.5z',
+// An assembly: three cubes, the part has one (box).
+asm113:'M12 1.5L17 4L12 6.5L7 4ZM7 4V9M17 4V9M12 6.5V11.5M7 9L12 11.5L7 14L2 11.5ZM2 11.5V17L7 19.5L12 17M7 14V19.5M17 9L22 11.5L17 14L12 11.5ZM22 11.5V17L17 19.5L12 17M17 14V19.5M12 11.5V17',back105:'M10 6 4 12l6 6M4 12h16',
 list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',tree:'M4 3h6v5H4zM7 8v11h6M7 12h6m0-2h7v4h-7zM13 17h7v4h-7z',
 refresh:'M4 11a8 8 0 1 1 2 6M4 4v7h7',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',fold:'M6 3l6 6 6-6M6 21l6-6 6 6',edit:'M4 16 16 4l4 4L8 20H4zM13 7l4 4',sliders:'M3 7h6m4 0h8M3 17h11m4 0h3M9 4h4v6H9zM14 14h4v6h-4z',doc:'M5 2h10l4 4v16H5zM14 2v6h5M9 12h6m-6 4h4',down:'M5 9l7 7 7-7',right:'M9 5l7 7-7 7'}
 const icon=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
@@ -159,7 +161,7 @@ function syncAll74(all,boxes){
 function rowFontPanel(){
 let sizes=Array.from({length:19},(_,i)=>'<option value="'+(10+i)+'">'+(10+i)+' px</option>').join('')
 return '<section id="rowFonts" hidden><div class="card74"><h4>Размер и начертание по типам</h4><p class="muted">«Общий» берёт размер из раздела «Оформление». Настройки действуют во всех проектах на этом компьютере.</p><div class="typeGrid"><strong>Тип и образец</strong><strong>Размер</strong>'+[['bold','Жирный'],['italic','Курсив']].map(([f,t])=>'<label class="all74"><input type="checkbox" data-all74="'+f+'" aria-label="'+t+' — все типы">'+t+'</label>').join('')+
-Object.entries(fontTypes).map(([k,[label]])=>'<div class="typeExample" id="example_'+k+'">'+label+'</div><select aria-label="Размер — '+label+'" id="size_'+k+'"><option value="">Общий</option>'+sizes+'</select>'+
+Object.entries(fontTypes).map(([k,[label]])=>'<div class="typeExample" id="example_'+k+'">'+label+'</div><select aria-label="Размер — '+label+'" id="size_'+k+'"><option value="" data-common74>Как в «Оформлении»</option>'+sizes+'</select>'+
 ['bold','italic'].map((f,i)=>'<input type="checkbox" id="'+f+'_'+k+'" aria-label="'+(i?'Курсив':'Жирный')+' — '+label+'">').join('')).join('')+
 '</div><div class="actions74"><button type="button" id="resetRowFonts">По умолчанию</button></div></div></section>'
 }
@@ -172,12 +174,16 @@ if(size||bold!==base||italic)rows[k]={size,bold,italic}
 return rows
 }
 function rowExamples(){
+// «Общий» shows the size it stands for, so it is clear what the row will get.
+for(const o of $('rowFonts').querySelectorAll('[data-common74]'))o.textContent='Общий · '+($('size').value||13)+' px'
 for(const all of $('rowFonts').querySelectorAll('[data-all74]'))syncAll74(all,Object.keys(fontTypes).map(k=>$(all.dataset.all74+'_'+k)))
 for(let [k,[,,bg]] of Object.entries(fontTypes)){
 let back=$('tone_'+bg).value
 Object.assign($('example_'+k).style,{fontFamily:$('face').value||'Segoe UI',fontSize:($('size_'+k).value||$('size').value||13)+'px',fontWeight:$('bold_'+k).checked?'700':'400',fontStyle:$('italic_'+k).checked?'italic':'normal',background:back,color:k==='main'?ink(back):$('tone_text').value})
 }
 }
+// A new common size is seen at once on the tab «Шрифты строк».
+document.addEventListener('change',e=>{if(e.target.id==='size'&&$('rowFonts'))rowExamples()})
 function fillRowFonts(rows={}){
 for(let [k,[,base]] of Object.entries(fontTypes)){
 let f=rows[k]

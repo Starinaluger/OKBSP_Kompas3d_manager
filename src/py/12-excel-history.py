@@ -1,0 +1,144 @@
+
+
+
+
+from xml.sax.saxutils import escape
+from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
+reports={}
+def excel_export(params):
+    headers=params['headers'];rows=params['rows']
+    require(rows and 1<=len(headers)<=24 and len(rows)<100000,'Проверьте выбор строк и столбцов.')
+    def txt(v):return escape(re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]','',str(v))[:32767])
+    ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+    rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+    pack='http://schemas.openxmlformats.org/package/2006/relationships'
+    def cell(i,n,v,style):
+        ref=chr(65+i)+str(n)
+        if isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v):return f'<c r="{ref}" s="{style}"><v>{v}</v></c>'
+        return f'<c r="{ref}" t="inlineStr" s="{style}"><is><t xml:space="preserve">{txt(v)}</t></is></c>'
+    def xf(font,fill,level=0):
+        return f'<xf numFmtId="0" fontId="{font}" fillId="{fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" indent="{level}"/></xf>'
+    fonts=''.join('<font>'+('<b/>' if b else '')+f'<sz val="{size}"/><color rgb="FF{color}"/><name val="Calibri"/></font>' for b,size,color in [(0,11,'233342'),(1,11,'FFFFFF'),(1,14,'FFFFFF'),(1,11,'155750')])
+    fills='<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/><bgColor indexed="64"/></patternFill></fill>' for c in ('173A42','24776E','D5EDE8','FFFFFF','F0F5F7'))
+    xfs=[xf(0,0),xf(2,2),xf(1,3)]+[xf(3 if g==0 else 0,4+g,lev) for g in range(3) for lev in range(8)]
+    styles=f'<styleSheet xmlns="{ns}"><fonts count="4">{fonts}</fonts><fills count="7">{fills}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="{len(xfs)}">{"".join(xfs)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+    end=chr(64+len(headers))
+    widths=[min(72,max(15,len(h)+5,max((len(str(r['cells'][i]))+4 for r in rows),default=0))) for i,h in enumerate(headers)]
+    if len(widths)==1:widths[0]=70
+    cols=''.join(f'<col min="{i}" max="{i}" width="{width}" customWidth="1"/>' for i,width in enumerate(widths,1))
+    title=snapshot['rows'][0]['name']+'   /   '+params['title']
+    body=['<row r="1" ht="30" customHeight="1">'+cell(0,1,title,1)+'</row>','<row r="2" ht="23" customHeight="1">'+''.join(cell(i,2,v,2) for i,v in enumerate(headers))+'</row>']
+    for n,r in enumerate(rows,3):
+        level=min(max(int(r.get('level',0)),0),7)
+        base=3 if r.get('asm') else 11+8*(n%2)
+        vals=r['cells']
+        require(len(vals)==len(headers),'Не совпадают столбцы')
+        text=''.join(cell(i,n,v,base+(level if i==params['indent'] else 0)) for i,v in enumerate(vals))
+        body.append(f'<row r="{n}" ht="18" customHeight="1" outlineLevel="{level}">{text}</row>')
+    merge=f'<mergeCells count="1"><mergeCell ref="A1:{end}1"/></mergeCells>' if end!='A' else ''
+    sheet=f'<worksheet xmlns="{ns}"><sheetPr><outlinePr summaryBelow="0"/></sheetPr><dimension ref="A1:{end}{len(body)}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18" outlineLevelRow="7"/><cols>{cols}</cols><sheetData>{"".join(body)}</sheetData><autoFilter ref="A2:{end}{len(body)}"/>{merge}</worksheet>'
+    content='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+''.join(f'<Override PartName="/xl/{f}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.{k}+xml"/>' for f,k in [('workbook','sheet.main'),('worksheets/sheet1','worksheet'),('styles','styles')])+'</Types>'
+    names={'[Content_Types].xml':content,'_rels/.rels':f'<Relationships xmlns="{pack}"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':f'<workbook xmlns="{ns}" xmlns:r="{rel}"><sheets><sheet name="Ведомость" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':f'<Relationships xmlns="{pack}"><Relationship Id="rId1" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="{rel}/styles" Target="styles.xml"/></Relationships>','xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sheet}
+    dest=rootfile().parent/'Excel'
+    require(dest.resolve()==dest and rootfile().parent.exists(),'Путь к проекту недоступен')
+    dest.mkdir(exist_ok=True)
+    file=dest/(rootfile().stem[:75]+' — '+('Дерево' if params.get('tree') else 'Список')+' '+time.strftime('%Y%m%d-%H%M%S')+'.xlsx')
+    if file.exists():file=file.with_name(file.stem+'-'+uuid.uuid4().hex[:6]+'.xlsx')
+    with ZipFile(file,'x',ZIP_DEFLATED) as z:
+        for path,xml in names.items():z.writestr(path,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+xml)
+    key=ident(file)
+    reports[key]=file
+    return dict(file=str(file),key=key,count=len(rows))
+
+def history_path():
+    return storage/('history-'+ident(current)+'.json')
+def history_read():
+    f=history_path()
+    return json.loads(f.read_text(encoding='utf8')) if f.exists() else []
+def record_step(title,folder,backup,paths,renames,changes,oldaliases=None):
+    records=history_read()
+    files=[]
+    for p in sorted(paths):
+        q=renames.get(p,p)
+        files.append(dict(before=str(p.relative_to(folder)),after=str(q.relative_to(folder)),original=filehash(backup/p.relative_to(folder)),saved=filehash(q)))
+    records.append(dict(id=backup.name,title=title,date=time.strftime('%d.%m.%Y %H:%M:%S'),folder=str(folder),files=files,changes=changes,aliases={str(x):(oldaliases or {}).get(str(x)) for x in set(renames)|set(renames.values())}))
+    save_json(history_path(),records)
+def history_action(params):
+    global snapshot
+    steps=history_read()
+    active=[x for x in steps if not x.get('undone')]
+    if not params.get('restore'):
+        return dict(path=str(history_path()),items=steps[::-1],latest=active[-1]['id'] if active else '')
+    require(active and active[-1]['id']==params['restore'],'Обновите историю.')
+    step=active[-1]
+    folder=rootfile().parent
+    require(str(folder)==step['folder'] and re.fullmatch(r'[\d_-]+[a-f0-9]{5}',step['id']),'Другой проект')
+    backup=storage/'Резервные копии'/step['id']
+    connect()
+    docs=opened()
+    pairs=[]
+    for f in step['files']:
+        p,q,src=folder/f['before'],folder/f['after'],backup/f['before']
+        for target in [p,q]:
+            require(target.resolve()==target and target.is_relative_to(folder) and target.suffix.lower() in ('.a3d','.m3d','.cdw','.spw'),'Недопустимый путь')
+            require(target not in docs,'Закройте в КОМПАСе документ '+target.name)
+        require(src.resolve()==src and src.is_relative_to(backup) and filehash(src)==f['original'],'Повреждена копия '+p.name)
+        require(q.is_file() and filehash(q)==f['saved'],'После операции файл изменён. Восстановление остановлено · '+q.name)
+        require(p==q or not p.exists(),'Исходное имя занято · '+p.name)
+        pairs.append((p,q,src))
+    safety=newfolder(storage,'Перед восстановлением')
+    for p,q,src in pairs:
+        save=safety/q.relative_to(folder)
+        save.parent.mkdir(exist_ok=True,parents=True)
+        shutil.copy2(q,save)
+    old=snapshot
+    aliases=readaliases()
+    try:
+        for p,q,src in pairs:
+            shutil.copy2(src,p)
+            if p!=q:q.rename(safety/(uuid.uuid4().hex+q.suffix))
+        if step['aliases']:
+            updated=aliases.copy()
+            for k,v in step['aliases'].items():
+                require(k in {str(x) for a,b,_ in pairs for x in (a,b)},'Путь вне операции')
+                if v is None:updated.pop(k,None)
+                else:updated[k]=v
+            save_json(aliasFile,updated)
+        if any(p.suffix.lower() in ('.m3d','.a3d') for p,q,src in pairs):
+            root=next((p for p,q,_ in pairs if q==rootfile()),rootfile())
+            with document(root,{}) as d:fresh=scan(d,root)
+            fresh['project']=current
+            snapshot=fresh
+            keepstate()
+        step['undone']=time.strftime('%d.%m.%Y %H:%M:%S')
+        save_json(history_path(),steps)
+    except Exception:
+        for p,q,src in pairs:
+            if p!=q and p.exists():p.rename(safety/(uuid.uuid4().hex+p.suffix))
+            shutil.copy2(safety/q.relative_to(folder),q)
+        if step['aliases']:save_json(aliasFile,aliases)
+        snapshot=old
+        keepstate()
+        raise
+    return dict(snapshot=snapshot)
+def preflight(params):
+    byid={r['uid']:r for r in snapshot['rows']}
+    folder=rootfile().parent
+    errors={}
+    connect()
+    docs=opened()
+    density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
+    for ch in params['changes']:
+        r=byid[ch['uid']]
+        if ch['k']=='layer' and r['parent']!=None:r=snapshot['rows'][r['parent']]
+        p=Path(r['filename'])
+        reason=''
+        if not r['file'] or not p.is_file():reason='Нет отдельного файла'
+        elif not p.is_relative_to(folder) or p.resolve()!=p:reason='Внешний файл защищён'
+        elif not os.access(p,os.W_OK):reason='Только чтение'
+        elif r.get('version') and r['version']!=pathstat(p):reason='Изменён после считывания'
+        elif p in docs and docs[p].Changed:reason='Есть несохранённые изменения'
+        elif ch['k']=='idx' and p.with_name(ch['value']+p.suffix).exists():reason='Имя уже занято'
+        elif ch['k']=='mat' and not density.get(ch['value'].strip(),0)>0:reason='Нет плотности материала'
+        if reason:errors[ch['uid']+':'+ch['k']]=reason+' · '+p.name
+    return errors

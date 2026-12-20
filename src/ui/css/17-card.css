@@ -2,6 +2,14 @@
 #dlg:has(#card105){width:860px;max-width:96vw}
 #card105{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start}
 #card105.large105{grid-template-columns:minmax(0,1fr)}
+/* An object out of the checks: a grey mark in the row, a tick in the card and the red window. */
+.count85.off113{background:var(--ui-sub)!important;color:var(--ui-muted)!important;border-color:var(--ui-edge)!important}
+#dlg .skip113{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:13px;cursor:pointer}
+/* Back to the parent assembly, above the card. */
+#card105 .up105{grid-column:1/-1;justify-self:start;display:flex;align-items:center;gap:6px;min-height:0;height:26px;max-width:100%;padding:0 8px;margin-bottom:-6px;font-size:13px;font-weight:400;color:var(--ui-accent);border-radius:6px}
+#card105 .up105:hover{background:var(--ui-sub)}
+#card105 .up105 svg{width:16px;height:16px;flex:none}
+#card105 .up105 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side105{display:grid;gap:8px;position:sticky;top:0}
 #card105.large105 .side105{position:static}
 .side105>button{justify-content:center;width:100%}

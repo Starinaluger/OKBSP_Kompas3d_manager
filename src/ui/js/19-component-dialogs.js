@@ -1,16 +1,37 @@
 function changeDialog46(r,convert){
  if(diffs().length||drawingDrafts.has(snapshot.project))return modal('Есть правки','Сначала примените или отмените правки таблицы и чертежей.')
- const html=convert?'<label>Результат <select id="mode46"><option value="one">Одно тело без истории</option><option value="flat">Без истории построения</option><option value="local">С локальными компонентами</option></select></label><p>Заменить '+r.qty+' шт. в «'+esc(data[r.parent].name)+'». Сопряжения сохранятся. После замены проверьте их в КОМПАСе. Для PLib в Trash сохранится копия узла. Проектная A3D переместится в Trash, если на неё не останется ссылок. Ссылки вне проекта не проверяются.</p>':
+ const library=convert&&r.plib47
+ const partName=library?r.name.replace(/[<>:"/\\|?*\x00-\x1f]+/g,'-').replace(/^[ .]+|[ .]+$/g,''):''
+ const output=library?'<label class="line">Имя детали<input class="edit" id="partName46" value="'+esc(partName)+'" maxlength="246" required>.m3d</label>':''
+ const html=convert?output+'<label>Результат <select id="mode46"><option value="one">Одно тело без истории</option><option value="flat" '+(library?'selected':'')+'>Без истории построения</option><option value="local">С локальными компонентами</option></select></label><p>Заменить '+r.qty+' шт. в «'+esc(data[r.parent].name)+'». Сопряжения сохранятся. После замены проверьте их в КОМПАСе. '+(library?'Сначала будет создана временная сборка. Её копия останется в Trash. Библиотека не изменится.':'Проектная A3D переместится в Trash, если на неё не останется ссылок. Ссылки вне проекта не проверяются.')+' Исполнение берётся то, что стоит в нашей сборке. В деталь переносятся свойства подсборки: наименование, обозначение, материал и остальные.</p>':
  ['Наименование','Обозначение','Масса одной позиции, г','Длина одной позиции, мм','Количество'].map((label,i)=>'<label class="line">'+label+'<input id="v46'+i+'" '+(i<2?'type="text" '+(i?'':'required'):'type="number" required min="'+(i===4?1:0)+'" step="'+(i===4?1:'any')+'" value="'+(i===4?1:0)+'"')+'></label>').join('')+'<p>Длина войдёт в наименование. Масса задаётся вручную.</p>'
- modal((convert?'Преобразовать в деталь · ':'Виртуальная позиция · ')+r.name,html+'<p class="muted">Изменятся все вхождения родительской сборки. Перед записью создаётся резервная копия. Закройте связанные сборки в КОМПАСе.</p>',()=>{
+ // Open files are closed in KOMPAS and opened again by the program. On an error the window stays: fix it and press «Повторить».
+ let running=false
+ modal((convert?'Преобразовать в деталь · ':'Виртуальная позиция · ')+r.name,html+'<p class="muted">Изменятся все вхождения родительской сборки. Перед записью создаётся резервная копия. Открытые в КОМПАСе сборки менеджер закроет сам и откроет снова после операции. Несохранённые правки в них сначала сохраните.</p>',()=>{
+ if(running)return false
  let args={action:convert?'convert':'virtual',uid:r.uid,stamp:snapshot.stamp,root:root.filename,mode:$('mode46')?.value}
+ if(library)args.partName=$('partName46').value.trim()
  if(!convert)['name','mark','mass','length','qty'].forEach((k,i)=>args[k]=$('v46'+i).value)
- setTimeout(()=>task('Проверяю сборку…',async()=>{
- let res=await request('/change46',args)
- views.delete(snapshot.project);loadSnapshot(res.snapshot)
- modal('Сборка сохранена','<p>Резервная копия · '+esc(res.backup)+'</p>'+(convert?'<p>Проверьте сопряжения в КОМПАСе.</p>'+esc([res.reason,res.trash].filter(Boolean).join(' · ')):''))
- }),0)
+ running=true;$('ok').disabled=true;$('error').textContent='';busy('Проверяю сборку…')
+ ;(async()=>{
+  try{
+   await flushNotes()
+   let res=await request('/change46',args)
+   views.delete(snapshot.project);loadSnapshot(res.snapshot)
+   modal('Сборка сохранена','<p>Резервная копия · '+esc(res.backup)+'</p>'+(convert?'<p>Проверьте сопряжения в КОМПАСе.</p>'+esc([res.part,res.reason,res.trash].filter(Boolean).join(' · '))+props46(res.props):'')+(res.reopened?.length?'<p class="muted">Снова открыты в КОМПАСе · '+esc(res.reopened.join(', '))+'</p>':''))
+  }catch(e){
+   if($('dlg').open){$('error').textContent=e.message;$('ok').textContent='Повторить';$('ok').disabled=false}
+   else modal('Не удалось выполнить операцию','<p>'+esc(e.message)+'</p>')
+  }finally{running=false;busy('')}
+ })()
+ return false
  },convert?'Преобразовать':'Добавить')
+}
+// The properties of the subassembly taken into the part (copy of props46 in 17-replace-component.py).
+function props46(p){
+ if(!p)return ''
+ return '<p>Свойства перенесены · '+(p.copied?.length?esc(p.copied.join(', ')):'нет других свойств, кроме наименования и обозначения')+'</p>'+
+  (p.failed?.length?'<p class="err">Не перенеслись · '+esc(p.failed.join(', '))+'. Впишите их в детали вручную.</p>':'')
 }
 function formatPanel46(){
  const names={...drawTitles,...Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),file:'Документ / чертёж',parents:'Веток'}

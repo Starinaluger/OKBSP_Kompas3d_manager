@@ -5,7 +5,7 @@ function drawings88(){
  return new Map((view?.stamp===snapshot.stamp?view.items||[]:[]).map(x=>[x.key,x]))
 }
 function linkedTo88(item,r){return (item.links||[]).some(x=>x.toLowerCase()===r.filename.toLowerCase())}
-function lostDocs88(r,drawn=drawings88()){return r.file?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
+function lostDocs88(r,drawn=drawings88()){return r.file&&!unchecked113(r)?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
 // All the rows of one model, one for each assembly that contains it.
 function places88(r){
  const rows=r.file?data.filter(x=>x.file===r.file):[r]
@@ -22,7 +22,9 @@ function fixed95(r){
 }
 function marks88(r,drawn){
  const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,bad=(issue?.fields.length||0)+Number(!!note)+lost,links=linkCount88(r),fixed=fixed95(r)&&!bad
- const red=bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,lost?'Нарушена связь чертежа с моделью':'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':''
+ // An object out of the checks keeps a grey mark: through it the checks are turned on again.
+ const off=unchecked113(r)?'<button type="button" class="plain count85 off113" data-problems88 title="Не проверяется · исключён вручную&#10;Щелчок — включить проверку">⊘</button>':''
+ const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,lost?'Нарушена связь чертежа с моделью':'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
  return '<span class="marks88">'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать список"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
 }
 // The file name is an index and a title. Only the title is compared with the name.
@@ -41,6 +43,12 @@ function showEdit103(field,was,old){
  // The marks stand behind the letters, so a text with other spaces or lines cannot be marked.
  if(layer.textContent!==field.value.trimEnd())layer.innerHTML=''
 }
+// The tick that takes the object out of all the checks: in the window of the red button and in the card.
+function skipBox113(r){return '<label class="option skip113" title="Замечания по этому объекту не показываются: имена, индекс, дубли, чертежи, шероховатость. Действует на этом компьютере"><input type="checkbox" data-skip113 '+(unchecked113(r)?'checked':'')+'> Не проверять этот объект</label>'}
+function bindSkip113(box,r,after){
+ const tick=box.querySelector('[data-skip113]')
+ if(tick)tick.onchange=()=>{setUnchecked113(r,tick.checked);after?.()}
+}
 function problems88(r){
  const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r),own=inProject83(r)
  const fields=!r.file?[]:['name','idx','mark']
@@ -49,7 +57,8 @@ function problems88(r){
   field('name','Наим.',own?'↓':'','Назвать файл по этому наименованию')+field('idx','Файл','↑','Взять наименование из имени файла')+'</section>':''
  const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div></section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
- modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(names+info+broken||'<p>Замечаний нет.</p>')+'</div>',fields.length?()=>{
+ const off=unchecked113(r)
+ modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+info+broken||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
   try{
    const changes={}
    for(const k of fields){const v=value(k);if(v!==r[k])changes[k]=validateEdit60(r,k,v,false)}
@@ -57,6 +66,9 @@ function problems88(r){
   }catch(error){$('error').textContent=error.message;return false}
  }:null,'Внести в таблицу')
  const panel=$('problems87'),input=k=>panel.querySelector('[data-field88="'+k+'"]'),value=k=>input(k).value
+ // The window is drawn again: with the checks or without them.
+ bindSkip113(panel,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)problems88(now)})
+ if(off)return
  // Both texts are remembered, so it is possible to go from one to the other any number of times.
  const first=!issue&&fixed95(r)?.issue?initial[r.id]:r,source={name:first.name,idx:first.idx}
  const draw=()=>{

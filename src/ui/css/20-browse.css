@@ -1,0 +1,25 @@
+/* Встроенный проводник выбора сборки (10-browse.js). */
+#browse113{width:min(760px,94vw);height:min(640px,88vh);padding:18px 20px;border:1px solid var(--ui-edge);background:var(--ui-surface)}
+#browse113[open]{display:flex}
+#browseForm113{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;width:100%}
+#browseForm113 h2{margin:0 0 2px}
+.bar113{display:flex;align-items:center;gap:6px}
+.bar113>button,.bar113>select{height:32px;min-height:0;padding:0 11px;border-radius:7px;flex:none}
+#browseUp113{width:34px;padding:0;justify-content:center}
+#browseUp113 svg{width:17px;height:17px}
+#browsePath113{flex:1;min-width:0;height:32px}
+.list113{flex:1;min-height:0;overflow:auto;border:1px solid var(--ui-edge);border-radius:8px;padding:4px;background:var(--ui-surface);outline:0;user-select:none}
+.list113:focus-visible{border-color:var(--ui-accent)}
+.item113{display:flex;align-items:center;gap:9px;height:34px;padding:0 8px;border-radius:7px;cursor:default}
+.item113:hover{background:color-mix(in srgb,var(--ui-sel) 60%,transparent)}
+.item113.sel113{background:var(--ui-sel)}
+.item113:not(.dir113) .name113{font-weight:600}
+.name113{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta113{flex:none;color:var(--ui-muted);font-size:12px}
+.item113 .fIcon111{width:22px;height:24px}
+.empty113{margin:16px;text-align:center}
+.home113{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ui-muted)}
+#browseHomeText113{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home113 button{flex:none;min-height:0;height:28px;padding:0 10px;font-size:12px}
+#browse113 .line{margin:4px 0 0;display:flex;align-items:center;gap:8px}
+#browse113 .grow{flex:1}

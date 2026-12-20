@@ -24,6 +24,8 @@ window.addEventListener('keydown',e=>{
  const popups=document.querySelectorAll(':popover-open')
  let close
  if(!pop.hidden)close=dismiss
+ // The assembly picker (10-browse.js) opens above #dlg.
+ else if($('browse113')?.open)close=()=>browse113.finish?.('')
  else if($('dlg').open)close=()=>{if(!$('cancel').disabled)$('dlg').close()}
  else if(popups.length)close=()=>[...popups].at(-1).hidePopover()
  else if(!$('paletteMenu').hidden)close=()=>{$('paletteMenu').hidden=true}
@@ -62,6 +64,7 @@ if(single){
 actions.push(['Карточка объекта…',()=>card105(r)],[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
 if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
 if(r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
+actions.push(...dupActions33(r))
 if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
@@ -87,6 +90,38 @@ if(e.clientY<edge.top||e.clientY>edge.bottom)return
 e.preventDefault();$('choose').click()
 })
 
+// «Возможный дубль»: the other file of the pair goes to Trash, as in «Вне дерева» (/audit, then /trash with its checks).
+// A file used in the tree is not offered: the assembly would lose it.
+function dupActions33(r){
+ const names=snapshot.duplicates?.[r.filename]
+ if(!r.file||!names)return []
+ const dir=r.filename.slice(0,r.filename.lastIndexOf('\\')+1),own=r.filename.split('\\').pop().toLowerCase()
+ const used=new Set(data.filter(x=>x.file).map(x=>x.filename.toLowerCase()))
+ return names.split(' / ').filter(n=>n.toLowerCase()!==own).map(n=>used.has((dir+n).toLowerCase())
+  ?['Дубль в сборке · '+n,null,true]
+  :['Дубль в Trash · '+n+'…',()=>trashDup33(dir+n),false,'danger'])
+}
+function trashDup33(path){
+ const name=path.split('\\').pop()
+ task('Проверяю связи A3D, M3D, CDW и SPW…',async()=>{
+  const rep=await request('/audit')
+  const x=rep.rows.find(v=>(rep.folder+'\\'+v.file).toLowerCase()===path.toLowerCase())
+  if(!x)throw Error('Файл не найден среди моделей вне дерева · '+name)
+  if(x.status)throw Error('Дубль не удалён · '+name+' · '+x.status)
+  if(rep.errors.length)throw Error('Проверены не все документы, перенос заблокирован · '+rep.errors[0])
+  modal('Перенести дубль в Trash?','<p><b>'+esc(name)+'</b></p><p class="muted">'+esc(path)+'</p><p>Ссылок на него в проекте не найдено. Файл попадёт в '+esc(rep.folder)+'\\Trash, вернуть его можно в «Вне дерева» → «Вернуть последнее перемещение».</p>',()=>{
+   setTimeout(()=>task('Переношу в Trash…',async()=>{
+    const res=await request('/trash',{ids:[x.id]})
+    // The pair is no longer a pair: the marks go away without a full update.
+    const left=Object.entries(snapshot.duplicates||{}).filter(([k,v])=>k.toLowerCase()!==path.toLowerCase()&&v.split(' / ').some(n=>n.toLowerCase()===name.toLowerCase()))
+    delete snapshot.duplicates[Object.keys(snapshot.duplicates).find(k=>k.toLowerCase()===path.toLowerCase())]
+    for(const [k,v] of left){const rest=v.split(' / ').filter(n=>n.toLowerCase()!==name.toLowerCase());if(rest.length>1)snapshot.duplicates[k]=rest.join(' / ');else delete snapshot.duplicates[k]}
+    render()
+    modal('Дубль перенесён в Trash','<p>'+esc(res.folder)+'</p>')
+   }),0)
+  },'В Trash')
+ })
+}
 function rowTrashActions(actions,rows){
 if(rows.length===1&&rows[0]?.a&&(rows[0].file||/^plib_/i.test(rows[0].filename.split(/[\\/]/).pop()))){
  const r=rows[0]

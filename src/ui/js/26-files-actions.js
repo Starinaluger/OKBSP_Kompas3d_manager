@@ -131,16 +131,16 @@ function renameFile111(x){
 // list: the chosen files by default, a folder of the tree from its menu.
 function clip111(move,list=chosen111()){
  if(!list.length)return
- files111.clip={move,paths:list.map(x=>x.path),project:ctx111(),view:files111.view}
+ files111.clip={move,paths:list.map(x=>x.path),project:ctx111(),view:files111.view,folder:files111.folder}
  drawFiles111();folderNote111((move?'Вырезано · ':'Скопировано · ')+list.length)
 }
 function paste111(target=files111.path){
  const clip=files111.clip
  if(!clip||clip.project!==ctx111())return
  // Paths are inside the shown folder: after «Вверх» they no longer match.
- if((clip.view||'')!==files111.view)return modal('Вставить не получится','<p>Скопированное лежит в другой папке верхнего уровня. Вернитесь в неё или скопируйте снова.</p>')
+ if(clip.folder!==files111.folder||(clip.view||'')!==files111.view)return modal('Вставить не получится','<p>Скопированное лежит в другой папке верхнего уровня. Вернитесь в неё или скопируйте снова.</p>')
  doFolder111(clip.move?'Перемещаю…':'Копирую…',async()=>{
-  const done=await ask111('paste',{paths:clip.paths,target,move:clip.move})
+  const done=await ask111('paste',{paths:clip.paths,target,move:clip.move,expectedFolder:clip.folder})
   if(clip.move)files111.clip=null
   files111.sel=new Set(done.paths);await refreshFolder111(true)
   folderNote111((clip.move?'Перемещено · ':'Вставлено · ')+done.count)
@@ -150,12 +150,12 @@ function deleteFiles111(){
  const list=chosen111()
  if(!list.length)return
  doFolder111('Проверяю связи…',async()=>{
-  const paths=list.map(x=>x.path),info=await ask111('check',{paths})
+  const paths=list.map(x=>x.path),expectedFolder=files111.folder,info=await ask111('check',{paths,expectedFolder})
   folderNote111('')
   if(info.root)return modal('Удаление невозможно','<p>Здесь главная сборка проекта.</p>')
   const used=info.more?'<p class="err"><b>Используется в проекте · '+info.more+'</b></p><div class="review">'+info.used.map(u=>'<p>'+esc(u.name)+' <small class="muted">'+esc(u.used)+'</small></p>').join('')+'</div><p class="err">Удаление моделей и чертежей нарушит связи проекта.</p>':''
   modal('Удалить в корзину · '+list.length,'<div class="review">'+list.slice(0,50).map(x=>'<p>'+esc(x.name)+'</p>').join('')+(list.length>50?'<p class="muted">и ещё '+(list.length-50)+'</p>':'')+'</div>'+(list.some(x=>x.dir)?'<p>Всего файлов · '+info.count+'</p>':'')+used+'<p class="muted">Вернуть можно из корзины Windows.</p>',()=>{
-   setTimeout(()=>doFolder111('Удаляю…',async()=>{const done=await ask111('delete',{paths,used:info.more});await refreshFolder111();folderNote111('В корзине · '+done.count)}),0)
+   setTimeout(()=>doFolder111('Удаляю…',async()=>{const done=await ask111('delete',{paths,used:info.more,expectedFolder});await refreshFolder111();folderNote111('В корзине · '+done.count)}),0)
   },'Удалить в корзину')
  })
 }

@@ -4,6 +4,8 @@ def files_action(params):
     root=None if free else rootfile();base=browse_home() if free else project_base(root);folder=files_folder(params,root)
     require(folder.is_dir() and (free or folder!=folder.parent),'Папка проекта недоступна · '+str(folder))
     action=params.get('action')
+    if params.get('expectedFolder'):
+        require(Path(params['expectedFolder'])==folder,'Папка изменилась. Обновите список и повторите действие.')
     favourites=storage/'favourites.json'
     if action=='base':
         require(not free,'Без проекта папка проекта не выбирается')
@@ -99,9 +101,16 @@ def files_action(params):
         require(len({p.parent for p in paths})==1,'Упаковываются файлы одной папки')
         return dict(path=str(zip_pack(paths,None).relative_to(folder)))
     if action=='unpack':return dict(path=str(zip_unpack(paths[0]).relative_to(folder)))
+    # Include other open tabs when checking operations that can break model links.
+    roots=set() if free else {root}
+    if action in ('check','delete','rename') or (action=='paste' and params.get('move') is True):
+        for state in projects.values():
+            if not state.get('rows'):continue
+            roots.add(Path(state['rows'][0]['filename']))
+            known.update(files_usage(state))
     info=[(p,*files_inside(p,known)) for p in paths]
     used=[u for _,_,inside in info for u in inside]
-    main=lambda p:not free and (root==p or p in root.parents)
+    main=lambda p:any(r==p or p in r.parents for r in roots)
     if action=='check':return dict(count=sum(n for _,n,_ in info),used=used[:200],more=len(used),root=any(main(p) for p in paths))
     linked=[u['name'] for u in used if u['kompas']]
     if action=='delete':

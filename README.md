@@ -30,13 +30,7 @@ python -m venv .venv
 .\build.ps1 -Python '.\.venv\Scripts\python.exe'
 ```
 
-На этом компьютере `.venv` нет: в системном Python 3.9 не установлен pywebview, он лежит отдельной папкой `Documents\Codex\2026-12-16\5\work\viewlib`. Без неё EXE собирается, но при запуске пишет «No module named 'webview'». Собирайте так:
-
-```powershell
-$env:PYTHONPATH="$HOME\Documents\Codex\2026-12-16\5\work\viewlib"; .\build.ps1 -Python py -Output 'dist\<версия>'
-```
-
-Правильная сборка весит около 47 МБ, без pywebview — около 44 МБ.
+Если Python не указан, build.ps1 сначала ищет .venv в репозитории, затем использует python из PATH. Перед сборкой проверяется импорт pywebview. После сборки check_exe.py проверяет модули и DLL WebView2 внутри EXE. Для отдельной проверки запустите python check_exe.py с путём к EXE в кавычках.
 
 Сборка появится в папке dist. Настройки и история хранятся в %LOCALAPPDATA%/OKBSP/ProjectManager. Проекты можно открывать из любой доступной папки.
 

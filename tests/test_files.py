@@ -81,3 +81,31 @@ class Files(unittest.TestCase):
         for name in ('PLib_Bearing', 'plib_x.m3d', '../test', '', '.m3d'):
             with self.assertRaises(ValueError):
                 target(self.root, row, name)
+
+    def test_free_folder_protects_loaded_assembly(self):
+        self.state['projects'] = {'opened': self.state['snapshot']}
+        self.state['browse_home'] = lambda: self.p
+        args = dict(paths=[self.root.name], free=True)
+        self.assertTrue(self.call('check', **args)['root'])
+        with self.assertRaises(ValueError):
+            self.call('rename', name='Другая.a3d', **args)
+        with self.assertRaises(ValueError):
+            self.call('paste', target='В', move=True, **args)
+        with self.assertRaises(ValueError):
+            self.call('delete', used=1, **args)
+        self.assertEqual(self.root.read_bytes(), b'model')
+
+    def test_changed_home_cannot_move_namesake(self):
+        self.state['browse_home'] = lambda: self.p / 'Б'
+        with self.assertRaisesRegex(ValueError, 'Папка изменилась'):
+            self.call('rename', free=True, paths=['имя.txt'], name='новый.txt',
+                      expectedFolder=str(self.p / 'А'))
+        self.assertEqual((self.p / 'Б/имя.txt').read_bytes(), b'\1')
+
+    def test_browse_unicode_and_natural_order(self):
+        for name in ['10', '2', '²']:
+            (self.p / name).mkdir()
+        items = self.state['browse_action']({'action':'browse', 'path':str(self.p)})['items']
+        names = [item['name'] for item in items]
+        self.assertLess(names.index('2'), names.index('10'))
+        self.assertIn('²', names)

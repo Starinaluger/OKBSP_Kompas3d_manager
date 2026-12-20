@@ -6,7 +6,7 @@ def browse_home():
     try:saved=json.loads((storage/'browse-home.json').read_text('utf8')).get('home')
     except (OSError,ValueError,AttributeError):saved=None
     for p in (saved,BROWSE_DEFAULT,Path.home()/'Documents',Path.home()):
-        if p and Path(p).is_dir():return Path(p)
+        if isinstance(p,(str,Path)) and p and Path(p).is_absolute() and Path(p).is_dir():return Path(p)
     return Path.home()
 def browse_drives():
     mask=ctypes.windll.kernel32.GetLogicalDrives()
@@ -48,5 +48,5 @@ def browse_action(params):
         except OSError:pass
         if len(items)>=5000:break
     # Numbers in names are compared as numbers, as in Windows Explorer: 1_… before 10_….
-    items.sort(key=lambda x:(not x['dir'],[(0,int(t),'') if t.isdigit() else (1,0,t) for t in re.split(r'(\d+)',x['name'].casefold())]))
+    items.sort(key=lambda x:(not x['dir'],[(0,int(t),'') if t.isdecimal() else (1,0,t) for t in re.split(r'(\d+)',x['name'].casefold())]))
     return dict(path=str(path),parent='' if path.parent==path else str(path.parent),home=str(home),default=str(BROWSE_DEFAULT),drives=browse_drives(),items=items,select=select)

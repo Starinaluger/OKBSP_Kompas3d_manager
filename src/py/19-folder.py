@@ -62,14 +62,15 @@ def project_item(rel,folder=None):
 def hidden_item(entry):
     try:return entry.name.startswith('~$') or entry.name=='.git' or bool(entry.stat(follow_symlinks=False).st_file_attributes&6)
     except OSError:return True
-def files_usage():
+def files_usage(state=None):
     """Files known to the project: path -> (what it is, uid of the model)."""
     known={}
-    for r in snapshot['rows']:
+    if state is None:state=snapshot
+    for r in state['rows']:
         if r['file']:known.setdefault(r['filename'].casefold(),('Сборка' if r['a'] else 'Модель в составе',r['uid']))
         for field,title in (('docs','Чертёж'),('spw','Спецификация'),('pdf','PDF чертежа')):
             for k in r.get(field,()):
-                if k in snapshot['files']:known.setdefault(snapshot['files'][k].casefold(),(title+' · '+r['name'],''))
+                if k in state['files']:known.setdefault(state['files'][k].casefold(),(title+' · '+r['name'],''))
     return known
 def file_item(entry,folder,known):
     info=entry.stat();path=str(entry.path);is_dir=entry.is_dir()

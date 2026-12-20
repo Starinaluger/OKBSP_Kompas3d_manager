@@ -66,7 +66,7 @@
 | Папка проекта | 26-folder.js:60 | folderMode111 · 26-folder.js:38 | /files111 | files_action · `19-storage.py`:1 |
 | Вставить / переместить | 26-files-actions.js:143 | paste111 · 26-files-actions.js:137 | /files111 | files_action · `19-storage.py`:1 |
 | STEP в деталь | 26-step.js:18 | stepToPart111 · 26-step.js:2 | /files111 | step_action · `19-step.py`:23 |
-| Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:99 | /files111 | files_folder · `19-folder.py`:39 |
+| Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:106 | /files111 | files_folder · `19-folder.py`:39 |
 | PDF + знак в папке проекта | 26-files-menu.js:26 | water111 · 26-files-actions.js:44 | /files111 | watermark42 · `08-export-pdf.py`:1 |
 | Страницы PDF в папке проекта | 26-files-look.js:69 | pager111 · 26-files-view.js:140 | /files111 | files_action · `19-storage.py`:1 |
 | Открыть проект из проводника | 10-projects.js:197 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
@@ -220,7 +220,7 @@
 ### 19-folder.py
 Пути проекта, обход, проверка связей и корзина
 
-`folder_levels`:5, `project_base`:14, `project_auto`:20, `view_levels`:27, `free_levels`:35, `files_folder`:39, `project_item`:53, `hidden_item`:62, `files_usage`:65, `file_item`:74, `files_scan`:78, `files_inside`:91, `file_name`:94, `recycle`:98
+`folder_levels`:5, `project_base`:14, `project_auto`:20, `view_levels`:27, `free_levels`:35, `files_folder`:39, `project_item`:53, `hidden_item`:62, `files_usage`:65, `file_item`:75, `files_scan`:79, `files_inside`:92, `file_name`:95, `recycle`:99
 
 ### 19-peek.py
 Предпросмотр TXT, CSV, DOCX, XLSX, ZIP и упаковка/распаковка ZIP в «Папке проекта»
@@ -570,7 +570,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 26-folder.js
 Состояние, навигация и загрузка папок
 
-`inFolder111`:13, `files111Look`:14, `shownCols111`:20, `colWidth111`:21, `fileKind111`:22, `fileIcon111`:23, `fileSize111`:28, `fileTime111`:29, `ctx111`:31, `ask111`:32, `starred111`:33, `upper111`:34, `fileUrl111`:35, `chosen111`:36, `folderMode111`:38, `startFolder111`:52, `refreshFolder111`:65, `goFolder111`:82, `above111`:94, `up111`:99, `home111`:108, `back111`:114, `folderNote111`:125, `doFolder111`:126
+`inFolder111`:13, `files111Look`:14, `shownCols111`:20, `colWidth111`:21, `fileKind111`:22, `fileIcon111`:23, `fileSize111`:28, `fileTime111`:29, `ctx111`:31, `ask111`:32, `starred111`:33, `upper111`:34, `fileUrl111`:35, `chosen111`:36, `folderMode111`:38, `startFolder111`:52, `refreshFolder111`:65, `goFolder111`:89, `above111`:101, `up111`:106, `home111`:115, `back111`:121, `folderNote111`:132, `doFolder111`:133
 
 ### 26-files-view.js
 Дерево папок, список, сортировка и предпросмотр

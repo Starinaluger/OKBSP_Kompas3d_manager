@@ -29,7 +29,7 @@ function fileSize111(n){for(const [unit,size] of [['ГБ',1073741824],['МБ',10
 function fileTime111(t){return new Date(t).toLocaleString('ru',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).replace(',','')}
 // Whose files are shown: the open project or «Проводник» without a project (26-files-free.js).
 function ctx111(){return free111?'*free':snapshot.project}
-function ask111(action,args={}){return request('/files111',{action,view:files111.view,...(free111?{free:true}:{}),...args})}
+function ask111(action,args={}){return request('/files111',{action,view:files111.view,expectedFolder:action==='tree'?undefined:files111.folder,...(free111?{free:true}:{}),...args})}
 function starred111(path){return files111.stars.some(x=>x.path===path)}
 function upper111(path){return path.includes('\\')?path.slice(0,path.lastIndexOf('\\')):''}
 function fileUrl111(x,large){return '/file111/'+(free111?'-':encodeURIComponent(snapshot.project))+'/'+encodeURIComponent(x.path)+'?v='+encodeURIComponent(x.version)+(files111.view?'&view='+encodeURIComponent(files111.view):'')+(large?'&hq=1':'')}
@@ -51,7 +51,7 @@ function folderMode111(on){
 // A new project (or «Проводник») starts at its own folder.
 function startFolder111(){
  if(files111.project!==ctx111()){
-  Object.assign(files111,{project:ctx111(),view:'',path:'',here:{view:'',path:''},back:[],ahead:[],items:[],dirs:[],stars:[],name:'',open:new Set(['']),sel:new Set(),anchor:'',more:false})
+  Object.assign(files111,{project:ctx111(),view:'',folder:'',base:'',clip:null,path:'',here:{view:'',path:''},back:[],ahead:[],items:[],dirs:[],stars:[],name:'',open:new Set(['']),sel:new Set(),anchor:'',more:false})
   files111.ticks?.clear()
   $('query111').value=''
  }
@@ -65,14 +65,21 @@ document.addEventListener('click',e=>{
 async function refreshFolder111(keep=false){
  const turn=++files111.turn,project=ctx111()
  try{
-  const tree=await ask111('tree'),list=await ask111('list',{path:files111.path,query:$('query111').value,skip:skips111()})
+  const tree=await ask111('tree')
+  if(turn!==files111.turn||project!==ctx111())return
+  if(files111.base&&tree.base!==files111.base){
+   Object.assign(files111,{clip:null,back:[],ahead:[],here:{view:'',path:''},path:'',view:'',open:new Set(['']),base:tree.base,anchor:'',cursor:''})
+   files111.sel.clear();files111.ticks?.clear();$('query111').value=''
+   if(tree.folder!==tree.base)return refreshFolder111()
+  }
+  const list=await ask111('list',{expectedFolder:tree.folder,path:files111.path,query:$('query111').value,skip:skips111()})
   if(turn!==files111.turn||project!==ctx111())return
   Object.assign(files111,{dirs:tree.dirs,stars:tree.stars,name:tree.name,folder:tree.folder,base:tree.base,auto:tree.auto||'',levels:tree.levels,views:tree.views,work:tree.work,items:list.items,more:list.more})
   const here=new Set(list.items.map(x=>x.path))
   files111.sel=new Set(keep?[...files111.sel].filter(p=>here.has(p)):[])
   drawFolder111()
  }catch(error){
-  if(turn!==files111.turn)return
+  if(turn!==files111.turn||project!==ctx111())return
   if(files111.path){files111.path='';return refreshFolder111()}
   if(files111.view){files111.view='';files111.open=new Set(['']);return refreshFolder111()}
   files111.items=[];drawFolder111();folderNote111(error.message,true)

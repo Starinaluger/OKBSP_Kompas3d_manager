@@ -49,7 +49,7 @@ function mainSpecs42(fold){
  el.dataset.spw42=key
  el.dataset.owner42=r.id
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
- let vals={idx:'<span style="padding-left:'+((+tr.dataset.depth+1)*16)+'px">'+icon('doc')+esc(shortIndex(r))+'</span>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name)}
+ let vals={idx:'<span style="padding-left:'+((+tr.dataset.depth+1)*16)+'px">'+icon('doc')+esc(look.decimal60?r.mark||'—':shortIndex(r))+'</span>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name)}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
  if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))openFile(key)}

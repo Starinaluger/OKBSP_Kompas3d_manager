@@ -79,7 +79,7 @@
 | STEP в деталь | 26-step.js:18 | stepToPart111 · 26-step.js:2 | /files111 | step_action · `19-step.py`:23 |
 | Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:107 | /files111 | files_folder · `19-folder.py`:44 |
 | PDF + знак в папке проекта | 26-files-menu.js:26 | water111 · 26-files-actions.js:44 | /files111 | watermark42 · `08-export-pdf.py`:1 |
-| Страницы PDF в папке проекта | 26-files-look.js:69 | pager111 · 26-files-view.js:140 | /files111 | files_action · `19-storage.py`:1 |
+| Страницы PDF в папке проекта | 26-files-look.js:69 | pager111 · 26-files-view.js:141 | /files111 | files_action · `19-storage.py`:1 |
 | Открыть проект из проводника | 10-projects.js:197 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
 | Сделать папку домашней | 10-browse.js:90 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
 
@@ -520,7 +520,7 @@ showDrawings — состояние панели и выбор строк
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:136, `showDock36`:142, `updateDock36`:154, `refresh36`:162, `settings36`:168, `change36`:169, `previewOptions41`:174, `previewMenu41`:179, `root`:181, `options`:195, `apply`:197, `mark`:208, `show`:209, `chooseView`:218, `cancel33`:245, `enter36`:257, `next`:288, `drawFill33`:295, `apply`:299, `shift`:313, `addGrip`:338
+`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:143, `showDock36`:149, `updateDock36`:161, `refresh36`:169, `settings36`:175, `change36`:176, `previewOptions41`:181, `previewMenu41`:186, `root`:188, `options`:202, `apply`:204, `mark`:215, `show`:216, `chooseView`:225, `cancel33`:252, `enter36`:264, `next`:295, `drawFill33`:302, `apply`:306, `shift`:320, `addGrip`:345
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов
@@ -605,7 +605,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 26-files-view.js
 Дерево папок, список, сортировка и предпросмотр
 
-`drawFolder111`:3, `projectPath111`:29, `drawTree111`:35, `row`:38, `walk`:39, `allFiles111`:45, `sorted111`:50, `chips111`:55, `drawFiles111`:60, `star`:64, `attrs`:65, `head`:73, `showPicture111`:92, `markFiles111`:99, `placeInfo111`:107, `drawInfo111`:117, `pager111`:140, `update`:158
+`drawFolder111`:3, `projectPath111`:29, `drawTree111`:35, `row`:38, `walk`:39, `allFiles111`:45, `sorted111`:50, `chips111`:55, `drawFiles111`:60, `star`:64, `attrs`:65, `head`:73, `showPicture111`:93, `markFiles111`:100, `placeInfo111`:108, `drawInfo111`:118, `pager111`:141, `update`:159
 
 ### 26-files-actions.js
 Открытие, избранное, буфер обмена, переименование и удаление
@@ -625,7 +625,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 26-files-look.js
 Режим «Просмотр» папки проекта: крупный лист, список с отметками
 
-`looking111`:8, `lookFilter111`:9, `lookItems111`:11, `lookCurrent111`:15, `lookBar111`:19, `setLook111`:31, `drawLook111`:40, `meta`:48, `markLook111`:54, `pagesOf111`:66, `drawStage111`:79, `showPage111`:108, `turnLook111`:120, `folderTiles111`:126, `stepLook111`:136, `tickLook111`:144, `lookKey111`:153, `wideLook111`:162, `ticksLook111`:163, `bindLook111`:164
+`looking111`:8, `lookFilter111`:9, `lookItems111`:11, `lookCurrent111`:15, `lookBar111`:19, `setLook111`:31, `drawLook111`:40, `meta`:48, `markLook111`:54, `pagesOf111`:66, `drawStage111`:79, `loadStage111`:98, `showPage111`:118, `turnLook111`:130, `folderTiles111`:136, `stepLook111`:146, `tickLook111`:154, `lookKey111`:163, `wideLook111`:172, `ticksLook111`:173, `bindLook111`:174
 
 ### 26-files-free.js
 Вкладка «Проводник» без проекта: от домашней папки (параметр `free` в `/files111`)

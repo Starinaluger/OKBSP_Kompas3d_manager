@@ -4,7 +4,7 @@
 files111.ticks=new Map()       // the marked files: path -> item, for «Печать отмеченных»
 files111.ticksView=''
 const lookFilters111=[['all','Все'],['pdf','PDF',e=>e==='.pdf'],['draw','Чертежи',e=>['.cdw','.spw','.frw'].includes(e)],['model','Модели',e=>['.m3d','.a3d','.step','.stp'].includes(e)],['other','Прочее',e=>!['.pdf','.cdw','.spw','.frw','.m3d','.a3d','.step','.stp'].includes(e)]]
-const look111={page:0,count:1,url:null,zoom:false,wide:false,key:'',turn:0}
+const look111={page:0,count:1,url:null,zoom:false,wide:false,key:'',turn:0,last:0,wait:0}
 function looking111(){return !!files111Look().look111&&inFolder111()}
 function lookFilter111(){return lookFilters111.find(f=>f[0]===(files111Look().lookFilter||'all'))||lookFilters111[0]}
 // The rows of the list in the mode: the folders only with «Все».
@@ -87,25 +87,35 @@ function drawStage111(){
  const facts=x.dir?'Папка':[fileKind111(x)[2],fileSize111(x.size),fileTime111(x.time),x.used].filter(Boolean).join(' · ')
  stage.innerHTML='<div class="sBar111"><div class="sTitle111"><b>'+esc(x.name)+'</b><small>'+esc(facts)+'</small></div><div class="pages111 line" hidden><button data-s111="prev" title="Предыдущая страница · ←">←</button><span></span><button data-s111="next" title="Следующая страница · →">→</button></div><button data-s111="zoom" hidden title="Увеличить или вписать · двойной щелчок по листу">Увеличить</button><button class="primary" data-s111="open" title="Открыть · Enter">'+(x.dir?'Открыть папку':'Открыть')+'</button><button data-s111="star">'+(starred111(x.path)?'Убрать из избранного':'В избранное')+'</button>'+(paper?'<button data-s111="print" title="Печать · Ctrl+P">Печать</button><button data-s111="water" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button>':'')+'</div><div class="sPic111"></div><div class="sStrip111" hidden></div>'
  const pic=stage.querySelector('.sPic111')
+ pic.innerHTML='<div class="sEmpty111">'+fileIcon111(x)+'<p>'+(x.dir||peeked111.has(x.ext)||pictured111.has(x.ext)?'Загружаю…':'Нет предпросмотра · Enter — открыть')+'</p></div>'
+ // While the files are scrolled the sheet waits: the name and the buttons come at once,
+ // the picture only after a short pause, so the server is not busy with the files passed by.
+ const now=performance.now(),busy=now-look111.last<350
+ look111.last=now
+ clearTimeout(look111.wait)
+ look111.wait=setTimeout(()=>{if(turn===look111.turn)loadStage111(stage,pic,x,turn)},busy?180:0)
+}
+function loadStage111(stage,pic,x,turn){
  if(x.dir)return folderTiles111(pic,x,turn)
  if(peeked111.has(x.ext))return showPeek111(pic,x,()=>turn===look111.turn)
- pic.innerHTML='<div class="sEmpty111">'+fileIcon111(x)+'<p>'+(pictured111.has(x.ext)?'Загружаю…':'Нет предпросмотра · Enter — открыть')+'</p></div>'
  pagesOf111(x).then(info=>{
   if(turn!==look111.turn)return
   look111.count=info.count;look111.url=info.url
   if(!info.url)return
   stage.querySelector('[data-s111=zoom]').hidden=false
-  showPage111()
+  const strip=stage.querySelector('.sStrip111')
   if(info.count>1){
-   const strip=stage.querySelector('.sStrip111')
    strip.hidden=false
    strip.innerHTML=Array.from({length:Math.min(info.count,40)},(_,i)=>'<button data-page111="'+i+'"><span class="sThumb111">'+(i+1)+'</span>Лист '+(i+1)+'</button>').join('')
-   // Thumbnails only for the first sheets: each one is drawn by the server.
-   strip.querySelectorAll('.sThumb111').forEach((el,i)=>{if(i<12)showPicture111(el,info.url(i,x.ext!=='.pdf'))})
   }
+  // The thumbnails of the sheets (the first 12, each one drawn by the server) come after the big sheet.
+  showPage111(()=>{
+   if(turn!==look111.turn||info.count<2)return
+   strip.querySelectorAll('.sThumb111').forEach((el,i)=>{if(i<12)showPicture111(el,info.url(i,x.ext!=='.pdf'))})
+  })
  })
 }
-function showPage111(){
+function showPage111(done){
  const stage=$('fStage111'),pic=stage.querySelector('.sPic111')
  if(!pic||!look111.url)return
  const n=look111.page,count=look111.count,bar=stage.querySelector('.pages111')
@@ -115,7 +125,7 @@ function showPage111(){
  pic.classList.toggle('zoom111',look111.zoom)
  stage.querySelectorAll('[data-page111]').forEach(b=>b.classList.toggle('on111',+b.dataset.page111===n))
  stage.querySelector('[data-page111="'+n+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
- showPicture111(pic,look111.url(n,true))
+ showPicture111(pic,look111.url(n,true),done)
 }
 function turnLook111(d,wrap=false){
  const count=look111.count

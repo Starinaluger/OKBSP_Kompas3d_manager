@@ -89,11 +89,12 @@ function drawFiles111(){
  markFiles111()
 }
 // box.want111: the last page asked for, so a late answer for another page is dropped.
-function showPicture111(box,url){
+// done: called once the picture is there (or could not be made), e.g. to ask for the next ones.
+function showPicture111(box,url,done){
  box.want111=url
  embedded36(url,()=>box.isConnected&&box.want111===url,src=>{
-  if(!src)return
-  const img=new Image();img.alt='';img.draggable=false;img.src=src;box.replaceChildren(img)
+  if(src){const img=new Image();img.alt='';img.draggable=false;img.src=src;box.replaceChildren(img)}
+  done?.()
  })
 }
 function markFiles111(){

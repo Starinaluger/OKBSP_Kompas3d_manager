@@ -130,8 +130,15 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
   let tr=e.target.closest('tr[data-copy],tr[data-id],tr[data-owner42],tr[data-spw42]')
   if(tr&&!dock.hidden)showDock36(body,tr)
  }
- body.addEventListener('pointerdown',select,true)
- body.addEventListener('focusin',select,true)
+ // The right button also scrolls the table (03-pan.js): its row is chosen only by a release without a movement.
+ let right=null
+ body.addEventListener('pointerdown',e=>{if(e.button===2){right={x:e.clientX,y:e.clientY,target:e.target};return}select(e)},true)
+ // On the window: while the table scrolls, the pointer is captured by the table.
+ window.addEventListener('pointerup',e=>{
+  const r=right;right=null
+  if(e.button===2&&r&&Math.hypot(e.clientX-r.x,e.clientY-r.y)<=4)select(r)
+ },true)
+ body.addEventListener('focusin',e=>{if(!right)select(e)},true)
 }
 function model36(tr){
  if(tr?.dataset.spw42)return {file:tr.dataset.spw42,emb:1,pdf:[snapshot.specPdf?.[tr.dataset.spw42]],name:snapshot.files[tr.dataset.spw42]?.split('\\').pop()}

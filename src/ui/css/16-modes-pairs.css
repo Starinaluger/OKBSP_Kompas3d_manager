@@ -45,11 +45,11 @@
 #drawingPanel #dwBody .dwSource>b{position:absolute;top:2px;right:3px;width:20px;height:20px;display:grid;place-items:center;border-radius:4px;font-size:15px!important;line-height:1;color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 15%,transparent);pointer-events:none}
 #drawingPanel #dwBody .dwSource:hover>b{background:color-mix(in srgb,var(--ui-accent) 38%,transparent)}
 #drawingPanel #dwBody .dwSource:not(:disabled):hover{background:color-mix(in srgb,var(--ui-accent) 16%,transparent)}
-.count85{display:inline-grid;place-items:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;border-radius:5px;background:#c9283e;color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:19px;text-align:center!important;flex:none}
+.count85{display:inline-grid;place-items:center;box-sizing:border-box;min-width:19px;height:19px;padding:0 5px;border-radius:5px;background:var(--status-error);color:#fff!important;font-size:12px!important;font-weight:700!important;line-height:19px;text-align:center!important;flex:none}
 .count85[hidden]{display:none!important}
 .dwProblem>.count85{margin-right:6px}
 #drawingPanel #dwBody .count85{cursor:pointer;border:0;min-height:0}
-#drawingPanel #dwBody .count85:is(:hover,:focus-visible){background:#e23a52}
+#drawingPanel #dwBody .count85:is(:hover,:focus-visible){background:color-mix(in srgb,var(--status-error) 82%,#000)}
 /* The badge stands in its own strip on the left, so the fields of all rows keep one edge. */
 #drawingPanel #dwBody tr[data-copy] td.file42{padding-left:calc(28px + min(42px,var(--level42)*10px))!important}
 #dwBody .document69{position:relative}
@@ -61,7 +61,7 @@
 .fix87{border:1px solid var(--ui-edge);border-radius:8px;padding:9px 11px}
 .fix87 h4{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 6px;font-size:13px}
 .fix87 small{font-size:11px;font-weight:400;color:var(--ui-accent)}
-.fix87 small.bad{color:#c9283e}.dark .fix87 small.bad{color:#ff9aa6}
+.fix87 small.bad{color:var(--status-error)}
 .fix87 .pair80{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:8px;align-items:start;margin-top:3px;font-size:14px}
 .fix87 .pair80>span{padding:4px 7px;border:1px solid transparent;line-height:20px;overflow-wrap:anywhere;white-space:pre-wrap}
 .fix87 textarea{box-sizing:border-box;width:100%;min-height:30px;padding:4px 7px;font:inherit;line-height:20px;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:5px;resize:none;field-sizing:content}
@@ -80,11 +80,11 @@
 #rows .marks88{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:20px;margin-right:3px}
 #rows tr.compact77 .marks88{flex-direction:row}
 #rows .marks88 .count85{cursor:pointer;border:0;min-height:0;min-width:20px;height:18px;padding:0 4px;line-height:18px;font-size:11px!important}
-#rows .marks88 .count85:is(:hover,:focus-visible){background:#e23a52}
-.count85.good88{background:#1f8a5b2e;color:#12673f!important}
-.dark .count85.good88{background:#3fbf8533;color:#7fe0b0!important}
-#rows .marks88 .good88:is(:hover,:focus-visible){background:#1f8a5b;color:#fff!important}
-body[data-palette] #rows tr:is(.root,.asm) .good88{background:#1f8a5b;color:#fff!important}
+#rows .marks88 .count85:is(:hover,:focus-visible){background:color-mix(in srgb,var(--status-error) 82%,#000)}
+.count85.good88{background:color-mix(in srgb,var(--status-ok) 18%,transparent);color:var(--status-ok-ink)!important}
+
+#rows .marks88 .good88:is(:hover,:focus-visible){background:var(--status-ok);color:#fff!important}
+body[data-palette] #rows tr:is(.root,.asm) .good88{background:var(--status-ok);color:#fff!important}
 #links88{display:grid;gap:10px}
 .link88{display:flex;align-items:center;gap:8px;padding:3px 0}
 .link88>span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -145,8 +145,8 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 .fix87 .line{flex-wrap:wrap;min-width:0}
 .fix87 .grow{min-width:0;overflow-wrap:anywhere}
 .fix87 .path130{cursor:help;border-bottom:1px dotted var(--ui-muted)}
-.typo130 .bad130{color:#a3142f;background:#d52e4926;border-radius:3px;padding:0 3px}
-.dark .typo130 .bad130{color:#ff9aa6;background:#ff768533}
+.typo130 .bad130{color:var(--status-error-ink);background:var(--status-error-bg);border-radius:3px;padding:0 3px}
+
 .typo130 .good130{color:var(--ui-accent);font-weight:600}
 .typo130 .line+.line{margin-top:6px;gap:6px}
 /* The stamp and TT editor of the drawings, the templates on the right. */
@@ -172,7 +172,7 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 #dlg #decimalExamples130,#dlg #typoSkip130{display:block;box-sizing:border-box;width:100%;margin-top:6px;font-family:Consolas,monospace;resize:vertical}
 #dlg #decimalShape130{margin:8px 0 6px}
 #dlg #decimalTry130{font-family:Consolas,monospace}
-#dlg #decimalVerdict130.good130{color:var(--ui-accent);font-weight:600}#dlg #decimalVerdict130.bad130{color:#e75440;font-weight:600}
+#dlg #decimalVerdict130.good130{color:var(--status-ok);font-weight:600}#dlg #decimalVerdict130.bad130{color:var(--status-error);font-weight:600}
 #dlg .set74.block130{grid-template-columns:1fr;gap:6px;cursor:default}
 #dlg .set74.block130>label{cursor:default}
 #dlg .chips130{display:flex;flex-wrap:wrap;gap:6px}

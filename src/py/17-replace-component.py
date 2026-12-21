@@ -119,6 +119,7 @@ def build46(source,target,mode,tmp,props=None):
 
 # «Раздел спецификации» of a virtual position: the numbers of the sections in KOMPAS.
 SECTIONS46={20:'Детали',25:'Стандартные изделия',30:'Прочие изделия',35:'Материалы',40:'Комплекты'}
+EDIT_SECTIONS130={15:'Сборочные единицы',**SECTIONS46}
 UNITS130=('мм','м','мл','л','г','кг','м²','шт')
 def section46(d,items,name,mark,count,section,amount=None,unit=''):
     """A virtual position in another section than «Детали».

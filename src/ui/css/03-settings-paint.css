@@ -20,7 +20,7 @@
 #hover33.paper33{width:min(580px,45vw);height:min(650px,77vh)}
 body[data-thumb=edge] :is(#hover33:not(.paper33),.modelThumb img,#bigThumb canvas){filter:contrast(1.45) saturate(1.15) url(#line33)}
 #rows tr td,#specRows tr td,#buyRows tr td,#drawingPanel #dwBody tr[data-copy] td{height:var(--row33)!important}
-#rows td.pos33{box-shadow:inset 4px 0 #f6aa40!important;background-image:linear-gradient(#ff990021,#ff990021)!important}
+#rows td.pos33{box-shadow:inset 4px 0 var(--status-warn)!important;background-image:linear-gradient(color-mix(in srgb,var(--status-warn) 14%,transparent),color-mix(in srgb,var(--status-warn) 14%,transparent))!important}
 #heads th:is([data-col=modified],[data-col=comment],[data-col=type],[data-col=qty],[data-col=total],[data-col=mass]) *,#drawingPanel #dwHead th:is([data-col=modified],[data-col=stampMass]) *{font:600 12px "Segoe UI",sans-serif!important}
 #dwBody .raWarn{color:#df9025;font-weight:bold}
 #drawingPanel #dwBody tr.filled33 td{background-color:color-mix(in srgb,var(--fill33) 32%,var(--ui-surface))!important}
@@ -35,7 +35,7 @@ body:is([data-palette=excelLight],[data-palette=excelDark]) #rows td{font-family
 body[data-palette=excelLight] #rows .tag.Деталь{background:#92d050;color:#14250c}
 body[data-palette=excelLight] #rows .tag.Крепёж{background:#f2ceef;color:#421638}
 body[data-palette=excelLight] #rows .tag.ПКИ{background:#fff000;color:#362a00}
-#candidates td.pos33{box-shadow:inset 4px 0 #f6aa40!important;background-image:linear-gradient(#ff990021,#ff990021)!important}
+#candidates td.pos33{box-shadow:inset 4px 0 var(--status-warn)!important;background-image:linear-gradient(color-mix(in srgb,var(--status-warn) 14%,transparent),color-mix(in srgb,var(--status-warn) 14%,transparent))!important}
 footer #count{gap:4px;flex-shrink:0;max-width:100%;align-items:center}
 footer .hint{display:none!important}
 footer #msg,footer #summary{min-width:0;overflow:hidden;text-overflow:ellipsis}

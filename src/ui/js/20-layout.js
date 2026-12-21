@@ -15,10 +15,10 @@ function mountBars72(){
  label.querySelector('span').title='Перетащите поиск за значок лупы'
  
  const drawing='dwGrouping dwReplace49 dwStamp130 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
- const modes='folder111 tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
+ const modes='folder111 tree flat layers98 otherTab specTab specEditorTab150 drawingTab fast pki other33 preview55 search73'.split(' ')
  const exports=['quick42','water42','step130','formats42','print112']
  const initialGroups=[
-  ['folder111','tree','flat'],['specTab','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
+  ['folder111','tree','flat'],['specTab','specEditorTab150','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
  ]
  const presets=()=>[
   initialGroups.map(ids=>({ids:[...ids]})),
@@ -90,6 +90,9 @@ function mountBars72(){
  const related=id=>counterparts.find(a=>a.includes(id))||[id]
  function normalize75(){
   const used=new Set()
+  const specGroup=prefs.rows.flat().find(g=>g.ids.includes('specTab'))
+  if(specGroup&&!prefs.rows.flat().some(g=>g.ids.includes('specEditorTab150')))
+   specGroup.ids.splice(specGroup.ids.indexOf('specTab')+1,0,'specEditorTab150')
   prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
   while(prefs.rows.length<6)prefs.rows.push([])
   prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))

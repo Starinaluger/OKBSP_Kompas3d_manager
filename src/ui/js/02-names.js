@@ -29,7 +29,7 @@ function loadSnapshot(s){
 tabs.set(s.project,s)
 specClosed.clear();specClosed.structure=false;snapshot=s;initial=s.rows;root=initial[0];data=structuredClone(initial)
 mats=[...new Set([...data.map(r=>r.mat).filter(Boolean),...s.materials])]
-historyList=[];closed.clear();closed.structure=false;clearSelection();filters={};$('query').value='';restore();render();startNotes()
+historyList=[];closed.clear();closed.structure=false;clearSelection();filters={};$('query').value='';restore();applyView180();render();startNotes()
 $('stamp').textContent='Снимок · '+s.stamp
 $('stamp').title=root.filename
 $('summary').textContent=''
@@ -281,7 +281,16 @@ function modifiedLabel(r){
  return ms===null?'—':modifiedFormat.format(ms).replace(',','')
 }
 // «Раздел спецификации»: as КОМПАС has it (section130 from 02-scan.py), or the one КОМПАС takes by the kind when the property is empty.
-function section130(r){return r.section130||(r.parent==null?'':r.a?'Сборочные единицы':'Детали')}
+function section130(r){return r.section130||(r.parent==null?'':r.a?'Сборочные единицы':r.type==='Крепёж'?'Стандартные изделия':'Детали')}
+function canSection130(r){return local&&r?.parent!=null&&inProject83(data[r.parent])}
+function sectionSelect130(r){
+ const section=section130(r),writable=canSection130(r)
+ const choices=SECTIONS130.includes(section)?SECTIONS130:[section,...SECTIONS130]
+ return '<select class="sectionSelect130" data-section130="'+r.id+'" aria-label="Раздел спецификации"'+
+  (writable?'':' disabled title="Для записи нужна родительская сборка проекта"')+'>'+
+  choices.map(label=>'<option value="'+esc(label)+'"'+(label===section?' selected':'')+'>'+esc(label||'—')+'</option>').join('')+'</select>'
+}
+
 const value=(r,k)=>k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
 
 // «Настройки → Обозначения и имена → Чтение и выдача»: the separator in the names of files (sepClass77) and the names of the archive copies (archive42 in 08-export-pdf.py).

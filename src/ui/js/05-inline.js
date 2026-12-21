@@ -6,7 +6,7 @@ function branchIds60(rootId){
 // Rows take one line. What was squeezed or opened by hand stays as it is.
 const manual77=new Map()
 let issues80=new Map(),pairs83=new Set(),notes88=new Map()
-function isCompact80(r){return manual77.get(r.uid)??(!look.rowsOpen80&&!keepsOpen111(r))}
+function isCompact80(r){return r?manual77.get(r.uid)??(!look.rowsOpen80&&!keepsOpen111(r)):false}
 function foldRow60(row){
  const id=row.a?row.id:row.parent
  if(flat||id==null||!data.some(item=>item.parent===id))return
@@ -27,8 +27,8 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  const targets=key==='mat'&&selected.has(id)&&selected.size>1?[...selected].map(i=>data[i]).filter(r=>!r.a):[data[id]]
  const row=targets[0],input=document.createElement('input')
  const original=targets.every(r=>r[key]===row[key])?row[key]:''
- input.type='text'
  input.className='inline60'
+ input.type='text'
  input.setAttribute('aria-label',labels[key])
  input.value=key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
  input.placeholder=targets.length>1?'Материал для '+targets.length+' деталей':''
@@ -74,8 +74,9 @@ function inlineEdit60(cell,key=cell?.dataset.k){
    nextCell?.scrollIntoView({block:'nearest',inline:'nearest'})
    inlineEdit60(nextCell,nextField)
   }
- }
- cell.append(input)
+  }
+
+  cell.append(input)
  // The field covers the line that is edited.
  const spots=[...cell.querySelectorAll('.indexText63>span')].filter(x=>x.offsetHeight)
  if(spots.length>1){
@@ -88,7 +89,7 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  const title=key==='idx'&&cell.dataset.k!=='idx'&&compareNames(row)?.fileTitle
  if(title)input.setSelectionRange(row.idx.length-title.length,row.idx.length)
  else if(key==='idx')input.setSelectionRange(0,shortIndex(row).length||row.idx.length)
- else input.select()
+ else if(!section)input.select()
 }
 
 

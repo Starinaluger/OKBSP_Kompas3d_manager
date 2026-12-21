@@ -17,7 +17,28 @@ Object.assign(paths,{
 })
 document.querySelectorAll('[data-i]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.i)))
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)'}
+let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)',section130:'Раздел спецификации',virtualMass46:'Масса, г'}
+const SECTIONS130=['Сборочные единицы','Детали','Стандартные изделия','Прочие изделия','Материалы','Комплекты']
+// The filter chips of the tree (38-tree-search.js): the kinds of rows. The set shown is chosen in «Настройки» (look.chips182).
+const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты']]
+function chipShown182(){const own=look.chips182;return Array.isArray(own)?chipKinds182.filter(([c])=>own.includes(c)):chipKinds182}
+function chipHit182(r,c){
+ switch(c){
+ case 'Сборки':return !!r.a
+ case 'Спецификации':return !!(r.spw||[]).length
+ case 'Детали':return r.type==='Деталь'&&!r.virtual46
+ case 'Крепёж':return kind(r)==='Крепёж'
+ case 'ПКИ':return kind(r)==='ПКИ'
+ case 'Виртуальные':return !!r.virtual46||(!r.file&&/^>/i.test(String(r.filename||'')))
+ case 'Исключённые':return !!r.excluded
+ }
+ return false
+}
+function chipMatch182(r,set){
+ if(r.parent==null)return false
+ for(const c of set)if(chipHit182(r,c))return true
+ return false
+}
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
@@ -527,5 +548,4 @@ if(noteSession.items.has(key))sendNote(noteSession,key)
 })
 setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('busy')&&!document.activeElement.closest('td')&&!$('dlg').open)pullNotes(noteSession)},10000)
 window.addEventListener('focus',()=>{if(!document.activeElement.closest('td'))pullNotes(noteSession)})
-
 

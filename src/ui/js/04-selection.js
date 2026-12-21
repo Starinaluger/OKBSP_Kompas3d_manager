@@ -37,6 +37,18 @@ $('all').checked=n>0&&n===shown.length;$('all').indeterminate=n>0&&n<shown.lengt
 $('status').textContent=picked.size?'Ячеек '+picked.size:'Строк '+selected.size
 $('batch').disabled=![...selected].some(i=>!data[i].a)
 $('more').disabled=!selected.size
+ selectObject180('tree',anchor!=null?data[anchor]||null:null)
+}
+// One selection for all the views (tree, sheet, drawing, card) — docs/PROMPT-UI-NEXT.md, point 4.
+const viewHooks180=new Set()
+function selectObject180(hook,arg){for(const fn of viewHooks180)try{fn(hook,arg)}catch(error){}}
+function onSelect180(fn){viewHooks180.add(fn)}
+// The tree row for a click in another view: selected, highlighted and brought into view.
+function selectInTree180(r){
+ if(!r||!data[r.id])return
+ clearSelection();selected.add(r.id);anchor=r.id
+ sync()
+ $('rows').querySelector('tr[data-id="'+r.id+'"]')?.scrollIntoView({block:'nearest'})
 }
 $('legend').onclick=()=>{
  const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'

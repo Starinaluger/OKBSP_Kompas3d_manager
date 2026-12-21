@@ -4,7 +4,7 @@ if(i<0||j<0)return [b]
 return shown.slice(Math.min(i,j),Math.max(i,j)+1).flatMap(x=>visibleCols().slice(Math.min(m,n),Math.max(m,n)+1).map(k=>x.r.id+'-'+k))
 }
 $('rows').onmousedown=e=>{
-if(e.button||e.target.closest('button,input,tr.context,.ownerText'))return
+if(e.button||e.target.closest('button,input,select,tr.context,.ownerText'))return
 let td=e.target.closest('[data-key]');if(!td)return
 let key=td.dataset.key
 if(!e.shiftKey||!originCell)originCell=key

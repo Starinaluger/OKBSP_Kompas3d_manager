@@ -24,12 +24,14 @@ function materialDrop113({stage,x,y,material}){
  const scale=window.devicePixelRatio||1
  const td=document.elementFromPoint(x/scale,y/scale)?.closest('#rows td[data-key]')
  if(!td||td.dataset.k!=='mat')return {ok:false,text:'Отпустите над ячейкой «Материал» детали'}
- const rows=dropTargets113(td)
- if(!rows.length)return {ok:false,text:'Материал задаётся только деталям'}
+ const rows=dropTargets113(td).filter(inProject83)
+ if(!rows.length)return {ok:false,text:'Для записи материала нужна деталь с файлом в проекте'}
  if(stage==='hover'){dropMark113(rows);return {ok:true,count:rows.length}}
- if(!material?.name)return {ok:false,text:'У материала нет названия'}
- if(!material.rho)return {ok:false,text:'У материала нет плотности. Заполните её и сохраните материал.'}
- applyEdit60(rows,materialChanges78(material))
+ if(typeof material?.name!=='string'||!material.name.trim())return {ok:false,text:'У материала нет названия'}
+ if(!Number.isFinite(Number(material.rho))||Number(material.rho)<=0)return {ok:false,text:'У материала нет плотности. Заполните её и сохраните материал.'}
+ const name=material.name.trim()
+ known78.set(name,{...material,name})
+ applyEdit60(rows,materialChanges78({...material,name}))
  const text='Материал «'+material.name+'» внесён · деталей '+rows.length+' · нажмите «Применить изменения»'
  $('msg').textContent=text
  return {ok:true,count:rows.length,text}

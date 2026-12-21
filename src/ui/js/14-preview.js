@@ -125,7 +125,7 @@ function sharpSpec111(b,key,valid,options={}){
   display36(b,key,0,previewUrl37(key,result.version)+'&hq=1',1,true)
  },done?0:350)
 }
-const dockSources134={auto:'Авто',thumbnail:'Миниатюра КОМПАС',drawing:'Лист чертежа',specification:'Лист спецификации'}
+const dockSources134={auto:'Авто',thumbnail:'Миниатюра КОМПАС',drawing:'Лист чертежа',specification:'Лист спецификации',sheet:'Лист СП · редактор',interactive:'Интерактивный чертёж'}
 function dockPosition134(r){
  const identity=r?.drawKey||r?.file
  return identity?JSON.stringify([snapshot.project,identity,r?.emb||0]):''
@@ -141,8 +141,13 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
  mode.onchange=()=>{
   if(!dock.position134)return
   const preferences=(look.previewSource134??={})
-  if(mode.value==='auto')delete preferences[dock.position134]
-  else preferences[dock.position134]=mode.value
+  // «Лист СП» (33-spec-editor.js) is one choice for every assembly of the structure, not a choice per position.
+  if(mode.value==='sheet')look.sheetDock150=true
+  else{
+   if(!mode.querySelector('option[value="sheet"]').hidden)look.sheetDock150=false
+   if(mode.value==='auto')delete preferences[dock.position134]
+   else preferences[dock.position134]=mode.value
+  }
   savePrefs()
   showDock36(body,dock.row45,true)
  }
@@ -208,17 +213,20 @@ function dockDocuments134(r){
   specFile,
   drawing:r?.drawKey||r?.docs?.find(key=>snapshot.files[key]),
   specification:specFile||r?.spw?.find(key=>snapshot.files[key]),
-  autoSource:look.hoverPdf&&(drawKey&&(pdf||saved)?drawKey:pdf&&specFile)
+  autoSource:look.hoverPdf&&(drawKey&&(pdf||saved)?drawKey:pdf&&specFile),
+  sheet:!!(r?.a&&data[r.id]===r),
+  interactive:!!(local&&r?.a&&data[r.id]===r&&r.docs?.some(key=>assemblyDrawing150(snapshot.files[key])))
  }
 }
 function dockAvailable134(docs){
  return {
-  auto:true,thumbnail:!!docs.thumbnail,
+  auto:true,thumbnail:!!docs.thumbnail,sheet:docs.sheet,interactive:docs.interactive,
   drawing:!!(docs.drawingPdf||(local&&docs.drawing)),
   specification:!!(docs.specification&&(local||snapshot.specPdf?.[docs.specification]))
  }
 }
 function dockPreference134(position,available){
+ if(available.sheet&&look.sheetDock150)return 'sheet'
  let preference=look.previewSource134?.[position]
  if(preference==='pdf')preference=available.drawing?'drawing':'specification'
  return available[preference]===true?preference:'auto'
@@ -229,7 +237,8 @@ function dockMode134(dock,r,docs){
  const select=dock.querySelector('.dockSource134')
  for(const option of select.options)option.hidden=option.disabled=!available[option.value]
  select.disabled=!position
- return select.value=dockPreference134(position,available)
+ select.value=dockPreference134(position,available);select.dataset.lastMode134=select.value
+ return select.value
 }
 function dockPlan134(mode,docs){
  let pdf=look.hoverPdf&&docs.pdf,source=docs.autoSource
@@ -259,11 +268,16 @@ function showDock36(body,tr,force=false){
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
  const docs=dockDocuments134(r),mode=dockMode134(dock,r,docs)
+ dock.row45=tr;dock.drawKey132=r?.drawKey
+ b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
+ // The interactive drawing of the assembly takes the place of the picture (36-sb-drawing.js).
+ if(body.id==='rows'&&dockDrawing180(dock,r,mode))return
+ // The SPW sheet of the assembly takes the place of the picture (33-spec-editor.js).
+ if(body.id==='rows'&&dockSheet150(dock,tr,r,mode,force))return
  const plan=dockPlan134(mode,docs)
  let id=JSON.stringify([dock.position134,viewKey35(r?.file),mode,plan.pdf,plan.source,r?.drawVersion])
- dock.row45=tr;dock.drawKey132=r?.drawKey
  if(!force&&dock.current36===id)return
- dock.current36=id;b.token36=null;b.onclick=null;b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
+ dock.current36=id;b.token36=null;b.onclick=null
  let label=b.label36=r?.name||'Предпросмотр'
  text130(dock.querySelector('b'),label);dock.querySelector('b').title=label
  // The interface goes first: the row and the name change at once. While the rows are passed quickly

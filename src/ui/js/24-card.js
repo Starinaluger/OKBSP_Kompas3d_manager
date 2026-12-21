@@ -4,27 +4,57 @@ function card105(r){
  const same=(r.file?data.filter(x=>x.file===r.file):[r]).filter(x=>!x.excluded),count=same.reduce((n,x)=>n+x.total,0)
  const grams=n=>n>=1000?(n/1000).toLocaleString('ru',{maximumFractionDigits:3})+' кг':n.toLocaleString('ru',{maximumFractionDigits:3})+' г'
  const line=(name,html)=>'<dt>'+name+'</dt><dd>'+(html||'—')+'</dd>'
- // An edited value is shown with the one that is still in the file.
- const prop=(k,tail='')=>r[k]===old[k]?r[k]?esc(r[k])+tail:'':edited103(old[k],r[k])[1]+tail+'<div class="was96">Было · '+(edited103(old[k],r[k])[0]||'—')+'</div>'
+ const writable=local&&inProject83(r),parent=r.parent==null?null:data[r.parent]
+ const virtual=!!r.virtual46,editPosition=virtual&&canSection130(r)
+ const previous=k=>r[k]===old[k]?'':'<div class="was96">Было · '+esc(old[k]||'—')+'</div>'
+ const input=(k,options='')=>{
+  if(!writable&&!editPosition)return esc(r[k]||'')+previous(k)
+  return '<input class="value105'+(r[k]!==old[k]?' pending105':'')+'" type="text" id="card105-'+k+'" data-field105="'+k+'" value="'+esc(r[k]||'')+'" '+options+'>'+previous(k)
+ }
+ const field=(k,html)=>line('<label for="card105-'+k+'">'+labels[k]+'</label>',html)
+ const reading=(label,value)=>'<span>'+label+'<b>'+value+'</b></span>'
  const section=(title,html,button='',id='')=>'<section class="fix87"'+(id?' id="'+id+'"':'')+'><h4>'+title+button+'</h4>'+html+'</section>'
  const act=(name,text)=>'<button type="button" class="plain" data-act105="'+name+'">'+text+'</button>'
  const issue=compareNames(r),lost=lostDocs88(r),problems=[...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lost.length?'Нарушена связь чертежа с моделью':''].filter(Boolean)
- const layer=r.layerName71?r.layer+' · '+r.layerName71:r.layer,skipped=skipped71(r),links=linkGroups88(r),note=noteSession?.items.get(r.noteKey)
- const color=r.color?'<i class="dot105" style="background:'+esc(r.color)+'"></i>'+prop('color'):''
+ const layer=r.layerName71?r.layer+' · '+r.layerName71:r.layer,skipped=skipped71(r),links=linkGroups88(r,false),note=noteSession?.items.get(r.noteKey)
+// «Применяется в»: the assemblies that hold the component, with the total quantity in each (docs/PROMPT-UI-NEXT.md, point 5).
+const where180=new Map()
+for(const x of places88(r)){
+ const a=data[x.parent]
+ if(!a)continue
+ const key=a.file||('u'+a.uid)
+ where180.set(key,{a,qty:(where180.get(key)?.qty||0)+x.qty})
+}
+const whereHtml=where180.size?section('Применяется в<small>'+where180.size+'</small>','<div class="parts105">'+[...where180.values()].map(({a,qty})=>'<button type="button" class="plain" data-where180="'+a.id+'" title="Выделить сборку в дереве">'+esc([shortIndex(a),a.name].filter(Boolean).join(' '))+' · '+qty+' шт</button>').join('')+'</div>'):''
+ const color=writable?'<input type="color" id="card105-color" data-field105="color" aria-label="Цвет" value="'+esc(r.color||'#808080')+'">'+previous('color'):
+  r.color?'<i class="dot105" style="background:'+esc(r.color)+'"></i>'+esc(r.color):''
+ const haveLayer=local&&r.file&&parent&&inProject83(parent)
+ const layerPicker=haveLayer?'<select class="value105" id="card105-layer" data-field105="layer"><option value="'+esc(r.layer)+'">'+esc(layer||'—')+'</option></select>'+previous('layer'):esc(layer||'')
+ const specField=line('Раздел спецификации',sectionSelect130(r)+previous('section130'))
+ const readings='<div class="readings105">'+reading('Количество',esc(r.parent==null?'1':r.qty+(count!==r.qty?' / '+count:'')))+
+  (virtual?'':reading('Масса',r.mass==null?'—':grams(r.mass)+(count>1?' / '+grams(r.mass*count):'')))+
+  reading('Позиция',esc(r.pos130||'—'))+'</div>'
+
  // Back to the assembly the component stands in.
  const up=r.parent==null?null:data[r.parent]
  const back=up?'<button type="button" class="plain up105" data-part105="'+up.id+'" title="Карточка сборки · '+esc([shortIndex(up),up.name].filter(Boolean).join(' '))+'">'+icon('back105')+'<span>'+esc([shortIndex(up),up.name].filter(Boolean).join(' · '))+'</span></button>':''
  modal((shortIndex(r)||r.name||'Без имени')+(shortIndex(r)&&r.name?' · '+r.name:''),
-  '<div id="card105">'+back+'<div class="side105"><div class="view105">'+thumbCell(r,true)+'</div>'+
+  '<div id="card105"'+(virtual?' class="virtual105"':'')+'>'+back+'<div class="side105">'+(virtual?'':'<div class="view105">'+thumbCell(r,true)+'</div>')+
    '<div class="tags105">'+badge64(key)+'<span>'+esc(types64[key][0])+'</span></div>'+(r.excluded?'<p class="bad105">⊘ Исключён из расчётов в КОМПАСе</p>':'')+
-   (r.file?'<button type="button" class="primary" data-act105="open">Открыть в КОМПАСе</button><button type="button" data-act105="folder">Открыть папку</button><button type="button" data-act105="path">Копировать путь</button>':'<p class="muted">Нет отдельного файла</p>')+'</div><div class="info105">'+
+   (r.file?'<button type="button" class="primary" data-act105="open">Открыть в КОМПАСе</button><button type="button" data-act105="folder">Открыть папку</button><button type="button" data-act105="path">Копировать путь</button>':virtual?'':'<p class="muted">Нет отдельного файла</p>')+'</div><div class="info105">'+
    (problems.length?section('Замечания','<ul>'+problems.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>',act('names','Исправить…'),'bad105'):'')+
-   section('Имена','<dl>'+line('Обозначение',prop('mark'))+line('Наименование',prop('name'))+line('Имя файла',r.file?prop('idx','<span class="muted">'+esc(r.filename.slice(-4))+'</span>'):'')+'</dl>',r.file?act('names','Изменить…'):'')+
-   section('Свойства','<dl>'+(r.a?'':line('Материал',prop('mat')))+line('Масса',r.mass==null?'':grams(r.mass)+(count>1?'<span class="muted"> · на всё изделие '+grams(r.mass*count)+'</span>':''))+
-    line('Количество',r.parent==null?'1':r.qty+' шт. в сборке'+(count!==r.qty?'<span class="muted"> · всего в изделии '+count+'</span>':''))+
-    (r.parent==null?'':line('Слой',r.layer===old.layer?esc(layer):prop('layer')))+line('Цвет',color)+(r.finish||old.finish?line('Оптика',prop('finish',' %')):'')+line('Изменён',modifiedLabel(r))+'</dl>',
-    (r.a?'':act('mat','Материал…'))+act('paint',r.parent==null?'Цвет…':'Цвет и слой…'))+
+   section('Свойства',readings+'<dl class="property105">'+field('mark',input('mark','maxlength="250"'))+
+    field('name',input('name','maxlength="250"'))+
+    (virtual?specField+field('virtualMass46',input('virtualMass46','inputmode="decimal" maxlength="24"')):
+     field('idx',r.file?input('idx','maxlength="250"'):'')+
+     (r.a?'':field('mat',input('mat','list="cardMaterials105" maxlength="250"')))+
+     specField+(parent?field('layer',layerPicker):'')+field('color',color)+
+     (r.finish||old.finish?line('Оптика',esc(r.finish||'')+' %'+previous('finish')):'')+
+     line('Изменён',esc(modifiedLabel(r))))+'</dl>'+
+    (!r.a&&writable?'<datalist id="cardMaterials105">'+[...new Set(mats)].map(name=>'<option value="'+esc(name)+'"></option>').join('')+'</datalist>':''),
+    r.file&&!r.a?act('mat','Справочник материалов'):'' )+
    (inside.length?section('Состав<small>'+inside.length+'</small>','<div class="parts105">'+branchOrder(inside).map(x=>'<button type="button" class="plain" data-part105="'+x.id+'">'+badge64(typeKey64(x))+'<span>'+esc([shortIndex(x),x.name].filter(Boolean).join(' '))+'</span><b>'+x.qty+' шт.</b></button>').join('')+'</div>'):'')+
+   whereHtml+
    (links?'<div id="cardLinks105">'+links+'</div>':'')+
    section('Комментарий<small>Общий для всех</small>','<textarea id="cardNote105" rows="2" maxlength="8000" placeholder="Написать…" '+(note&&!note.conflict?'':'readonly')+'>'+esc(notes[r.uid]||'')+'</textarea>')+
    skipBox113(r)+
@@ -32,13 +62,49 @@ function card105(r){
  // A click past the card closes it.
  $('dlg').dataset.lightDismiss='true'
  const box=$('card105'),thumb=box.querySelector('[data-thumb]')
+ box.dataset.cardUid180=r.uid
  if(thumb&&local)previewSource37(thumb,thumb.dataset.model35,+thumb.dataset.emb35,thumb.dataset.thumb,1,thumb.dataset.previewPdf)
+ box.addEventListener('change',e=>{
+  const field=e.target,k=field.dataset.field105||(field.matches('[data-section130]')?'section130':'')
+  if(!k)return
+  try{
+   const value=validateEdit60(r,k,field.value,false)
+   if(k==='section130'&&value===section130(r))return
+   if(k==='mat'&&(!value||!mats.includes(value)&&!known78.has(value)&&!data.some(x=>x.mat===value)))
+    throw Error('Выберите материал из списка или справочника')
+   if(value===(r[k]??''))return
+   const patch=k==='mat'?materialChanges78(known78.get(value)||{name:value}):{[k]:value}
+   applyEdit60([r],patch)
+   field.value=r[k]??''
+   field.classList.toggle('pending105',r[k]!==old[k])
+   if(k==='mat'&&patch.color){
+    const swatch=$('card105-color')
+    if(swatch){swatch.value=r.color;swatch.classList.toggle('pending105',r.color!==old.color)}
+   }
+   $('error').textContent=''
+  }catch(error){
+   field.value=k==='section130'?section130(r):r[k]??''
+   $('error').textContent=error.message
+  }
+ })
+ box.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('input[data-field105]')){
+   e.preventDefault();e.target.blur()
+  }
+ })
+ if(haveLayer){
+  const select=$('card105-layer')
+  request('/layers',{parents:[parent.uid]}).then(layers=>{
+   if(!select.isConnected)return
+   for(const name of new Set(layers))if(name&&name!==r.layer)select.add(new Option(name,name))
+  }).catch(error=>{if(select.isConnected)select.title=error.message})
+ }
  if(links)bindLinks88($('cardLinks105'),r)
  $('cardNote105').oninput=e=>typeNote105(r,e.target.value)
  // The card is drawn again, so the remarks appear or go away.
  bindSkip113(box,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)})
  // The picture grows inside the card, so the card is not lost.
- box.querySelector('.view105').addEventListener('click',e=>{e.stopPropagation();e.preventDefault();box.classList.toggle('large105')},true)
+ box.querySelector('.view105')?.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();box.classList.toggle('large105')},true)
  // After an edit the card comes back with the new values.
  const through=open=>{
   open()
@@ -47,11 +113,19 @@ function card105(r){
  box.addEventListener('click',e=>{
   const part=e.target.closest('[data-part105]'),name=e.target.closest('[data-act105]')?.dataset.act105
   if(part)return card105(data[+part.dataset.part105])
+ const where=e.target.closest('[data-where180]')
+ if(where){const a=data[+where.dataset.where180];if(a)selectInTree180(a);return}
   if(name==='open'){$('dlg').close();openFile(r.file)}
   if(name==='folder')folder43(r.file)
   if(name==='path')copyPaths90([r.filename])
   if(name==='names')through(()=>problems88(r))
   if(name==='mat')through(()=>pickMaterial78([r]))
-  if(name==='paint')through(()=>edit([r.id],r.parent==null?['color']:['color','layer']))
  })
 }
+// An open card follows the tree selection (one selection for all views, point 4). Typing in the card is not interrupted.
+onSelect180((hook,row)=>{
+ if(hook!=='tree'||!row||!$('dlg').open||!$('card105'))return
+ if(document.activeElement&&$('card105').contains(document.activeElement))return
+ if(row.uid===$('card105').dataset.cardUid180)return
+ card105(row)
+})

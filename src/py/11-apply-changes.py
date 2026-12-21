@@ -13,6 +13,7 @@ def apply_changes(params):
     byid={r['uid']:r for r in snapshot['rows']}
     edits=defaultdict(dict)
     layerplans=defaultdict(list)
+    positionplans=defaultdict(dict)
     renames={}
     density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     def protected(p):
@@ -20,12 +21,25 @@ def apply_changes(params):
     for ch in params['changes']:
         r=byid[ch['uid']]
         k=ch['k'];v=ch['value'].strip()
-        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика'}.get(k)
+        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика','section130':'Раздел спецификации','virtualMass46':'Масса, г'}.get(k)
         require(label,'Неизвестное свойство: '+k)
         # Only the designation may be cleared.
         require(v or k=='mark',label+' · '+r['name']+'. Значение не может быть пустым.')
         require(len(v)<=250 and '\0' not in v,label+' · '+r['name']+'. Слишком длинное значение или недопустимый символ.')
         p=Path(r['filename'])
+        virtual=r.get('virtual46',False)
+        if k=='section130' or virtual and k in ('name','mark','virtualMass46'):
+            if k=='section130':require(v in EDIT_SECTIONS130.values(),'Неизвестный раздел спецификации')
+            if k=='virtualMass46':require(re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?',v) and 0<=float(v.replace(',','.'))<1e8,'Проверьте массу')
+            require(r['parent'] is not None,'Нужна родительская сборка')
+            parent=snapshot['rows'][r['parent']]
+            container=Path(parent['filename'])
+            require(parent['file'] and not protected(container),'Недоступна родительская сборка')
+            patch=positionplans[container].setdefault((parent['emb'] or 0,r['uid']),{})
+            require(k not in patch or patch[k]==v,'Конфликт изменений: '+r['name'])
+            patch[k]=v
+            continue
+        require(k!='virtualMass46','Масса задаётся виртуальной позиции')
         require(r['file'] and p.is_file(),'Нет файла: '+r['name'])
         if k=='layer':
             require(r['parent']!=None,'Для главной сборки нет родительского слоя')
@@ -54,7 +68,7 @@ def apply_changes(params):
         require(not params['changes'],'Примените изменения отдельно.')
         drawing,models,source,target=drawing_rename(rename_request,folder,snapshot['rows'],snapshot['files'])
         renames[source]=target
-    affected=set(edits)|set(layerplans)|set(renames)
+    affected=set(edits)|set(layerplans)|set(positionplans)|set(renames)
     require(affected,'Нет изменений')
     active=opened()
     refs={};hits=0
@@ -99,7 +113,7 @@ def apply_changes(params):
             with q.open('xb') as out:
                 created.append(q)
                 with p.open('rb') as src:shutil.copyfileobj(src,out)
-        actual_layers={};replaced=set()
+        actual_layers={};actual_positions={};replaced=set()
         order=list(dict.fromkeys([Path(r['filename']) for r in reversed(rows) if r['file'] and Path(r['filename']) in affected]+sorted(affected)))
         for p in order:
             target=after(p)
@@ -151,6 +165,61 @@ def apply_changes(params):
                         layer_hits+=1
                     require(layer_hits==r['qty'],'Состав изменился: '+r['name']+'. Проверьте вхождения.')
                     actual_layers[r['uid']]=str(n)
+                for (num,uid),patch in positionplans.get(p,{}).items():
+                    r=byid[uid]
+                    t=useemb(d,num)
+                    section=next((n for n,label in EDIT_SECTIONS130.items() if label==patch.get('section130')),None)
+                    model_path=Path(r['filename'])
+                    edits_for_model=edits.get(model_path,{}).get(r['emb'] or 0,{})
+                    layer=actual_layers.get(r['uid'],r['layer'])
+                    items=[]
+                    for c in components46(t):
+                        filename=c.FileName or ''
+                        if r['file']:
+                            if Path(filename) not in (model_path,after(model_path)):continue
+                        elif filename!=r['filename']:continue
+                        if CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex!=r['emb'] or bool(CastTo(c,'IFeature7').Excluded)!=r['excluded']:continue
+                        if layerno(c)!=layer:continue
+                        if c.Name not in (r['name'],edits_for_model.get('name')) or c.Marking not in (r['mark'],edits_for_model.get('mark')):continue
+                        items.append(c)
+                    require(len(items)==r['qty'],'Не найдены вхождения позиции: '+r['name'])
+                    sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Active
+                    require(sd or section is None,'В сборке нет описания спецификации')
+                    related=[sd.GetSpecificationObjectsForGeom(x,0,0) or () for x in items] if sd else []
+                    fallback=not any(related) and r.get('virtual46') and section is not None
+                    if not fallback and (any(related) or section is not None):
+                        require(all(len(objects)==1 for objects in related),'Неоднозначная связь со спецификацией: '+r['name'])
+                    objects={obj.Reference:obj for group in related for obj in group}
+                    selected={x.Reference for x in items}
+                    others={x.Reference for x in components46(t)}-selected
+                    new_name=patch.get('name',r['name'])
+                    new_mark=patch.get('mark',r['mark'])
+                    for obj in objects.values():
+                        require(not any(g.Reference in others for g in sequence46(obj.Geometry)),
+                                'Объект спецификации связан с другими вхождениями: '+r['name'])
+                        require(section is None or obj.Section==section or obj.SetSection(section) and obj.Update() and obj.Section==section,
+                                'КОМПАС не изменил раздел: '+r['name'])
+                    if {'name','mark','virtualMass46'}.intersection(patch):
+                        for x in items:
+                            require(x.IsLocal and not CastTo(x,'IFeature7').ResultBodies,'Компонент перестал быть виртуальной позицией')
+                            x.Name=new_name
+                            x.Marking=new_mark
+                            if 'virtualMass46' in patch:
+                                mass=CastTo(x,'IMassInertiaParam7')
+                                require(mass.MassUnits==0,'Проверьте единицы массы в документе')
+                                mass.MassSettingMode=1
+                                mass.ManualMass=float(patch['virtualMass46'].replace(',','.'))
+                            require(x.Update(),'Не удалось изменить виртуальную позицию')
+                        for obj in objects.values():
+                            if all(x.CreateSpcObjects for x in items):continue
+                            for i in range(obj.Columns.Count):
+                                column=obj.Columns.Item(i)
+                                if column.ColumnType==4 and 'mark' in patch:column.Text.Str=new_mark
+                                if column.ColumnType==5 and 'name' in patch:column.Text.Str=new_name
+                            require(obj.Update(),'Не удалось изменить строку спецификации')
+                    if fallback:
+                        section46(d,items,new_name,new_mark,r['qty'],section)
+                    actual_positions[uid]=patch
                 useemb(d,start)
                 require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
         for p in order:
@@ -204,6 +273,20 @@ def apply_changes(params):
             require(any(all(str(x[k]).casefold()==v.casefold() for k,v in check.items()) for x in matches),'Проверка после записи не прошла: '+p.name+' · '+', '.join(k for k in check if not any(str(x[k]).casefold()==check[k].casefold() for x in matches)))
         for r,n in zip(rows,newrows):
             if after(Path(r['filename']))==Path(n['filename']) and r['emb']==n['emb']:mapping[r['uid']]=n['uid']
+        for uid,patch in actual_positions.items():
+            row=byid[uid]
+            parent=rows[row['parent']]
+            source=Path(row['filename'])
+            candidates=[x for x in newrows if x['parent'] is not None
+                        and x['filename']==str(after(source)) and x['emb']==row['emb']
+                        and x['excluded']==row['excluded']
+                        and newrows[x['parent']]['filename']==str(after(Path(parent['filename'])))
+                        and newrows[x['parent']]['emb']==parent['emb']]
+            expected={k:patch[k] for k in ('name','mark','section130') if k in patch}
+            wanted_mass=patch.get('virtualMass46')
+            require(any(all(x.get(k)==v for k,v in expected.items()) and
+                        (wanted_mass is None or x.get('mass') is not None and same46([x['mass']],[float(wanted_mass.replace(',','.'))]))
+                        for x in candidates),'Свойства позиции не прошли проверку после сохранения: '+row['name'])
     except Exception as error:
         problems=[]
         if renames:aliasFile.write_text(json.dumps(oldaliases,ensure_ascii=False),encoding='utf8')

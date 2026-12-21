@@ -12,6 +12,7 @@ if(blankTab)$('projects').insertAdjacentHTML('beforeend','<div class="project cu
 }
 function stash(){
 if(!snapshot.project)return
+ rememberView180()
 tabs.set(snapshot.project,snapshot)
 views.set(snapshot.project,{data,selected,closed,flat,historyList,filters,picked,query:$('query').value,sortKey,direction,buy,buySearch,buySort,buyDir,specMode,specClosed,previousView,scroll:table.parentNode.scrollTop,dirty:!!diffs().length})
 }

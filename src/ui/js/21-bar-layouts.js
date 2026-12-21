@@ -1,7 +1,7 @@
 // Snapshots of the button layout: built-in ones and those saved in look.barShots75.
 function builtinBars75(){
  const base={heights:[56,40,40],hidden:[],extra:[false,false,false],left73:[],right73:[],outside75:true}
- const modes=['folder111','tree','specTab','drawingTab','fast','pki','otherTab','other33']
+ const modes=['folder111','tree','specTab','specEditorTab150','drawingTab','fast','pki','otherTab','other33']
  const at=(id,side,alt)=>({snap74:{id,side,...(alt?{alt}:{})}})
  const table=(side='left')=>({x:.4,...at('@table',side)})
  const after=(id,alt)=>({x:.5,...at(id,'after',alt)})

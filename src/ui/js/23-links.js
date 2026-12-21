@@ -109,7 +109,7 @@ function problems88(r){
  draw()
 }
 // The links of a component by kind. The window of the links and the card of the component show the same lists.
-function linkGroups88(r){
+function linkGroups88(r,where=true){
  const drawn=drawings88()
  const line=(text,state,buttons,path='')=>'<div class="link88"><span '+(path?'data-path98="'+path+'" role="button" tabindex="0" title="Открыть папку · '+esc(snapshot.files[path]||'')+'"':'')+'>'+text+(state||'')+'</span>'+buttons+'</div>'
  const file=(k,more='',state='')=>line(esc(baseName77(snapshot.files[k])||'—'),state,'<button type="button" data-show88="'+k+'">Открыть</button>'+more,snapshot.files[k]?k:'')
@@ -117,7 +117,7 @@ function linkGroups88(r){
  const group=(title,rows)=>rows.length?'<section class="fix87"><h4>'+title+'<small>'+rows.length+'</small></h4>'+rows.join('')+'</section>':''
  return group('Чертежи',r.docs.map(k=>file(k,r.file?'<button type="button" data-relink88="'+k+'">Связь…</button>':'',state(k))))+
   group('Спецификации',(r.spw||[]).map(k=>file(k)))+group('PDF',r.pdf.map(k=>file(k)))+
-  group('Входит в сборки',places88(r).map(x=>line(esc([shortIndex(data[x.parent]),data[x.parent].name].filter(Boolean).join(' ')),'','<button type="button" data-go88="'+x.id+'">Показать</button>',data[x.parent].file)))
+  (where?group('Входит в сборки',places88(r).map(x=>line(esc([shortIndex(data[x.parent]),data[x.parent].name].filter(Boolean).join(' ')),'','<button type="button" data-go88="'+x.id+'">Показать</button>',data[x.parent].file))):'')
 }
 function bindLinks88(box,r){
  box.onkeydown=e=>{if(e.target.dataset.path98&&['Enter',' '].includes(e.key)){e.preventDefault();e.target.click()}}

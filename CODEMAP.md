@@ -55,6 +55,9 @@
 | Открытие моделей | 05-open.js → 23-http.py или 26-files-actions.js → 19-storage.py. Общая функция open_for_edit в 03-kompas.py |
 | Состав и замена компонентов | 02-scan.py (scan), 19-component-dialogs.js → /change46 → 17-replace-component.py (change46, build46) |
 | Свойства моделей | 05-inline.js → 10-apply.js → /preflight и /apply → 11-apply-changes.py. Библиотека материалов в 22-materials.js и 09-materials.py |
+| Интерактивный чертёж | Вкладка «Интерактивный чертёж» → 36-sb-drawing.js → POST /sbDrawing180 → 18-sb-drawing.py. Слева лист СП (33-spec-editor.js), справа PDF листа СБ; номера выносок — кнопки по словам PDF |
+| Карточка спецификации | Меню строки спецификации (12-row-menu.js) → specCard170 в 35-spec-card.js → POST /specCard170 → 18-spec-card.py. Привязать можно только CDW сборки с «СБ» в имени; перед записью резервная копия SPW |
+| Проверка СП ↔ СБ | Меню строки спецификации (12-row-menu.js) → specCheck160 в 34-spec-check.js → POST /specCheck160 → 18-spec-check.py. Только чтение; что значат ссылки на выносках — docs/SPEC-API.md |
 | Материал перетаскиванием из базы крепежа | База крепежа шлёт POST /dropMaterial113 (hover/drop/leave, экранные x,y) → 23-http.py → 09-material-drop.py → native.evaluate_js → materialDrop113 в 22-material-drop.js → applyEdit60. Цели: группа выделенных ячеек, иначе отмеченные строки, иначе одна строка |
 | Выбор сборки при открытии проекта | 10-browse.js (pickAssembly113) → /home56 action browse/browseHome → 26-browse.py. Вызывается из 10-projects.js: кнопка «Из Проводника…» и значок папки в окне плитки. Домашняя папка хранится в storage/browse-home.json |
 | Запуск, окно, порт 49288 | `28-run.py`, `01-start.py` |
@@ -65,7 +68,7 @@
 | --- | --- | --- | --- | --- |
 | Структура | 05-view.js:61 | render · 04-render.js:1 | — | — |
 | Дерево / список | 05-view.js:62 | syncView74 · 05-view.js:54 | — | — |
-| Спецификация | 01-core.js:394 | specSwitch · 01-core.js:251 | — | — |
+| Спецификация | 01-core.js:415 | specSwitch · 01-core.js:272 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
 | Чертежи | 10-tabs-home.js:93 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:90 |
@@ -73,10 +76,10 @@
 | Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:90 |
 | Заменить текст | 09-replace.js:107 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:90 |
 | Применить изменения | 10-apply.js:64 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
-| PDF | 17-export.js:124 | export42 · 17-export.js:76 | /export | export · `08-export-pdf.py`:133 |
+| PDF | 17-export.js:125 | export42 · 17-export.js:77 | /export | export · `08-export-pdf.py`:133 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:5 |
 | Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:5 |
-| Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:155 |
+| Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:156 |
 | Проверить свойства | 10-apply.js:20 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:135 |
 | Папка проекта | 26-folder.js:61 | folderMode111 · 26-folder.js:38 | /files111 | files_action · `19-storage.py`:1 |
 | Вставить / переместить | 26-files-actions.js:143 | paste111 · 26-files-actions.js:137 | /files111 | files_action · `19-storage.py`:1 |
@@ -84,7 +87,7 @@
 | Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:107 | /files111 | files_folder · `19-folder.py`:44 |
 | PDF + знак в папке проекта | 26-files-menu.js:26 | water111 · 26-files-actions.js:44 | /files111 | watermark42 · `08-export-pdf.py`:1 |
 | Страницы PDF в папке проекта | 26-files-look.js:85 | pager111 · 26-files-view.js:155 | /files111 | files_action · `19-storage.py`:1 |
-| Открыть проект из проводника | 10-projects.js:197 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
+| Открыть проект из проводника | 10-projects.js:198 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
 | Сделать папку домашней | 10-browse.js:90 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
 
 ## Запросы интерфейса
@@ -99,7 +102,7 @@
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js |
 | `/specPreview` | `spec_preview` | `18-spec-preview.py`:11 | 14-preview.js |
 | `/project79` | `project_action` | `25-archive.py`:61 | 10-projects.js |
-| `/change46` | `change46` | `17-replace-component.py`:155 | 19-component-dialogs.js |
+| `/change46` | `change46` | `17-replace-component.py`:156 | 19-component-dialogs.js |
 | `/repair45` | `repair45` | `16-repair.py`:5 | 23-links.js |
 | `/views` | `custom_views` | `15-projections.py`:136 | 16-dock.js |
 | `/projection` | `projection35` | `15-projections.py`:151 | 14-preview.js |
@@ -118,11 +121,11 @@
 | `/pin` | `pin_window` | `04-notes-prefs.py`:3 | 01-core.js |
 | `/apply` | `apply_changes` | `11-apply-changes.py`:4 | 09-rename.js, 10-apply.js, 26-files-actions.js |
 | `/update` | `update` | `03-kompas.py`:43 | 10-apply.js, 10-tabs-home.js |
-| `/audit` | `audit` | `06-specs-audit.py`:70 | 07-requests-files.js, 12-row-menu.js |
+| `/audit` | `audit` | `06-specs-audit.py`:70 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
 | `/remove` | `remove_component` | `07-remove-trash.py`:1 | 12-row-menu.js |
-| `/trash` | `trash` | `07-remove-trash.py`:128 | 07-requests-files.js, 12-row-menu.js |
-| `/restore` | `restore` | `07-remove-trash.py`:141 | 07-requests-files.js |
-| `/layers` | `layer_list42` | `08-export-pdf.py`:119 | 05-inline.js, 06-order-colors.js, 07-requests-files.js |
+| `/trash` | `trash` | `07-remove-trash.py`:130 | 07-requests-files.js, 12-row-menu.js |
+| `/restore` | `restore` | `07-remove-trash.py`:143 | 07-requests-files.js |
+| `/layers` | `layer_list42` | `08-export-pdf.py`:119 | 05-inline.js, 06-order-colors.js, 07-requests-files.js, 24-card.js |
 | `/print` | `print_action` | `22-print.py`:95 | 18-viewer.js |
 | `/export` | `export` | `08-export-pdf.py`:133 | 01-core.js, 17-export.js |
 
@@ -140,7 +143,7 @@
 ### 02-scan.py
 Чтение сборки: свойства, обозначения, индекс файлов проекта (`scan`, `index`)
 
-`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `show_scan_progress122`:36, `scan`:45, `materials`:185
+`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `show_scan_progress122`:36, `scan`:45, `materials`:182
 
 Меняет общие переменные: `_index_rules122`
 
@@ -169,7 +172,7 @@
 ### 07-remove-trash.py
 Удаление компонентов из сборки, корзина Trash и восстановление
 
-`remove_component`:1, `trash`:128, `restore`:141
+`remove_component`:1, `trash`:130, `restore`:143
 
 Меняет общие переменные: `snapshot`
 
@@ -181,7 +184,7 @@
 ### 09-material-drop.py
 Перенос материала мышью из базы крепежа: POST /dropMaterial113 → экран в окно → materialDrop113 в странице (`material_drop113`)
 
-`window_handle113`:7, `material_drop113`:12
+`window_handle113`:7, `drop_client113`:12, `material_drop113`:30
 
 ### 09-materials.py
 Материалы: оптика, плотности, библиотеки материалов и крепежа, поиск
@@ -230,7 +233,7 @@
 ### 17-replace-component.py
 Замена компонента в сборке (`change46`)
 
-`components46`:3, `sequence46`:5, `same46`:7, `geometry46`:9, `use46`:13, `get_prop46`:26, `props46`:34, `write_props46`:51, `build46`:72, `section46`:123, `standard_target46`:147, `change46`:155
+`components46`:3, `sequence46`:5, `same46`:7, `geometry46`:9, `use46`:13, `get_prop46`:26, `props46`:34, `write_props46`:51, `build46`:72, `section46`:124, `standard_target46`:148, `change46`:156
 
 Меняет общие переменные: `snapshot`
 
@@ -240,6 +243,26 @@
 `take_in46`:5, `new_spec130`:86
 
 Меняет общие переменные: `snapshot`
+
+### 18-sb-drawing.py
+Интерактивный чертёж: лист СБ сборки картинкой и позиционные выноски с местом на листе, только чтение (`sb_drawing180`, POST /sbDrawing180)
+
+`sb_files180`:8, `sb_leaders180`:15, `sb_place180`:39, `sb_drawing180`:57
+
+### 18-spec-card.py
+Карточка спецификации: подключённые документы SPW, привязка и отвязка СБ сборки (`spec_card170`, POST /specCard170)
+
+`same_path170`:6, `spec_owner170`:8, `attached170`:18, `spec_card170`:22
+
+### 18-spec-check.py
+Проверка «СП ↔ СБ» только чтением: SPW, СП на листе и выноски сборочного чертежа (`spec_check160`, POST /specCheck160)
+
+`spec_rows160`:7, `leaders160`:18, `spec_check160`:37
+
+### 18-spec-editor.py
+Изолированный выпуск и повторная проверка черновика СП
+
+`standalone_template150`:8, `spec_editor150`:18
 
 ### 18-spec-preview.py
 Предпросмотр листов спецификации SPW
@@ -346,12 +369,12 @@ files_action — навигация, открытие, переименован�
 ### 01-core.js
 Иконки, общее состояние, настройки, тема, спецификации, заметки
 
-`icon`:7, `esc`:19, `diffs`:23, `modelKeys60`:25, `defaultOrder132`:28, `defaults`:29, `savePrefs`:37, `indexShowsName63`:47, `visibleCols`:48, `propertyChanged`:49, `persist`:64, `restore`:69, `mergeKeys`:117, `ink`:128, `rowType`:138, `applyRowFonts`:142, `setting74`:157, `switch74`:158, `card74`:159, `syncAll74`:160, `rowFontPanel`:164, `readRowFonts`:171, `rowExamples`:179, `fillRowFonts`:190, `theme`:200, `changePin`:238, `specSwitch`:251, `adjustView`:258, `specOwnerMode77`:296, `specOwner77`:297, `specHead77`:298, `renderSpecs`:303, `selectedAssembly`:306, `label`:328, `has`:329, `entry`:330, `visit`:344, `sortSpecs110`:384, `hideCol`:397, `noteStatus`:413, `setNote`:414, `saveDraft`:422, `sendNote`:426, `compareNotes`:454, `pullNotes`:461, `startNotes`:501, `flushNotes`:508
+`icon`:7, `esc`:19, `chipShown182`:24, `chipHit182`:25, `chipMatch182`:37, `diffs`:44, `modelKeys60`:46, `defaultOrder132`:49, `defaults`:50, `savePrefs`:58, `indexShowsName63`:68, `visibleCols`:69, `propertyChanged`:70, `persist`:85, `restore`:90, `mergeKeys`:138, `ink`:149, `rowType`:159, `applyRowFonts`:163, `setting74`:178, `switch74`:179, `card74`:180, `syncAll74`:181, `rowFontPanel`:185, `readRowFonts`:192, `rowExamples`:200, `fillRowFonts`:211, `theme`:221, `changePin`:259, `specSwitch`:272, `adjustView`:279, `specOwnerMode77`:317, `specOwner77`:318, `specHead77`:319, `renderSpecs`:324, `selectedAssembly`:327, `label`:349, `has`:350, `entry`:351, `visit`:365, `sortSpecs110`:405, `hideCol`:418, `noteStatus`:434, `setNote`:435, `saveDraft`:443, `sendNote`:447, `compareNotes`:475, `pullNotes`:482, `startNotes`:522, `flushNotes`:529
 
 ### 02-names.js
 Имена файлов, обозначения, вхождение, дата изменения
 
-`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:40, `saveStep`:47, `changeParentMode`:48, `indexExample122`:64, `standardIndex122`:69, `shortIndex`:87, `setFileMode`:91, `fullFileName`:102, `prepare43`:104, `filenameColumn`:121, `baseName77`:122, `indexTooltip63`:123, `nameDiff77`:129, `tidy`:130, `cut`:139, `pairText80`:146, `words`:147, `flush`:152, `edited103`:179, `inProject83`:183, `listed83`:189, `pairs80`:193, `label86`:199, `sepClass77`:204, `sepStrip77`:205, `fileTitle77`:206, `compareNames`:210, `clean`:216, `parentNumber`:244, `modelDepth64`:249, `railMarkup64`:254, `parentCell`:257, `parentLabel`:261, `modifiedTime`:271, `modifiedLabel`:279, `section130`:284, `value`:285, `names77`:288, `opt`:290, `readNames77`:299, `bindNames77`:300, `draw`:301
+`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:40, `saveStep`:47, `changeParentMode`:48, `indexExample122`:64, `standardIndex122`:69, `shortIndex`:87, `setFileMode`:91, `fullFileName`:102, `prepare43`:104, `filenameColumn`:121, `baseName77`:122, `indexTooltip63`:123, `nameDiff77`:129, `tidy`:130, `cut`:139, `pairText80`:146, `words`:147, `flush`:152, `edited103`:179, `inProject83`:183, `listed83`:189, `pairs80`:193, `label86`:199, `sepClass77`:204, `sepStrip77`:205, `fileTitle77`:206, `compareNames`:210, `clean`:216, `parentNumber`:244, `modelDepth64`:249, `railMarkup64`:254, `parentCell`:257, `parentLabel`:261, `modifiedTime`:271, `modifiedLabel`:279, `section130`:284, `canSection130`:285, `sectionSelect130`:286, `value`:294, `names77`:297, `opt`:299, `readNames77`:308, `bindNames77`:309, `draw`:310
 
 ### 03-pan.js
 Прокрутка правой и средней кнопкой мыши
@@ -371,17 +394,17 @@ files_action — навигация, открытие, переименован�
 ### 04-render.js
 Отрисовка строк и иерархии
 
-`render`:1, `baseMatch`:28, `match`:30, `visit`:45
+`render`:1, `baseMatch`:28, `match`:30, `visit`:47, `emptyText180`:97, `btn`:98
 
 ### 04-selection.js
 Выделение и фон ячеек
 
-`fillAlpha76`:2, `tintCells76`:3, `part`:9, `sync`:13, `line`:42, `tone`:43
+`fillAlpha76`:2, `tintCells76`:3, `part`:9, `sync`:13, `selectObject180`:44, `onSelect180`:45, `selectInTree180`:47, `line`:54, `tone`:55
 
 ### 05-edit.js
 Диалоги, сверка имён и подготовка правок
 
-`modal`:1, `moveDialog134`:17, `placeDialog130`:47, `batchNames`:70, `dir`:72, `path`:73, `key`:74, `nameActions`:115, `validateEdit60`:129, `applyEdit60`:140, `materialShort60`:151
+`modal`:1, `moveDialog134`:18, `placeDialog130`:48, `batchNames`:82, `dir`:84, `path`:85, `key`:86, `nameActions`:127, `validateEdit60`:141, `applyEdit60`:158, `materialShort60`:169
 
 ### 05-appearance.js
 Цвета сборок, подписи типов и их предпросмотр
@@ -391,7 +414,7 @@ files_action — навигация, открытие, переименован�
 ### 05-inline.js
 Ветки, компактные строки, редактор ячеек
 
-`branchIds60`:1, `isCompact80`:9, `foldRow60`:10, `canInline60`:17, `inlineEdit60`:24, `hideTip`:46, `lost`:48, `cancel`:49, `edit`:95
+`branchIds60`:1, `isCompact80`:9, `foldRow60`:10, `canInline60`:17, `inlineEdit60`:24, `hideTip`:46, `lost`:48, `cancel`:49, `edit`:96
 
 ### 05-ranges.js
 Выделение диапазонов и заливка
@@ -416,7 +439,7 @@ files_action — навигация, открытие, переименован�
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
 
-`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:109, `draw`:112, `draw`:139, `move`:154, `up`:161, `sortRows`:179, `compareTable60`:185, `get`:187, `convert`:198, `sortMain110`:205, `cycleModelSort63`:210
+`branchOrder`:1, `readColors`:36, `preview`:37, `fillLook`:52, `syncFontCols74`:62, `listLayers72`:111, `draw`:114, `draw`:141, `move`:156, `up`:163, `sortRows`:181, `compareTable60`:187, `get`:189, `convert`:200, `sortMain110`:207, `cycleModelSort63`:212
 
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
@@ -431,7 +454,7 @@ files_action — навигация, открытие, переименован�
 ### 09-drawings-panel.js
 showDrawings — состояние панели и выбор строк
 
-`showDrawings`:2, `controls`:11, `pending`:20, `eligibleDrawings`:25, `paintChecks`:32, `mark`:43, `toggleDraw`:65
+`showDrawings`:2, `controls`:11, `pending`:20, `eligibleDrawings`:26, `paintChecks`:33, `mark`:45, `toggleDraw`:67
 
 ### 09-roughness.js
 Знаки шероховатости, Ra и Rz
@@ -511,7 +534,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-projects.js
 Вкладки, архив и домашняя страница
 
-`paintTabs`:5, `stash`:13, `activate`:18, `switchTab`:41, `addProject`:51, `close`:75, `bindTabMove111`:84, `place`:91, `move`:98, `up`:107, `orderTabs111`:123, `send`:135, `bytes79`:142, `archive79`:143, `watchArchive79`:156, `free`:158, `newTab`:178, `leaveBlank`:189, `hasFiles`:198, `dragOff`:199, `initTabs`:227, `openHome56`:242, `closeHome56`:254, `drawHome56`:258, `loadNext`:265, `pathField76`:288, `homePath76`:293, `bindPick76`:294, `saveHome76`:306, `addHome76`:313, `hint`:315, `editHome56`:323, `editTilePicture121`:342, `setFile`:350, `save`:363, `paste`:391, `bindTileMove56`:441, `clear`:451, `move`:452, `up`:467
+`paintTabs`:5, `stash`:13, `activate`:19, `switchTab`:42, `addProject`:52, `close`:76, `bindTabMove111`:85, `place`:92, `move`:99, `up`:108, `orderTabs111`:124, `send`:136, `bytes79`:143, `archive79`:144, `watchArchive79`:157, `free`:159, `newTab`:179, `leaveBlank`:190, `hasFiles`:199, `dragOff`:200, `initTabs`:228, `openHome56`:243, `closeHome56`:255, `drawHome56`:259, `loadNext`:266, `pathField76`:289, `homePath76`:294, `bindPick76`:295, `saveHome76`:307, `addHome76`:314, `hint`:316, `editHome56`:324, `editTilePicture121`:343, `setFile`:351, `save`:364, `paste`:392, `bindTileMove56`:442, `clear`:452, `move`:453, `up`:468
 
 ### 10-browse.js
 Встроенный проводник выбора сборки `pickAssembly113`: домашняя папка, диски, окно Windows как запасной вариант
@@ -526,7 +549,7 @@ showDrawings — состояние панели и выбор строк
 ### 12-row-menu.js
 Меню строки, удаление компонентов, резервные копии
 
-`dismiss`:2, `openMenu`:3, `exportMenu`:40, `dupActions33`:99, `trashDup33`:108, `rowTrashActions`:129, `removeRow`:141, `backup`:156
+`dismiss`:2, `openMenu`:3, `exportMenu`:40, `dupActions33`:100, `trashDup33`:109, `rowTrashActions`:130, `removeRow`:141, `backup`:156
 
 ### 13-paint-settings.js
 Покраска, палитра, расширенные настройки, колонки спецификации
@@ -536,7 +559,7 @@ showDrawings — состояние панели и выбор строк
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`viewKey35`:4, `preview35`:5, `pump36`:15, `active`:23, `embedded36`:36, `next`:38, `previewUrl37`:49, `previewSource37`:52, `display36`:57, `valid`:61, `paint`:63, `sharpSpec111`:100, `dockPosition134`:129, `select`:162, `model36`:176, `text130`:188, `dockDocuments134`:193, `dockAvailable134`:214, `dockPreference134`:221, `dockMode134`:226, `dockPlan134`:234, `paintDock134`:244, `showDock36`:257, `load`:273, `updateDock36`:279, `refresh36`:289, `settings36`:295, `change36`:296, `previewOptions41`:301, `previewMenu41`:306, `root`:308, `options`:322, `apply`:324, `mark`:335, `show`:336, `chooseView`:345, `cancel33`:372, `enter36`:384, `next`:415, `drawFill33`:422, `apply`:426, `shift`:440, `addGrip`:465
+`viewKey35`:4, `preview35`:5, `pump36`:15, `active`:23, `embedded36`:36, `next`:38, `previewUrl37`:49, `previewSource37`:52, `display36`:57, `valid`:61, `paint`:63, `sharpSpec111`:100, `dockPosition134`:129, `select`:167, `model36`:181, `text130`:193, `dockDocuments134`:198, `dockAvailable134`:221, `dockPreference134`:228, `dockMode134`:234, `dockPlan134`:243, `paintDock134`:253, `showDock36`:266, `load`:287, `updateDock36`:293, `refresh36`:303, `settings36`:309, `change36`:310, `previewOptions41`:315, `previewMenu41`:320, `root`:322, `options`:336, `apply`:338, `mark`:349, `show`:350, `chooseView`:359, `cancel33`:386, `enter36`:398, `next`:429, `drawFill33`:436, `apply`:440, `shift`:454, `addGrip`:479
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов
@@ -551,7 +574,7 @@ showDrawings — состояние панели и выбор строк
 ### 17-export.js
 Листы PDF, экспорт, водяной знак, фильтр по сборке
 
-`pages42`:1, `update`:10, `specs42`:20, `sync`:24, `mainSpecs42`:32, `scope42`:61, `keys`:64, `export42`:76, `run`:85, `step130`:130, `showNew130`:142, `watermark43`:151, `folder43`:172, `external44`:173, `ownerMatch44`:177, `updateOwnerCaption59`:184, `tally`:213, `specPdf43`:226, `paths43`:237, `exportSettings43`:238
+`pages42`:1, `update`:10, `specs42`:20, `sync`:24, `mainSpecs42`:32, `scope42`:62, `keys`:65, `export42`:77, `run`:86, `step130`:131, `showNew130`:143, `watermark43`:152, `folder43`:173, `external44`:174, `ownerMatch44`:178, `updateOwnerCaption59`:185, `tally`:214, `specPdf43`:227, `paths43`:238, `exportSettings43`:239
 
 ### 18-viewer.js
 Полноэкранный просмотр
@@ -611,7 +634,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 24-card.js
 Карточка объекта: окно со всеми сведениями о компоненте
 
-`card105`:2, `grams`:5, `line`:6, `prop`:8, `section`:9, `act`:10, `through`:43
+`card105`:2, `grams`:5, `line`:6, `previous`:9, `input`:10, `field`:14, `reading`:15, `section`:16, `act`:17, `through`:109
 
 ### 25-structure.js
 Мини-режим и скобки «Структуры», колёсико на «Вхождении», правка имён ПКИ, меню «Копировать / Вставить»
@@ -693,8 +716,48 @@ mountBars72 — группы, кнопки, перенос старых наст
 
 `off130`:28, `decimalLook130`:33, `decimalRuns130`:35, `decimalWords130`:39, `n`:40, `decimalRules130`:44, `decimal130`:59, `checksFields130`:60, `row`:61, `group`:62, `bindChecks130`:74, `show`:76, `readChecks130`:87
 
+### 33-spec-editor.js
+—
+
+`selectedAssembly150`:8, `format150`:19, `assemblyDrawing150`:22, `plain150`:24, `wrap150`:26, `sectionNo150`:27, `parts150`:30, `match150`:31, `links150`:33, `kind150`:43, `fill150`:51, `draft150`:73, `persist150`:90, `mutate150`:93, `root150`:103, `remount150`:104, `showSpecEditor150`:105, `commands150`:124, `addMissing150`:134, `mountEditor150`:138, `status150`:178, `at150`:188, `fit150`:189, `lines150`:200, `push`:202, `pending150`:216, `acceptPending150`:234, `grid150`:253, `line`:255, `text150`:279, `frame150`:282, `line150`:303, `pendingTitle150`:342, `name`:343, `fitCell150`:352, `fitSheet150`:371, `run`:376, `drawSheet150`:379, `drawSources150`:407, `onSheet150`:439, `inBranch150`:440, `dockSheet150`:441, `componentHl150`:467, `sheetButton150`:477, `closeDock150`:486, `mountDock150`:496, `clearTree150`:512, `treeMarks150`:516, `highlight150`:533, `paintHl150`:541, `hover150`:559, `insert150`:597, `clearDrop150`:675
+
+### 34-spec-check.js
+—
+
+`specCheck160`:3
+
+### 35-spec-card.js
+—
+
+`specCardBody170`:4, `kind`:5, `specCard170`:16, `mine`:18, `bindCard170`:31
+
+### 36-sb-drawing.js
+—
+
+`showDrawing180`:6, `load180`:33, `current`:36, `positions180`:51, `at`:53, `draw180`:59, `layout180`:70, `fitDrawing180`:77, `zoom180`:81, `paintLeaders180`:87, `leaderHl180`:115, `hideDockDrawing180`:140, `dockDrawing180`:149, `state`:160, `leader`:167
+
+### 37-remarks.js
+—
+
+`structureRemarks181`:7, `drawingRemarks181`:17, `specList181`:29, `specCount181`:35, `count181`:36, `showRemarks181`:47, `name`:49, `block`:50, `runSpec181`:78
+
+### 38-tree-search.js
+—
+
+`treeHits182`:10, `drawChips182`:26, `outRow182`:55, `outShown182`:56, `toggleOut182`:69, `chipsShow182`:83
+
+### 39-keyboard180.js
+—
+
+—
+
+### 40-view-state180.js
+—
+
+`viewState180`:3, `ids`:4, `rememberView180`:15, `applyView180`:21
+
 ## CSS: `src/ui/css`
 
 Подключаются по порядку номеров, поздние перекрывают ранние. Стили одного элемента бывают в нескольких файлах — ищи селектор Grep по всей папке.
 
-`01-base.css`, `02-drawings.css`, `03-settings-paint.css`, `04-preview-specs.css`, `05-tree-viewer.css`, `06-edits-home.css`, `07-drawing-tree.css`, `08-owner-filter.css`, `09-viewer.css`, `10-toolbar-align.css`, `11-toolbar-blocks.css`, `12-panels-types.css`, `13-toolbars-compact.css`, `14-settings.css`, `15-materials.css`, `16-modes-pairs.css`, `17-card.css`, `18-structure.css`, `19-folder-look.css`, `19-folder.css`, `20-browse.css`, `21-material-drop.css`
+`01-base.css`, `02-drawings.css`, `03-settings-paint.css`, `04-preview-specs.css`, `05-tree-viewer.css`, `06-edits-home.css`, `07-drawing-tree.css`, `08-owner-filter.css`, `09-viewer.css`, `10-toolbar-align.css`, `11-toolbar-blocks.css`, `12-panels-types.css`, `13-toolbars-compact.css`, `14-settings.css`, `15-materials.css`, `16-modes-pairs.css`, `17-card.css`, `18-structure.css`, `19-folder-look.css`, `19-folder.css`, `20-browse.css`, `21-material-drop.css`, `21-spec-editor.css`

@@ -28,7 +28,8 @@ let nextTypes=new Set([...document.querySelectorAll('#checkPanel .option input:c
 if(filters.nameCheck&&standardGroups.some(k=>nameTypes.has(k)!==nextTypes.has(k)))clearSelection()
 look.indexExamples122=examples
 nameTypes=nextTypes
-groupOrder=draft.slice();nativeOrder=$('nativeOrder').checked;savePrefs()
+look.chips182=[...document.querySelectorAll('#checkPanel [data-chip182]:checked')].map(e=>e.value)
+groupOrder=draft.slice();nativeOrder=$('nativeOrder').checked;savePrefs();drawChips182()
 try{localStorage.setItem('okbsp.tree.order',JSON.stringify({order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}))}catch{$('msg').textContent='Не удалось сохранить настройки'}
 originCell=null;anchor=null;if(snapshot.project)render()
 },'Сохранить')
@@ -103,6 +104,7 @@ for(const [group,items] of groups71){
 }
 {const p=$('checkPanel'),h=p.querySelector(':scope>.section71');(h||p).insertAdjacentHTML(h?'afterend':'afterbegin',checksFields130());bindChecks130()}
 $('checkPanel').insertAdjacentHTML('beforeend',typoFields130())
+$('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Чипсы фильтров дерева</h4><p class="muted">Какие чипсы показывать под поиском. Снятые чипсы пропадают из полоски, включённые продолжают действовать.</p>'+chipKinds182.map(([c,tip])=>'<label class="option set74"><span title="'+esc(tip)+'">'+c+'</span><input type="checkbox" data-chip182 value="'+c+'" '+(Array.isArray(look.chips182)?(look.chips182.includes(c)?'checked':''):'checked')+'></label>').join('')+'</div>')
 $('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Не проверять имена файлов в слоях</h4><input type="text" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div></div>')
 const field72=$('names72'),list72=$('fileLayers72')
 let loaded72=false

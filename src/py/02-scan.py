@@ -101,7 +101,6 @@ def scan(active,expected=None,later=False,show_progress=False):
         except Exception:return ''
         return str(value).strip() if ok and value not in (None,'') else ''
     def position130(x):return property130(x,15.0)
-    sections130={}
     def walk(x,owner,depth):
         nonlocal last_progress
         raw=prop(x,'FileName') or ''
@@ -138,16 +137,14 @@ def scan(active,expected=None,later=False,show_progress=False):
         row=dict(finish=finishes[file,emb],purchaseAssembly=bool(depth and a and prop(x,'Standard',False)),idx=p.stem if p else '',file=file,filename=str(p or raw or 'Локальный компонент'),name=name,mark=mark,a=a,qty=1,mat=mat,mass=mass,type=kind,excluded=excluded,emb=emb,docs=related(p,mark,'.cdw'),pdf=related(p,mark,'.pdf'),color=color,layer=layer,comment='',version=versions.get(p,''),rho=prop(x,'Density',0) or 0)
         children={}
         if depth:
-            # From the source document: the same for every instance of a file, so it is read once per file and execution.
-            if not file:section=property130(x,20.0)
-            else:
-                if (file,emb) not in sections130:sections130[file,emb]=property130(x,20.0)
-                section=sections130[file,emb]
+            section=property130(x,20.0)
             if section:row['section130']=section
         if a and not file and Path(raw).stem.lower().startswith('plib_'):row['plib47']=True
         if not file and not a and not excluded:
             try:
-                if local and x.IsLocal and not CastTo(x,'IFeature7').ResultBodies:row['virtual46']=True
+                if local and x.IsLocal and not CastTo(x,'IFeature7').ResultBodies:
+                    row['virtual46']=True
+                    row['virtualMass46']=format(mass,'.15f').rstrip('0').rstrip('.') if mass else ('0' if mass==0 else '')
             except Exception:pass
         # The number of every part and subassembly, to compare with the SPW («Слои → Номер позиции»).
         if depth and not excluded:
@@ -163,7 +160,7 @@ def scan(active,expected=None,later=False,show_progress=False):
                     if child.get('pos130'):children[sig][0].setdefault('pos130',child['pos130'])
                 else:children[sig]=(child,desc)
             if depth and not children:warnings.append(name)
-        return ident((key,round(mass,5) if mass!=None else None,[(k,c[0]['qty']) for k,c in children.items()])),row,children
+        return ident((key,row.get('section130'),round(mass,5) if mass!=None else None,[(k,c[0]['qty']) for k,c in children.items()])),row,children
     rows=[]
     def flatten(r,children,parent,total,branch):
         i=len(rows)

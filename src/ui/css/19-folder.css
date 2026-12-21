@@ -115,7 +115,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fInfo111 dl{margin-top:4px}
 .fFoot111{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--ui-edge);font-size:13px}
 #fileNote111{color:var(--ui-accent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fileNote111.err{color:#d35b50}
+#fileNote111.err{color:var(--status-error)}
 
 /* The buttons of the columns above the drawings. */
 #quickCols111{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:none}

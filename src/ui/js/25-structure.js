@@ -1,5 +1,5 @@
 // Rows of the structure: the mini mode, the brackets of the subassemblies, the composition by a double click.
-function keepsOpen111(r){return !!r.a&&kind(r)==='Сборка'&&look.asmOpen111!==false}
+function keepsOpen111(r){return !!r&&!!r.a&&kind(r)==='Сборка'&&look.asmOpen111!==false}
 function rowSize111(r){return isCompact80(r)?'compact77 ':look.rowsOpen80?'':'open111 '}
 // A bracket runs beside the check boxes from a subassembly to the last row of its branch.
 function brackets111(){

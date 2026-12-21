@@ -72,6 +72,41 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,json.dumps(drag_out130(json.loads(self.rfile.read(size) or '{}'))),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
+        if self.path=='/specEditor':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=800000,'Слишком большой черновик')
+                result=spec_editor150(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/specCheck160':
+            # Read-only check «СП ↔ СБ»: see 18-spec-check.py.
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4096,'Слишком большой запрос')
+                result=spec_check160(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/sbDrawing180':
+            # Interactive assembly drawing: the sheet and its position leaders, read only (18-sb-drawing.py).
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=8192,'Слишком большой запрос')
+                result=sb_drawing180(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/specCard170':
+            # Spec card: attached documents, attach / detach the assembly drawing (18-spec-card.py).
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=8192,'Слишком большой запрос')
+                result=spec_card170(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if self.path=='/dropMaterial113':
             # The fastener manager drags a material onto the table: see 09-material-drop.py.
             try:

@@ -4,6 +4,7 @@ const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|�
 $('dlg').dataset.lightDismiss='true'
 $('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
 $('dlg').style.translate=''
+delete $('dlg').dataset.dirty181
 document.getElementById("ok").disabled=false
 $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
 $('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
@@ -57,8 +58,19 @@ function placeDialog130(kind){
 moveDialog134()
 let settingsBackdrop59=false
 $('dlg').addEventListener('pointerdown',e=>{settingsBackdrop59=e.target===$('dlg')})
+// A window with a «Применить» button and typed but not applied values does not close with a click past it
+// (user's decision 2026-12-21): it says so, «Применить» keeps the values, «Отмена» or Esc drops them.
+// Windows that only show something, the card (its fields apply at once) and the settings windows close as before.
+$('dlg').addEventListener('input',e=>{if(e.target.closest?.('#body')&&!$('cancel').hidden)$('dlg').dataset.dirty181='true'})
+$('dlg').addEventListener('close',()=>{delete $('dlg').dataset.dirty181})
 $('dlg').addEventListener('click',e=>{
- if(e.target===$('dlg')&&settingsBackdrop59&&$('dlg').dataset.lightDismiss==='true')$('dlg').close()
+ if(!(e.target===$('dlg')&&settingsBackdrop59&&$('dlg').dataset.lightDismiss==='true'))return
+ if($('dlg').dataset.dirty181==='true'&&$('dlg').dataset.explicitClose==='true'&&!$('cancel').hidden){
+  $('error').textContent='Есть несохранённые правки. «'+$('ok').textContent+'» — сохранить, «Отмена» — закрыть без них.'
+  $('dlg').classList.remove('nudge181');void $('dlg').offsetWidth;$('dlg').classList.add('nudge181')
+  return
+ }
+ $('dlg').close()
 })
 // Escape cancels the topmost dialog, including pending confirmations.
 $('dlg').addEventListener('cancel',e=>{
@@ -128,14 +140,20 @@ return [...actions,null]
 }
 function validateEdit60(first,k,value,multi){
 let v=value.trim()
-if(!v&&(!['mark','mat'].includes(k)||multi))throw Error('Введите значение')
+ if(!v&&(!['mark','mat','section130'].includes(k)||multi))throw Error('Введите значение')
 if(k==='idx'){
 v=v.replace(/[.](a3d|m3d)$/i,match=>match.toLowerCase()===first.filename.slice(-4).toLowerCase()?'':match)
 if(!v||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(v))throw Error('Проверьте имя файла')
 }
-if(k==='idx'&&(/[\\/:*?"<>|]/.test(v)||data.some(r=>r.file&&r.file!==first.file&&r.filename.slice(0,r.filename.lastIndexOf('\\')+1).toLowerCase()===first.filename.slice(0,first.filename.lastIndexOf('\\')+1).toLowerCase()&&r.filename.slice(-4).toLowerCase()===first.filename.slice(-4).toLowerCase()&&r.idx.toLowerCase()===v.toLowerCase())))throw Error('Индекс занят или содержит недопустимые символы')
+ if(k==='idx'&&(/[\\/:*?"<>|]/.test(v)||data.some(r=>r.file&&r.file!==first.file&&r.filename.slice(0,r.filename.lastIndexOf('\\')+1).toLowerCase()===first.filename.slice(0,first.filename.lastIndexOf('\\')+1).toLowerCase()&&r.filename.slice(-4).toLowerCase()===first.filename.slice(-4).toLowerCase()&&r.idx.toLowerCase()===v.toLowerCase())))throw Error('Индекс занят или содержит недопустимые символы')
+ if(k==='virtualMass46'){
+  const mass=Number(v.replace(',','.'))
+  if(!/^\d+(?:[.,]\d+)?$/.test(v)||!Number.isFinite(mass)||mass>=1e8)throw Error('Введите массу от 0 до 100 000 000 г')
+  return v.replace(',','.')
+ }
+ if(k==='section130'){if(v&&!SECTIONS130.includes(v))throw Error('Неизвестный раздел спецификации');return v}
 
-return v
+ return v
 }
 function applyEdit60(targets,changes){
 if(targets.some(r=>Object.keys(changes).some(k=>r[k]!==changes[k]))){
@@ -143,7 +161,7 @@ saveStep()
 for(let r of targets)for(let [k,v] of Object.entries(changes)){
 if(k==='layer'&&r.parent===null)continue
 for(let item of data){
-if(item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&k!=='layer'))))item[k]=v
+if(item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&!['layer','section130'].includes(k)))))item[k]=v
 }}
 render()
 }

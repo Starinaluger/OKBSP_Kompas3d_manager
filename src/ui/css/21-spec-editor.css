@@ -1,0 +1,198 @@
+#workspace.specEditing150>main>:is(.split36,.panel,#buyPanel,#outside,#folderView111,#drawingPanel,footer){display:none!important}
+#workspace.specEditing150>main>.rail72:not(:has(#specEditorTab150,#specTab,#tree,#drawingTab,#folder111,#fast,#pki,#otherTab)){display:none!important}
+#specEditor150{display:flex;flex:1;min-height:0;min-width:0;flex-direction:column;gap:7px}
+.spCommands150,.spStatus150{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spCommands150{padding:7px 9px;border:1px solid var(--ui-edge);border-radius:5px;background:var(--ui-surface)}
+.spTarget150{display:flex;align-items:center;gap:6px}
+.spStatus150{justify-content:space-between;padding-inline:8px;font-size:12px}
+#spResult150{user-select:text;overflow-wrap:anywhere}
+.spPanels150{display:grid;grid-template-columns:minmax(440px,1.35fr) minmax(280px,.9fr);gap:12px;flex:1;min-height:0}
+
+/* Sheet: drawn in millimetres (--mm = px per mm), colours follow the theme only on screen */
+.spPaperScroll150{--mm:3.6px;--sp-paper:#fff;--sp-ink:#15191c;--sp-rule:#3b4247;--sp-bold:#0d1012;--sp-hint:#6b7378;--sp-focus:#147f7826;--sp-accent:#147f78;--sp-drop:#147f781f;
+ overflow:auto;scrollbar-gutter:stable;display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px;background:var(--ui-shade);border:1px solid var(--ui-edge);border-radius:5px}
+body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;background:#141918}
+/* The font of the SPW sheets of КОМПАС (GOST type A, read from their PDF); GOST Common if it is not installed */
+.spPaper150{position:relative;flex:none;width:calc(210*var(--mm));height:calc(297*var(--mm));background:var(--sp-paper);color:var(--sp-ink);
+ box-shadow:0 1px 2px #0002,0 4px 14px #0003;border:1px solid color-mix(in srgb,var(--sp-rule) 35%,transparent);
+ font:italic calc(5.08*var(--mm))/1 "GOST Sheet150","GOST Common",sans-serif}
+.spAt150{position:absolute;box-sizing:border-box;left:calc(var(--x)*var(--mm));top:calc(var(--y)*var(--mm));width:calc(var(--w)*var(--mm));height:calc(var(--h)*var(--mm))}
+.spGrid150{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
+.spGrid150 line,.spFrame150{vector-effect:non-scaling-stroke}
+.spThin150{stroke:var(--sp-rule);stroke-width:.8}
+.spBold150{stroke:var(--sp-bold);stroke-width:1.6}
+.spFrame150{stroke:var(--sp-bold);stroke-width:2}
+.spText150{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none}
+.spHead150{font-size:calc(7.3*var(--mm))}
+.spSmall150{font-size:calc(6.4*var(--mm));line-height:.85}
+.spTiny150{font-size:calc(3.6*var(--mm))}
+.spLeft150{justify-content:flex-start}
+.spUp150,.spSide150{writing-mode:vertical-rl;transform:rotate(180deg);font-size:calc(4.2*var(--mm))}
+.spSide150{font-size:calc(3.6*var(--mm))}
+.spStampMark150{font-size:calc(5.5*var(--mm))}
+
+:is(#specEditor150,.dock36) .spPaper150 :is(input,button){font:inherit;color:inherit;background:transparent;border:0;border-radius:0;margin:0;min-height:0;box-shadow:none}
+:is(#specEditor150,.dock36) .spPaper150 input{padding:0 calc(.5*var(--mm));text-overflow:clip}
+:is(#specEditor150,.dock36) .spPaper150 input:hover{background:color-mix(in srgb,var(--sp-focus) 55%,transparent)}
+:is(#specEditor150,.dock36) .spPaper150 input:focus{outline:1px solid var(--sp-accent);outline-offset:-1px;background:var(--sp-focus)}
+:is(#specEditor150,.dock36) .spPaper150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){text-align:center;padding:0 calc(.2*var(--mm));text-overflow:clip}
+.spStampField150{text-align:center;font-size:calc(6*var(--mm))!important}
+:is(#specEditor150,.dock36) .spPaper150 .spStampName150{font-size:calc(5*var(--mm))!important}
+.spLine150{z-index:1}
+.spGroup150 button{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.spGroup150 u{text-underline-offset:.18em;text-decoration-thickness:1px}
+:is(#specEditor150,.dock36) .spGroup150 button:hover{color:var(--sp-accent)}
+.spEmpty150{opacity:.45}
+:is(#specEditor150,.dock36) .spPaper150 .spGrip150,:is(#specEditor150,.dock36) .spPaper150 .spRemove150{position:absolute;top:0;height:100%;width:calc(5*var(--mm));display:flex;align-items:center;justify-content:center;padding:0;
+ font-family:"Segoe UI",sans-serif;font-style:normal;font-size:13px;opacity:0;color:var(--sp-hint)}
+:is(#specEditor150,.dock36) .spPaper150 .spGrip150{left:calc(-19*var(--mm));cursor:grab}
+:is(#specEditor150,.dock36) .spPaper150 .spRemove150{right:calc(-5*var(--mm));color:#c45a63}
+.spRow150:is(:hover,:focus-within) :is(.spGrip150,.spRemove150){opacity:1!important}
+.spDrop150{box-shadow:inset 0 2px var(--sp-accent);background:var(--sp-drop)}
+
+/* Object tree: manager typography */
+.spParts150{min-height:0;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--ui-edge);background:var(--ui-surface);border-radius:6px}
+.spPartsHead150{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 12px 10px}
+.spPartsHead150 b{font-size:15px}
+.spBranch150{color:var(--accent,var(--mode-spec));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spPartsHead150 input{min-height:30px;margin-top:4px}
+.spSourceHeader150,.spSource150{display:grid;grid-template-columns:minmax(110px,.9fr) minmax(120px,1.5fr) 34px 34px;gap:6px;align-items:center;padding-inline:10px 5px}
+.spSourceHeader150{padding-block:7px;background:var(--ui-shade);color:var(--ui-muted);font-weight:600}
+.spSource150{min-height:32px;border-bottom:1px solid var(--ui-edge)}
+.spSource150[draggable]{cursor:grab}
+.spSource150[draggable]:hover{background:var(--ui-shade)}
+.spSource150:not([draggable]){font-weight:600}
+.spSource150 span,.spSourceCode150{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spSource150>span:nth-of-type(2){text-align:center}
+.spSource150 button{min-height:22px;padding:0 4px}
+.spSourceCode150{padding-inline-start:calc(var(--level) * 14px)}
+.spIndent150{display:inline-block;width:14px}
+#spSources150{overflow:auto}
+.spPartsBar150{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px}
+.spPartsBar150 label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.spSourceHeader150>span:nth-child(n+3){text-align:center}
+/* Kind of the component: same hues as the mode tabs (Крепёж, ПКИ) */
+.spName150{display:flex;align-items:center;gap:7px;min-width:0}
+.spKind150{flex:none;font-style:normal;font-size:10.5px;font-weight:600;line-height:16px;padding:0 6px;border-radius:8px;letter-spacing:.02em;
+ color:var(--k150);background:color-mix(in srgb,var(--k150) 16%,transparent);border:1px solid color-mix(in srgb,var(--k150) 40%,transparent)}
+.k150-asm{--k150:var(--mode-tree,#3f7fc1)}.k150-part{--k150:var(--ui-muted,#7b8a86)}.k150-fast{--k150:var(--mode-fast,#c24fa8)}
+.k150-pki{--k150:#d08a3c}.k150-mat{--k150:#c29a4a}.k150-virt{--k150:var(--mode-spec,#2f9e8f)}
+.spOn150{text-align:center;color:var(--mode-spec,#2f9e8f);font-weight:700}
+.spMissing150{box-shadow:inset 3px 0 #d0574f}
+.spMissing150 [data-spadd150]{color:#d0574f;font-weight:700}
+.spDeep150{opacity:.62}
+.spDeep150:hover{opacity:1}
+/* Cross highlight between the sheet and the tree */
+.spSource150.spHl150{background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 22%,transparent)!important;box-shadow:inset 3px 0 var(--mode-spec,#2f9e8f)}
+.spLine150.spHl150{background:var(--sp-drop);box-shadow:inset 0 0 0 1px var(--sp-accent)}
+
+.specEditing150 :is(#tree,#specTab,#drawingTab,#folder111,#fast,#pki,#otherTab).active{background:none!important;box-shadow:none!important}
+
+/* Spec card (35-spec-card.js) */
+.card170{display:flex;align-items:center;gap:10px;min-height:32px;padding:3px 0;border-bottom:1px solid var(--ui-edge)}
+.card170>span[title]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind170{flex:none;width:130px;color:var(--ui-muted);font-size:12px}
+.card170 button{flex:none}
+
+/* The sheet in the preview of «Структура» (dockSheet150) */
+.dock36>.dockSheet150{display:flex;flex-direction:column;align-items:stretch;flex:1;min-height:0;gap:6px}
+.dockSheet150[hidden]{display:none!important}
+.spDockBar150{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.spDockBar150 button{min-height:26px;padding:2px 8px;font-size:12px}
+.spDockBar150 .grow{flex:1}
+.spPaperScroll150.spDockScroll150{flex:1;min-height:0;padding:8px;gap:10px}
+#rows tr.spOnSheet150>td:first-child{box-shadow:inset 3px 0 var(--mode-spec,#2f9e8f)}
+#rows tr.spOffSheet150>td:first-child{box-shadow:inset 3px 0 #d0574f}
+#rows tr.spHl150>td{background-image:linear-gradient(color-mix(in srgb,var(--mode-spec,#2f9e8f) 20%,transparent),color-mix(in srgb,var(--mode-spec,#2f9e8f) 20%,transparent))!important}
+/* «Лист» on a specification row of «Структура» (sheetButton150) */
+#rows .sheetButton150{display:inline-flex;align-items:center;height:17px;margin-right:5px;padding:0 6px;border:1px solid color-mix(in srgb,var(--mode-spec,#2f9e8f) 60%,transparent);border-radius:9px;font-size:11px;line-height:1;color:var(--mode-spec,#2f9e8f);background:transparent;vertical-align:middle;cursor:pointer}
+#rows .sheetButton150:hover{background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 18%,transparent)}
+#rows .sheetButton150[aria-pressed="true"]{background:var(--mode-spec,#2f9e8f);color:#fff;border-color:transparent}
+#rows tr .sheetButton150[aria-pressed="true"]{background:var(--mode-spec)!important;color:#10302b!important;border-color:transparent!important;font-weight:600}
+.dock36:has(>.dockSheet150:not([hidden]))>.pages42{display:none}
+
+/* Edits of the table not yet written to КОМПАС (pending150): amber, as the changed cells of the table */
+.spPaperScroll150{--sp-will:#c7861d}
+body.dark .spPaperScroll150{--sp-will:#e3a640}
+:is(#specEditor150,.dock36) .spPaper150 .spWill150{background:color-mix(in srgb,var(--sp-will) 20%,transparent);box-shadow:inset 0 -2px var(--sp-will)}
+.spLeaving150 :is(input,.spAbbrText150){text-decoration:line-through;text-decoration-color:var(--sp-will);opacity:.5}
+.spLeaving150{box-shadow:inset 3px 0 var(--sp-will)}
+.spGhost150{color:var(--sp-will);outline:1.5px dashed var(--sp-will);outline-offset:-2px;background:color-mix(in srgb,var(--sp-will) 9%,transparent)}
+.spGhost150 .spText150{justify-content:flex-start;padding:0 calc(.5*var(--mm))}
+.spGhost150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){justify-content:center;padding:0}
+.spGhost150 .spWill150{font-weight:600}
+:is(#specEditor150,.dock36) .spPaper150 .spAccept150{position:absolute;top:0;right:calc(-5.5*var(--mm));width:calc(5*var(--mm));height:100%;padding:0;display:flex;align-items:center;justify-content:center;
+ font:600 12px "Segoe UI",sans-serif;color:var(--sp-will);cursor:pointer}
+:is(#specEditor150,.dock36) .spPaper150 .spAccept150:hover{background:color-mix(in srgb,var(--sp-will) 22%,transparent)}
+.spPendButton150{color:var(--status-warn-ink);border-color:color-mix(in srgb,var(--status-warn-ink) 55%,transparent)!important}
+/* «-01» after its base designation, as КОМПАС prints executions; the whole designation while editing */
+:is(#specEditor150,.dock36) .spPaper150 input.spAbbr150:not(:focus){color:transparent}
+.spAbbrText150{justify-content:flex-start;pointer-events:none}
+input.spAbbr150:focus+.spAbbrText150{display:none}
+
+/* «Интерактивный чертёж» (36-sb-drawing.js): the SPW sheet on the left, the assembly drawing on the right */
+.sbPanels180{display:grid;grid-template-columns:minmax(360px,.85fr) minmax(420px,1.35fr);gap:12px;flex:1;min-height:0}
+.sbLeft180{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.sbRight180{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.sbBar180{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:30px}
+.sbBar180 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40%}
+.sbBar180 button{min-height:26px;padding:2px 9px}
+.sbBar180 .grow{flex:1}
+#sbSummary180{font-size:12px}
+#sbSummary180.bad{color:var(--status-error)}
+.dock36>.sbDock180{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1;min-height:0}.sbDock180{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1;min-height:0}
+.sbDock180 .sbBar180{display:flex;align-items:center;gap:4px;padding:0 2px}
+.sbDock180 .sbScroll180{flex:1;min-height:0;overflow:auto;border:1px solid var(--ui-edge);border-radius:4px;padding:8px;background:var(--ui-surface,#fff)}
+.sbScroll180{flex:1;min-height:0;overflow:auto;padding:12px;background:var(--ui-shade);border:1px solid var(--ui-edge);border-radius:5px}
+.sbPage180{position:relative;margin:0 auto;box-shadow:0 1px 2px #0002,0 4px 14px #0003}
+.sbPage180 img{display:block;width:100%;height:auto;user-select:none}
+body.dark .sbPage180 img{filter:invert(.88) hue-rotate(180deg)}
+.sbWait180,.sbNote180{padding:20px;text-align:center}
+.sbError180{padding:12px;color:#d0574f}
+/* Numbers of the leaders: a quiet frame on hover, the theme accent when lit, amber typed by hand, red without a line */
+.sbPage180 .sbLead180{position:absolute;margin:0;padding:0;min-height:0;min-width:0;border:1.5px solid transparent;border-radius:4px;background:transparent!important;box-shadow:none;color:transparent;cursor:pointer;transform:scale(1.35)}
+.sbPage180 .sbLead180:hover{border-color:var(--mode-spec,#2f9e8f);background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 12%,transparent)!important}
+.sbPage180 .sbLead180.sbManual180{border-color:var(--status-warn);background:color-mix(in srgb,var(--status-warn) 16%,transparent)!important}
+.sbPage180 .sbLead180.sbGhost180{border-color:var(--status-error);background:color-mix(in srgb,var(--status-error) 16%,transparent)!important}
+.sbPage180 .sbLead180.sbHl180{border-color:var(--mode-spec,#2f9e8f);background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 32%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--mode-spec,#2f9e8f) 35%,transparent)}
+.spRow150.sbNoLead180{box-shadow:inset 3px 0 var(--status-error)}
+.sbLeft180 .spPaperScroll150{flex:1;min-height:0}
+
+/* The mode «Крепёж» is taken away (user's decision 2026-12-21); the button stays in the page for the saved layouts and 11-purchases.js */
+#fast,#pki,#other33,#otherTab{display:none!important}
+/* A click past a window with unsaved values: a short shake instead of closing (05-edit.js) */
+@keyframes nudge181{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#dlg.nudge181{animation:nudge181 .22s ease 2}
+/* «Замечания» (37-remarks.js): a quiet button without remarks, red with them, like «Расхождения» */
+#remarks181.hasRemarks181{background:var(--status-error);border-color:var(--status-error);color:#fff}
+#remarks181.hasRemarks181:hover{background:color-mix(in srgb,var(--status-error) 82%,#000)}
+.remarks181{margin:0 0 14px}
+.remarks181 h4{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.remarks181 h4 small{font-weight:400}
+.remarks181 h4 button{margin-left:auto;min-height:24px;padding:1px 9px;font-weight:400}
+.remark181{display:flex;align-items:flex-start;gap:8px;padding:4px 0;border-bottom:1px solid var(--ui-edge)}
+.remark181 .grow{flex:1;min-width:0;text-align:left}
+.remark181 small{display:block;color:var(--status-error);white-space:normal}
+.remark181 .sub181{font-size:12px;padding-left:10px}
+.good181{color:#3f9f6a}
+#dlg:has(.remarks181){width:min(780px,92vw);max-width:none}
+#body:has(.remarks181){overflow-x:hidden}
+.remark181>*{white-space:normal;overflow-wrap:anywhere}
+.remark181>button:not(.name181){flex:none}
+.remark181 .name181{display:block;padding:0;color:inherit;font:inherit;text-align:left;justify-content:flex-start;background:none;min-height:0}
+.remark181 .name181:hover{color:var(--mode-spec,#2f9e8f)}
+.remark181 small{line-height:1.3}
+
+/* Search folds the tree, chips next to the field (38-tree-search.js) */
+/* The chips drop down under the field while the mouse is over it or it has focus: the width of the field is the user's */
+#search73{position:relative}
+.chips182{display:none;position:fixed;width:max-content;z-index:60;gap:4px;padding:6px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-panel,var(--ui-shade));box-shadow:0 6px 18px #0004}
+.chips182.open182{display:flex}
+.chipTag182{flex:none;margin-right:4px;padding:0 8px;border-radius:9px;background:var(--mode-spec,#2f9e8f);color:#fff;font-size:11px;white-space:nowrap;cursor:pointer}
+.chip182{min-height:24px;padding:1px 10px;border-radius:12px;font-size:12px;white-space:nowrap}
+#chips182 .chip182[aria-pressed="true"]{background:var(--mode-spec,#2f9e8f)!important;border-color:var(--mode-spec,#2f9e8f)!important;color:#fff!important}
+#rows tr.faded182>td{opacity:.45}
+#rows tr.hit182>td:first-child{box-shadow:inset 3px 0 #e3a640}
+#rows tr.hit182 .indexCode63{background:color-mix(in srgb,#e3a640 28%,transparent);border-radius:3px}
+.hits182{margin-left:8px;padding:0 7px;border-radius:9px;background:color-mix(in srgb,#e3a640 22%,transparent);color:inherit;font-size:11px;white-space:nowrap;flex:none}
+#rows tr.sbTreeHl180 td{box-shadow:inset 0 1px var(--ui-accent),inset 0 -1px var(--ui-accent)}

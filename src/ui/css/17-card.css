@@ -18,13 +18,13 @@
 #card105 .modelThumb img{width:100%;height:100%;min-height:0;object-fit:contain}
 #card105.large105 .modelThumb{height:56vh;cursor:zoom-out}
 .tags105{display:flex;align-items:center;gap:8px;font-size:13px}
-.side105 p{margin:0;font-size:12px}.bad105{color:#c9283e}.dark .bad105{color:#ff9aa6}
+.side105 p{margin:0;font-size:12px}.bad105{color:var(--status-error)}
 .info105,#cardLinks105{display:grid;gap:10px;min-width:0}
 #card105 h4{justify-content:flex-start;gap:12px}
 #card105 h4>button{font-size:12px;font-weight:400;color:var(--ui-accent);min-height:0;height:20px;padding:0 4px}
 #card105 h4>button:first-of-type{margin-left:auto}
 #card105 h4>button:hover{text-decoration:underline}
-#card105 #bad105{border-color:#d52e4988;background:#d52e4912}
+#card105 #bad105{border-color:color-mix(in srgb,var(--status-error) 53%,transparent);background:var(--status-error-bg)}
 #card105 ul{margin:0;padding-left:18px;font-size:13px}
 #card105 dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:5px 12px;margin:0;font-size:13px}
 #card105 dt{color:var(--ui-muted)}#card105 dd{margin:0;overflow-wrap:anywhere}
@@ -51,3 +51,20 @@
 #dlg .chip110>button{width:24px;min-height:0;height:30px;padding:0;justify-content:center;border:0;background:transparent}
 #dlg .chip110>span{display:grid;justify-items:center;min-width:78px}
 #dlg .chip110 b{display:grid;place-items:center;height:20px}#dlg .chip110 small{color:var(--ui-muted)}
+
+/* Editable values share the same compact rhythm as the property names. */
+#card105 .property105{grid-template-columns:minmax(102px,136px) minmax(0,1fr);align-items:center;gap:5px 10px}
+#card105 .property105 dd{min-width:0}
+#card105 .value105,.sectionSelect130{width:100%;min-width:0;min-height:26px;padding:2px 6px;font:inherit;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:4px}
+#card105 input[type=color]{width:36px;height:27px;vertical-align:middle}
+#rows .sectionSelect130{min-height:0;height:min(26px,calc(100% - 2px));padding-block:0;background:var(--ui-surface)}
+.sectionSelect130:disabled{opacity:.7}
+#card105 .value105:focus,.sectionSelect130:focus{outline:1px solid var(--ui-accent);outline-offset:-1px}
+#card105 .pending105{border-color:var(--ui-accent)}
+#card105 .readings105{display:flex;flex-wrap:wrap;gap:8px 16px;margin:1px 0 10px}
+#card105 .readings105 span{color:var(--ui-muted)}
+#card105 .readings105 b{color:var(--ui-text);margin-left:5px}
+
+#dlg:has(#card105.virtual105){width:590px}
+#card105.virtual105{grid-template-columns:minmax(0,1fr);gap:12px}
+#card105.virtual105 .side105{position:static}

@@ -141,7 +141,9 @@ def preflight(params):
     density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     for ch in params['changes']:
         r=byid[ch['uid']]
-        if ch['k']=='layer' and r['parent']!=None:r=snapshot['rows'][r['parent']]
+        k=ch['k']
+        if (k in ('layer','section130') or r.get('virtual46') and k in ('name','mark','virtualMass46')) and r['parent'] is not None:
+            r=snapshot['rows'][r['parent']]
         p=Path(r['filename'])
         reason=''
         if not r['file'] or not p.is_file():reason='Нет отдельного файла'

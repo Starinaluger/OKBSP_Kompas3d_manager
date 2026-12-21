@@ -19,6 +19,7 @@ async function showDrawings(items,session){
  }
  let pending=()=>rows.filter(r=>Object.keys(drawPatch(r)).length)
  let info=$('dwInfo'),status=$('dwStatus')
+ $('dwInfo').addEventListener('click',e=>{if(e.target.closest('[data-dwempty180]'))$('folder111').click()})
   let checked=new Set(rows.flatMap((r,i)=>kept?.checked.has(r.key)?[i]:[])),lastLine34=null
  rebuild33=build
  $('dwFill33').onclick=()=>drawFill33(rows,checked,paintChecks)
@@ -39,6 +40,7 @@ async function showDrawings(items,session){
  }build();refresh36()}
  lines.forEach((tr,j)=>{let color=look.check42?.[rows[placements[j].i].key];tr.cells[0].style.setProperty('background',color||'','important')})
   let valid=eligibleDrawings()
+  info.innerHTML=rows.length?'':'<p>Чертежей нет · модели без чертежей можно найти в «Папке проекта».</p><button type="button" class="primary" data-dwempty180>Найти в папке проекта</button>'
   for(let i of checked)if(!valid.has(i))checked.delete(i)
   function mark(box,ids){
    let n=[...ids].filter(i=>checked.has(i)).length

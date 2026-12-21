@@ -38,7 +38,7 @@ function syncSqueeze104(){
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
-if(e.target.closest('button,input'))return
+if(e.target.closest('button,input,select'))return
 if(!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
 if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
 if(e.target.closest('.ownerText'))return
@@ -47,7 +47,7 @@ if(!td)return
 const id=+td.parentNode.dataset.id
 const field=e.target.closest('[data-index-name63]')?'name':td.dataset.k
 if(canInline60(td,field))inlineEdit60(td,field)
-else if(!['idx','mark','mat','name','layer'].includes(td.dataset.k))edit([id],[td.dataset.k])
+  else if(!['idx','mark','mat','name','layer','section130'].includes(td.dataset.k))edit([id],[td.dataset.k])
 }
 $('batch').onclick=()=>edit([...selected],['mat'])
 $('more').onclick=()=>edit([...selected],['color','layer'])
@@ -86,3 +86,9 @@ if(saved&&Array.isArray(saved.order)&&saved.order.length===5&&standardGroups.eve
 groupOrder=saved.order;nativeOrder=!!saved.native
 }
 }catch{}
+
+$('rows').addEventListener('change',e=>{
+ const field=e.target.closest('select[data-section130]')
+ const row=field&&data[+field.dataset.section130]
+ if(canSection130(row)&&SECTIONS130.includes(field.value)&&field.value!==section130(row))applyEdit60([row],{section130:field.value})
+})

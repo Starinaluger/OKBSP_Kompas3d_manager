@@ -470,7 +470,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-commands.js
 Контекстное меню, заголовки и группировка
 
-`toggle71`:2, `fill`:13, `invoke`:20, `list`:32, `openFilter`:62, `clearDrop`:72
+`toggle71`:2, `fill`:13, `invoke`:20, `list`:32, `openFilter`:63, `clearDrop`:73
 
 ### 09-events.js
 Правки полей, выбор строк и сворачивание

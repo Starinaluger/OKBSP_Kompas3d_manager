@@ -119,3 +119,7 @@ body:has(main.drawMode){min-width:0}main.drawMode{min-width:0}#drawingPanel .dwG
 
 #dwBody .dwSource[hidden]{display:none!important}
 #dwBody .dwFile:hover{text-decoration:underline}
+/* The column of the ticks and brackets and the name of the assembly stay at the left edge while the table scrolls sideways.
+   overflow:clip, not hidden: a hidden cell would hold the sticky name inside itself. */
+#drawingPanel #dwBody tr[data-copy] td.dwCheck,#drawingPanel #dwBody tr.dwGroup td.dwCheck{position:sticky;left:0;z-index:2}
+#drawingPanel #dwBody tr.dwGroup>td:nth-child(2){overflow:clip}

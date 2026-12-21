@@ -14,7 +14,7 @@ function mountBars72(){
  label.id='search73'
  label.querySelector('span').title='Перетащите поиск за значок лупы'
  
- const drawing='dwGrouping dwReplace49 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
+ const drawing='dwGrouping dwReplace49 dwStamp130 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
  const modes='folder111 tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
  const exports=['quick42','water42','formats42','print112']
  const initialGroups=[
@@ -22,7 +22,7 @@ function mountBars72(){
  ]
  const presets=()=>[
   initialGroups.map(ids=>({ids:[...ids]})),
-  [['read','update'],['nameCheck','excel','repair45','designationsButton121'],['dwGrouping','dwReplace49'],['dwOnly','dwEditedOnly'],['reset','historyBtn','undo','review'],['dwRevert72','dwFill33'],['dwCloseDocs','dwRead','dwFill','dwSave']].map((ids,i)=>({ids,...(i>=4?{x:1}:{})})),
+  [['read','update'],['nameCheck','excel','repair45','designationsButton121'],['dwGrouping','dwReplace49','dwStamp130'],['dwOnly','dwEditedOnly'],['reset','historyBtn','undo','review'],['dwRevert72','dwFill33'],['dwCloseDocs','dwRead','dwFill','dwSave']].map((ids,i)=>({ids,...(i>=4?{x:1}:{})})),
   [['owner44','dwOwners'],['fold','dwFoldAll','layers98','clear','dwClear'],['status','fill','more'],['search73']].map(ids=>({ids})),[],[],[]
  ]
  $('otherTab').insertAdjacentHTML('afterbegin',icon('other'))

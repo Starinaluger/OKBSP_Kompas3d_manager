@@ -5,6 +5,24 @@
   updateLine(rows[i],i);refresh()
  }
  $('dwBody').fold107=toggle71
+ function drawingCheckActions133(i,key,label,after){
+  const scope=key==='ra'&&checked.has(i)?[...checked]:[i]
+  const documents=[...new Map(scope.filter(n=>rows[n]).map(n=>[rows[n].key,rows[n]])).values()]
+  const disabled=documents.filter(row=>drawingCheckOff133(row,key))
+  const enabled=documents.filter(row=>!drawingCheckOff133(row,key))
+  const action=(off,targets)=>[
+   (off?'Отключить проверку · ':'Вернуть проверку · ')+label+(documents.length>1?' · '+targets.length+' из '+documents.length:''),
+   ()=>{
+    setDrawingChecks133(targets,key,off)
+    if(key==='file')build();else redraw()
+    const message=(off?'Проверка отключена · ':'Проверка возвращена · ')+label+
+     (documents.length>1?' · изменено '+targets.length+' из '+documents.length:' · '+documents[0].file)
+    status.textContent=message
+    after?.(message)
+   },off&&off130('dw:'+key)
+  ]
+  return [...(enabled.length?[action(true,enabled)]:[]),...(disabled.length?[action(false,disabled)]:[])]
+ }
  dwGrid.oncontextmenu=e=>{
   let tr=e.target.closest('tr[data-copy]'),td=e.target.closest('td')
   if(tr&&td?.cellIndex===0){
@@ -13,12 +31,31 @@
  function fill(c){for(const key of keys){if(c)map[key]=c;else delete map[key]}savePrefs();paintChecks()}
  modal('Цвет ячеек с галочками · '+keys.length,'<input type="color" id="color42" value="'+(map[k]||'#e3b448')+'"> <button type="button" id="clearColor42">Снять цвет</button>',()=>fill($('color42').value))
  $('clearColor42').onclick=()=>{fill();$('dlg').close()};return}
- if(tr&&td&&drawKeys[td.cellIndex-1]==='ra'){e.preventDefault();editRa35(+tr.dataset.copy);return}
+ const column=td&&drawKeys[td.cellIndex-1]
+ if(tr&&column==='ra'){
+  const i=+tr.dataset.copy
+  openMenu(e,'Шероховатость',[
+   ['Изменить шероховатость…',()=>editRa35(i)],
+   ...drawingCheckActions133(i,'ra','шероховатость')
+  ])
+  return
+ }
   if(tr){
    e.preventDefault()
    const i=+tr.dataset.copy
    const invoke=id=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};$(id).onclick()}
+   const problem=e.target.closest('[data-problems87],.dwProblem')
+   if(problem&&(problem.hasAttribute('data-problems87')||problem.textContent.trim())){
+    openMenu(e,'Замечания к чертежу',[
+     ['Открыть замечания…',()=>problems87(i)],null,
+     ...drawingCheckActions133(i,'ra','шероховатость')
+    ])
+    return
+   }
+   const actions=Object.hasOwn(drawFields,column)?drawingCheckActions133(i,column,drawFields[column]):
+    column==='file'?drawingCheckActions133(i,'file','имя файла'):[]
    openMenu(e,'Чертёж',[
+    ...(actions.length?[...actions,null]:[]),
     [compact71.has(savedKey(rows[i]))?'Развернуть строку':'Свернуть строку',()=>toggle71(i)],
     ['Перейти к модели',()=>locate70(tr)],
     ['Переименовать чертёж…',()=>rename70(rows[i],'manual'),!!(rows[i].lock||rows[i].error)],

@@ -37,6 +37,29 @@ def local_marks35(d):
             except Exception:complete=False
     except Exception:complete=False
     return dict(count=count,views=views_found,complete=complete)
+def leaders130(d):
+    """The numbers on the position leaders of a drawing.
+    A leader linked to an object of the specification keeps a reference «^(#2~18)…» (18 is the number shown),
+    a number typed by hand is plain text: those are «free». A virtual position has no geometry to point at,
+    so its leader is always free (docs/VIRTUAL.md)."""
+    free=[];linked=[];complete=True
+    try:
+        views=CastTo(d,'IKompasDocument2D').ViewsAndLayersManager.Views
+        for i in range(views.Count):
+            try:
+                ls=CastTo(views.View(i),'ISymbols2DContainer').Leaders
+                for j in range(ls.Count):
+                    l=ls.Item(j)
+                    if l.DrawingObjectType!=21:continue
+                    lines=CastTo(l,'IPositionLeader').Positions
+                    for k in range(lines.Count):
+                        text=str(lines.TextLine(k).Str or '').strip()
+                        ref=re.match(r'\^\(#\d+~([^)]*)\)',text)
+                        if ref:linked.append(ref[1].strip())
+                        elif text:free+=[x for x in re.split(r'[\s,;]+',text) if x]
+            except Exception:complete=False
+    except Exception:complete=False
+    return dict(free=free,linked=linked,complete=complete)
 def rough(d):
     try:
         a=CastTo(d,'IDrawingDocument').SpecRough

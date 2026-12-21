@@ -43,7 +43,7 @@ function bindFolder111(box){
    const path=star.dataset.star111,x=files111.stars.find(x=>x.path===path)
    if(e.target.closest('[data-unstar111]'))star111(path)
    else if(x.dir)goFolder111(path)
-   else openFile111({path,name:path.split('\\').pop()})
+   else openFavorite111(path)
    return
   }
   const dir=e.target.closest('[data-go111]')
@@ -91,6 +91,57 @@ window.addEventListener('contextmenu',e=>{
 // The frame of the left button, as in Explorer: the files under it are chosen, in «Просмотр» they are ticked.
 // Ctrl or Shift adds to what is chosen. Near the edge the list scrolls by itself.
 function bindBand111(list){
+ // A chosen file or folder pulled with the left button: onto a folder of the list or of the tree it moves there
+ // (the folder lights up, a chip with the count follows the mouse, Esc cancels, Ctrl+Z brings it back);
+ // out over the edge of the window it goes on as from the Explorer of Windows, into another program
+ // (drag_out130 in 28-clipboard.py, copy only). The frame of choice starts on the rows that are not chosen.
+ list.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('[data-file]')
+  if(e.button||e.pointerType==='touch'||!row?.classList.contains('sel')||e.ctrlKey||e.shiftKey||looking111()||e.target.closest('thead,.grip111,button,input,select,[data-mark111]'))return
+  e.stopPropagation()
+  const x0=e.clientX,y0=e.clientY,items=chosen111(),paths=items.map(x=>x.path)
+  if(!items.length)return
+  let chip=null,target=null,lit=null
+  const allowed=path=>!paths.some(p=>path===p||path.startsWith(p+'\\'))&&!paths.every(p=>upper111(p)===path)
+  const light=el=>{if(lit!==el){lit?.classList.remove('drop130');lit=el;lit?.classList.add('drop130')}}
+  const finish=()=>{
+   list.removeEventListener('pointermove',move);list.removeEventListener('pointerup',up);list.removeEventListener('pointercancel',finish)
+   removeEventListener('keydown',esc130,true);light(null);chip?.remove();document.body.classList.remove('dragging130')
+   try{list.releasePointerCapture(e.pointerId)}catch{}
+  }
+  const esc130=ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();finish()}}
+  const move=ev=>{
+   if(!chip){
+    if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return
+    chip=document.createElement('div');chip.className='dragChip130'
+    chip.innerHTML=(items.length===1?fileIcon111(items[0]):folderIcon76)+'<span>'+esc(items.length===1?items[0].name:items.length+' '+plural130(items.length))+'</span>'
+    document.body.append(chip);document.body.classList.add('dragging130')
+    try{list.setPointerCapture(e.pointerId)}catch{}
+    addEventListener('keydown',esc130,true)
+   }
+   // Over the edge of the window: on into another program.
+   if(ev.clientX<=0||ev.clientY<=0||ev.clientX>=innerWidth-1||ev.clientY>=innerHeight-1){
+    finish()
+    window.dragOut130=true
+    request('/dragOut130',{paths:items.map(fullPath111)}).catch(err=>folderNote111(String(err.message||err),true)).finally(()=>{window.dragOut130=false})
+    return
+   }
+   chip.style.transform='translate('+(ev.clientX+14)+'px,'+(ev.clientY+12)+'px)'
+   const under=document.elementFromPoint(ev.clientX,ev.clientY)
+   const node=under?.closest('#fileList111 [data-file],#fTree111 [data-go111]')
+   const path=node?.dataset.go111??(files111.items.find(v=>v.path===node?.dataset.file)?.dir?node.dataset.file:null)
+   target=path!=null&&allowed(path)?path:null
+   light(target!=null?node:null)
+   chip.classList.toggle('to130',target!=null)
+   chip.querySelector('span').textContent=(items.length===1?items[0].name:items.length+' '+plural130(items.length))+(target!=null?' → '+(target?target.split('\\').pop():files111.name||'Проект'):'')
+  }
+  const up=()=>{
+   const to=chip?target:null
+   finish()
+   if(to!=null)moveTo130(paths,to)
+  }
+  list.addEventListener('pointermove',move);list.addEventListener('pointerup',up);list.addEventListener('pointercancel',finish)
+ },true)
  list.addEventListener('pointerdown',e=>{
   if(e.button||e.pointerType==='touch'||e.target.closest('thead,.grip111,button,input,select,[data-mark111]'))return
   const r0=list.getBoundingClientRect()
@@ -176,7 +227,7 @@ function bindColumns111(list){
   let w=width
   grip.onpointermove=ev=>{
    w=Math.max(50,Math.min(800,Math.round(width+sign*(ev.clientX-start))))
-   col.style.width=w+'px';table.style.minWidth=(220+others+w)+'px'
+   col.style.width=w+'px';table.style.minWidth=(220+others+w)+'px';need130(list)
   }
   grip.onpointerup=grip.onpointercancel=()=>{
    grip.onpointermove=grip.onpointerup=grip.onpointercancel=null;grip.classList.remove('drag111')
@@ -219,7 +270,7 @@ document.addEventListener('keydown',e=>{
  const pane=$('fInfo111')
  if(['ArrowLeft','ArrowRight'].includes(e.key)&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&files111Look().view==='details'&&pane.turn111&&!pane.hidden){e.preventDefault();pane.turn111(e.key==='ArrowRight'?1:-1);return}
  const act={F5:()=>refreshFolder111(true),Backspace:up111,Delete:deleteFiles111,F2:()=>chosen.length===1&&renameFile111(chosen[0]),Enter:()=>chosen.length===1&&openFile111(chosen[0])}[e.key]||
-  (ctrl&&{KeyA:()=>{files111.sel=new Set(list.map(x=>x.path));markFiles111()},KeyC:()=>clip111(false),KeyX:()=>clip111(true),KeyV:()=>paste111()}[e.code])
+  (ctrl&&{KeyA:()=>{files111.sel=new Set(list.map(x=>x.path));markFiles111()},KeyC:()=>clip111(false),KeyX:()=>clip111(true),KeyV:()=>paste111(),KeyZ:undoMove130}[e.code])
  if(act&&!(e.key==='Enter'&&e.target.closest('button'))){e.preventDefault();if(!e.repeat)act();return}
  if(!e.key.startsWith('Arrow')||!list.length)return
  e.preventDefault()

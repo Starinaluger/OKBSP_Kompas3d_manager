@@ -88,5 +88,5 @@ $('options').onchange=tally;$('every').onchange=()=>{visible().forEach(x=>x.chec
 $('remove').onclick=()=>{delete filters[k];clearSelection();$('dlg').close();render()}
 }
 $('clear').onclick=()=>{filters={};$('query').value='';clearSelection();render()}
-$('layout').onclick=()=>{order=modelKeys60();width=defaults();persist();render()}
+$('layout').onclick=()=>{order=defaultOrder132();width=defaults();persist();render()}
 let filterClosed=new Set(),filterSig='',foldSet=closed

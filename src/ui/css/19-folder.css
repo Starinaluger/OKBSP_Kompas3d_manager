@@ -153,3 +153,14 @@ div.fItem111:is(.fresh130,.today130),tr.fItem111:is(.fresh130,.today130)>td:firs
 .fItem111.fresh130 .fName111{font-weight:650}
 .fItem111:is(.fresh130,.today130) .time130{color:var(--fresh130)}
 .fItem111.fresh130 .time130{font-weight:650}
+/* A small window: the list of files keeps all its columns (--need111, need130 in 26-files-view.js), the side preview gives way (its width, set by the split, is only the wish). */
+#fInfo111{flex-shrink:1;min-width:0}
+#fileList111{min-width:min(var(--need111,320px),100%)}
+/* Moving by dragging (bindBand111): the chip follows the mouse, the folder under it lights up. */
+.dragChip130{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;display:flex;align-items:center;gap:7px;max-width:360px;padding:5px 10px 5px 7px;border-radius:7px;
+ background:color-mix(in srgb,var(--ui-surface) 92%,transparent);border:1px solid var(--ui-edge);box-shadow:0 6px 18px rgba(0,0,0,.35);font-size:13px;white-space:nowrap;opacity:.95}
+.dragChip130 span{overflow:hidden;text-overflow:ellipsis}
+.dragChip130 svg,.dragChip130 img{width:18px;height:18px;flex:none}
+.dragChip130.to130{border-color:var(--ui-accent);box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px color-mix(in srgb,var(--ui-accent) 35%,transparent)}
+body.dragging130,body.dragging130 *{cursor:grabbing!important}
+#fileList111 .drop130>td,#fileList111 div.drop130,#fTree111 .drop130{background:color-mix(in srgb,var(--ui-accent) 28%,transparent)!important;outline:1px solid var(--ui-accent);outline-offset:-1px}

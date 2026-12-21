@@ -78,3 +78,52 @@ def take_in46(params):
         snapshot=prev
         reopen46()
         raise
+
+# «Создать спецификацию»: a new SPW next to the assembly, with the name of its file, linked to it (AttachedDocuments).
+# KOMPAS fills it with the objects of the assembly and writes the link into the assembly too, so the assembly is kept
+# in the backup first and put back on any error. The spec stays open in KOMPAS for the work on it.
+# The spec must be saved before the link is added: the link of an unsaved spec is lost at «Сохранить как».
+def new_spec130(params):
+    global snapshot
+    connect()
+    prev=snapshot
+    root=rootfile()
+    folder=project_base(root)
+    require(params.get('stamp')==prev['stamp'] and params.get('root')==str(root),'Сборка изменилась. Обновите проект')
+    row=next((x for x in prev['rows'] if x['uid']==params.get('uid')),None)
+    require(row and row['a'] and row['file'],'Выберите сборку')
+    p=Path(row['filename'])
+    require(p.is_file() and p.suffix.lower()=='.a3d' and p.resolve()==p,'Нет файла сборки · '+p.name)
+    require(p.is_relative_to(folder),'Сборка вне папки проекта')
+    require(not row.get('spw'),'У сборки уже есть спецификация')
+    require(row.get('version')==pathstat(p),'Изменился файл '+p.name+'. Обновите проект')
+    target=p.with_suffix('.spw')
+    require(not target.exists(),'В папке уже есть файл · '+target.name)
+    active=opened()
+    require(p not in active or not active[p].Changed,'Сохраните в КОМПАСе '+p.name+' · в нём есть несохранённые правки')
+    backup=newfolder(storage,'Резервные копии')
+    saved=backup/p.relative_to(folder);saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,saved)
+    d=None
+    try:
+        d=app.Documents.Add(3,True)
+        require(d,'КОМПАС не создал спецификацию')
+        d.SaveAs(str(target))
+        require(target.is_file(),'КОМПАС не сохранил '+target.name)
+        links=CastTo(d,'ISpecificationDocument').AttachedDocuments
+        require(links.Add(str(p),True) and links.Count,'КОМПАС не связал спецификацию со сборкой')
+        d.Save()
+        require(not d.Changed,'Не удалось сохранить '+target.name)
+        # An assembly open in KOMPAS gets the link in its window: it is saved, as a closed one is saved by KOMPAS itself.
+        a=opened().get(p)
+        if a and a.Changed:a.Save()
+        with document(root,opened()) as r:fresh=scan(r,root)
+        snapshot=fresh;keepstate()
+        return dict(snapshot=fresh,spec=str(target))
+    except Exception:
+        if d is not None:
+            try:d.Close(0)
+            except Exception:pass
+        if target.exists():target.rename(backup/target.name)
+        if filehash(saved)!=filehash(p):shutil.copy2(saved,p)
+        snapshot=prev
+        raise

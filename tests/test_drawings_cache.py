@@ -39,6 +39,17 @@ class DrawingsCache(unittest.TestCase):
         self.assertEqual(old['version'], 'старая')
         self.assertNotIn('fields', new)
 
+    def test_invalid_cache_entry_and_empty_batch(self):
+        file,_=self.state['drawing_cache77'](self.base/'Проект')
+        self.state['save_json'](file,dict(format=1,items={str(self.old):{'data':None}}))
+        result=self.state['cdw_action']({'cached':True})
+        self.assertEqual(result['cached'],0)
+        self.assertTrue(all(item['pending'] for item in result['items']))
+        def read(*args):self.fail('Пустой список не должен запускать чтение')
+        self.state['read_drawing77']=read
+        result=self.state['list_drawings77']({'1':self.old},{},self.base/'Проект',{'keys':[]},None)
+        self.assertEqual(result['items'],[])
+
 
 if __name__ == '__main__':
     unittest.main()

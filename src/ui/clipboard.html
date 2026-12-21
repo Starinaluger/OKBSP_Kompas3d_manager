@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Буфер обмена ОКБСП</title>
+<style>
+:root{color-scheme:dark;--ui-bg:#141b19;--ui-surface:#1d2525;--ui-shade:#293636;--ui-edge:#3a4948;--ui-text:#e5f2ee;--ui-muted:#abc7be;--ui-accent:#75cf9f;--ui-sel:#305446;font:13px "Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--ui-bg);color:var(--ui-text)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:8px 10px;background:var(--ui-surface);border-bottom:1px solid var(--ui-edge)}
+.modes{display:flex;border:1px solid var(--ui-edge);border-radius:5px;background:var(--ui-shade)}
+button{font:inherit;font-weight:600;color:inherit;background:var(--ui-shade);border:1px solid var(--ui-edge);border-radius:5px;padding:5px 10px;min-height:30px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ui-shade) 80%,var(--ui-accent))}
+button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+.modes button{border:0;border-radius:0;min-height:28px}
+.modes button:first-child{border-radius:4px 0 0 4px}
+.modes button:last-child{border-radius:0 4px 4px 0;border-left:1px solid var(--ui-edge)}
+button[aria-pressed="true"]{background:var(--ui-sel);box-shadow:inset 0 -2px var(--ui-accent)}
+#pin{display:inline-flex;align-items:center;gap:6px}
+#pin svg{width:15px;height:15px;color:var(--ui-accent)}
+#items{display:flex;flex-direction:column;gap:4px;padding:8px 10px;overflow:auto;scrollbar-color:var(--ui-muted) var(--ui-bg)}
+#items button{flex:none;text-align:left;white-space:pre-line;overflow-wrap:anywhere;background:var(--ui-surface);font-weight:400;padding:7px 9px}
+#items button:hover{border-color:var(--ui-accent)}
+.empty{margin:0;padding:6px 2px;color:var(--ui-muted)}
+#status{margin:0;padding:6px 10px;color:var(--ui-muted);border-top:1px solid var(--ui-edge);overflow-wrap:anywhere}
+#status:empty{padding:0;border:0}
+</style>
+</head>
+<body>
+<header>
+<div class="modes" role="group" aria-label="Тип записи">
+<button id="text" type="button" aria-pressed="false">Текст</button>
+<button id="files" type="button" aria-pressed="true">Файлы</button>
+</div>
+<button id="pin" type="button" aria-pressed="false">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m13 3 8 8-3 1-3 4v3l-4-4-6 6 6-6-4-4h3l4-3z"/></svg>
+Поверх окон
+</button>
+</header>
+<div id="items"></div>
+<p id="status" role="status"></p>
+<script>
+const byId=id=>document.getElementById(id)
+function applyTheme(){
+ try{
+  const theme=JSON.parse(localStorage.okbspClipboardTheme)
+  const root=document.documentElement
+  root.style.colorScheme=theme.dark?'dark':'light'
+  for(const key of ['bg','surface','shade','edge','text','muted','accent','sel']){
+   const color=theme.colors[key]
+   if(/^#[0-9a-f]{6}$/i.test(color))root.style.setProperty('--ui-'+key,color)
+  }
+ }catch{}
+}
+applyTheme()
+addEventListener('storage',event=>{if(event.key==='okbspClipboardTheme')applyTheme()})
+let kind='files',entries=[],pinned=false,signature='',working=false
+async function call(action,args={}){
+ const response=await fetch('/clipboardHistory',{
+  method:'POST',headers:{'X-Manager':'1','Content-Type':'application/json'},
+  body:JSON.stringify({action,...args})
+ })
+ if(!response.ok)throw Error(await response.text())
+ return response.json()
+}
+function render(){
+ const visible=entries.filter(item=>item.kind===kind)
+ const next=kind+':'+visible.map(item=>item.id).join(',')
+ byId('files').setAttribute('aria-pressed',String(kind==='files'))
+ byId('text').setAttribute('aria-pressed',String(kind==='text'))
+ byId('pin').setAttribute('aria-pressed',String(pinned))
+ if(next===signature)return
+ signature=next
+ const list=byId('items')
+ list.replaceChildren()
+ if(!visible.length){
+  const empty=document.createElement('p')
+  empty.className='empty'
+  empty.textContent="Пока нет записей"
+  list.append(empty)
+  return
+ }
+ for(const item of visible){
+  const button=document.createElement('button')
+  button.type='button'
+  const text=item.kind==='files'?item.value.join('\n'):item.value
+  button.textContent=text.length<=380?text:text.slice(0,380)+'…'
+  button.dataset.id=item.id
+  button.title='Щелчок — вернуть в буфер · Delete — удалить запись'
+  button.onclick=()=>perform('restore',{id:item.id},'Запись возвращена в буфер')
+  list.append(button)
+ }
+}
+async function refresh(){
+ if(!working){
+  try{
+   const state=await call('list')
+   if(!working){entries=state.items;pinned=state.pinned;render()}
+  }catch(error){byId('status').textContent=error.message}
+ }
+ setTimeout(refresh,700)
+}
+async function perform(action,args,message=''){
+ if(working)return
+ working=true
+ try{
+  const state=await call(action,args)
+  if(action==='pin'){pinned=state.pinned;render()}
+  byId('status').textContent=message
+ }catch(error){byId('status').textContent=error.message}
+ finally{working=false}
+}
+for(const type of ['files','text'])byId(type).onclick=()=>{kind=type;render()}
+byId('pin').onclick=()=>perform('pin',{enabled:!pinned})
+// Delete removes the record under the keyboard focus, or else the one under the mouse; the focus goes to the next record.
+addEventListener('keydown',async event=>{
+ if(event.key!=='Delete'||working)return
+ const list=byId('items')
+ const button=(list.contains(document.activeElement)&&document.activeElement.dataset.id?document.activeElement:null)||list.querySelector('button[data-id]:hover')
+ if(!button)return
+ event.preventDefault()
+ const next=button.nextElementSibling||button.previousElementSibling,nextId=next?.dataset.id
+ await perform('remove',{id:button.dataset.id},'Запись удалена')
+ entries=entries.filter(item=>item.id!==button.dataset.id);render()
+ if(nextId)list.querySelector('button[data-id="'+nextId+'"]')?.focus()
+})
+refresh()
+</script>
+</body>
+</html>

@@ -88,6 +88,20 @@ def scan(active,expected=None,later=False,show_progress=False):
     last_progress=0
     if show_progress:show_scan_progress122('Читаю сборку',path)
 
+    # «Позиция» (ID 15) of a component, as КОМПАС wrote it: the SPW gives the number, the assembly keeps it after
+    # it is saved with the updated SPW (checked on a copy in KOMPAS v23). Often only one instance has it.
+    # «Раздел спецификации» (ID 20): empty when КОМПАС decides by the kind (a subassembly, a part); the interface shows the implied one.
+    props130={}
+    def property130(x,pid):
+        if pid not in props130:
+            try:props130[pid]=next((p for p in (CastTo(q,'IProperty') for q in CastTo(app,'IPropertyMng').GetProperties(active) or ()) if p.Id==pid),None)
+            except Exception:props130[pid]=None
+        if not props130[pid]:return ''
+        try:ok,value=get_prop46(CastTo(x,'IPropertyKeeper'),props130[pid])
+        except Exception:return ''
+        return str(value).strip() if ok and value not in (None,'') else ''
+    def position130(x):return property130(x,15.0)
+    sections130={}
     def walk(x,owner,depth):
         nonlocal last_progress
         raw=prop(x,'FileName') or ''
@@ -123,17 +137,30 @@ def scan(active,expected=None,later=False,show_progress=False):
         if (file,emb) not in finishes:finishes[file,emb]=optical(x) if file and not a else ''
         row=dict(finish=finishes[file,emb],purchaseAssembly=bool(depth and a and prop(x,'Standard',False)),idx=p.stem if p else '',file=file,filename=str(p or raw or 'Локальный компонент'),name=name,mark=mark,a=a,qty=1,mat=mat,mass=mass,type=kind,excluded=excluded,emb=emb,docs=related(p,mark,'.cdw'),pdf=related(p,mark,'.pdf'),color=color,layer=layer,comment='',version=versions.get(p,''),rho=prop(x,'Density',0) or 0)
         children={}
+        if depth:
+            # From the source document: the same for every instance of a file, so it is read once per file and execution.
+            if not file:section=property130(x,20.0)
+            else:
+                if (file,emb) not in sections130:sections130[file,emb]=property130(x,20.0)
+                section=sections130[file,emb]
+            if section:row['section130']=section
         if a and not file and Path(raw).stem.lower().startswith('plib_'):row['plib47']=True
         if not file and not a and not excluded:
             try:
                 if local and x.IsLocal and not CastTo(x,'IFeature7').ResultBodies:row['virtual46']=True
             except Exception:pass
+        # The number of every part and subassembly, to compare with the SPW («Слои → Номер позиции»).
+        if depth and not excluded:
+            pos=position130(x)
+            if pos:row['pos130']=pos
         if a:
             parts=x.Parts
             for i in range(parts.Count):
                 sub=CastTo(parts.Item(i),'IPart7')
                 sig,child,desc=walk(sub,p.parent if p else owner,depth+1)
-                if sig in children:children[sig][0]['qty']+=1
+                if sig in children:
+                    children[sig][0]['qty']+=1
+                    if child.get('pos130'):children[sig][0].setdefault('pos130',child['pos130'])
                 else:children[sig]=(child,desc)
             if depth and not children:warnings.append(name)
         return ident((key,round(mass,5) if mass!=None else None,[(k,c[0]['qty']) for k,c in children.items()])),row,children

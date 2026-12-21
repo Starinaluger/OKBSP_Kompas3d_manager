@@ -32,7 +32,7 @@
     // A renamed drawing gets a new key. Its mark, colours and folding move to that key.
     const added=items.filter(x=>!known.has(x.key)),key=items.some(x=>x.key===r.key)?r.key:added.length===1?added[0].key:''
     if(key&&key!==r.key){
-     for(const map of [look.check42,look.drawingPaint])if(map?.[r.key]){map[key]=map[r.key];delete map[r.key]}
+     for(const map of [look.check42,look.drawingPaint,look.drawingChecksOff133])if(map?.[r.key]){map[key]=map[r.key];delete map[r.key]}
      if(compact71.has(savedKey(r)))compact71.add(savedKey({key}));seen111.add(savedKey({key}))
      savePrefs()
     }

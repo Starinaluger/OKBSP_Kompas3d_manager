@@ -307,6 +307,7 @@ function rowToTop42(row){
  panel.scrollTop+=row.getBoundingClientRect().top-(panel.getBoundingClientRect().top+panel.clientTop+head)
 }
 function loadMappedSnapshot(result){
+pdfRevision132++
 let oldPaint=paint,oldRows=data
 const view77=drawingViews77.get(snapshot.project)
 if(view77)for(const k of ['folded','structure','chosen'])view77[k]=new Set([...view77[k]].map(uid=>result.mapping[uid]||uid))

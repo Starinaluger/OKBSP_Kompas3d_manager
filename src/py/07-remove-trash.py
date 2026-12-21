@@ -7,11 +7,13 @@ def remove_component(params):
     rows=snapshot['rows']
     require(params.get('stamp')==snapshot['stamp'] and params.get('root')==str(root),'Сборка изменилась. Обновите проект.')
     row=next((x for x in rows if x['uid']==params.get('uid')),None)
-    require(row and row['parent'] is not None and row['file'],'Выберите строку с файлом внутри сборки.')
+    # A local component (a virtual position) has no file of its own: it is found by its name inside the assembly (FileName «>…»).
+    local=bool(row and not row['file'] and str(row.get('filename','')).startswith('>'))
+    require(row and row['parent'] is not None and (row['file'] or local),'Выберите строку внутри сборки.')
     parent=rows[row['parent']]
     owner=Path(parent['filename'])
-    model=Path(row['filename'])
-    require(model!=root and model!=owner and model.is_file() and model.resolve()==model,'Модель недоступна.')
+    model=None if local else Path(row['filename'])
+    require(local or (model!=root and model!=owner and model.is_file() and model.resolve()==model),'Модель недоступна.')
     require(parent['file'] and owner.suffix.lower()=='.a3d' and owner.is_relative_to(folder) and owner.resolve()==owner,'Родительская сборка вне папки проекта.')
     require(row['qty']==params.get('qty'),'Количество изменилось. Обновите проект.')
     chain=[]
@@ -22,7 +24,7 @@ def remove_component(params):
         chain.append(p)
         if a['parent'] is None:break
         a=rows[a['parent']]
-    require(pathstat(model)==row.get('version'),'Изменился файл модели. Обновите проект.')
+    require(local or pathstat(model)==row.get('version'),'Изменился файл модели. Обновите проект.')
     active=opened()
     reopen=[(p,bool(active[p].ReadOnly)) for p in reversed(chain) if p in active]
     for p,ro in reopen:
@@ -31,7 +33,7 @@ def remove_component(params):
     backup=newfolder(storage,'Резервные копии')
     original=backup/owner.name
     shutil.copy2(owner,original)
-    save_json(backup/'changes.json',dict(root=str(root),owner=str(owner),removed=str(model),qty=row['qty']))
+    save_json(backup/'changes.json',dict(root=str(root),owner=str(owner),removed=row['filename'],qty=row['qty']))
     def signature(r):
         return (Path(r['filename']),r['name'],r['mark'],r['emb'],r['excluded'],r['layer'],r['color'],r['mat'])
     def direct(state):
@@ -66,10 +68,13 @@ def remove_component(params):
                 result=[]
                 for i in range(parts.Count):
                     x=CastTo(parts.Item(i),'IPart7')
-                    if (owner.parent/(prop(x,'FileName') or ''))!=model:continue
+                    raw=prop(x,'FileName') or ''
+                    if local:
+                        if raw!=row['filename']:continue
+                    elif (owner.parent/raw)!=model:continue
                     try:emb=CastTo(x,'IEmbodimentsManager').CurrentEmbodimentIndex
                     except Exception:emb=None
-                    sig=(model,prop(x,'Name') or model.stem,prop(x,'Marking') or '',emb,bool(CastTo(x,'IFeature7').Excluded),layerno(x),colorhex(x),prop(x,'Material') or '')
+                    sig=(Path(raw) if local else model,prop(x,'Name') or ('Без имени' if local else model.stem),prop(x,'Marking') or '',emb,bool(CastTo(x,'IFeature7').Excluded),layerno(x),colorhex(x),prop(x,'Material') or '')
                     if sig==signature(row):result.append(x)
                 return result
             for n in range(row['qty'],0,-1):
@@ -99,7 +104,8 @@ def remove_component(params):
     reason=''
     dest=''
     try:
-        if not model.is_relative_to(folder):reason='Файл за пределами проекта.'
+        if local:reason='Виртуальная позиция: своего файла нет.'
+        elif not model.is_relative_to(folder):reason='Файл за пределами проекта.'
         elif any(Path(x['filename'])==model for x in fresh['rows']):reason='Модель ещё входит в изделие.'
         elif any(Path(x['filename'])==model for sid,s in projects.items() if sid!=current for x in s['rows']):reason='Модель есть в другой вкладке.'
         elif model in opened():reason='Файл открыт в КОМПАСе.'

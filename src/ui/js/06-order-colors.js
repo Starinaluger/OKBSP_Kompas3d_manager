@@ -79,7 +79,7 @@ $('formatAll74').onchange=e=>{
 fillRowFonts(look.rows);fillPan()
 rules33().forEach(addRule33);$('addRule').onclick=()=>addRule33()
 $('rowFonts').oninput=rowExamples
-$('resetRowFonts').onclick=()=>fillRowFonts()
+$('resetRowFonts').onclick=()=>fillRowFonts(factoryLook132.rows)
 const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',barsTab:'bars75',rulesTab:'rules33',paintingTab:'painting35',matTab:'materials78',excelTab:'excel122',namesTab:'names77'}
 for(let id in panels)$(id).onclick=()=>{
 for(let tab in panels){$(panels[tab]).hidden=tab!==id;$(tab).classList.toggle('active',tab===id)}
@@ -165,7 +165,12 @@ $('groupRows').onpointerdown=e=>{
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
 }
 $('nativeOrder').onchange=draw
-$('defaultGroups').onclick=()=>{draft=standardGroups.slice();$('nativeOrder').checked=false;draw()}
+$('defaultGroups').onclick=()=>{
+ const factory=factoryPrefs132['okbsp.tree.order']||{}
+ draft=[...new Set([...(factory.order||[]),...standardGroups])]
+ $('nativeOrder').checked=!!factory.native
+ draw()
+}
 $('reverseGroups').onclick=()=>{draft.reverse();$('nativeOrder').checked=false;draw()}
 draw()
 }

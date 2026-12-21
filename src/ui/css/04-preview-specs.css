@@ -3,7 +3,8 @@
 .split36>.panel,.split36>.dwGrid{min-width:0}
 .dock36{display:flex;flex-direction:column;flex:0 0 clamp(210px,23vw,500px);border:1px solid var(--ui-edge);border-radius:6px;overflow:hidden;padding:9px;gap:8px}
 .dock36>div{display:flex;align-items:center;gap:4px}
-.dock36 b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock36 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dockHeader134 .dockSource134{width:clamp(62px,30%,148px);min-width:0}
 .dock36 .picture36{display:flex;width:100%;height:auto;flex:1;min-height:0;justify-content:center;align-items:center;cursor:zoom-in;padding:0}
 .picture36 img{width:100%;height:100%;object-fit:contain}
 body[data-thumb=edge] .picture36 img:not(.projection35){filter:contrast(1.45) saturate(1.15) url(#line33)}
@@ -64,3 +65,10 @@ body[data-align38=right] :is(.split36,.dwGrid) .strip36{display:none}
 #specPanel .modelThumb img.projection35{filter:none}
 #specPanel .modelThumb:not(:has(img)){font-size:11px}
 #specRows .cursor40 td{box-shadow:inset 0 0 0 1px var(--ui-accent)}
+/* The magnifier on the side preview: a click opens the full-screen view (browse45). */
+.dock36 .picture36{position:relative}
+.dock36 .picture36:has(.paper33)::after{content:'';position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;pointer-events:none;
+ background:color-mix(in srgb,var(--ui-surface) 82%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2399a3ad' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15 15l5 5M10.5 8v5M8 10.5h5'/%3E%3C/svg%3E") center/18px no-repeat;
+ border:1px solid var(--ui-edge);opacity:.75;transition:opacity .15s}
+.dock36 .picture36:has(.paper33):hover::after{opacity:1}
+#viewer45 .picture36::after{content:none}

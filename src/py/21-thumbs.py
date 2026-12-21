@@ -50,10 +50,11 @@ def preview_request(handler):
         row={'version':pathstat(p)}
     pdf=p.suffix.lower()=='.pdf'
     spec=p.suffix.lower()=='.spw' and any(key in r.get('spw',[]) for r in state.get('rows',()))
-    if not p.is_file() or not (pdf or spec or row and p.suffix.lower() in ('.a3d','.m3d')):return handler.reply(404,'')
+    drawing=p.suffix.lower()=='.cdw' and any(key in r.get('docs',[]) for r in state.get('rows',()))
     hq='hq=1' in handler.path.partition('?')[2].split('&')
-    if spec and hq:
-        p=spec_sheet(p);pdf=True
+    if not p.is_file() or not (pdf or spec or drawing and hq or row and p.suffix.lower() in ('.a3d','.m3d')):return handler.reply(404,'')
+    if (spec or drawing) and hq:
+        p=drawing_sheet132(p) if drawing else spec_sheet(p);pdf=True
         if not p.is_file():return handler.reply(404,'')
     large=pdf and hq
     index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if large else 0

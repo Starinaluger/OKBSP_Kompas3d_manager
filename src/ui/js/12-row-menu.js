@@ -71,6 +71,7 @@ actions.push(...dupActions33(r))
 if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
+else if(r.a&&r.file&&inProject83(r))actions.push(['Создать спецификацию…',()=>newSpec130(r)])
 if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
 actions.push(null)
 }
@@ -132,7 +133,9 @@ if(rows.length===1&&rows[0]?.a&&(rows[0].file||/^plib_/i.test(rows[0].filename.s
  if(r.parent!=null&&!r.excluded)actions.push(['Преобразовать в деталь…',()=>changeDialog46(r,true)])
 }
 let row=rows[0]
-if(rows.length!==1||!row?.file||row.parent===null)return
+// A local component (a virtual position) has no file: it is removed from its assembly only (remove_component in 07-remove-trash.py).
+const local=!row?.file&&String(row?.filename||'').startsWith('>')
+if(rows.length!==1||!(row?.file||local)||row.parent===null||!data[row.parent]?.file)return
 actions.push(null,['Удалить из сборки…',()=>removeRow(row),false,'danger'])
 }
 function removeRow(r){
@@ -141,14 +144,15 @@ let parent=data[r.parent],uses=data.filter(x=>x.file===parent.file).reduce((n,x)
 let html='<p><b>'+esc(r.name)+'</b> · '+r.qty+' шт.</p><p>Из сборки <b>'+esc(parent.name)+'</b></p><p class="muted">'+esc(parent.filename)+'</p>'
 if(r.qty>1)html+='<p class="err">Будут удалены все '+r.qty+' экземпляра этой строки в родительской сборке.</p>'
 if(uses>1)html+='<p class="err">Родительская сборка повторяется в изделии. Изменение отразится на всех её вхождениях.</p>'
-html+='<p>Менеджер создаст резервную копию и сохранит изменённую сборку. При удалении могут измениться сопряжения. Файл модели попадёт в Trash, если проверка не найдёт других ссылок.</p><p class="muted">'+esc(r.filename)+'</p><p>Ссылки из закрытых проектов вне папки изделия не проверяются. Возврат файла из Trash не восстанавливает его вхождение.</p>'
-modal('Удалить из сборки и перенести в Trash?',html,()=>{
+const local=!r.file
+html+=local?'<p>Это виртуальная позиция: своего файла у неё нет, она удалится только из сборки. Менеджер создаст резервную копию сборки и сохранит её.</p>':'<p>Менеджер создаст резервную копию и сохранит изменённую сборку. При удалении могут измениться сопряжения. Файл модели попадёт в Trash, если проверка не найдёт других ссылок.</p><p class="muted">'+esc(r.filename)+'</p><p>Ссылки из закрытых проектов вне папки изделия не проверяются. Возврат файла из Trash не восстанавливает его вхождение.</p>'
+modal(local?'Удалить виртуальную позицию из сборки?':'Удалить из сборки и перенести в Trash?',html,()=>{
 let payload={uid:r.uid,qty:r.qty,stamp:snapshot.stamp,root:root.filename}
 setTimeout(()=>task('Удаляю вхождение и проверяю связи…',async()=>{
 let result=await request('/remove',payload)
 views.delete(snapshot.project)
 loadSnapshot(result.snapshot)
-modal('Вхождение удалено',result.dest?'<p>Модель перенесена в Trash</p><p>'+esc(result.dest)+'</p>'+backup():'<p>Файл модели оставлен на месте.</p><p>'+esc(result.reason)+'</p>'+backup())
+modal('Вхождение удалено',local?'<p>Позиция удалена из сборки.</p>'+backup():result.dest?'<p>Модель перенесена в Trash</p><p>'+esc(result.dest)+'</p>'+backup():'<p>Файл модели оставлен на месте.</p><p>'+esc(result.reason)+'</p>'+backup())
 function backup(){return '<p>Резервная копия родительской сборки</p><p class="muted">'+esc(result.backup)+'</p>'}
 }),0)
 },'Удалить из сборки')

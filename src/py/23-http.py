@@ -37,16 +37,49 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 shutil.copyfileobj(f,self.wfile)
             return
+        if self.path=='/clipboard-window':return self.reply(200,(assets/'ui'/'clipboard.html').read_text('utf8'),'text/html')
         if self.path!='/':return self.reply(404,'')
 
         prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
         page=ui_page()
+        factory=json.dumps(factory_prefs132(),ensure_ascii=True).replace('<','\\u003c')
+        page=page.replace('/*FACTORY_PREFS*/{}',factory,1)
         self.reply(200,page.replace('/*USER_PREFS*/{}',prefs,1),'text/html')
     def do_POST(self):
         if self.headers.get('Host')!=url[7:] or self.headers.get('Origin')!=url or self.headers.get('X-Manager')!='1':
             return self.reply(403,'')
         self.server.last=time.monotonic()
         if self.path=='/ping':return self.reply(200,'')
+        if self.path=='/clipboardHistory':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=8192,'Слишком большой запрос')
+                params=json.loads(self.rfile.read(size) or '{}')
+                self.reply(200,json.dumps(clipboard_action131(params),ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/library130':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4096,'Слишком большой запрос')
+                self.reply(200,json.dumps(library130(json.loads(self.rfile.read(size) or '{}')),ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/dragOut130':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=400000,'Слишком много файлов')
+                self.reply(200,json.dumps(drag_out130(json.loads(self.rfile.read(size) or '{}'))),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/dropMaterial113':
+            # The fastener manager drags a material onto the table: see 09-material-drop.py.
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=100000,'Слишком большой запрос')
+                self.reply(200,json.dumps(material_drop113(json.loads(self.rfile.read(size) or '{}')),ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         sid=self.headers.get('X-Project')
         if sid and self.path not in ('/clipboard','/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')

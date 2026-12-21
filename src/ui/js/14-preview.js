@@ -1,6 +1,7 @@
 const views36=['Сверху','Спереди','Справа','Снизу','Сзади','Слева','Изометрия','Диметрия']
 const overrides36=new Map(),cache36=new Map(),waiting36=new Map()
-function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp}
+let pdfRevision132=0
+function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp+'|'+pdfRevision132}
 function preview35(b,img,title){
  modal(title,'<div id="bigThumb"></div>')
  let box=$('bigThumb')
@@ -46,17 +47,17 @@ function embedded36(url,valid,paint){
  next()
 }
 function previewUrl37(key,version=snapshot.stamp){
- return '/preview/'+encodeURIComponent(snapshot.project)+'/'+encodeURIComponent(key)+'?v='+encodeURIComponent(version)
+ return '/preview/'+encodeURIComponent(snapshot.project)+'/'+encodeURIComponent(key)+'?v='+encodeURIComponent(version+'|'+pdfRevision132)
 }
 function previewSource37(b,key,emb,url,priority,pdf){
  if(look.hoverPdf&&pdf){
   display36(b,pdf,0,priority===1?previewUrl37(pdf)+"&hq=1":null,priority,true,()=>{if(key)display36(b,key,emb,url,priority)})
  }else if(key)display36(b,key,emb,url,priority)
 }
-function display36(b,key,emb,url,priority,pdf=false,fallback){
+function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false){
  let token=b.token36={},ref=viewKey35(key),night=dark,ready=false
  let cfg=previewOptions41(key)
- let view=!pdf&&!emb&&cfg.lines&&cfg.view
+ let view=!embeddedOnly&&!pdf&&!emb&&cfg.lines&&cfg.view
  let valid=()=>b.token36===token&&b.isConnected&&ref===viewKey35(key)&&(b===hover33||b.offsetWidth>0)
  let id=JSON.stringify([ref,view,night,cfg.pair,cfg.second,look.side36])
  function paint(src,projection=false){
@@ -71,7 +72,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback){
   let img=b===hover33?b:new Image()
   img.className=pdf?'paper33':projection?'projection35':''
   img.dataset.pdf39=pdf?key:'';img.style.transform='';img.dataset.zoom39=1
-  img.style.filter=pdf||projection||cfg.style!=='edge'?'none':'contrast(1.45) saturate(1.15) url(#line33)'
+  img.style.filter=embeddedOnly||pdf||projection||cfg.style!=='edge'?'none':'contrast(1.45) saturate(1.15) url(#line33)'
   img.alt='Предпросмотр';img.decoding='async';img.src=src
   if(projection)b.title=viewTitle39(view)+' · ПКМ для настройки'
   if(b===hover33){b.hidden=!look.hover3;return}
@@ -80,7 +81,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback){
  }
  if(view&&cache36.has(id)){paint(cache36.get(id),true);return}
  embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
- if(priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
+ if(!embeddedOnly&&priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
  if(!view)return
  setTimeout(()=>{
   if(!valid())return
@@ -96,9 +97,9 @@ function display36(b,key,emb,url,priority,pdf=false,fallback){
 }
 // The embedded picture of a specification is small. KOMPAS makes a sharp sheet, it replaces the picture.
 const sharp111=new Map()
-function sharpSpec111(b,key,valid){
- if(look.sharpSpw111===false||!local)return
- const id=key+'|'+snapshot.stamp,known=sharp111.get(id)
+function sharpSpec111(b,key,valid,options={}){
+ if(!local||(!options.force&&!options.drawing&&look.sharpSpw111===false))return
+ const id=viewKey35(key)+'|'+(options.pdf||''),known=sharp111.get(id)
  const done=known&&(known.formats||performance.now()-known.at<30000)?known:null
  clearTimeout(b.sharp111)
  b.sharp111=setTimeout(async()=>{
@@ -106,24 +107,56 @@ function sharpSpec111(b,key,valid){
   if(!valid())return
   let result=done
   if(!result){
-   try{result=await request('/specPreview',{key})}catch(error){result={text:error.message}}
+   try{result=await request('/specPreview',{key,...options})}catch(error){result={text:error.message}}
    result.at=performance.now();sharp111.set(id,result)
+   if(sharp111.size>160)sharp111.delete(sharp111.keys().next().value)
   }
   if(!valid())return
-  if(!result.formats){b.title=result.state==='off'?'Запустите КОМПАС, чтобы увидеть чёткий лист':'Чёткий лист не получен · '+result.text;return}
+  if(result.state==='current')return
+  if(!result.formats){
+   const reason=result.state==='off'?'КОМПАС закрыт':result.state==='dirty'?'Документ открыт с несохранёнными правками':result.text||'нет данных'
+   b.title='Свежий лист недоступен · '+reason
+   if((options.force||options.drawing)&&!options.pdf&&!b.querySelector('img'))b.textContent='Лист недоступен'
+   return
+  }
   ;(snapshot.pdfFormats??={})[key]=result.formats
   const pane=b.closest('.dock36')
   if(pane)pages42(pane,b,key)
   display36(b,key,0,previewUrl37(key,result.version)+'&hq=1',1,true)
  },done?0:350)
 }
+const dockSources134={auto:'Авто',thumbnail:'Миниатюра КОМПАС',drawing:'Лист чертежа',specification:'Лист спецификации'}
+function dockPosition134(r){
+ const identity=r?.drawKey||r?.file
+ return identity?JSON.stringify([snapshot.project,identity,r?.emb||0]):''
+}
 const docks36=new Map()
 for(let body of [$('rows'),$('dwBody'),$('specRows')]){
  const panel=body.closest('.panel,.dwGrid'),wrap=document.createElement('div'),dock=document.createElement('aside')
  wrap.className='split36';panel.before(wrap);wrap.append(panel,dock)
  dock.className='dock36';dock.hidden=true
- dock.innerHTML='<div><b>Предпросмотр</b><button title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
- dock.querySelector('button').onclick=e=>{let b=dock.querySelector('.picture36');previewMenu41(e,b.dataset.model35,+b.dataset.emb35,false)}
+ dock.innerHTML='<div class="dockHeader134"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра для этой позиции · Колесо переключает варианты" aria-label="Что показывать по умолчанию для этой позиции"></select><button class="dockSettings134" title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
+ const mode=dock.querySelector('.dockSource134')
+ for(const [value,label] of Object.entries(dockSources134))mode.add(new Option(label,value))
+ mode.onchange=()=>{
+  if(!dock.position134)return
+  const preferences=(look.previewSource134??={})
+  if(mode.value==='auto')delete preferences[dock.position134]
+  else preferences[dock.position134]=mode.value
+  savePrefs()
+  showDock36(body,dock.row45,true)
+ }
+ mode.addEventListener('wheel',e=>{
+  if(mode.disabled||!e.deltaY||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return
+  e.preventDefault()
+  const options=[...mode.options].filter(option=>!option.disabled)
+  const index=options.findIndex(option=>option.value===mode.value)
+  const next=options[index+Math.sign(e.deltaY)]
+  if(!next)return
+  mode.value=next.value
+  mode.onchange()
+ },{passive:false})
+ dock.querySelector('.dockSettings134').onclick=e=>{let b=dock.querySelector('.picture36');previewMenu41(e,b.dataset.model35,+b.dataset.emb35,false)}
  dock.querySelector('div button:last-child').onclick=()=>change36({dock36:false})
  docks36.set(body,dock)
  function select(e){
@@ -143,7 +176,10 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
 function model36(tr){
  if(tr?.dataset.spw42)return {file:tr.dataset.spw42,emb:1,pdf:[snapshot.specPdf?.[tr.dataset.spw42]],name:snapshot.files[tr.dataset.spw42]?.split('\\').pop()}
  if(tr?.dataset.owner42!==undefined)return specPreview42(tr)
- if(tr?.dataset.side36!==undefined)return {file:tr.dataset.side36,name:tr.dataset.name36,emb:+tr.dataset.emb35,pdf:[tr.dataset.previewPdf]}
+ if(tr?.dataset.side36!==undefined){
+  const row=$('dwBody').item45?.(+tr.dataset.copy)
+  return {file:tr.dataset.side36,name:tr.dataset.name36,emb:+tr.dataset.emb35,pdf:[tr.dataset.previewPdf],drawKey:row?.key,drawVersion:row?.version}
+ }
  return data[tr?.dataset.id]
 }
 // Changes the text of an element without replacing its text node. With the many :has() rules of the page
@@ -154,13 +190,78 @@ function text130(el,text){
  if(node&&node.nodeType===3&&!node.nextSibling){if(node.data!==text)node.data=text}
  else el.textContent=text
 }
+function dockDocuments134(r){
+ const pdf=r?.pdf?.find(key=>snapshot.files[key])
+ const specFile=/\.spw$/i.test(snapshot.files[r?.file]||'')?r.file:null
+ const specKeys=specFile?[specFile]:r?.spw||[]
+ const specPdfs=new Set(specKeys.map(key=>snapshot.specPdf?.[key]).filter(Boolean))
+ const drawingPdf=specFile?null:r?.pdf?.find(key=>snapshot.files[key]&&!specPdfs.has(key))
+ const pdfStem=baseName77(snapshot.files[pdf]).replace(/\.pdf$/i,'').toLowerCase()
+ const matches=pdf?(r?.docs||[]).filter(key=>baseName77(snapshot.files[key]).replace(/\.cdw$/i,'').toLowerCase()===pdfStem):[]
+ const drawKey=r?.drawKey||(matches.length===1?matches[0]:null)
+ const saved=drawKey&&r?.drawVersion&&savedDrawings.get(JSON.stringify([snapshot.project,drawKey]))===r.drawVersion
+ return {
+  thumbnail:r?.file,
+  pdf,
+  drawingPdf,
+  drawKey,
+  specFile,
+  drawing:r?.drawKey||r?.docs?.find(key=>snapshot.files[key]),
+  specification:specFile||r?.spw?.find(key=>snapshot.files[key]),
+  autoSource:look.hoverPdf&&(drawKey&&(pdf||saved)?drawKey:pdf&&specFile)
+ }
+}
+function dockAvailable134(docs){
+ return {
+  auto:true,thumbnail:!!docs.thumbnail,
+  drawing:!!(docs.drawingPdf||(local&&docs.drawing)),
+  specification:!!(docs.specification&&(local||snapshot.specPdf?.[docs.specification]))
+ }
+}
+function dockPreference134(position,available){
+ let preference=look.previewSource134?.[position]
+ if(preference==='pdf')preference=available.drawing?'drawing':'specification'
+ return available[preference]===true?preference:'auto'
+}
+function dockMode134(dock,r,docs){
+ const position=dock.position134=dockPosition134(r)
+ const available=dockAvailable134(docs)
+ const select=dock.querySelector('.dockSource134')
+ for(const option of select.options)option.hidden=option.disabled=!available[option.value]
+ select.disabled=!position
+ return select.value=dockPreference134(position,available)
+}
+function dockPlan134(mode,docs){
+ let pdf=look.hoverPdf&&docs.pdf,source=docs.autoSource
+ if(mode==='thumbnail'){pdf=null;source=null}
+ if(mode==='drawing'){
+  pdf=docs.drawingPdf
+  source=pdf?docs.drawKey:docs.drawing
+ }
+ if(mode==='specification'){source=docs.specification;pdf=snapshot.specPdf?.[source]}
+ return {pdf,source}
+}
+function paintDock134(pane,b,r,mode,docs,{pdf,source},empty){
+ pages42(pane,b,pdf)
+ b.textContent=r?.file||pdf||source?'…':empty
+ b.title='ПКМ для настройки'
+ if(mode==='thumbnail')display36(b,docs.thumbnail,+r?.emb,null,1,false,null,true)
+ else if(mode==='auto')previewSource37(b,r?.file,+r?.emb,null,1,pdf)
+ else if(pdf)display36(b,pdf,0,previewUrl37(pdf)+'&hq=1',1,true)
+ if(source&&local){
+  const token=(b.token36??={}),ref=viewKey35(source)
+  sharpSpec111(b,source,()=>b.token36===token&&b.isConnected&&ref===viewKey35(source),
+   {drawing:mode==='drawing'||source===docs.drawKey,pdf,force:mode==='drawing'||mode==='specification'})
+ }
+}
 function showDock36(body,tr,force=false){
  let dock=docks36.get(body),b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
- let pdf=look.hoverPdf&&r?.pdf?.[0]
- let id=viewKey35(r?.file)+'|'+r?.emb+'|'+(pdf||'')
- dock.row45=tr
+ const docs=dockDocuments134(r),mode=dockMode134(dock,r,docs)
+ const plan=dockPlan134(mode,docs)
+ let id=JSON.stringify([dock.position134,viewKey35(r?.file),mode,plan.pdf,plan.source,r?.drawVersion])
+ dock.row45=tr;dock.drawKey132=r?.drawKey
  if(!force&&dock.current36===id)return
  dock.current36=id;b.token36=null;b.onclick=null;b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
  let label=b.label36=r?.name||'Предпросмотр'
@@ -171,9 +272,7 @@ function showDock36(body,tr,force=false){
  dock.last36=now;clearTimeout(dock.wait36)
  const load=()=>{
   if(dock.current36!==id)return
-  pages42(dock,b,pdf)
-  b.textContent=r?.file||pdf?'…':'Выберите строку для предпросмотра';b.title='ПКМ для настройки'
-  previewSource37(b,r?.file,+r?.emb,null,1,pdf)
+  paintDock134(dock,b,r,mode,docs,plan,tr?'Выберите строку для предпросмотра':'Нет строк для предпросмотра')
  }
  if(busy&&!force)dock.wait36=setTimeout(load,180);else load()
 }
@@ -183,7 +282,9 @@ function updateDock36(body,force=false){
  if(dock.hidden||!dock.offsetWidth)return
  let rows=[...body.querySelectorAll('tr[data-copy],tr[data-id],tr[data-owner42],tr[data-spw42]')].filter(tr=>!tr.hidden)
  let prev=dock.querySelector('.picture36').dataset.model35
- showDock36(body,rows.find(tr=>prev&&model36(tr)?.file===prev)||rows.find(tr=>model36(tr)?.file&&!model36(tr).a)||rows[0],force)
+ showDock36(body,rows.find(tr=>dock.position134&&dockPosition134(model36(tr))===dock.position134)||
+  rows.find(tr=>dock.drawKey132&&model36(tr)?.drawKey===dock.drawKey132)||
+  rows.find(tr=>prev&&model36(tr)?.file===prev)||rows.find(tr=>model36(tr)?.file&&!model36(tr).a)||rows[0],force)
 }
 function refresh36(){
  cancel33()

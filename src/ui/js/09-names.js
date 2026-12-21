@@ -24,7 +24,11 @@
    '<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" aria-label="'+drawFields[k]+'" placeholder="Написать…" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea></div></div><div class="was96" hidden></div>'+
    (drawTarget(r,k)?'<div class="pair80">'+label86('Модель',r.lock?'':'model','↑','Взять из модели')+'<span data-text87></span></div>':''),'data-fix87="'+k+'"')
   const link=lostLink88(r)?section('Связь с моделью','Нарушена',row(r.links?.length?'Чертёж ссылается на '+r.links.map(x=>'<span class="path130" title="'+esc(x)+'">'+esc(x.split(/[\\/]/).pop())+'</span>').join('<br>'):'В чертеже нет ссылки на модель','<button type="button" id="relink88">Исправить связь…</button>')):''
-  const raEdit=!!rough&&!r.lock&&!!r.draft.ra,ra=raEdit?roughBlock93():rough?section('Шероховатость','Проверить',esc(rough)):''
+  const raEdit=!!rough&&!r.lock&&!!r.draft.ra
+  const roughContent=raEdit?roughBlock93():rough?section('Шероховатость','Проверить',esc(rough)):
+   drawingCheckOff133(r,'ra')?section('Шероховатость','Проверка отключена',''):''
+  const pos130=posMiss130(r).map(x=>section('Выноска · поз. '+esc(x.pos130),'Нет на чертеже',row(esc(x.name)+' — виртуальная позиция сборки. На чертеже нет выноски с номером '+esc(x.pos130)+(r.leaders130.free.length?'. Вписаны вручную: '+esc(r.leaders130.free.join(', ')):'')+'. Исправьте номер на выноске в КОМПАСе и перечитайте чертёж.',''))).join('')
+  const ra=roughContent?'<div data-rough-problem133>'+roughContent+'<small class="muted" data-rough-status133 role="status"></small></div>':''
   const store=()=>{
    const next=Object.fromEntries(keys.map(k=>[k,$('problems87').querySelector('[data-fix87="'+k+'"] textarea').value]))
    if(raEdit){
@@ -38,7 +42,7 @@
    updateLine(r,i);refresh()
    status.textContent='Исправлено полей · '+undo.length+' · нажмите «Применить и обновить»'
   }
-  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
+  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+pos130+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
   const roughPick=raEdit?bindRough93($('rough93'),r):null
   const draw=box=>{
    const k=box.dataset.fix87,v=box.querySelector('textarea').value,target=drawTarget(r,k),note=box.querySelector('small')
@@ -52,6 +56,12 @@
    if(own)own.disabled=v===start[k]
   }
   const panel=$('problems87')
+  const roughPanel=panel.querySelector('[data-rough-problem133]')
+  if(roughPanel)roughPanel.oncontextmenu=e=>{
+   openMenu(e,'Шероховатость',drawingCheckActions133(i,'ra','шероховатость',message=>{
+    roughPanel.querySelector('[data-rough-status133]').textContent=message
+   }))
+  }
   panel.querySelectorAll('[data-fix87]').forEach(draw)
   panel.oninput=e=>{const box=e.target.closest('[data-fix87]');if(box)draw(box)}
   panel.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.matches('textarea')&&e.target.closest('[data-fix87]').dataset.fix87!=='tt'){e.preventDefault();$('form').requestSubmit()}}
@@ -92,7 +102,7 @@
  // The drawing is named after its model. An assembly drawing may have «СБ» after the designation or at the end
  // and «Сборочный чертёж» at the end: «АШСД.21.12.00СБ Элемент активный в сборе Сборочный чертеж».
  function fileDelta77(r,stem){
-  const own=!off130('dw:file')&&r.model?.file&&r.links?.length&&!ignored33(r,'name')&&!fileExcluded72(r.model)?r.model.idx:''
+  const own=!off130('dw:file')&&!drawingCheckOff133(r,'file')&&r.model?.file&&r.links?.length&&!ignored33(r,'name')&&!fileExcluded72(r.model)?r.model.idx:''
   // The index of a model can keep its extension (two files with one name: «Резонатор.m3d» and «Резонатор.a3d»).
   const norm77=s=>drawCompare(s).replace(/\.(m3d|a3d)$/u,'').replace(/\s*сборочный\s+черт[её]ж$/u,'').replace(/^(\S+?)[\s_.–—-]*сб(?=\s|$)/u,'$1').replace(/[\s_–—-]*сб$/u,'')
   return own&&norm77(own)!==norm77(stem)?pairText80(own,stem)[1]:esc(stem)

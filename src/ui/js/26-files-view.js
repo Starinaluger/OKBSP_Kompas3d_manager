@@ -62,6 +62,13 @@ function fresh130(x){
  const age=Date.now()-x.time
  return age>=0&&age<36e5?' fresh130':new Date(x.time).toDateString()===new Date().toDateString()?' today130':''
 }
+// The width of the table with all its columns (the name at its 220 px least) and the scroll bar: the list does not get narrower,
+// the side preview gives way (#fileList111 min-width in 19-folder.css). Other views have no columns: no wish.
+function need130(box){
+ const table=box.querySelector(':scope>table')
+ if(table)box.style.setProperty('--need111',(parseFloat(table.style.minWidth)+box.offsetWidth-box.clientWidth+2)+'px')
+ else box.style.removeProperty('--need111')
+}
 let seenFiles111=null
 function drawFiles111(){
  if(looking111())return drawLook111()
@@ -79,6 +86,7 @@ function drawFiles111(){
   const head=([k,t])=>'<th data-col111="'+k+'"'+(k==='used'?'':' data-sort111="'+k+'"')+'>'+t+(prefs.sort===k?prefs.dir>0?' ↑':' ↓':'')+(k==='name'&&!rest.length?'':'<span class="grip111" data-grip111="'+k+'" title="Перетащите, чтобы изменить ширину · двойной щелчок — по умолчанию"></span>')+'</th>'
   // The name takes what is left, but not less than 220 px: then the table scrolls sideways.
   box.innerHTML='<table style="min-width:'+(220+rest.reduce((n,[k])=>n+colWidth111(k),0))+'px"><colgroup>'+cols.map(([k])=>'<col data-col111="'+k+'"'+(k==='name'?'':' style="width:'+colWidth111(k)+'px"')+'>').join('')+'</colgroup><thead><tr>'+cols.map(head).join('')+'</tr></thead><tbody>'+list.map(x=>'<tr'+attrs(x)+'>'+cols.map(([k])=>cell[k](x)).join('')+'</tr>').join('')+'</tbody></table>'
+  need130(box)
  }else box.innerHTML=list.map(x=>'<div'+attrs(x)+'>'+(prefs.view==='list'?fileIcon111(x):'<div class="pic111"'+(!x.dir&&pictured111.has(x.ext)?' data-pic111':'')+'>'+fileIcon111(x)+'</div>')+'<span class="fName111">'+esc(x.name)+'</span>'+star(x)+'</div>').join('')
  if(!list.length)box.innerHTML='<div class="fEmpty111">'+folderIcon76+'<p>'+(query?'Ничего не найдено по запросу «'+esc(query)+'»':'Здесь пусто')+'</p></div>'
  box.scrollTop=top;box.scrollLeft=left

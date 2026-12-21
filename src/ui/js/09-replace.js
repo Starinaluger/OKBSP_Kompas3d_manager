@@ -46,7 +46,8 @@
        done++
       }
       drawUndo=[]
-      redraw()
+      pdfRevision132++
+      redraw();updateDock36($('dwBody'),true)
       modal('Отчёт о замене','<div class="replaceResults56">'+results.map(([file,result])=>'<p><b>'+esc(file)+'</b><br>'+esc(result)+'</p>').join('')+'</div>')
      }finally{saving=false;busy('')}
     },0)

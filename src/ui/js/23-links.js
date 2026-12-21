@@ -193,7 +193,7 @@ function repairLinks88(args={}){
 $('repair45').onclick=()=>repairLinks88()
 // The marks of the rows can be hidden, and the number of links can be replaced with an icon.
 function syncLayers98(){
- const on={check:true,links:true,count:true,specs:true,...look.marks98}
+ const on={check:true,links:true,count:true,specs:true,pos:false,...look.marks98}
  document.body.classList.toggle('noCheck98',!on.check)
  document.body.classList.toggle('noLinks98',!on.links)
  document.body.classList.toggle('noCount98',!on.count)
@@ -203,11 +203,11 @@ function mountLayers98(){
  const button=$('layers98'),panel=document.createElement('div')
  button.type='button';button.innerHTML=icon('layers')+'Слои';button.title='Показать или скрыть значки в строках'
  panel.id='layersMenu98';panel.popover='auto'
- const items=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['specs','Показывать спецификации в структуре','Кнопка СП у сборок в столбце «Документы»']]
+ const items=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['specs','Показывать спецификации в структуре','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией. У виртуальных позиций виден всегда']]
  panel.innerHTML=items.map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')
  document.body.append(panel);button.popoverTargetElement=panel
  const draw=()=>{const on=syncLayers98();for(const x of panel.querySelectorAll('input')){x.checked=on[x.dataset.layer98];if(x.dataset.layer98==='count')x.disabled=!on.links}}
- panel.onchange=e=>{look.marks98={...syncLayers98(),[e.target.dataset.layer98]:e.target.checked};draw();savePrefs();if(e.target.dataset.layer98==='specs')render()}
+ panel.onchange=e=>{look.marks98={...syncLayers98(),[e.target.dataset.layer98]:e.target.checked};draw();savePrefs();if(['specs','pos'].includes(e.target.dataset.layer98))render()}
  panel.addEventListener('toggle',e=>{
   if(e.newState!=='open')return
   draw()

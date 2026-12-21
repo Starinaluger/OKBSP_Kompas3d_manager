@@ -58,7 +58,8 @@
     r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields}
    }
    status.textContent='Записано и проверено · '+(edits.length-errors)+' · Пропущено · '+errors+' '+(result.warning||'')
-   redraw()
+   if(errors<edits.length)pdfRevision132++
+   redraw();updateDock36($('dwBody'),true)
   }catch(e){status.textContent=e.message}
   finally{saving=false;busy('')}
  }

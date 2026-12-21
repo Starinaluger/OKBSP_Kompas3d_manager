@@ -155,8 +155,9 @@ def export(ids,formats,output=None,specs=None,options=None):
             for key in keys:
                 if fmt=='pdf' and 'drawKeys' in options and key not in options['drawKeys']:continue
                 p=Path(snapshot['files'][key])
-                if fmt=='step' and not p.is_relative_to(rootfile().parent):
-                    skipped.append(r['name']+' · внешняя модель');continue
+                # A model outside the project folder is only read: its STEP goes to the export folder of the project, as the others.
+                if fmt=='step' and not p.is_relative_to(rootfile().parent) and not (p.is_file() and p.resolve()==p):
+                    skipped.append(r['name']+' · внешняя модель недоступна');continue
                 targets[p,fmt,(r['emb'] or 0) if fmt=='step' else 0]=r
     for key in options.get('outsideIds',[]):
         try:
@@ -242,7 +243,9 @@ def export(ids,formats,output=None,specs=None,options=None):
             if stage and stage.is_file():
                 try:stage.unlink()
                 except OSError:pass
-    if done and output is None and not options.get('stay130'):
+    # stay130: the interface shows the new files in its own explorer («Папка проекта»), the Explorer of Windows is not opened.
+    stay=options.get('stay130') is True
+    if done and output is None and not stay:
         try:os.startfile(str(parent/done[0] if options.get('watermark') and len(done)==1 else parent))
         except OSError as err:skipped.append('Проводник · '+str(err))
     return dict(done=done,links42=links42,archive=archive,folder=str(parent),skipped=skipped,pdfFormats=snapshot.get('pdfFormats',{}),specPdf=snapshot.get('specPdf',{}),pdfPaths={k:snapshot['files'][k] for k in snapshot.get('specPdf',{}).values()})

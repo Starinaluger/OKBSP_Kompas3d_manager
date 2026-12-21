@@ -4,14 +4,17 @@ function changeDialog46(r,convert){
  const partName=library?r.name.replace(/[<>:"/\\|?*\x00-\x1f]+/g,'-').replace(/^[ .]+|[ .]+$/g,''):''
  const output=library?'<label class="line">Имя детали<input class="edit" id="partName46" value="'+esc(partName)+'" maxlength="246" required>.m3d</label>':''
  const html=convert?output+'<label>Результат <select id="mode46"><option value="one">Одно тело без истории</option><option value="flat" '+(library?'selected':'')+'>Без истории построения</option><option value="local">С локальными компонентами</option></select></label><p>Заменить '+r.qty+' шт. в «'+esc(data[r.parent].name)+'». Сопряжения сохранятся. После замены проверьте их в КОМПАСе. '+(library?'Сначала будет создана временная сборка. Её копия останется в Trash. Библиотека не изменится.':'Проектная A3D переместится в Trash, если на неё не останется ссылок. Ссылки вне проекта не проверяются.')+' Исполнение берётся то, что стоит в нашей сборке. В деталь переносятся свойства подсборки: наименование, обозначение, материал и остальные.</p>':
- ['Наименование','Обозначение','Масса одной позиции, г','Длина одной позиции, мм','Количество'].map((label,i)=>'<label class="line">'+label+'<input id="v46'+i+'" '+(i<2?'type="text" '+(i?'':'required'):'type="number" required min="'+(i===4?1:0)+'" step="'+(i===4?1:'any')+'" value="'+(i===4?1:0)+'"')+'></label>').join('')+'<p>Длина войдёт в наименование. Масса задаётся вручную.</p>'
+ '<label class="line">Раздел спецификации<select id="section46">'+[[20,'Детали'],[25,'Стандартные изделия'],[30,'Прочие изделия'],[35,'Материалы'],[40,'Комплекты']].map(([n,t])=>'<option value="'+n+'">'+t+'</option>').join('')+'</select></label>'+
+ [['mark','Обозначение',''],['name','Наименование','required'],['kol','Кол.','required'],['note','Примечание','']].map(([k,label,req])=>'<label class="line">'+label+'<input id="spc130'+k+'" type="text" '+req+' maxlength="'+(k==='kol'?20:k==='name'?159:99)+'"'+(k==='kol'?' value="1"':'')+'></label>').join('')+
+ '<label class="line">Масса всего, г<input id="spc130mass" type="number" required min="0" step="any" value="0"></label>'+
+ '<p>Поля повторяют строку спецификации: что впишете, то в неё и попадёт. Например, материал: «Кол.» 390, «Примечание» мм. В сборке будет одна позиция с этой массой. Номер позиции назначит КОМПАС, когда спецификация обновится.</p>'
  // Open files are closed in KOMPAS and opened again by the program. On an error the window stays: fix it and press «Повторить».
  let running=false
  modal((convert?'Преобразовать в деталь · ':'Виртуальная позиция · ')+r.name,html+'<p class="muted">Изменятся все вхождения родительской сборки. Перед записью создаётся резервная копия. Открытые в КОМПАСе сборки менеджер закроет сам и откроет снова после операции. Несохранённые правки в них сначала сохраните.</p>',()=>{
  if(running)return false
  let args={action:convert?'convert':'virtual',uid:r.uid,stamp:snapshot.stamp,root:root.filename,mode:$('mode46')?.value}
  if(library)args.partName=$('partName46').value.trim()
- if(!convert)['name','mark','mass','length','qty'].forEach((k,i)=>args[k]=$('v46'+i).value)
+ if(!convert){for(const k of ['mark','name','kol','note','mass'])args[k]=$('spc130'+k).value.trim();args.section=+$('section46').value}
  running=true;$('ok').disabled=true;$('error').textContent='';busy('Проверяю сборку…')
  ;(async()=>{
   try{
@@ -70,6 +73,27 @@ function islands46(){
  }
 }
 
+// «Создать спецификацию»: a new SPW next to the assembly, linked to it and open in KOMPAS (new_spec130 in 17-take-in.py).
+function newSpec130(r){
+ const name=r.filename.split('\\').pop().replace(/\.a3d$/i,'.spw')
+ let running=false
+ modal('Создать спецификацию · '+r.name,'<p>Новая спецификация ляжет рядом со сборкой:</p><p class="muted">'+esc(name)+'</p><p>КОМПАС свяжет её со сборкой, заполнит составом и откроет. В сборку запишется ссылка на спецификацию, перед этим создаётся резервная копия сборки.</p>',()=>{
+  if(running)return false
+  running=true;$('ok').disabled=true;$('error').textContent='';busy('Создаю спецификацию…')
+  ;(async()=>{
+   try{
+    await flushNotes()
+    const res=await request('/change46',{action:'spec',uid:r.uid,stamp:snapshot.stamp,root:root.filename})
+    views.delete(snapshot.project);loadSnapshot(res.snapshot)
+    modal('Спецификация создана','<p>'+esc(res.spec)+'</p><p class="muted">Она открыта в КОМПАСе.</p>')
+   }catch(e){
+    if($('dlg').open){$('error').textContent=e.message;$('ok').textContent='Повторить';$('ok').disabled=false}
+    else modal('Не удалось создать спецификацию','<p>'+esc(e.message)+'</p>')
+   }finally{running=false;busy('')}
+  })()
+  return false
+ },'Создать')
+}
 // «Забрать в проект»: an outside model is copied into the project and the assemblies use the copy (take_in46 in 17-take-in.py).
 function outside46(r){return !!r?.file&&!inProject83(r)&&!/\\(PolynomLib|PLib_)/i.test(r.filename||'')&&/\.(m3d|a3d)$/i.test(r.filename||'')}
 function takeIn46(r){

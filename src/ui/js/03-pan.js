@@ -112,7 +112,8 @@ function installRightPan(){
  }
  function grid(e){
   if(e.target.closest('dialog,[popover]'))return null
-  return e.target.closest('.peekBox111 .peek111:not(.zip111),.panel,.dwGrid,.scroll111')
+  // #list45 — the list on the right of the full-screen view: the wheel and the right button scroll it as the tables.
+  return e.target.closest('.peekBox111 .peek111:not(.zip111),.panel,.dwGrid,.scroll111,#list45')
  }
  for(let event of ['mousedown','auxclick'])window.addEventListener(event,e=>{
   if(e.button===1&&grid(e))e.preventDefault()

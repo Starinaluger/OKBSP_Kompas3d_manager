@@ -163,7 +163,7 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
  }
  const nav=document.createElement('div')
  nav.className='viewerControls'
- nav.innerHTML='<button type="button" aria-label="Переключить дерево и список"></button><select aria-label="Вхождение" title="Вхождение"><option value="">Все сборки</option></select>'
+ nav.innerHTML='<button type="button" aria-label="Переключить дерево и список"></button><select aria-label="Вхождение" title="Вхождение"><option value="">Все сборки</option></select><label class="ownAsm130" title="При открытии просмотра в списке сразу сборка, в которую входит выбранная строка"><input type="checkbox"'+(saved.ownAsm130?' checked':'')+'> Смотреть сборку</label>'
  rail.prepend(nav)
  const [toggle,owner]=nav.children
  list.innerHTML='<table class="viewerTable"><colgroup><col><col></colgroup><thead><tr><th><input type="checkbox" data-mark-all title="Отметить все видимые"><button type="button" data-code>Обозначение</button><button type="button" data-sort="idx" aria-label="Сортировать по внутреннему индексу">↕</button><i class="resize"></i></th><th><button type="button" data-sort="name">Наименование</button><i class="resize"></i></th></tr></thead><tbody></tbody></table>'
@@ -226,6 +226,24 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
   const r=entry.model
   owner.add(new Option('　'.repeat(modelDepth64(r))+(r.name||shortIndex(r)||r.mark),id))
  }
+ // The assembly chosen in «Все сборки» is kept by uid (look.viewerNav[kind].branch) and comes back at the next opening;
+ // in another project, or when the assembly is gone, the list starts with all assemblies.
+ const kept=[...headers].find(([,entry])=>entry.model?.uid&&entry.model.uid===saved.branch)
+ if(kept){branch=kept[0];owner.value=String(kept[0])}
+ // «Смотреть сборку» (saved.ownAsm130): the list starts with the assembly that holds the row the view was opened from
+ // (the nearest one up the tree that is in «Все сборки»); the main assembly gives all of them.
+ const ownBox=nav.querySelector('.ownAsm130 input')
+ function ownAssembly130(){
+  // A row of a specification belongs to its own assembly (data-owner42), a model row to its parent.
+  let id=start?.dataset?.owner42!=null?Number(start.dataset.owner42):all.find(e=>e.tr===start)?.model?.parent
+  while(id!=null&&!headers.has(id))id=data[id]?.parent
+  return id??null
+ }
+ if(ownBox.checked){
+  const id=ownAssembly130()
+  branch=id;owner.value=id===null?'':String(id)
+ }
+ ownBox.onchange=()=>{saved.ownAsm130=ownBox.checked||undefined;savePrefs();if(ownBox.checked){const id=ownAssembly130();owner.value=id===null?'':String(id);owner.onchange()}}
  let visible=[],syncMarks
  function arrange(branchChanged=false){
   all=filteredEntries();rebuild70()
@@ -312,7 +330,18 @@ function viewerNavigation(body,start,wrap,display,onMarks=()=>{}){
   syncMarks()
  }
  toggle.onclick=()=>{flatView=!flatView;sort='';persist();arrange()}
- owner.onchange=()=>{branch=owner.value===''?null:Number(owner.value);arrange(true)}
+ owner.onchange=()=>{
+  branch=owner.value===''?null:Number(owner.value)
+  saved.branch=branch===null?undefined:headers.get(branch)?.model?.uid;savePrefs()
+  arrange(true)
+ }
+ // The wheel over the closed list goes to the next or the previous assembly.
+ owner.addEventListener('wheel',e=>{
+  if(!e.deltaY||owner.options.length<2)return
+  e.preventDefault()
+  const next=Math.max(0,Math.min(owner.options.length-1,owner.selectedIndex+Math.sign(e.deltaY)))
+  if(next!==owner.selectedIndex){owner.selectedIndex=next;owner.onchange()}
+ },{passive:false})
  table.querySelector('[data-code]').onclick=()=>{decimal=!decimal;persist();arrange()}
  table.querySelectorAll('[data-sort]').forEach(button=>button.onclick=()=>{
   const key=button.dataset.sort
@@ -362,14 +391,12 @@ function browse45(body,start){
  pane.firstChild.insertBefore(wm,pane.firstChild.lastChild)
  const nav=viewerNavigation(body,start,wrap,(tr,i,count)=>{
   wm.disabled=!tr
-  const r=model36(tr)
-  const pdf=look.hoverPdf&&r?.pdf?.[0]
+  const r=model36(tr),docs=dockDocuments134(r),position=dockPosition134(r)
+  const mode=dockPreference134(position,dockAvailable134(docs))
   pane.querySelector('b').textContent=image.label36=r?.name||''
   pane.querySelector('small').textContent=i<0?'':(i+1)+' / '+count
-  image.token36=null;image.dataset.model35=r?.file||'';image.dataset.emb35=r?.emb||0
-  image.textContent=pdf||r?.file?'…':tr?'Нет предпросмотра':'Нет документов'
-  pages42(pane,image,pdf)
-  if(pdf||r?.file)previewSource37(image,r.file,+r.emb,null,1,pdf)
+  image.token36=null;image.onclick=null;image.dataset.model35=r?.file||'';image.dataset.emb35=r?.emb||0
+  paintDock134(pane,image,r,mode,docs,dockPlan134(mode,docs),tr?'Нет предпросмотра':'Нет документов')
  },count=>{printer.textContent='Печать'+(count?' · '+count:'')})
  function close(){
   const tr=nav.current()
@@ -380,15 +407,23 @@ function browse45(body,start){
  pane.firstChild.lastElementChild.onclick=close
  image.addEventListener('click',e=>{
   e.stopImmediatePropagation()
-  pane.querySelector('.pages42')?.turn(1,true)
+  // A document of several sheets turns to the next sheet; a document of one sheet closes the view (the cursor shows it).
+  const pages=pane.querySelector('.pages42')
+  if(pages?.count>1)pages.turn(1,true);else close()
  },true)
- let lastWheel=0
+ // As in the side preview (dockWheel130, 16-dock.js): every notch of the wheel is one row, none is dropped;
+ // the small steps of a touchpad are summed up to one row for every 100 px.
+ const wheel={sum:0,time:0}
  image.addEventListener('wheel',e=>{
   if(e.shiftKey||e.ctrlKey||e.metaKey||!e.deltaY)return
   e.preventDefault();e.stopImmediatePropagation()
-  if(e.timeStamp-lastWheel<120&&lastWheel)return
-  lastWheel=e.timeStamp
-  nav.step(Math.sign(e.deltaY))
+  const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*800:e.deltaY
+  if(e.timeStamp-wheel.time>400||Math.sign(dy)!==Math.sign(wheel.sum))wheel.sum=0
+  wheel.time=e.timeStamp
+  let steps
+  if(Math.abs(dy)>=50)steps=Math.sign(dy)
+  else{wheel.sum+=dy;steps=Math.trunc(wheel.sum/100);wheel.sum-=steps*100}
+  if(steps)nav.step(steps)
  },{capture:true,passive:false})
 }
 window.addEventListener('keydown',e=>{

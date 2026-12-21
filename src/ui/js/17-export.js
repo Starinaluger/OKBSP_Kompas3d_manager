@@ -4,6 +4,7 @@ function pages42(dock,b,key){
  if(!key)return
  count=count||1
  let n=0,p=document.createElement('div')
+ p.count=count;p.dataset.count=count
  p.className='pages42 line';p.innerHTML='<button>←</button><span></span><button>→</button>'
  dock.append(p)
  function update(){
@@ -87,7 +88,7 @@ function export42(quick=false,wm=false,preview=null){
  if(asm)stepTypes.push('assembly')
  if(stepTypes.length)formats.push('step')
  if(draw)formats.push('pdf')
- let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null}
+ let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null,stay130:true}
  if(!(s.outsideIds?.length&&(draw||spec||stepTypes.length))&&!payload.specs.length&&!(draw&&s.drawKeys.length)&&(!stepTypes.length||!s.ids.length)){
  if(quick)modal('PDF','Выберите строки с документами.')
  else $('error').textContent='Выберите формат и подходящие строки'
@@ -98,12 +99,15 @@ function export42(quick=false,wm=false,preview=null){
  if(res.done.length&&!wm&&!s.outsideIds){
  let state=await request('/state')
  if(state.stamp===snapshot.stamp){
+ pdfRevision132++
  snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf;for(let dock of docks36.values())dock.current36=null
  for(let r of state.rows)if(initial[r.id]?.uid===r.uid){initial[r.id].pdf=r.pdf;data[r.id].pdf=r.pdf}
  render()
  if(drawingsOpen)$('dwBody').refresh42?.(res.links42)
  }}
  $('msg').textContent='Экспортировано '+res.done.length+' · В архиве '+(res.archive?.length||0)
+ // Every export ends in «Папка проекта» with the new files chosen, as STEP does.
+ if(res.done.length)await showNew130(res.folder,res.done)
  if(res.skipped.length||!res.done.length)modal('Экспортировано · '+res.done.length,'<div class="review">'+(res.skipped.map(x=>'<p>'+esc(x)+'</p>').join('')||'Подходящих файлов нет')+'</div>')
  }),0)
  }

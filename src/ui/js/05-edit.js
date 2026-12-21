@@ -3,15 +3,58 @@ const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|�
 // Every window closes with a click past it, as «Отмена» (the user asked for it in all of them).
 $('dlg').dataset.lightDismiss='true'
 $('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
+$('dlg').style.translate=''
 document.getElementById("ok").disabled=false
 $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
 $('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
 $('ok').textContent=save?ok:'Закрыть'
 $('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').close()}
 if(!$('dlg').open)$('dlg').showModal()
+placeDialog130(/id="card105"/.test(html)?'Карточка':title.split(' · ')[0].trim().slice(0,60))
 const input=$('body').querySelector('input');if(input){input.focus();if(input.type==='text')input.select()}
 }
 $('cancel').onclick=()=>$('dlg').close()
+function moveDialog134(){
+ const dialog=$('dlg'),header=$('heading')
+ let drag=null
+ header.addEventListener('pointerdown',e=>{
+  if(e.button!==0||!dialog.open||$('bigThumb'))return
+  const rect=dialog.getBoundingClientRect()
+  const [x=0,y=0]=dialog.style.translate.split(' ').map(value=>parseFloat(value)||0)
+  drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x,y,rect}
+  header.setPointerCapture(e.pointerId)
+  e.preventDefault()
+ })
+ header.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return
+  const {rect,x,y,startX,startY}=drag
+  const dx=Math.max(0,Math.min(Math.max(0,innerWidth-rect.width),rect.left+e.clientX-startX))-rect.left
+  const dy=Math.max(0,Math.min(Math.max(0,innerHeight-rect.height),rect.top+e.clientY-startY))-rect.top
+  dialog.style.translate=(x+dx)+'px '+(y+dy)+'px'
+ })
+ header.addEventListener('lostpointercapture',()=>{
+  if(drag&&dialog.dataset.kind130){
+   const box=dialog.getBoundingClientRect()
+   look.dlgPlace130={...(look.dlgPlace130||{}),[dialog.dataset.kind130]:[Math.round(box.left),Math.round(box.top)]}
+   savePrefs()
+  }
+  drag=null
+ })
+ dialog.addEventListener('close',()=>{drag=null})
+}
+// Every kind of window opens where it was left: the card, «Настройки», «Удалить из сборки…» and the rest, each its own place
+// (the first part of the title, «Карточка» for all the cards). The place is kept inside the window of the program.
+function placeDialog130(kind){
+ const dialog=$('dlg'),saved=look.dlgPlace130?.[kind]
+ dialog.dataset.kind130=kind
+ dialog.style.translate=''
+ if(!saved)return
+ const box=dialog.getBoundingClientRect()
+ const left=Math.max(0,Math.min(innerWidth-Math.min(box.width,innerWidth),saved[0]))
+ const top=Math.max(0,Math.min(innerHeight-Math.min(box.height,innerHeight),saved[1]))
+ dialog.style.translate=(left-box.left)+'px '+(top-box.top)+'px'
+}
+moveDialog134()
 let settingsBackdrop59=false
 $('dlg').addEventListener('pointerdown',e=>{settingsBackdrop59=e.target===$('dlg')})
 $('dlg').addEventListener('click',e=>{

@@ -24,18 +24,26 @@ def read_drawing77(p,docs,item):
         step('форматы листов');formats=sheet_formats(d)
         step('масса в штампе');mass=stamp_mass(d)
         step('листы продолжения');continued=cdw_continued(d)
-        data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued)
-        whole=not data['rough'].get('error') and data['locals35']['complete'] and '?' not in data['sheetFormat']
+        step('выноски');leaders=leaders130(d)
+        data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued,leaders130=leaders)
+        whole=not data['rough'].get('error') and data['locals35']['complete'] and leaders['complete'] and '?' not in data['sheetFormat']
         step('ссылки на модели')
         try:data['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
         except Exception:data['links']=[];whole=False
         if p in docs and d.Changed:whole=False
     item.update(data)
     return data if whole and item['version'] and pathstat(p)==item['version'] else None
+def drawing_cache_entry130(cache,p):
+    saved=cache.get(str(p))
+    if not isinstance(saved,dict):return {}
+    data=saved.get('data')
+    if not isinstance(data,dict) or not isinstance(data.get('fields'),dict):return {}
+    return saved
+
 def list_drawings77(known,docs,folder,params,offline):
     """With "budget" the answer comes after about a second, "rest" holds the keys that are still to be read."""
     file,cache=drawing_cache77(folder)
-    keys=[k for k in params.get('keys') or known if k in known]
+    keys=[k for k in params.get('keys',known) if k in known]
     deadline=time.monotonic()+1 if params.get('budget') else None
     out=[];rest=[];changed=False;done=0
     for key in keys:
@@ -43,8 +51,8 @@ def list_drawings77(known,docs,folder,params,offline):
         item=dict(key=key,file=p.name,version=pathstat(p))
         try:
             require(p.is_file() and p.suffix.lower()=='.cdw','Файл не найден')
-            saved=cache.get(str(p),{})
-            if p not in docs and not params.get('fresh') and saved.get('version')==item['version']:item.update(saved['data'])
+            saved=drawing_cache_entry130(cache,p)
+            if p not in docs and not params.get('fresh') and item['version'] and saved.get('version')==item['version']:item.update(saved['data'])
             else:
                 if done and deadline and time.monotonic()>deadline:
                     rest.append(key);continue
@@ -74,8 +82,9 @@ def cached_drawings130(known,folder):
     out=[]
     for key,p in known.items():
         item=dict(key=key,file=p.name,pending=True)
-        saved=cache.get(str(p))
+        saved=drawing_cache_entry130(cache,p)
         if saved:item.update(saved['data']);item['version']=saved.get('version')
+        item.update(key=key,file=p.name,pending=True)
         out.append(item)
     return dict(items=out,order=list(known),cached=sum(1 for x in out if 'fields' in x))
 def cdw_action(params):

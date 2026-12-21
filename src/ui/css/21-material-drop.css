@@ -1,0 +1,2 @@
+/* Ячейки «Материал», куда упадёт материал из базы крепежа (22-material-drop.js). */
+#rows td.drop113{outline:2px dashed var(--ui-accent);outline-offset:-3px;background:color-mix(in srgb,var(--ui-accent) 18%,transparent)}

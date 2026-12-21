@@ -93,3 +93,5 @@ main.drawMode>:not(#tools65):not(#modeBar55):not(#toolbar):not(#drawingPanel):no
 body.busy #progress:not(:empty)::before{content:"";display:inline-block;width:.65em;height:.65em;margin-right:.5em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
 @keyframes progressSpin122{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){body.busy #progress::before{animation:none}}
+
+#dlg #heading{cursor:move;touch-action:none;user-select:none}

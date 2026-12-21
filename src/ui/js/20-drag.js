@@ -202,7 +202,7 @@
  }
  const copy75=o=>JSON.parse(JSON.stringify(o))
  const fields75=['heights','hidden','rows','extra','left73','right73','outside75']
- const standard75=()=>({heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[],outside75:true})
+ const standard75=()=>({heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[],outside75:true,...copy75(factoryLook132.bars72||{})})
  $('toolbar').layouts75={
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
   take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),

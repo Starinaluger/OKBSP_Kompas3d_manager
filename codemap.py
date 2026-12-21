@@ -22,7 +22,8 @@ PY_ABOUT = {
     '06-specs-audit.py': 'Поиск спецификаций, проверка проекта (`audit`), новые папки и перенос файлов',
     '07-remove-trash.py': 'Удаление компонентов из сборки, корзина Trash и восстановление',
     '08-export-pdf.py': 'Водяной знак, публикация и архив PDF, проверка слоёв, экспорт (`export`)',
-    '09-materials.py': 'Материалы: оптика, плотности, библиотеки материалов и крепежа, поиск',
+    '09-material-drop.py': 'Перенос материала мышью из базы крепежа: POST /dropMaterial113 → экран в окно → materialDrop113 в странице (`material_drop113`)',
+    '09-materials.py':'Материалы: оптика, плотности, библиотеки материалов и крепежа, поиск',
     '10-links-rename.py': 'Ссылки чертежей на модели, слои, запись документов, переименование чертежа',
     '11-apply-changes.py': 'Применение правок таблицы: обозначения, наименования, переименование файлов (`apply_changes`)',
     '12-excel-history.py': 'Выгрузка в Excel, история шагов и отмена, предпроверка (`preflight`)',
@@ -48,6 +49,7 @@ PY_ABOUT = {
     '26-browse.py': 'Встроенный проводник выбора сборки: домашняя папка, диски, папки и A3D (`browse_action`, через `/home56`)',
     '26-home.py': 'Домашняя страница: недавние проекты, миниатюры (`home_action`)',
     '27-tabs.py': 'Выбор сборки, переключение и закрытие вкладок (`tabs_action`)',
+    '28-clipboard.py': 'История Windows, восстановление текста и CF_HDROP, окно буфера обмена',
     '28-run.py': 'Сервер, вторая копия программы, окно pywebview, запуск (`run`)',
 }
 
@@ -101,6 +103,7 @@ TASKS = [
     ('Открытие моделей', '05-open.js → 23-http.py или 26-files-actions.js → 19-storage.py. Общая функция open_for_edit в 03-kompas.py'),
     ('Состав и замена компонентов', '02-scan.py (scan), 19-component-dialogs.js → /change46 → 17-replace-component.py (change46, build46)'),
     ('Свойства моделей', '05-inline.js → 10-apply.js → /preflight и /apply → 11-apply-changes.py. Библиотека материалов в 22-materials.js и 09-materials.py'),
+    ('Материал перетаскиванием из базы крепежа', 'База крепежа шлёт POST /dropMaterial113 (hover/drop/leave, экранные x,y) → 23-http.py → 09-material-drop.py → native.evaluate_js → materialDrop113 в 22-material-drop.js → applyEdit60. Цели: группа выделенных ячеек, иначе отмеченные строки, иначе одна строка'),
     ('Выбор сборки при открытии проекта', '10-browse.js (pickAssembly113) → /home56 action browse/browseHome → 26-browse.py. Вызывается из 10-projects.js: кнопка «Из Проводника…» и значок папки в окне плитки. Домашняя папка хранится в storage/browse-home.json'),
     ('Запуск, окно, порт 49288', '`28-run.py`, `01-start.py`'),
 ]

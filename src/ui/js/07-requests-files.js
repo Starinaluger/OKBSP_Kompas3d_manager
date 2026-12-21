@@ -32,6 +32,32 @@ let res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/not
 if(!res.ok)throw Error(await res.text())
 return res.json()
 }
+// «Библиотека»: the fastener manager (library130 in 28-clipboard.py). Its exe is chosen with the right button
+// or at the first click, when none is known yet.
+async function chooseLibrary130(){
+ try{
+  const res=await request('/library130',{action:'choose'})
+  if(res.ok)$('msg').textContent='Менеджер крепежа · '+res.path
+  return res.ok
+ }catch(error){modal('Библиотека','<p>'+esc(error.message)+'</p>');return false}
+}
+$('library130').onclick=async()=>{
+ try{
+  let res=await request('/library130',{action:'run'})
+  if(res.need&&await chooseLibrary130())res=await request('/library130',{action:'run'})
+ }catch(error){modal('Библиотека','<p style="white-space:pre-line">'+esc(error.message)+'</p>')}
+}
+$('library130').oncontextmenu=async e=>{
+ e.preventDefault()
+ let info={}
+ try{info=await request('/library130',{action:'info'})}catch{}
+ openMenu(e,'Библиотека',[['Указать путь к менеджеру крепежа…',chooseLibrary130],['Сейчас · '+(info.path?info.path.split('\\').pop():'не указан'),()=>{},true]])
+}
+$('clipboard131').onclick=async()=>{
+ try{await request('/clipboardHistory',{action:'show'})}
+ catch(error){modal('Буфер обмена','<p>'+esc(error.message)+'</p>')}
+}
+
 async function task(text,fun){
 busy(text)
 try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию','<p>'+esc(e.message)+'</p>')}finally{busy('')}
@@ -133,8 +159,20 @@ function setUnchecked113(r,on){
 function fileExcluded72(r){
  return unchecked113(r)||!!r?.layerName71&&!!look.layerRules71?.fileNames?.includes(r.layerName71.trim().toLowerCase())
 }
+function drawingCheckOff133(row,key){
+ return !!row?.owners71&&!!look.drawingChecksOff133?.[row.key]?.includes(key)
+}
+function setDrawingChecks133(rows,key,off){
+ const settings=look.drawingChecksOff133??={}
+ for(const row of rows){
+  const checks=new Set(settings[row.key]||[])
+  if(off)checks.add(key);else checks.delete(key)
+  if(checks.size)settings[row.key]=[...checks];else delete settings[row.key]
+ }
+ savePrefs()
+}
 function excluded71(row,key){
- if(unchecked113(row))return true
+ if(unchecked113(row)||drawingCheckOff133(row,key))return true
  // A check switched off in «Настройки → Проверки» (32-checks130.js); a row of a drawing has owners71.
  if(off130((row?.owners71?'dw:':'')+key))return true
  const layers=look.layerRules71?.[key]
@@ -145,7 +183,6 @@ function excluded71(row,key){
 }
 function skipped71(row){
  if(unchecked113(row))return 'Не проверяется · исключён вручную'
- if(!look.layerRules71)return ''
  // The checks switched off for all are not listed for each row.
  const keys=Object.keys(checks71).filter(k=>!off130((row.owners71?'dw:':'')+k)&&excluded71(row,k))
  if(fileExcluded72(row))keys.unshift('fileNames')

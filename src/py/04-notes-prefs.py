@@ -99,20 +99,30 @@ def client_file():
 prefsFile=storage/'settings45.json'
 prefsBackup=storage/'settings.json'
 prefsCopies=storage/'Копии настроек'
+def factory_prefs132():
+    try:
+        result=json.loads((assets/'Настройки.json').read_text(encoding='utf-8-sig'))
+        return result if isinstance(result,dict) else {}
+    except (OSError,ValueError):return {}
+
 def prefs_load():
-    # Damaged files are skipped. The last source holds the defaults built into the EXE.
+    # Damaged user settings are skipped. Factory settings fill in fields added in new versions.
+    factory=factory_prefs132()
     try:copies=sorted(prefsCopies.glob('*.json'),reverse=True)
     except OSError:copies=[]
-    for path in (prefsFile,prefsBackup,*copies,assets/'Настройки.json'):
+    for path in (prefsFile,prefsBackup,*copies):
         try:
             result=json.loads(path.read_text(encoding='utf-8-sig'))
             if isinstance(result,dict) and result:
                 if path!=prefsFile:
                     try:prefs_save(result)
                     except OSError:pass
-                return result
+                merged=dict(factory)
+                for key,value in result.items():
+                    if isinstance(value,dict):merged[key]={**factory.get(key,{}),**value}
+                return merged
         except (OSError,ValueError):pass
-    return {}
+    return factory
 def prefs_save(params):
     names=('okbsp3','okbspThemes','okbspLook','okbsp.tree.order')
     result={k:params[k] for k in names if k in params and isinstance(params[k],dict)}

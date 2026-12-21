@@ -21,11 +21,14 @@ let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное �
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
-const defaults=()=>({})
-let order=modelKeys60(),width=defaults(),filters={},picked=new Set,originCell=null,drag=null,paint={},trail=null
-const hiddenDefault=["total", "color", "preview"]
+const factoryPrefs132=/*FACTORY_PREFS*/{}
+const factoryGrid132=factoryPrefs132.okbsp3||{},factoryLook132=factoryPrefs132.okbspLook||{}
+const defaultOrder132=()=>[...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k))
+const defaults=()=>({...factoryGrid132.width})
+let order=defaultOrder132(),width=defaults(),filters={},picked=new Set,originCell=null,drag=null,paint={},trail=null
+const hiddenDefault=factoryGrid132.hidden||["total", "color", "preview"]
 
 let mergedLegacy60=false
 const privatePrefs=/*USER_PREFS*/{}
@@ -57,7 +60,7 @@ for(const [legacy,key] of Object.entries(aliases)){
  if(width[key]==null&&width[legacy]!=null)width[key]=width[legacy]
  hidden.delete(legacy)
 }
-dark=p.dark;fullFile=p.fullFile===true;parentMode=["idx","name"].includes(p.parentMode)?p.parentMode:"mark"}}catch{}
+if(typeof p.dark==='boolean')dark=p.dark;fullFile=p.fullFile===true;parentMode=["idx","name"].includes(p.parentMode)?p.parentMode:"mark"}}catch{}
 function persist(){
 savePrefs()
 try{localStorage.okbsp3=JSON.stringify({autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile})
@@ -201,6 +204,11 @@ let key=schemes[dark?'dark':'light'],def=paletteDefs[key]
 document.body.classList.toggle('dark',dark);document.body.dataset.palette=key
 const body=document.body
 Object.keys(tones).forEach((v,i)=>body.style.setProperty('--ui-'+v,look.colors[key]?.[v]||def[i+2]))
+try{
+ const colors=Object.fromEntries(Object.keys(tones).map(v=>[v,body.style.getPropertyValue('--ui-'+v)]))
+ const clipboardTheme=JSON.stringify({dark,colors})
+ if(localStorage.okbspClipboardTheme!==clipboardTheme)localStorage.okbspClipboardTheme=clipboardTheme
+}catch{}
  for(const level of ['root','sub','deep'])body.style.setProperty('--assembly-'+level+'-ink64',ink(body.style.getPropertyValue('--ui-'+level)))
  for(const type of Object.keys(types64)){
   const fallback=defaultTypeColor64(type)
@@ -274,7 +282,8 @@ modal('Спецификации в PDF','<label class="option"><input id="everyS
 let specs=[...document.querySelectorAll('[name=spdf]:checked')].map(e=>e.value)
 if(!specs.length){$('error').textContent='Выберите спецификации';return false}
 setTimeout(()=>task('Экспортирую спецификации…',async()=>{
-let res=await request('/export',{specs})
+let res=await request('/export',{specs,stay130:true})
+if(res.done.length)await showNew130(res.folder,res.done)
 if(res.specPdf){snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf;Object.assign(snapshot.files,res.pdfPaths);renderSpecs()}
 modal('Создано PDF · '+res.done.length,'<p>'+esc(res.folder)+'</p><div class="review">'+res.done.map(x=>'<p>'+esc(x)+'</p>').join('')+res.skipped.map(x=>'<p class="err">'+esc(x)+'</p>').join('')+'</div>')
 }),0)

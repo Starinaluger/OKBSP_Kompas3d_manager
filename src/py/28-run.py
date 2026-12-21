@@ -32,6 +32,37 @@ def other_copy():
     return f'Уже работает другая копия программы{", версия "+theirs if theirs else ""}.\n\n'+(
         'Закройте её окно' if len(windows)==len(owners) else 'Она работает в фоне без окна. Завершите её в диспетчере задач')+\
         f' и снова запустите версию {mine}.\n\nНомер процесса · {", ".join(map(str,owners))}'
+def tint_window131(window):
+    hwnd=ctypes.c_void_p(window.native.Handle.ToInt64())
+    for attr,color in ((20,1),(34,0x353535),(35,0x202020),(36,0xF5F5F5)):
+        value=ctypes.c_uint(color)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd,attr,ctypes.byref(value),4)
+
+places130=storage/'windows130.json'
+def place_window130(window,name):
+    """The window opens where it was closed: place, size, maximized (GetWindowPlacement). A place that is now off
+    every monitor (a monitor unplugged) is forgotten: Windows puts the window as usual."""
+    import win32gui,win32api,win32con
+    try:saved=json.loads(places130.read_text('utf8')).get(name)
+    except (OSError,ValueError,AttributeError):saved=None
+    if not saved:return
+    try:
+        _,show,low,high,rect=saved
+        if not win32api.MonitorFromRect(tuple(rect),win32con.MONITOR_DEFAULTTONULL):return
+        show=win32con.SW_SHOWMAXIMIZED if show==win32con.SW_SHOWMAXIMIZED else win32con.SW_SHOWNORMAL
+        win32gui.SetWindowPlacement(window.native.Handle.ToInt64(),(0,show,tuple(low),tuple(high),tuple(rect)))
+    except Exception:pass
+def save_place130(window,name):
+    import win32gui
+    try:
+        place=list(win32gui.GetWindowPlacement(window.native.Handle.ToInt64()))
+        try:data=json.loads(places130.read_text('utf8'))
+        except (OSError,ValueError):data={}
+        if not isinstance(data,dict):data={}
+        data[name]=place
+        places130.write_text(json.dumps(data),'utf8')
+    except Exception:pass
+
 def run():
     global native
     setup_tabs()
@@ -48,6 +79,9 @@ def run():
         finally:pythoncom.CoUninitialize()
     th=threading.Thread(target=worker,daemon=True)
     th.start()
+    clipboard_stop=threading.Event()
+    clipboard_worker=threading.Thread(target=watch_clipboard131,args=(clipboard_stop,),daemon=True)
+    clipboard_worker.start()
     try:
         if frozen or '--desktop' in sys.argv:
             # Follow the scale of the current monitor. Otherwise Windows stretches the window after a monitor change
@@ -58,12 +92,7 @@ def run():
             native=webview.create_window('Менеджер проекта ОКБСП',url,width=1380,height=830,min_size=(1040,620),background_color='#1B1B1B')
             from webview.dom import _dnd_state
             _dnd_state['num_listeners']+=1
-            def tint_window():
-                hwnd=ctypes.c_void_p(native.native.Handle.ToInt64())
-                for attr,color in ((20,1),(34,0x353535),(35,0x202020),(36,0xF5F5F5)):
-                    value=ctypes.c_uint(color)
-                    ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd,attr,ctypes.byref(value),4)
-            native.events.shown+=tint_window
+            native.events.shown+=lambda:(tint_window131(native),place_window130(native,'main'))
             def closing():
                 if getattr(server,'writing',False):
                     ctypes.windll.user32.MessageBoxW(0,'Дождитесь окончания записи документов.','Менеджер проекта',48)
@@ -71,12 +100,16 @@ def run():
                 if archive_job.get('state')=='running':
                     ctypes.windll.user32.MessageBoxW(0,'Создаётся архив проекта. Дождитесь окончания или остановите его через меню вкладки.','Менеджер проекта',48)
                     return False
+                save_place130(native,'main')
+                if clipboard_window131:save_place130(clipboard_window131,'clipboard')
             native.events.closing+=closing
+            native.events.closed+=close_clipboard131
             webview.start(gui='edgechromium',private_mode=False,storage_path=str(storage/'WebView'))
         else:
             subprocess.Popen([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe','--app='+url])
             while time.monotonic()-server.last<300:time.sleep(5)
     finally:
+        clipboard_stop.set()
         server.shutdown()
         server.server_close()
         th.join()

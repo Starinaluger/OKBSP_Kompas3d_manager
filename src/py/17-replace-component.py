@@ -117,6 +117,33 @@ def build46(source,target,mode,tmp,props=None):
     copied=[n if n!='\0material' else 'Материал' for n in (props or {})]
     return dict(copied=[n for n in copied if n not in failed],failed=failed)
 
+# «Раздел спецификации» of a virtual position: the numbers of the sections in KOMPAS.
+SECTIONS46={20:'Детали',25:'Стандартные изделия',30:'Прочие изделия',35:'Материалы',40:'Комплекты'}
+UNITS130=('мм','м','мл','л','г','кг','м²','шт')
+def section46(d,items,name,mark,count,section,amount=None,unit=''):
+    """A virtual position in another section than «Детали».
+    КОМПАС gives a local part an automatic object of «Детали» and returns it there on saving, whatever the property says
+    (checked on a copy in KOMPAS v23). So the automatic object is switched off, and one object of the chosen section
+    is linked to all the instances: after saving it stays in its section, once, and the SPW takes it with a position.
+    A material is written as in our specifications: «Кол.» the amount in its units (390), «Примечание» the unit (мм)."""
+    for x in items:
+        x.CreateSpcObjects=False
+        require(x.Update(),'Ошибка записи позиции')
+    sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Active
+    require(sd,'В сборке нет описания спецификации')
+    o=sd.BaseObjects.Add(section,1)
+    require(o,'КОМПАС не создал объект спецификации')
+    o=CastTo(o,'ISpecificationBaseObject')
+    cols=o.Columns
+    for j in range(cols.Count):
+        c=cols.Item(j)
+        if c.ColumnType==5:c.Text.Str=name
+        elif c.ColumnType==4 and mark:c.Text.Str=mark
+        elif c.ColumnType==6:c.Text.Str=str(count) if amount is None else amount if isinstance(amount,str) else format(amount,'.10g')
+        elif c.ColumnType==7 and unit:c.Text.Str=unit
+    for x in items:require(o.IncludeGeometry(x,False),'Не удалось связать позицию со спецификацией')
+    require(o.Update(),'Ошибка записи объекта спецификации')
+
 def standard_target46(owner,row,requested=None):
     # A PLib_ prefix is reserved for library components by scan().
     stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]+','-',row['name']).strip(' .') if requested is None else requested
@@ -128,6 +155,7 @@ def standard_target46(owner,row,requested=None):
 def change46(params):
     global snapshot
     if params.get('action')=='take':return take_in46(params)
+    if params.get('action')=='spec':return new_spec130(params)
     connect()
     prev=snapshot
     root=rootfile()
@@ -157,7 +185,7 @@ def change46(params):
     if not lib:check(row)
     check(parent);check(prev['rows'][0])
     require(convert or not pe,'Выберите основное исполнение')
-    dest=None;reason='';saved=None;target=None;source=None;props={};told={}
+    dest=None;reason='';saved=None;target=None;source=None;props={};told={};spc=False
     if convert:
         source=Path(row['filename'])
         if lib:
@@ -173,8 +201,22 @@ def change46(params):
     else:
         name=str(params.get('name','')).strip()
         mark=str(params.get('mark','')).strip()
-        count=int(params['qty']);mass=float(params['mass']);length=float(params.get('length',0))
+        spc='kol' in params
+        if spc:
+            # The window repeats the columns of the specification: «Кол.» and «Примечание» go there as written, one instance in the assembly.
+            amount=str(params.get('kol','')).strip();unit=str(params.get('note','')).strip()
+            count=1;length=0;mass=float(params['mass'])
+            require(0<len(amount)<=20 and len(unit)<=100,'Заполните «Кол.» (до 20 знаков) и «Примечание» (до 100)')
+        else:count=int(params['qty']);mass=float(params['mass']);length=float(params.get('length',0))
+        section=int(params.get('section') or 20)
+        require(section in SECTIONS46,'Неизвестный раздел спецификации')
         require(0<count<=100 and 0<=mass<1e8 and 0<=length<1e9 and name and len(name)<160 and len(mark)<100,'Проверьте название, длину, массу и количество')
+        if not spc:amount=None;unit=''
+        if not spc and section==35 and params.get('unit'):
+            # A material: one instance, its amount and unit go to «Кол.» and «Примечание».
+            amount=float(params.get('amount',0));unit=str(params['unit'])
+            require(unit in UNITS130 and 0<amount<1e9,'Проверьте количество и единицу материала')
+            count=1;length=0
         if length:name+=' · L='+format(length,'.10g').replace('.',',')+' мм'
     backup=newfolder(storage,'Резервные копии')
     saved=backup/owner.relative_to(folder)
@@ -263,6 +305,7 @@ def change46(params):
                 mp.MassSettingMode=1;mp.ManualMass=mass
                 require(x.Update(),'Ошибка записи свойств')
                 for i in range(1,count):require(t.Parts.CopyPart(x,x.Placement),'Ошибка создания экземпляра')
+                if section!=20 or spc:section46(d,[p for p in components46(t) if fields(p)==(name,mark) and p.IsLocal],name,mark,count,section,amount,unit)
             require(model(d).RebuildDocument(),'Ошибка перестроения')
             verify(d)
             if convert:require({mc.Item(j).Reference for j in range(mc.Count)}==refs,'КОМПАС изменил сопряжения при перестроении')

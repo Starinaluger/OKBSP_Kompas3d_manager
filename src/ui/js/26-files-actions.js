@@ -146,6 +146,32 @@ function paste111(target=files111.path){
   folderNote111((clip.move?'Перемещено · ':'Вставлено · ')+done.count)
  })
 }
+// Moving by dragging (bindBand111): the same «paste» of the server, with its checks (links of the assembly,
+// a folder into itself, the same names). The last move is kept for Ctrl+Z: every object goes back to its own folder.
+let lastMove130=null
+function plural130(n){return n%10===1&&n%100!==11?'объект':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'объекта':'объектов'}
+function moveTo130(paths,to){
+ doFolder111('Перемещаю…',async()=>{
+  const done=await ask111('paste',{paths,target:to,move:true})
+  const back=done.paths.map(dest=>[dest,upper111(paths.find(p=>p.split('\\').pop()===dest.split('\\').pop())??'')])
+  lastMove130=back.length?{back,project:ctx111(),folder:files111.folder,view:files111.view}:null
+  await refreshFolder111(true)
+  folderNote111(done.count?'Перемещено · '+done.count+' в «'+(to?to.split('\\').pop():files111.name||'Проект')+'» · Ctrl+Z — вернуть':'Уже в этой папке')
+ })
+}
+function undoMove130(){
+ const last=lastMove130
+ if(!last||last.project!==ctx111()||last.folder!==files111.folder||(last.view||'')!==(files111.view||''))return
+ lastMove130=null
+ doFolder111('Возвращаю…',async()=>{
+  const groups=new Map()
+  for(const [dest,home] of last.back)groups.set(home,[...(groups.get(home)||[]),dest])
+  let n=0
+  for(const [home,list] of groups)n+=(await ask111('paste',{paths:list,target:home,move:true})).count
+  await refreshFolder111(true)
+  folderNote111('Возвращено на место · '+n)
+ })
+}
 function deleteFiles111(){
  const list=chosen111()
  if(!list.length)return

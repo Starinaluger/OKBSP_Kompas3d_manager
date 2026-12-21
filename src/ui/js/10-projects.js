@@ -200,6 +200,8 @@ function dragOff(){document.body.classList.remove('dragFile')}
 window.addEventListener('dragover',e=>{
 if(!hasFiles(e)||e.target.closest?.('#tileDrop121'))return
 e.preventDefault()
+// Our own files dragged out of «Папка проекта» (dragOut130) are not taken back by the window.
+if(window.dragOut130){e.dataTransfer.dropEffect='none';return}
 if($('dlg').open||document.body.classList.contains('busy')){e.dataTransfer.dropEffect='none';return}
 e.dataTransfer.dropEffect='copy'
 document.body.classList.add('dragFile')
@@ -208,6 +210,7 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)dragOff()},true)
 window.addEventListener('dragend',dragOff)
 window.addEventListener('drop',e=>{
 dragOff()
+if(window.dragOut130){e.preventDefault();e.stopPropagation();return}
 if(e.target.closest?.('#tileDrop121'))return
 if(!hasFiles(e)&&!e.dataTransfer?.files?.length)return
 e.preventDefault();e.stopPropagation()

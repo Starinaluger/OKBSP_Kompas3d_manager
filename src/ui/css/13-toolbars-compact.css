@@ -184,3 +184,5 @@ main .rail72 .item72[data-tool=otherTab]>button svg{color:var(--mode-out)}
 #rows tr.compactSpec130 td,#rows tr.compactSpec130 td:has(.ext44){height:30px!important;overflow:hidden;text-overflow:ellipsis}
 #rows tr[data-spw42] .ext44{display:inline;white-space:nowrap;margin-left:6px}
 #rows tr[data-spw42]:not(.compactSpec130) td:has(.ext44){height:var(--row33)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* «Поз. 18» next to a virtual position (04-render.js, pos130 from 02-scan.py). */
+#rows .pos130{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;font-size:11px;line-height:16px;font-weight:600;white-space:nowrap;vertical-align:1px;color:var(--ui-muted);border:1px solid color-mix(in srgb,currentColor 35%,transparent)}

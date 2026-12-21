@@ -37,6 +37,22 @@ function setLook111(on){
  drawFolder111()
  $('fileList111').focus()
 }
+async function openFavorite111(path){
+ const name=path.split('\\').pop(),ext=name.match(/\.[^.]+$/)?.[0].toLowerCase()||''
+ if(!pictured111.has(ext)&&!peeked111.has(ext))return openFile111({path,name})
+ const navigation=goFolder111(upper111(path),path)
+ const turn=files111.turn,project=ctx111()
+ await navigation
+ if(files111.turn!==turn||ctx111()!==project||!inFolder111())return
+ if(!files111.items.some(item=>!item.dir&&item.path===path)){
+  folderNote111('Файл не найден · '+name,true)
+  return
+ }
+ if(!lookItems111().some(item=>item.path===path))files111Look().lookFilter='all'
+ files111.cursor=files111.anchor=path
+ files111.sel=new Set([path])
+ setLook111(true)
+}
 function drawLook111(){
  if(files111.ticksView!==files111.view){files111.ticks.clear();files111.ticksView=files111.view}
  const list=lookItems111(),box=$('fileList111'),top=box.scrollTop

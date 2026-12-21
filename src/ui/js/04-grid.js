@@ -18,8 +18,8 @@ function docOrder110(){
 function showsSpecs110(){return look.marks98?.specs!==false}
 function modelLinks(r,specs=false){
  const hasModel=!!r.file&&/[.](a3d|m3d)$/i.test(r.filename)
- // The left button (card) has the tree or the cube, this one opening the model has the sheet.
- const modelIcon=icon('card105')
+ // The left button (card) has the sheet of the card, this one opening the model has the cube (three cubes for an assembly).
+ const modelIcon=icon(r.a?'asm113':'box')
  const absent=(label,content,cls='')=>'<span class="docMissing61'+cls+'" title="'+esc(label)+'" role="img" aria-label="'+esc(label)+'">'+content+'</span>'
  const active=(attribute,label,content,tooltip=label)=>'<button type="button" class="plain" '+attribute+' aria-label="'+esc(label)+'" title="'+esc(tooltip)+'">'+content+'</button>'
  const model=hasModel?active('data-open','Открыть модель',modelIcon,'Открыть модель · '+baseName77(r.filename)):absent('Нет 3D-модели',modelIcon)

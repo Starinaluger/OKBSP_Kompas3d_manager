@@ -63,20 +63,21 @@ let indexRules122={examples:null,rules:[]}
 
 function indexExample122(line){
  const value=line.trim().replace(/\.(?:a3d|m3d|cdw|spw)$/iu,'')
- const match=value.match(/^([\p{L}][\p{L}0-9]*(?:\.[\p{L}0-9]+){2,})(?:-[0-9]{2})?(?=$|[\s_–—-])/u)
+ const match=value.match(new RegExp('^([\\p{L}][\\p{L}0-9]*(?:\\.[\\p{L}0-9]+){2,})(?:-[0-9]{2})?(?=$|[\\s_–—-])','u'))
  return match&&/[0-9]/.test(match[1].split('.').slice(1).join(''))?match[1]:null
 }
 function standardIndex122(stem){
- const examples=look.indexExamples122??defaultIndexExamples122
+ // The rules are made again when the examples or the separator change.
+ const examples=(look.indexExamples122??defaultIndexExamples122)+'\u0000'+sepClass77()
  if(indexRules122.examples!==examples){
   const rules=new Map()
-  for(const line of (usualIndex122+'\n'+examples).split(/\r?\n/)){
+  for(const line of (usualIndex122+'\n'+examples.split('\u0000')[0]).split(/\r?\n/)){
    const index=indexExample122(line)
    if(!index)continue
    const [prefix,...parts]=index.split('.')
    const shape=parts.map(part=>part.match(/[0-9]+|\p{L}+/gu).map(run=>
     (/^[0-9]/u.test(run)?'[0-9]':'\\p{L}')+'{'+run.length+'}').join('')).join('\\.')
-   const pattern='^'+prefix+'\\.'+shape+'(?:-[0-9]{2})?(?=$|[\\s_–—-])'
+   const pattern='^'+prefix+'\\.'+shape+'(?:-[0-9]{2})?(?=$|'+sepClass77()+')'
    if(!rules.has(pattern))rules.set(pattern,new RegExp(pattern,'iu'))
   }
   indexRules122={examples,rules:[...rules.values()]}
@@ -85,7 +86,7 @@ function standardIndex122(stem){
 }
 function shortIndex(r){
  const stem=String(r?.idx||'').trim()
- return standardIndex122(stem)||stem.match(/^[^\s.]+\.(?:\d{6}\.\d{3}|\d+\.\d+\.\d+)(?:-\d{2})?(?=$|[\s_–—-])/u)?.[0]||''
+ return standardIndex122(stem)||stem.match(new RegExp('^[^\\s.]+\\.(?:\\d{6}\\.\\d{3}|\\d+\\.\\d+\\.\\d+)(?:-\\d{2})?(?=$|'+sepClass77()+')','u'))?.[0]||''
 }
 function setFileMode(full){
 if(fullFile===full)return
@@ -198,15 +199,19 @@ function pairs80(r,issue){
 function label86(text,to,sign,tip,on){
  return to?'<button type="button" class="plain label86" data-take83="'+to+'" aria-pressed="'+!!on+'" title="'+tip+'"><span>'+text+'</span><b>'+(on?'✓':sign)+'</b></button>':'<i class="label86">'+text+'</i>'
 }
+// «Настройки → Обозначения и имена»: what stands between the designation and the name in a file name.
+const seps77={any:'[\\s_–—-]',space:'\\s',under:'_',dash:'\\s[–—-]\\s'}
+function sepClass77(){return seps77[look?.nameSep77]||seps77.any}
+function sepStrip77(){return new RegExp('^(?:'+sepClass77()+')+','u')}
 function fileTitle77(r){
- const code=shortIndex(r),rest=r.idx.slice(code.length).replace(/^[\s_–—-]+/u,'')
+ const code=shortIndex(r),rest=r.idx.slice(code.length).replace(sepStrip77(),'')
  return !r.file?'':look.fileIndex77===false&&code&&rest?rest:r.idx
 }
 function compareNames(r){
 if(!nameTypes.has(kind(r))||fileExcluded72(r))return null
 if(!r.file||!r.idx||/\\PolynomLib\\|\\PLib_/i.test(r.filename))return null
 let index=shortIndex(r)
-let fileTitle=index?r.idx.slice(index.length).replace(/^[\s_–—-]+/u,''):r.idx.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
+let fileTitle=index?r.idx.slice(index.length).replace(sepStrip77(),''):r.idx.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
 if(!fileTitle.trim())return null
 let clean=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()
 let expected=clean(fileTitle),mark=String(r.mark||'').trim()
@@ -276,3 +281,31 @@ function modifiedLabel(r){
  return ms===null?'—':modifiedFormat.format(ms).replace(',','')
 }
 const value=(r,k)=>k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
+
+// «Настройки → Обозначения и имена → Чтение и выдача»: the separator in the names of files (sepClass77) and the names of the archive copies (archive42 in 08-export-pdf.py).
+function names77(){
+ const sep=look.nameSep77||'any',out=look.outSep77??' - '
+ const opt=(v,t,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+t+'</option>'
+ return '<div class="card74"><h4>Чтение имён файлов</h4><p class="muted">Как программа делит имя файла на обозначение и наименование. По нему проверяются имена и ищутся чертежи.</p>'+
+  '<label class="set74"><span>Разделитель после обозначения</span><select id="nameSep77">'+opt('any','Любой: пробел, _, -, –',sep)+opt('space','Только пробел',sep)+opt('under','Только _',sep)+opt('dash','Только « - »',sep)+'</select></label>'+
+  '<label class="set74"><span>Пример имени файла</span><input type="text" id="nameDemoIn77" class="edit" value="АШСД.21.04.00_Излучатель лазера.a3d"></label><div class="demo77" id="nameDemo77"></div></div>'+
+  '<div class="card74"><h4>Выдача PDF и STEP · архив</h4><p class="muted">Имя копии в папках «Архив PDF» и «Архив STEP». Обычный экспорт сохраняет имя файла КОМПАСа.</p>'+
+  '<label class="set74"><span>Разделитель</span><select id="outSep77">'+opt(' - ','« - »',out)+opt(' ','пробел',out)+opt('_','_',out)+opt('-','-',out)+'</select></label>'+
+  '<label class="option set74"><span>Добавлять наименование после обозначения</span><input type="checkbox" id="outName77" '+(look.outName77!==false?'checked':'')+'></label><div class="demo77" id="outDemo77"></div>'+
+  '<div class="actions74"><button type="button" id="dirs77">Папки экспорта…</button><button type="button" id="water77">Водяной знак…</button></div></div>'
+}
+function readNames77(){look.nameSep77=$('nameSep77').value;look.outSep77=$('outSep77').value;look.outName77=$('outName77').checked}
+function bindNames77(){
+ const draw=()=>{
+  const was=[look.nameSep77,look.outSep77,look.outName77]
+  readNames77()
+  const stem=$('nameDemoIn77').value.replace(/\.[^.]+$/,''),code=shortIndex({idx:stem,filename:stem})
+  const rest=code?stem.slice(code.length).replace(sepStrip77(),''):''
+  $('nameDemo77').textContent=code&&rest?'→ обозначение: '+code+' · наименование: '+rest:'→ обозначение не найдено при этом разделителе'
+  $('outDemo77').textContent='Пример → АШСД.741632.008'+(look.outName77?look.outSep77+'Крышка большая левая':'')+'.pdf'
+  ;[look.nameSep77,look.outSep77,look.outName77]=was
+ }
+ $('names77').oninput=draw;draw()
+ $('dirs77').onclick=()=>{readNames77();savePrefs();$('dlg').close();setTimeout(exportSettings43,0)}
+ $('water77').onclick=e=>{readNames77();savePrefs();$('dlg').close();setTimeout(()=>watermark43({preventDefault(){},clientX:e.clientX,clientY:e.clientY,target:document.body}),0)}
+}

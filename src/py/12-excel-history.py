@@ -16,27 +16,37 @@ def excel_export(params):
         ref=chr(65+i)+str(n)
         if isinstance(v,(float,int)) and not isinstance(v,bool) and math.isfinite(v):return f'<c r="{ref}" s="{style}"><v>{v}</v></c>'
         return f'<c r="{ref}" t="inlineStr" s="{style}"><is><t xml:space="preserve">{txt(v)}</t></is></c>'
-    def xf(font,fill,level=0):
-        return f'<xf numFmtId="0" fontId="{font}" fillId="{fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" indent="{level}"/></xf>'
-    fonts=''.join('<font>'+('<b/>' if b else '')+f'<sz val="{size}"/><color rgb="FF{color}"/><name val="Calibri"/></font>' for b,size,color in [(0,11,'233342'),(1,11,'FFFFFF'),(1,14,'FFFFFF'),(1,11,'155750')])
-    fills='<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/><bgColor indexed="64"/></patternFill></fill>' for c in ('173A42','24776E','D5EDE8','FFFFFF','F0F5F7'))
-    xfs=[xf(0,0),xf(2,2),xf(1,3)]+[xf(3 if g==0 else 0,4+g,lev) for g in range(3) for lev in range(8)]
+    def xf(font,fill,level=0,head=False):
+        align='horizontal="center" vertical="center" wrapText="1"' if head else f'vertical="center" indent="{level}"'
+        return f'<xf numFmtId="0" fontId="{font}" fillId="{fill}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment {align}/></xf>'
+    # As the tables of the bureau (ОЭС АРГУС децимальные номера.xlsm): GOST Type BU italic, the head peach, the assemblies light blue.
+    # The user may change it in «Оформление Excel» (look.excel122, 11-purchases.js); every value is checked here.
+    style=params.get('style') or {}
+    color=lambda k,d:(lambda v:v if re.fullmatch(r'[0-9A-F]{6}',v) else d)(str(style.get(k,'')).lstrip('#').upper())
+    face=str(style.get('font') or 'GOST Type BU')
+    if not re.fullmatch(r'[\w .-]{1,40}',face):face='GOST Type BU'
+    size=int(style.get('size') or 12) if str(style.get('size') or 12).isdigit() else 12
+    size=min(max(size,8),20);italic='<i/>' if style.get('italic',True) else ''
+    zoom=min(max(int(style.get('zoom') or 115),50),200) if str(style.get('zoom') or 115).isdigit() else 115
+    fonts=''.join('<font>'+('<b/>' if b else '')+f'{italic}<sz val="{sz}"/><color rgb="FF000000"/><name val="{escape(face)}"/><charset val="204"/></font>' for b,sz in [(0,size),(1,size),(1,size+2),(1,size)])
+    fills='<fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+''.join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{c}"/><bgColor indexed="64"/></patternFill></fill>' for c in ('FFFFFF',color('head','F6C6AD'),color('asm','D0DFE6'),'FFFFFF',color('zebra','F4F4F4') if style.get('stripes',True) else 'FFFFFF'))
+    xfs=[xf(0,0),xf(2,2),xf(1,3,head=True)]+[xf(3 if g==0 else 0,4+g,lev) for g in range(3) for lev in range(8)]
     styles=f'<styleSheet xmlns="{ns}"><fonts count="4">{fonts}</fonts><fills count="7">{fills}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="{len(xfs)}">{"".join(xfs)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
     end=chr(64+len(headers))
     widths=[min(72,max(15,len(h)+5,max((len(str(r['cells'][i]))+4 for r in rows),default=0))) for i,h in enumerate(headers)]
     if len(widths)==1:widths[0]=70
     cols=''.join(f'<col min="{i}" max="{i}" width="{width}" customWidth="1"/>' for i,width in enumerate(widths,1))
     title=snapshot['rows'][0]['name']+'   /   '+params['title']
-    body=['<row r="1" ht="30" customHeight="1">'+cell(0,1,title,1)+'</row>','<row r="2" ht="23" customHeight="1">'+''.join(cell(i,2,v,2) for i,v in enumerate(headers))+'</row>']
+    body=['<row r="1" ht="30" customHeight="1">'+cell(0,1,title,1)+'</row>','<row r="2" ht="36" customHeight="1">'+''.join(cell(i,2,v,2) for i,v in enumerate(headers))+'</row>']
     for n,r in enumerate(rows,3):
         level=min(max(int(r.get('level',0)),0),7)
         base=3 if r.get('asm') else 11+8*(n%2)
         vals=r['cells']
         require(len(vals)==len(headers),'Не совпадают столбцы')
         text=''.join(cell(i,n,v,base+(level if i==params['indent'] else 0)) for i,v in enumerate(vals))
-        body.append(f'<row r="{n}" ht="18" customHeight="1" outlineLevel="{level}">{text}</row>')
+        body.append(f'<row r="{n}" ht="{round(size*1.6+1)}" customHeight="1" outlineLevel="{level}">{text}</row>')
     merge=f'<mergeCells count="1"><mergeCell ref="A1:{end}1"/></mergeCells>' if end!='A' else ''
-    sheet=f'<worksheet xmlns="{ns}"><sheetPr><outlinePr summaryBelow="0"/></sheetPr><dimension ref="A1:{end}{len(body)}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18" outlineLevelRow="7"/><cols>{cols}</cols><sheetData>{"".join(body)}</sheetData><autoFilter ref="A2:{end}{len(body)}"/>{merge}</worksheet>'
+    sheet=f'<worksheet xmlns="{ns}"><sheetPr><outlinePr summaryBelow="0"/></sheetPr><dimension ref="A1:{end}{len(body)}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="{zoom}" zoomScaleNormal="{zoom}"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="{round(size*1.6+1)}" outlineLevelRow="7"/><cols>{cols}</cols><sheetData>{"".join(body)}</sheetData><autoFilter ref="A2:{end}{len(body)}"/>{merge}</worksheet>'
     content='<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+''.join(f'<Override PartName="/xl/{f}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.{k}+xml"/>' for f,k in [('workbook','sheet.main'),('worksheets/sheet1','worksheet'),('styles','styles')])+'</Types>'
     names={'[Content_Types].xml':content,'_rels/.rels':f'<Relationships xmlns="{pack}"><Relationship Id="rId1" Type="{rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>','xl/workbook.xml':f'<workbook xmlns="{ns}" xmlns:r="{rel}"><sheets><sheet name="Ведомость" sheetId="1" r:id="rId1"/></sheets></workbook>','xl/_rels/workbook.xml.rels':f'<Relationships xmlns="{pack}"><Relationship Id="rId1" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="{rel}/styles" Target="styles.xml"/></Relationships>','xl/styles.xml':styles,'xl/worksheets/sheet1.xml':sheet}
     dest=rootfile().parent/'Excel'
@@ -71,8 +81,9 @@ def history_action(params):
         return dict(path=str(history_path()),items=steps[::-1],latest=active[-1]['id'] if active else '')
     require(active and active[-1]['id']==params['restore'],'Обновите историю.')
     step=active[-1]
-    folder=rootfile().parent
-    require(str(folder)==step['folder'] and re.fullmatch(r'[\d_-]+[a-f0-9]{5}',step['id']),'Другой проект')
+    # The steps before 1.15.21 were written with the folder of the assembly, the newer ones with the folder of the project.
+    folder=next((f for f in (project_base(rootfile()),rootfile().parent) if str(f)==step['folder']),None)
+    require(folder and re.fullmatch(r'[\d_-]+[a-f0-9]{5}',step['id']),'Другой проект')
     backup=storage/'Резервные копии'/step['id']
     connect()
     docs=opened()
@@ -123,7 +134,7 @@ def history_action(params):
     return dict(snapshot=snapshot)
 def preflight(params):
     byid={r['uid']:r for r in snapshot['rows']}
-    folder=rootfile().parent
+    folder=project_base(rootfile())  # the whole folder of the project, as in apply_changes
     errors={}
     connect()
     docs=opened()

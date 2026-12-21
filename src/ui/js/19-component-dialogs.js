@@ -69,3 +69,31 @@ function islands46(){
   syncToolbars55();savePrefs();requestAnimationFrame(refresh36)
  }
 }
+
+// «Забрать в проект»: an outside model is copied into the project and the assemblies use the copy (take_in46 in 17-take-in.py).
+function outside46(r){return !!r?.file&&!inProject83(r)&&!/\\(PolynomLib|PLib_)/i.test(r.filename||'')&&/\.(m3d|a3d)$/i.test(r.filename||'')}
+function takeIn46(r){
+ const parent=data[r.parent],near=parent?.filename?parent.filename.replace(/\\[^\\]+$/,''):'',top=root.filename.replace(/\\[^\\]+$/,'')
+ const owners=new Set(data.filter(x=>x.file&&x.filename===r.filename&&x.parent!=null).map(x=>data[x.parent]?.name)).size
+ let running=false
+ modal('Забрать в проект · '+r.name,'<p>Файл лежит вне папки проекта:</p><p class="muted">'+esc(r.filename)+'</p><p>Копия ляжет в папку проекта, а сборки проекта ('+owners+') будут ссылаться на копию. Исходный файл не меняется. Потом копию можно переименовать как обычный файл проекта.</p>'+
+  '<label class="option"><input type="radio" name="dest46" value="'+esc(near)+'" checked> Рядом со сборкой · '+esc(near.split('\\').pop())+'</label>'+
+  (top!==near?'<label class="option"><input type="radio" name="dest46" value="'+esc(top)+'"> В папку главной сборки · '+esc(top.split('\\').pop())+'</label>':'')+
+  '<p class="muted">Перед записью создаётся резервная копия сборок. Открытые в КОМПАСе сборки менеджер закроет сам и откроет снова.</p>',()=>{
+  if(running)return false
+  const dest=document.querySelector('[name=dest46]:checked')?.value||''
+  running=true;$('ok').disabled=true;$('error').textContent='';busy('Копирую и подставляю в сборки…')
+  ;(async()=>{
+   try{
+    await flushNotes()
+    const res=await request('/change46',{action:'take',uid:r.uid,stamp:snapshot.stamp,root:root.filename,dest})
+    views.delete(snapshot.project);loadSnapshot(res.snapshot)
+    modal('Файл в проекте','<p>'+esc(res.part)+'</p><p>Подставлен в сборки · '+esc(res.owners.join(', '))+'</p>'+(res.reopened?.length?'<p class="muted">Снова открыты в КОМПАСе · '+esc(res.reopened.join(', '))+'</p>':''))
+   }catch(e){
+    if($('dlg').open){$('error').textContent=e.message;$('ok').textContent='Повторить';$('ok').disabled=false}
+    else modal('Не удалось забрать файл','<p>'+esc(e.message)+'</p>')
+   }finally{running=false;busy('')}
+  })()
+  return false
+ },'Забрать в проект')
+}

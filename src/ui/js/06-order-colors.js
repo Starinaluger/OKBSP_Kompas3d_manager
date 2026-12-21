@@ -5,13 +5,13 @@ function branchOrder(children){
 $('settings').onclick=()=>{
 let draft=groupOrder.slice()
 let palette=document.body.dataset.palette,def=paletteDefs[palette]
-let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div><div class="card74"><h4>Форматы внутренних индексов</h4><label for="indexExamples122">Примеры индексов или имён файлов</label><textarea class="edit" id="indexExamples122" rows="4" maxlength="8000" spellcheck="false" style="display:block;width:100%;margin-top:6px">'+esc(look.indexExamples122??defaultIndexExamples122)+'</textarea><p class="muted">По одному примеру на строку. Менеджер запоминает число групп и расположение букв и цифр. Например, АШСД.21.Т2.00.06 добавит формат и для АШСД.22.Т3.01.07.</p></div></section>'
-let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Мышь</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button><button type="button" id="barsTab">Кнопки</button><button type="button" id="matTab">Материалы</button></nav><section id="painting35" hidden></section>'+materialsPanel78()+advanced33()+barsPanel75()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74" title="Размер текста в таблицах. Для отдельных типов строк его можно поменять в «Шрифтах строк»"><span>Размер шрифта таблиц</span><select id="size"><option value="">Авто · 13 px</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div>'+fillPanel76()+'<div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
+let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div></section>'
+let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Мышь</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button><button type="button" id="barsTab">Кнопки</button><button type="button" id="matTab">Материалы</button><button type="button" id="excelTab">Excel</button><button type="button" id="namesTab">Имена файлов</button></nav><section id="names77" hidden>'+names77()+'<div class="card74"><h4>Форматы внутренних индексов</h4><label for="indexExamples122">Примеры индексов или имён файлов</label><textarea class="edit" id="indexExamples122" rows="4" maxlength="8000" spellcheck="false" style="display:block;width:100%;margin-top:6px">'+esc(look.indexExamples122??defaultIndexExamples122)+'</textarea><p class="muted">По одному примеру на строку. Менеджер запоминает число групп и расположение букв и цифр. Например, АШСД.21.Т2.00.06 добавит формат и для АШСД.22.Т3.01.07.</p></div></section><section id="excel122" hidden>'+excelFields122()+'</section><section id="painting35" hidden></section>'+materialsPanel78()+advanced33()+barsPanel75()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74" title="Размер текста в таблицах. Для отдельных типов строк его можно поменять в «Шрифтах строк»"><span>Размер шрифта таблиц</span><select id="size"><option value="">Авто · 13 px</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div>'+fillPanel76()+'<div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
 modal('Настройки клиента',panel+'<section id="sorting"><div class="card74"><h4>Порядок групп</h4><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div>'+switch74('nativeOrder','Как в КОМПАСе, без группировки')+'<div class="actions74"><button type="button" id="reverseGroups">Обратный порядок</button><button type="button" id="defaultGroups">По умолчанию</button></div></div></section>',()=>{
 const examples=$('indexExamples122').value.trim()
 const invalid=examples.split(/\r?\n/).find(line=>line.trim()&&!indexExample122(line))
 if(invalid){
- $('checkTab').click()
+ $('namesTab').click()
  $('error').textContent='Не удалось распознать пример индекса · '+invalid.trim().slice(0,90)
  $('indexExamples122').focus()
  return false
@@ -19,6 +19,7 @@ if(invalid){
 look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
 look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
 look.centerSearch65=$('centerSearch65').checked;syncSearch65()
+look.excel122=readExcel122();readNames77()
 look.fillSet76=$('appearance').querySelector('[name=fillSet76]:checked').value
 look.colors[palette]=readColors();saveTypes64();look.rows=readRowFonts();look.pan=readPan();read33();saveMaterials78()
 try{localStorage.okbspLook=JSON.stringify(look)}catch{$('msg').textContent='Не удалось сохранить оформление'}
@@ -52,6 +53,7 @@ $('allBold').checked=!!v.bold;$('allItalic').checked=!!v.italic;$('face').value=
 Object.keys(tones).forEach((k,i)=>$('tone_'+k).value=v.colors?.[palette]?.[k]||def[2+i]);preview()
 }
 $('normalLook').onclick=()=>fillLook({})
+bindExcel122();bindNames77()
 $('centerSearch65').checked=!!look.centerSearch65
 bindAppearance64(def,preview)
 $('appearance').oninput=preview;fillLook(look)
@@ -78,7 +80,7 @@ fillRowFonts(look.rows);fillPan()
 rules33().forEach(addRule33);$('addRule').onclick=()=>addRule33()
 $('rowFonts').oninput=rowExamples
 $('resetRowFonts').onclick=()=>fillRowFonts()
-const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',barsTab:'bars75',rulesTab:'rules33',paintingTab:'painting35',matTab:'materials78'}
+const panels={orderTab:'sorting',lookTab:'appearance',rowTab:'rowFonts',checkTab:'checkPanel',panTab:'panPanel',advTab:'advanced33',barsTab:'bars75',rulesTab:'rules33',paintingTab:'painting35',matTab:'materials78',excelTab:'excel122',namesTab:'names77'}
 for(let id in panels)$(id).onclick=()=>{
 for(let tab in panels){$(panels[tab]).hidden=tab!==id;$(tab).classList.toggle('active',tab===id)}
 $(panels[id]).scrollTop=0
@@ -87,12 +89,17 @@ if(id==='checkTab')listLayers72()
 if(id==='advTab')fillViewList39()
 if(id==='matTab')drawLibraries78()
 }
-const tabs71={lookTab:['Оформление','sliders'],rowTab:['Шрифты строк','list'],orderTab:['Структура','tree'],advTab:['Таблицы и панели','list'],barsTab:['Кнопки','sliders'],checkTab:['Проверки','search'],rulesTab:['Правила имён','doc'],matTab:['Материалы','fill'],paintingTab:['Покраска','box'],panTab:['Мышь','sliders']}
+// The tabs in groups, as the user thinks of them: look, tables, names, checks, materials, export, mouse.
+const groups71=[['Внешний вид',{lookTab:['Оформление','sliders'],rowTab:['Шрифты строк','list']}],['Таблицы и панели',{advTab:['Таблицы и панели','list'],orderTab:['Структура','tree'],barsTab:['Кнопки','sliders']}],['Обозначения и имена',{namesTab:['Чтение и выдача','doc'],rulesTab:['Правила имён','doc']}],['Проверки',{checkTab:['Проверки','search']}],['Материалы и покраска',{matTab:['Материалы','fill'],paintingTab:['Покраска','box']}],['Выгрузка',{excelTab:['Excel','doc']}],['Управление',{panTab:['Мышь','sliders']}]]
+const tabs71=Object.assign({},...groups71.map(g=>g[1]))
 const nav71=$('orderTab').parentNode
-for(const [id,[label,glyph]] of Object.entries(tabs71)){
+for(const [group,items] of groups71){
+ nav71.insertAdjacentHTML('beforeend','<div class="group71">'+group+'</div>')
+ for(const [id,[label,glyph]] of Object.entries(items)){
  const b=$(id)
  b.innerHTML=icon(glyph)+'<span>'+label+'</span>';nav71.append(b)
  $(panels[id]).insertAdjacentHTML('afterbegin','<h3 class="section71">'+label+'</h3>')
+}
 }
 $('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Не проверять имена файлов в слоях</h4><input type="text" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div></div>')
 const field72=$('names72'),list72=$('fileLayers72')

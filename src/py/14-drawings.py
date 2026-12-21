@@ -61,7 +61,7 @@ def cdw_action(params):
         if params.get('fresh') or any(k in params for k in ('searchReplace','inspectLinks','closeKeys','edits')):raise
         offline=e
     docs={} if offline else opened()
-    folder=rootfile().parent
+    folder=project_base(rootfile())  # the whole folder of the project, as in apply_changes
     known={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r['docs']}
     specifications={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r.get('spw',[]) if key in snapshot['files']}
     if 'searchReplace' in params:return search_replacements(params['searchReplace'],known,specifications,docs,folder)

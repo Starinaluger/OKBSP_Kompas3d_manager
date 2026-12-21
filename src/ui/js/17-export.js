@@ -86,7 +86,7 @@ function export42(quick=false,wm=false,preview=null){
  if(asm)stepTypes.push('assembly')
  if(stepTypes.length)formats.push('step')
  if(draw)formats.push('pdf')
- let payload={...s,export43:look.export43||{},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null}
+ let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null}
  if(!(s.outsideIds?.length&&(draw||spec||stepTypes.length))&&!payload.specs.length&&!(draw&&s.drawKeys.length)&&(!stepTypes.length||!s.ids.length)){
  if(quick)modal('PDF','Выберите строки с документами.')
  else $('error').textContent='Выберите формат и подходящие строки'

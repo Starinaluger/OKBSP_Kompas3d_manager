@@ -13,7 +13,10 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 .fBar111{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--ui-edge);background:var(--ui-shade)}
 .fBar111>button,.fBar111>select{height:32px;min-height:0;padding:0 11px;border-radius:7px;flex:none}
 #fUp111 svg,#fFresh111 svg{width:17px;height:17px}
-#fCrumbs111{display:flex;align-items:center;flex:1 1 220px;min-width:160px;overflow:hidden}
+#fCrumbs111{display:flex;align-items:center;flex:1 1 220px;min-width:160px;overflow:hidden;cursor:text}
+#fCrumbs111[hidden]{display:none}
+/* The typed path in place of the buttons of the path (26-files-jump.js). */
+.pathBox111{flex:1 1 220px;min-width:160px;height:28px;font:13px "Segoe UI";padding:0 8px}
 #fCrumbs111 button{display:block;min-height:0;min-width:0;height:28px;padding:0 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fCrumbs111 button:last-child{font-weight:600}
 #fCrumbs111 button:hover{background:var(--ui-sel)}

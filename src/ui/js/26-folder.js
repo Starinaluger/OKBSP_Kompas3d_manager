@@ -49,12 +49,13 @@ function folderMode111(on){
  if(on)startFolder111()
 }
 // A new project (or «Проводник») starts at its own folder.
+// The explorer of a project opens at the folder of the project every time; the last place stays under «Назад».
 function startFolder111(){
  if(files111.project!==ctx111()){
   Object.assign(files111,{project:ctx111(),view:'',folder:'',base:'',clip:null,path:'',here:{view:'',path:''},back:[],ahead:[],items:[],dirs:[],stars:[],name:'',open:new Set(['']),sel:new Set(),anchor:'',more:false})
   files111.ticks?.clear()
   $('query111').value=''
- }
+ }else if(!free111&&(files111.view||files111.path)){drawFolder111();return home111()}
  drawFolder111();refreshFolder111(true)
 }
 $('folder111').onclick=()=>folderMode111(!inFolder111())

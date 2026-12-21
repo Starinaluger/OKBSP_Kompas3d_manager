@@ -295,7 +295,14 @@ function reveal70(r){
  const line=find()
  if(!line)return
  selected.add(r.id);anchor=r.id;sync()
- indicateRow40(line);followRow42(line);showDock36($('rows'),line,true)
+ indicateRow40(line);followRow42(line);rowToTop42(line);showDock36($('rows'),line,true)
+}
+// A jump to a row puts it at the top of the table, just under the heads.
+function rowToTop42(row){
+ const panel=row.closest('.panel,.dwGrid')
+ if(!panel)return
+ const head=row.closest('table').tHead?.getBoundingClientRect().height||0
+ panel.scrollTop+=row.getBoundingClientRect().top-(panel.getBoundingClientRect().top+panel.clientTop+head)
 }
 function loadMappedSnapshot(result){
 let oldPaint=paint,oldRows=data

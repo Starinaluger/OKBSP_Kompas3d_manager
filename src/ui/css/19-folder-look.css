@@ -120,3 +120,13 @@ body.free111 main.folderMode111>#folderView111{flex:1 1 auto}
 .peekBox111 .grid111 .peekResize121{position:absolute;top:0;bottom:0;right:0;width:8px;cursor:col-resize;touch-action:none}
 .peekResize121:hover{background:var(--ui-accent)}
 #peekCell121{display:block;width:min(520px,72vw);min-height:150px;resize:vertical;white-space:pre-wrap;user-select:text}
+
+/* The full text of a cell of a sheet, opened over the cell by a click (bindPeekGrid121). */
+.peekCell121{position:fixed;z-index:60;max-width:min(560px,90vw);resize:both;margin:0;padding:3px 6px;font:inherit;line-height:1.35;color:var(--ui-text);background:var(--ui-panel,#1e2524);border:2px solid var(--ui-accent);border-radius:3px;box-shadow:0 6px 18px #0008;outline:0;white-space:pre-wrap;overflow:auto}/* The numbers of the rows take only their width; the corner has a grip as the other heads. */
+.peekBox111 .grid111 table:not(.peekResized121) :is(thead th:first-child,tbody th){width:1%;min-width:32px;white-space:nowrap}
+.peekBox111 .grid111 thead th:first-child{position:relative}
+
+/* The groups of the tabs of the settings (groups71, 06-order-colors.js). */
+.group71{margin:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-muted,#8a9a98)}
+.group71:first-of-type{margin-top:4px}
+.demo77{margin-top:8px;padding:7px 10px;border-radius:4px;background:color-mix(in srgb,var(--ui-text) 7%,transparent);font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}

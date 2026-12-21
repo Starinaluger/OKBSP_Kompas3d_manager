@@ -2,7 +2,7 @@ function fileMenu111(e,x){
  const list=chosen111(),one=list.length===1?x:null,clip=files111.clip?.project===ctx111()
  if(!x)return openMenu(e,files111.path||files111.name,[['Вставить',()=>paste111(),!clip],['Новая папка…',makeFolder111],null,...Object.entries(fileViews111).map(([k,[name]])=>[(files111Look().view===k?'✓  ':'')+name,()=>view111(k)]),null,['Папка проекта…',chooseBase111],['Обновить',()=>refreshFolder111(true)]])
  openMenu(e,one?x.name:'Выбрано · '+list.length,[
-  ...(one?[['Открыть',()=>openFile111(x)],['Показать в Проводнике',()=>doFolder111('',()=>ask111('show',{paths:[x.path]}))],[starred111(x.path)?'Убрать из избранного':'В избранное',()=>star111(x.path)],null]:[]),
+  ...(one?[['Открыть',()=>openFile111(x)],...(rowOfFile111(x)?[['Показать в структуре',()=>toStructure111(rowOfFile111(x))]]:[]),['Показать в Проводнике',()=>doFolder111('',()=>ask111('show',{paths:[x.path]}))],[starred111(x.path)?'Убрать из избранного':'В избранное',()=>star111(x.path)],null]:[]),
   ...(list.every(isStep111)?[[one?'Преобразовать в деталь…':'Преобразовать в детали…',stepToPart111],null]:[]),...(list.some(v=>['.pdf','.cdw','.spw'].includes(v.ext))?[['Печать…',print112],['PDF с водяным знаком',()=>water111(list)],null]:[]),['Упаковать в ZIP',()=>pack111(list)],...(one?.ext==='.zip'?[['Распаковать сюда',()=>unpack111(one)]]:[]),null,['Вырезать',()=>clip111(true)],['Копировать',()=>clip111(false)],...(one?.dir?[['Вставить в папку',()=>paste111(x.path),!clip]]:[]),
   [one?'Копировать путь':'Копировать пути',()=>copyPaths90(list.map(v=>files111.folder+'\\'+v.path))],null,
   ...(one?[['Переименовать…',()=>renameFile111(x)]]:[]),['Удалить в корзину…',deleteFiles111,false,'danger']])

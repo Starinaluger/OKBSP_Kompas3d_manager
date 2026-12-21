@@ -103,6 +103,8 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 .was96{margin:1px 0 2px 100px;font-size:12px;color:var(--ui-muted);overflow-wrap:anywhere}.was96[hidden]{display:none}
 /* Differences behind the text of a field. */
 .field97{display:grid;min-width:0;border-radius:5px;background:var(--ui-bg)}
+/* The field that differs from the file name (23-links.js, problems88). */
+.field97.bad97{box-shadow:0 0 0 1.5px var(--ui-bad,#e5707a)}
 .field97>*{grid-area:1/1;min-width:0}
 #dlg .field97>textarea{position:relative;background:transparent!important}
 .back97{box-sizing:border-box;padding:4px 7px;border:1px solid transparent;line-height:20px;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:transparent;pointer-events:none;user-select:none}

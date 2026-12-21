@@ -1,6 +1,7 @@
 function modal(title,html,save,ok='Применить'){
 const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|Столбцы |Вхождение$|Фильтр ·|Водяной знак ·|Папки экспорта$)/.test(title)
-$('dlg').dataset.lightDismiss=String(lightDismiss)
+// Every window closes with a click past it, as «Отмена» (the user asked for it in all of them).
+$('dlg').dataset.lightDismiss='true'
 $('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
 document.getElementById("ok").disabled=false
 $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''

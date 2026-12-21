@@ -127,6 +127,7 @@ def standard_target46(owner,row,requested=None):
 
 def change46(params):
     global snapshot
+    if params.get('action')=='take':return take_in46(params)
     connect()
     prev=snapshot
     root=rootfile()

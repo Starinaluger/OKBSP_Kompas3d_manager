@@ -39,10 +39,13 @@ def publish42(temp,target):
         raise
     return target
 
-def archive42(parent,out,fmt,row,spec,marked,occupied,destinations):
+def archive42(parent,out,fmt,row,spec,marked,occupied,destinations,how=None):
     mark=(row.get('mark') or '').strip()
     require(mark and mark!='—','Нет обозначения для архива')
-    name=mark+' - '+row['name']+(' — Спецификация' if spec else '')+(' — с водяным знаком' if marked else '')
+    # «Настройки → Обозначения и имена → Выдача»: the separator and whether the name follows the mark.
+    how=how if isinstance(how,dict) else {}
+    sep=how.get('sep') if how.get('sep') in (' - ',' ','_','-',' – ') else ' - '
+    name=mark+(sep+row['name'] if how.get('name',True) and row.get('name') else '')+(' — Спецификация' if spec else '')+(' — с водяным знаком' if marked else '')
     name=re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',name).strip(' .')
     folder=destinations[fmt.upper()+'_archive']
     require(folder.resolve()==folder,'Путь архива перенаправлен')
@@ -222,7 +225,7 @@ def export(ids,formats,output=None,specs=None,options=None):
                     raise
             out=publish42(out,target)
             done.append(str(out.relative_to(parent)))
-            try:archive.append(archive42(parent,out,fmt,targets[p,fmt,num],p.suffix.lower()=='.spw',marked,allocated,destinations))
+            try:archive.append(archive42(parent,out,fmt,targets[p,fmt,num],p.suffix.lower()=='.spw',marked,allocated,destinations,options.get('outName77')))
             except Exception as err:skipped.append('Архив · '+p.name+' · '+str(err))
             if marked or 'uid' not in targets[p,fmt,num]:continue
             if fmt=='pdf':snapshot.setdefault('pdfFormats',{})[ident(str(out).casefold())]=pdf_formats(out)

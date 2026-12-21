@@ -29,7 +29,7 @@ function marks88(r,drawn){
 }
 // The file name is an index and a title. Only the title is compared with the name.
 function splitTitle88(stem){
- const code=shortIndex({idx:stem}),title=code?stem.slice(code.length).replace(/^[\s_–—-]+/u,''):stem.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
+ const code=shortIndex({idx:stem}),title=code?stem.slice(code.length).replace(sepStrip77(),''):stem.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
  return [stem.slice(0,stem.length-title.length),title]
 }
 // The differences are drawn behind the text of a field, so it can be edited as usual.
@@ -74,10 +74,17 @@ function problems88(r){
  const draw=()=>{
   if(!fields.length)return
   const left=compareNames({...r,...Object.fromEntries(fields.map(k=>[k,value(k)]))}),small=panel.querySelector('small')
-  small.textContent=left?'Расхождение':'Совпадают';small.classList.toggle('bad',!!left);$('error').textContent=''
+  // The label says what differs, so a missing dot in the designation is not a riddle.
+  const what=left?[...new Set(left.fields)].map(k=>({mark:'обозначение',name:'наименование',idx:'имя файла'})[k]).filter(Boolean):[]
+  small.textContent=left?'Расхождение'+(what.length?' · '+what.join(', '):''):'Совпадают';small.classList.toggle('bad',!!left);$('error').textContent=''
   const [code,current]=splitTitle88(value('idx')),pair=left?.fields.includes('name')?pairText80(value('name'),current):null
+  // The designation is right when it is a decimal number (АШСД.468242.001) or the same as the title of the file (compareNames).
+  const marks=left?.fields.includes('mark')?pairText80(value('mark'),current):null
   backText97(input('name'),pair?.[0]);backText97(input('idx'),pair&&esc(code)+pair[1])
-  backText97(input('mark'),left?.fields.includes('mark')?pairText80(value('mark'),current)[0]:'')
+  backText97(input('mark'),marks?.[0])
+  if(marks)small.textContent+=' · нужен децимальный номер или «'+current.trim()+'»'
+  input('mark').closest('.field97').classList.toggle('bad97',!!marks)
+  input('name').closest('.field97').classList.toggle('bad97',!!pair)
   const title=splitTitle88(source.idx)[1],differ=source.name.trim()!==title
   for(const [k,text] of [['name',source.name.trim()],['idx',title]]){
    const on=differ&&value('name').trim()===text&&splitTitle88(value('idx'))[1]===text

@@ -44,7 +44,7 @@ body[data-palette] #toolbar>button{padding-left:6px;padding-right:6px}
 #toolbar #status{font-size:11px}
 #drawingPanel #dwBody button.pdf{white-space:normal}
 body[data-palette=excelLight] #heads th{background:#f8cbad!important;color:#22170d!important}
-body[data-palette=excelDark] #heads th{background:#553b30!important;color:#ffe8d9!important}
+/* «Эксель тёмный» keeps the head of its theme, as «Графит» does (the brown head was removed at the user's request). */
 #mass34{accent-color:var(--ui-accent)}
 #mass34 .mInputs,#mass34 .mLabels{display:flex;align-items:center;justify-content:space-between;gap:14px}
 #mass34 .mInputs label{flex:1;min-width:0}

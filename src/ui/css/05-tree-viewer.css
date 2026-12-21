@@ -12,6 +12,11 @@ body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)){background-c
 body[data-palette] #rows tr.edited99{--rootInk:var(--ui-text);--assembly-ink64:var(--ui-text)}
 #rows tr.edited99:hover{--edited99:24%}
 #rows tr.sel.edited99{--edited99:32%}
+/* The chosen rows are seen at once: a bar of the accent at the left and a dot; the current row is framed. */
+#rows tr.sel>td:first-child{box-shadow:inset 5px 0 0 var(--ui-accent)}
+#rows tr.sel>td:first-child::after{content:'';position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--ui-accent);pointer-events:none}
+#rows tr>td:first-child{position:relative}
+#rows tr.cursor40>td{outline:2px solid var(--ui-accent);outline-offset:-2px}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail:is(.joint,.lineage):before,
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail.joint:after{border-color:color-mix(in srgb,#e5ae38 55%,var(--ui-text))!important}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .indexName63{opacity:1}

@@ -152,19 +152,45 @@ let group=(arr,selected,cls,labels)=>'<div class="xgroup '+cls+'">'+arr.map(k=>'
 let html='<div class="xmode"><label class="option"><input type="radio" name="xm" id="xtree" '+(format==='tree'?'checked':'')+'>Дерево с уровнями</label><label class="option"><input type="radio" name="xm" '+(format==='list'?'checked':'')+'>Сводный список</label></div><b>Типы позиций</b>'+group(types,buy?[buy]:types,'xtypes',{Сборка:'Сборки',Деталь:'Детали',ПКИ:'ПКИ',Крепёж:'Крепёж'})+'<div class="line"><b>Столбцы</b><span class="grow"></span><button type="button" class="plain" id="xall">Все</button><button type="button" class="plain" id="xnone">Снять выбор</button></div><div class="xfields"><b>Позиция</b>'+group(position,defaults,'xcols',idLabels)+'<b>Вхождение <small>· непосредственная родительская сборка</small></b>'+group(parent,defaults,'xcols',idLabels)+'</div><b>Другие столбцы</b>'+group(keys,defaults,'xcols',xTitles)+'<p class="muted" id="xinfo"></p><p class="muted">Учитывается всё изделие без исключённых веток и внутренностей покупных узлов. Файл появится в папке Excel рядом со сборкой.</p>'
 if(buy&&buySearch)html+='<p>Поиск в текущей группе · '+esc(buySearch)+'</p>'
 if(diffs().length)html+='<p class="err">Выгружаются данные таблицы с неприменёнными правками.</p>'
+html+='<div class="line"><span class="muted">Оформление · '+esc(excelStyle122().font)+' '+excelStyle122().size+' пт</span><span class="grow"></span><button type="button" id="xstyle122">Оформление…</button></div>'
 let checked=cls=>[...document.querySelectorAll('.'+cls+' input:checked')].map(x=>x.value)
 modal('Экспорт в Excel',html,()=>{
 let t=checked('xtypes'),k=checked('xcols')
 if(!t.length||!k.length){$('error').textContent='Выберите типы и столбцы';return false}
 let sheet=buildSheet(t,k,$('xtree').checked,false)
 if(!sheet.rows.length){$('error').textContent='Для выбранных типов нет позиций';return false}
+sheet.style=excelStyle122()
 setTimeout(()=>task('Создаю Excel…',async()=>{
 let result=await request('/excel',sheet)
 modal('Excel · '+result.count+' строк','<p>'+esc(result.file)+'</p>',()=>{setTimeout(()=>task('Открываю Excel…',()=>request('/showExcel',{key:result.key})),0)},'Открыть файл')
 }),0)
 },'Сохранить XLSX')
+$('xstyle122').onclick=()=>excelStyleDialog122(()=>$('excel').click())
 let info=()=>{$('xinfo').textContent=$('xtree').checked?'Родительские сборки сохраняются как заголовки веток. В Excel их можно сворачивать.':'Повторы суммируются по изделию. Несколько родительских сборок перечисляются через « | » в одном порядке.'}
 info();document.querySelectorAll('.xmode input').forEach(x=>x.onchange=info)
 for(let id of ['xall','xnone'])$(id).onclick=()=>document.querySelectorAll('.xcols input').forEach(x=>x.checked=id==='xall')
 }
 
+
+// «Оформление Excel»: the font, the colours of the head and the assemblies, the stripes, the zoom (excel_export checks them).
+const excelDefault122={font:'GOST Type BU',size:12,italic:true,head:'#F6C6AD',asm:'#D0DFE6',stripes:true,zebra:'#F4F4F4',zoom:115}
+function excelStyle122(){return {...excelDefault122,...(look.excel122||{})}}
+// The fields of the Excel style: in «Настройки» (tab «Excel», 06-order-colors.js) and in the export window.
+function excelFields122(s=excelStyle122()){
+ const fonts=['GOST Type BU','GOST type A','GOST type B','Calibri','Arial','Times New Roman','Segoe UI']
+ const color=(k,t)=>'<label class="set74"><span>'+t+'</span><input type="color" id="xs_'+k+'" value="'+s[k]+'"></label>'
+ return '<div class="card74" id="xsFields122"><h4>Оформление выгрузки Excel</h4><label class="set74"><span>Шрифт</span><select id="xs_font">'+fonts.map(f=>'<option'+(f===s.font?' selected':'')+'>'+f+'</option>').join('')+'</select></label>'+
+  '<label class="set74"><span>Размер, пт</span><select id="xs_size">'+[9,10,11,12,13,14].map(v=>'<option'+(v==s.size?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+  '<label class="option set74"><span>Курсив</span><input type="checkbox" id="xs_italic" '+(s.italic?'checked':'')+'></label>'+
+  color('head','Шапка таблицы')+color('asm','Строки сборок')+
+  '<label class="option set74"><span>Полосы через строку</span><input type="checkbox" id="xs_stripes" '+(s.stripes?'checked':'')+'></label>'+color('zebra','Цвет полос')+
+  '<label class="set74"><span>Масштаб листа, %</span><select id="xs_zoom">'+[100,115,130,150].map(v=>'<option'+(v==s.zoom?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+  '<p class="muted">По умолчанию — как ведомость децимальных номеров бюро. Действует на этом компьютере.</p><div class="actions74"><button type="button" id="xs_reset">По умолчанию</button></div></div>'
+}
+function readExcel122(){return {font:$('xs_font').value,size:+$('xs_size').value,italic:$('xs_italic').checked,head:$('xs_head').value,asm:$('xs_asm').value,stripes:$('xs_stripes').checked,zebra:$('xs_zebra').value,zoom:+$('xs_zoom').value}}
+function bindExcel122(){$('xs_reset').onclick=()=>{$('xsFields122').outerHTML=excelFields122(excelDefault122);bindExcel122()}}
+function excelStyleDialog122(back){
+ modal('Оформление Excel',excelFields122(),()=>{look.excel122=readExcel122();savePrefs();if(back)setTimeout(back,0)},'Сохранить')
+ bindExcel122()
+}
+$('excel').addEventListener('contextmenu',e=>{e.preventDefault();excelStyleDialog122()})

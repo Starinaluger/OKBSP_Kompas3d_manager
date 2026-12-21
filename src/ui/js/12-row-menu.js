@@ -60,10 +60,13 @@ let actions=[...corrections]
 if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
  ['Взять наименования из имён файлов…',()=>batchNames(rows,'name')],
  ['Переименовать файлы по наименованиям…',()=>batchNames(rows,'idx')],null]
+// Several rows: one layer for all of them (the same window as «Цвет и слой»), written by «Применить изменения».
+if(!single&&!drawingsOpen&&!specMode)actions.push(['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
 if(single){
 actions.push(['Карточка объекта…',()=>card105(r)],[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
-if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
+if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
  if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
+ else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
 actions.push(...dupActions33(r))
 if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])

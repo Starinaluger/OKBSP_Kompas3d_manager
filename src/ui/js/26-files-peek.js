@@ -52,25 +52,32 @@ function peekText111(all){
  if(all){s.selectAllChildren(peek);return true}
  return !s.isCollapsed
 }
+const handle121='<span class="peekResize121" title="Потяните, чтобы изменить ширину" aria-hidden="true"></span>'
 // heads: the letters of the columns and the numbers of the rows, as in Excel.
 function peekTable111(rows,heads=false){
  const width=Math.max(0,...rows.map(r=>r.length))
  const letter=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
- return '<table>'+(heads?'<thead><tr><th></th>'+Array.from({length:width},(_,i)=>'<th>'+letter(i)+'<span class="peekResize121" title="Потяните, чтобы изменить ширину" aria-hidden="true"></span></th>').join('')+'</tr></thead>':'')+
+ return '<table>'+(heads?'<thead><tr><th>'+handle121+'</th>'+Array.from({length:width},(_,i)=>'<th>'+letter(i)+handle121+'</th>').join('')+'</tr></thead>':'')+
   '<tbody>'+rows.map((r,n)=>'<tr>'+(heads?'<th>'+(n+1)+'</th>':'')+Array.from({length:width},(_,i)=>'<td>'+esc(r[i]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 }
 function bindPeekGrid121(table,rows){
  const headers=[...table.tHead.rows[0].cells]
  let columns,widths
- table.ondblclick=e=>{
+ // A click opens the full text of the cell right over it, as a field to choose and copy from; a drag still selects text.
+ table.onclick=e=>{
   const cell=e.target.closest('td')
-  if(!cell)return
+  if(!cell||!window.getSelection().isCollapsed)return
   const text=String(rows[cell.parentElement.sectionRowIndex]?.[cell.cellIndex-1]??'')
-  modal('Текст ячейки','<textarea class="edit" id="peekCell121" readonly aria-label="Полный текст ячейки"></textarea>')
-  const area=$('peekCell121')
-  area.value=text
-  area.focus()
-  area.select()
+  document.querySelector('.peekCell121')?.remove()
+  const area=document.createElement('textarea'),r=cell.getBoundingClientRect()
+  area.className='peekCell121';area.readOnly=true;area.value=text;area.setAttribute('aria-label','Полный текст ячейки')
+  area.style.cssText='left:'+r.left+'px;top:'+r.top+'px;min-width:'+r.width+'px;min-height:'+r.height+'px'
+  document.body.append(area)
+  area.style.height=Math.min(area.scrollHeight+2,innerHeight-r.top-8)+'px'
+  const close=()=>area.remove()
+  area.onblur=close
+  area.onkeydown=k=>{if(k.key==='Escape'||k.key==='Enter'){k.preventDefault();k.stopPropagation();close()}}
+  area.focus();area.select()
  }
  table.onpointerdown=e=>{
   const handle=e.target.closest('.peekResize121')
@@ -95,7 +102,7 @@ function bindPeekGrid121(table,rows){
   applyWidth()
   handle.setPointerCapture(e.pointerId)
   handle.onpointermove=move=>{
-   widths[index]=Math.max(45,startWidth+move.clientX-startX)
+   widths[index]=Math.max(index?45:24,startWidth+move.clientX-startX)
    applyWidth()
   }
   handle.onlostpointercapture=()=>{handle.onpointermove=null}

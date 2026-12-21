@@ -123,3 +123,7 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
    overflow:clip, not hidden: a hidden cell would hold the sticky name inside itself. */
 #drawingPanel #dwBody tr[data-copy] td.dwCheck,#drawingPanel #dwBody tr.dwGroup td.dwCheck{position:sticky;left:0;z-index:2}
 #drawingPanel #dwBody tr.dwGroup>td:nth-child(2){overflow:clip}
+/* Fast opening from the cache (openCached130, 10-tabs-home.js): a row not yet compared with its file is grey and locked. */
+#dwBody tr.pending130>td{opacity:.42;filter:grayscale(1);transition:opacity .25s}
+#dwBody tr.pending130 textarea{cursor:not-allowed}
+#drawingPanel.reading130 #dwStatus{color:var(--ui-accent);font-weight:600}

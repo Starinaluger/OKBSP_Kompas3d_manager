@@ -43,6 +43,7 @@
 | Настройки: группы вкладок | groups71 в 06-order-colors.js; вкладка «Чтение и выдача» — names77/bindNames77 в 02-names.js |
 | Штамп и ТТ пакетно (Чертежи) | кнопка #dwStamp130 → stampEditor130 в 09-stamp130.js: графы 110–115 (фамилии) и 130–135 (даты) как stamp:0:N, ТТ дописать/заменить/только пустые; шаблоны look.stamps130, look.tts130. Пустая графа пишется по номеру в apply_text_slots (13-stamp-tt.py) |
 | Проверки: включить/выключить | checks130, off130, checksFields130/readChecks130, decimal130 в 32-checks130.js (look.checks130, look.decimal130); общий выключатель в excluded71 (07-requests-files.js, строки чертежей с приставкой dw:). Описание всех проверок — docs/CHECKS.md |
+| Чертежи: быстрое открытие из кэша | cached_drawings130 в 14-drawings.py (/cdw cached:true, без КОМПАСа); openCached130, confirmDrawings130 в 10-tabs-home.js; merge130/pending130 в 09-owners.js; серые строки tr.pending130 (09-cells.js, 02-drawings.css) |
 | Состояние окна для CSS | state130 в 31-state130.js: body.drawMode130/look130, main.outside130/shop130/spec130/buy130/flat130 вместо :has() у body и main |
 | Опечатки в штампах и ТТ | typoScan130, typoFix130, настройки typoFields130/readTypo130 в 30-typo130.js (look.typo130); typos130, typoBlock130, typoAct130 в 09-stamp130.js → счётчик красной кнопки (09-checks.js) и окно problems87 (09-names.js) |
 | Разделитель в имени файла | look.nameSep77 → sepClass77, sepStrip77 (02-names.js); архивные имена — look.outSep77/outName77 → archive42 (08-export-pdf.py) |
@@ -66,10 +67,10 @@
 | Спецификация | 01-core.js:385 | specSwitch · 01-core.js:243 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
-| Чертежи | 10-tabs-home.js:32 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:56 |
-| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:51 | /cdw | cdw_action · `14-drawings.py`:56 |
-| Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:56 |
-| Заменить текст | 09-replace.js:106 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:56 |
+| Чертежи | 10-tabs-home.js:63 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:67 |
+| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:51 | /cdw | cdw_action · `14-drawings.py`:67 |
+| Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:67 |
+| Заменить текст | 09-replace.js:106 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:67 |
 | Применить изменения | 10-apply.js:64 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
 | PDF | 17-export.js:119 | export42 · 17-export.js:74 | /export | export · `08-export-pdf.py`:133 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:5 |
@@ -105,7 +106,7 @@
 | `/preflight` | `preflight` | `12-excel-history.py`:135 | 10-apply.js |
 | `/materials` | `material_action` | `09-materials.py`:147 | 22-materials.js |
 | `/history` | `history_action` | `12-excel-history.py`:76 | 10-tabs-home.js |
-| `/cdw` | `cdw_action` | `14-drawings.py`:56 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js |
+| `/cdw` | `cdw_action` | `14-drawings.py`:67 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js |
 | `/prefs` | `prefs_save` | `04-notes-prefs.py`:116 | 01-core.js |
 | `/notes` | `note_action` | `04-notes-prefs.py`:69 | 01-core.js |
 | `/tabs` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js |
@@ -208,7 +209,7 @@
 ### 14-drawings.py
 Список чертежей и их кэш, операции с CDW (`cdw_action`)
 
-`drawing_cache77`:4, `read_drawing77`:11, `list_drawings77`:21, `cdw_action`:56
+`drawing_cache77`:4, `read_drawing77`:11, `list_drawings77`:21, `cached_drawings130`:56, `cdw_action`:67
 
 ### 15-projections.py
 Проекции и предпросмотр моделей, виды, палитра, шероховатость
@@ -412,7 +413,7 @@ files_action — навигация, открытие, переименован�
 ### 08-drawings-base.js
 Данные чертежей, ширины, миниатюры, масштаб
 
-`drawingRows`:2, `stem`:18, `a4`:22, `asmDraw33`:31, `sbMark33`:32, `sbName33`:33, `drawTarget`:34, `drawFlag`:41, `drawPatch`:51, `readDrawings77`:59, `paintDeltas77`:71, `fitDrawings`:101, `drawWidths`:115, `scheduleTT`:129, `dwChoose`:148, `dwFilter`:157, `update`:180, `thumbCell`:194, `loadThumb`:200, `observeThumbs`:213, `drawBadge`:228, `drawingMode`:233, `zoomDraw`:251, `reveal70`:288, `find`:293, `rowToTop42`:301, `loadMappedSnapshot`:307
+`drawingRows`:2, `stem`:18, `a4`:22, `asmDraw33`:31, `sbMark33`:32, `sbName33`:33, `drawTarget`:34, `drawFlag`:41, `drawPatch`:51, `readDrawings77`:60, `paintDeltas77`:73, `fitDrawings`:103, `drawWidths`:117, `scheduleTT`:131, `dwChoose`:150, `dwFilter`:159, `update`:182, `thumbCell`:196, `loadThumb`:202, `observeThumbs`:215, `drawBadge`:230, `drawingMode`:235, `zoomDraw`:253, `reveal70`:290, `find`:295, `rowToTop42`:303, `loadMappedSnapshot`:309
 
 ### 09-drawings-panel.js
 showDrawings — состояние панели и выбор строк
@@ -437,7 +438,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-owners.js
 Иерархия и фильтр вхождений
 
-`label`:4, `group`:5, `identity`:27, `assembly`:28, `numbers`:33, `uids`:53, `relevant`:58, `ownerText`:62, `setOwnerMode`:63, `drawOwnerButton`:69, `tallyOwners`:77, `applyOwners`:89, `activeGroups`:93, `ownerList`:111, `groupTitle`:159
+`label`:4, `group`:5, `identity`:27, `assembly`:28, `numbers`:33, `uids`:71, `relevant`:76, `ownerText`:80, `setOwnerMode`:81, `drawOwnerButton`:87, `tallyOwners`:95, `applyOwners`:107, `activeGroups`:111, `ownerList`:129, `groupTitle`:177
 
 ### 09-checks.js
 Замечания, фильтрация и состояние строки
@@ -487,7 +488,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-tabs-home.js
 Открытие и перечитывание чертежей, история
 
-`openDrawings`:1, `refreshDrawings77`:16, `same`:18, `face`:22
+`openDrawings`:1, `openCached130`:21, `confirmDrawings130`:31, `say`:33, `refreshDrawings77`:47, `same`:49, `face`:53
 
 ### 10-apply.js
 Проверка и применение правок, обновление проекта

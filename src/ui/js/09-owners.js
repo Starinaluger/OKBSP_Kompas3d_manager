@@ -48,6 +48,24 @@
  let choices=[...assemblies.values()].sort((a,b)=>(a.x?.id??-1)-(b.x?.id??-1))
  let chosen=new Set([...ids77(view?.chosen)].map(id=>identity(initial[id]))),nested=!!view?.nested
  $('dwBody').items77=()=>rows.map(({draft,original,owners71,previewModel,model,reason,canFill,pdf33,failed,...item})=>({...item,fields:{...original}}))
+ // A grey row from the cache gets the data read now and becomes normal. Rows that are not grey stay as they are.
+ // While a field is being edited the table waits: build() would take the cursor away.
+ let merge130=[]
+ $('dwBody').merge130=items=>{
+  merge130.push(...items)
+  if(document.activeElement?.closest('#drawingPanel textarea,#drawingPanel input:not([type=checkbox])')){
+   document.activeElement.addEventListener('blur',()=>setTimeout(()=>$('dwBody').merge130([]),0),{once:true});return false
+  }
+  let n=0
+  for(const item of merge130.splice(0)){
+   const i=rows.findIndex(r=>r.key===item.key)
+   if(i<0||!rows[i].pending130)continue
+   rows[i]=drawingRows([item])[0];n++
+  }
+  if(n)build()
+  return rows.some(r=>r.pending130)
+ }
+ $('dwBody').pending130=()=>rows.filter(r=>r.pending130).length
  $('dwBody').keepView77=()=>{
   if(initial!==base77||snapshot.project!==sid)return
   const uids=set=>new Set([...set].map(id=>id<0?'-':initial[id]?.uid).filter(Boolean))

@@ -53,7 +53,21 @@ def list_drawings77(known,docs,folder,params,offline):
         except OSError:pass
     return dict(items=out,rest=rest,order=list(known))
 
+def cached_drawings130(known,folder):
+    """The last data of every drawing from the cache, at once and without KOMPAS.
+    Every item is "pending": the interface keeps it grey and locked until list_drawings77 confirms it."""
+    _,cache=drawing_cache77(folder)
+    out=[]
+    for key,p in known.items():
+        item=dict(key=key,file=p.name,pending=True)
+        saved=cache.get(str(p))
+        if saved:item.update(saved['data']);item['version']=saved.get('version')
+        out.append(item)
+    return dict(items=out,order=list(known),cached=sum(1 for x in out if 'fields' in x))
 def cdw_action(params):
+    if params.get('cached'):
+        known={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r['docs']}
+        return cached_drawings130(known,project_base(rootfile()))
     offline=None
     try:connect()
     except ValueError as e:

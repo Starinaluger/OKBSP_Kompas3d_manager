@@ -40,7 +40,7 @@
   $('dwHead').innerHTML='<th class="dwCheck"><input id="dwAll" type="checkbox" title="Все видимые доступные чертежи"></th>'+drawKeys.map(drawHeader).join('')
   let line=(i,g)=>{
    let p={i,g};placements.push(p)
-   return '<tr style="--level42:'+(!chosen.size&&g?g.chain.length:0)+'" data-copy="'+i+'" data-side36="'+esc(rows[i].previewModel?.file||'')+'" data-preview-pdf="'+esc(rows[i].pdf33||'')+'" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-name36="'+esc(rows[i].previewModel?.name||rows[i].file)+'"><td class="dwCheck"><input type="checkbox" data-pick="'+i+'" title="Выбрать чертёж" '+(rows[i].error||(rows[i].lock&&!rows[i].opened)?'disabled':'')+'></td>'+drawKeys.map(k=>'<td '+(k==='file'?'class="file42" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-model33="'+esc(rows[i].previewModel?.file||'')+'"':'')+'>'+cell(p,k)+'</td>').join('')+'</tr>'
+   return '<tr '+(rows[i].pending130?'class="pending130" ':'')+'style="--level42:'+(!chosen.size&&g?g.chain.length:0)+'" data-copy="'+i+'" data-side36="'+esc(rows[i].previewModel?.file||'')+'" data-preview-pdf="'+esc(rows[i].pdf33||'')+'" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-name36="'+esc(rows[i].previewModel?.name||rows[i].file)+'"><td class="dwCheck"><input type="checkbox" data-pick="'+i+'" title="Выбрать чертёж" '+(rows[i].error||(rows[i].lock&&!rows[i].opened)?'disabled':'')+'></td>'+drawKeys.map(k=>'<td '+(k==='file'?'class="file42" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-model33="'+esc(rows[i].previewModel?.file||'')+'"':'')+'>'+cell(p,k)+'</td>').join('')+'</tr>'
   }
   let html=''
   if(grouped){

@@ -128,4 +128,5 @@ def prefs_save(params):
     save_json(prefsBackup,result)
     prefsFile.parent.mkdir(parents=True,exist_ok=True)
     save_json(prefsFile,result)
+    update_index_examples122(result['okbspLook'].get('indexExamples122'))
     return {}

@@ -63,7 +63,7 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
 if(single){
 actions.push(['Карточка объекта…',()=>card105(r)],[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
 if(r.file)actions.push(['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
-if(r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
+ if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
 actions.push(...dupActions33(r))
 if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])

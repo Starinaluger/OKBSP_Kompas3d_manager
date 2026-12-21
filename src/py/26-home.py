@@ -29,6 +29,33 @@ def remember_home(root):
         tiles.append(dict(id=key,path=str(path),name=root['name'],mark=root['mark'],view='saved'))
     save_json(storage/'home-projects.json',tiles)
 
+def tile_picture(tile):
+    key=tile.get('picture','')
+    if re.fullmatch(r'[a-f0-9]{32}',key):
+        return storage/'Tile pictures'/(key+'.png')
+
+def save_tile_picture(value):
+    from io import BytesIO
+    from PIL import Image,ImageOps
+    require(isinstance(value,str) and len(value)<=14_000_000,'Выберите изображение до 10 МБ.')
+    try:
+        raw=base64.b64decode(value,validate=True)
+        with Image.open(BytesIO(raw)) as image:
+            if image.width*image.height>32_000_000:raise ValueError('Размер изображения')
+            image=ImageOps.exif_transpose(image)
+            image.thumbnail((1024,768))
+            result=BytesIO()
+            image.convert('RGBA').save(result,format='PNG')
+    except (OSError,ValueError,Image.DecompressionBombError) as exc:
+        raise ValueError('Не удалось прочитать изображение. Попробуйте PNG, JPEG или WebP.') from exc
+    key=uuid.uuid4().hex
+    target=tile_picture({'picture':key})
+    target.parent.mkdir(exist_ok=True)
+    temporary=target.with_suffix('.tmp')
+    temporary.write_bytes(result.getvalue())
+    temporary.replace(target)
+    return key
+
 def home_action(params):
     if params.get('action')=='pick':return dict(path=str(pick_assembly() or ''))
     if params.get('action') in ('browse','browseHome'):return browse_action(params)
@@ -36,6 +63,13 @@ def home_action(params):
     action=params.get('action')
     key=params.get('id')
     tile=next((item for item in tiles if item['id']==key),None)
+    if action=='thumb' and tile:
+        picture=tile_picture(tile)
+        if picture and picture.is_file():
+            return dict(image='data:image/png;base64,'+base64.b64encode(picture.read_bytes()).decode())
+    old_picture=None
+    if action in ('image','resetImage','remove') and tile:
+        old_picture=tile_picture(tile)
     if action in ('open','views','thumb'):
         require(tile,'Плитка удалена')
         path=home_path(tile['path'])
@@ -72,7 +106,11 @@ def home_action(params):
         mime='image/png' if raw and raw.startswith(b'\\x89PNG') else 'image/jpeg'
         return dict(image=f'data:{mime};base64,'+base64.b64encode(raw).decode() if raw else '')
     selected_id=None
-    if action=='save':
+    if action in ('image','resetImage'):
+        require(tile,'Плитка удалена')
+        if action=='image':tile['picture']=save_tile_picture(params.get('image'))
+        else:tile.pop('picture',None)
+    elif action=='save':
         path=home_path(params.get('path'))
         new_key=ident(str(path).casefold())
         require(not key or tile,'Плитка удалена')
@@ -83,6 +121,7 @@ def home_action(params):
         name=params.get('name','').strip()[:250] or path.stem
         updated=dict(id=new_key,path=str(path),name=name,mark=tile['mark'] if tile and key==new_key else '',view=view)
         selected_id=new_key
+        if tile and tile.get('picture'):updated['picture']=tile['picture']
         if tile:tiles[tiles.index(tile)]=updated
         else:tiles.append(updated)
     elif action=='remove':
@@ -101,7 +140,11 @@ def home_action(params):
         byid={x['id']:x for x in tiles}
         tiles[:]=[byid[i] for i in ids]
     elif action not in (None,'list'):raise ValueError('Неизвестная команда домашней страницы')
-    if action in ('save','remove','move','order'):save_json(storage/'home-projects.json',tiles)
+    if action in ('save','remove','move','order','image','resetImage'):
+        save_json(storage/'home-projects.json',tiles)
+        if old_picture:
+            try:old_picture.unlink(missing_ok=True)
+            except OSError:pass
     return dict(selected=selected_id,items=[{**entry,'available':Path(entry['path']).is_file()} for entry in tiles])
 
 def home_thumbnail(path,view):

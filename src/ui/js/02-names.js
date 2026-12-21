@@ -57,10 +57,35 @@ if(view.previousView?.filters)delete view.previousView.filters.parentName
 }
 }
 // Keep the full stem in idx for file operations and use only the leading code in the grid.
+const defaultIndexExamples122='АШСД.12.20.21\nАШСД.21.Т2.00.06'
+const usualIndex122='АШСД.12.20.21'
+let indexRules122={examples:null,rules:[]}
+
+function indexExample122(line){
+ const value=line.trim().replace(/\.(?:a3d|m3d|cdw|spw)$/iu,'')
+ const match=value.match(/^([\p{L}][\p{L}0-9]*(?:\.[\p{L}0-9]+){2,})(?:-[0-9]{2})?(?=$|[\s_–—-])/u)
+ return match&&/[0-9]/.test(match[1].split('.').slice(1).join(''))?match[1]:null
+}
+function standardIndex122(stem){
+ const examples=look.indexExamples122??defaultIndexExamples122
+ if(indexRules122.examples!==examples){
+  const rules=new Map()
+  for(const line of (usualIndex122+'\n'+examples).split(/\r?\n/)){
+   const index=indexExample122(line)
+   if(!index)continue
+   const [prefix,...parts]=index.split('.')
+   const shape=parts.map(part=>part.match(/[0-9]+|\p{L}+/gu).map(run=>
+    (/^[0-9]/u.test(run)?'[0-9]':'\\p{L}')+'{'+run.length+'}').join('')).join('\\.')
+   const pattern='^'+prefix+'\\.'+shape+'(?:-[0-9]{2})?(?=$|[\\s_–—-])'
+   if(!rules.has(pattern))rules.set(pattern,new RegExp(pattern,'iu'))
+  }
+  indexRules122={examples,rules:[...rules.values()]}
+ }
+ return indexRules122.rules.map(rule=>stem.match(rule)?.[0]||'').reduce((a,b)=>b.length>a.length?b:a,'')
+}
 function shortIndex(r){
-let stem=String(r?.idx||'').trim()
-let code=stem.match(/^[^\s.]+\.(?:\d{6}\.\d{3}|\d+\.\d+\.\d+)(?:-\d{2})?(?=$|[\s_–—-])/u)
-return code?.[0]||''
+ const stem=String(r?.idx||'').trim()
+ return standardIndex122(stem)||stem.match(/^[^\s.]+\.(?:\d{6}\.\d{3}|\d+\.\d+\.\d+)(?:-\d{2})?(?=$|[\s_–—-])/u)?.[0]||''
 }
 function setFileMode(full){
 if(fullFile===full)return
@@ -87,7 +112,7 @@ function prepare43(){
  for(let r of data){
   let k=shortIndex(r).toLowerCase()
   if(!r.file)continue
-  let reason=/^ашсд\./i.test(r.idx)&&!/^ашсд\.\d{2}\.\d{2}\.\d{2}(?:-\d{2})?$/i.test(k)?'Нестандартный внутренний индекс':''
+  let reason=/^ашсд\./i.test(r.idx)&&!standardIndex122(String(r.idx).trim())?'Нестандартный внутренний индекс':''
   if(paths.get(k)?.size>1)reason+=(reason?' · ':'')+'Одинаковый индекс у разных файлов'
   if(reason)ambiguous43.set(r.id,reason)
  }
@@ -154,7 +179,11 @@ function edited103(old,value){
  const a=String(old??''),b=String(value??''),whole=s=>s?'<span class="diff80">'+esc(s)+'</span>':'',pair=pairText80(a,b)
  return a===b?[esc(a),esc(b)]:pair.some(x=>x.includes('diff80'))?pair:[whole(a),whole(b)]
 }
-function inProject83(r){return !!r.file&&r.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase())}
+function inProject83(r){
+ if(!r.file)return false
+ const base=String(snapshot.projectBase||root.filename.slice(0,root.filename.lastIndexOf('\\')+1)).replace(/[\\/]+$/,'')
+ return !base||r.filename.toLowerCase().startsWith(base.toLowerCase()+'\\')
+}
 // A corrected row stays in the list of differences until the changes are applied.
 function listed83(r,issue){
  const old=initial[r.id]

@@ -51,7 +51,7 @@ for(let r of rows){
  if(!rename)continue
  let target=path(r,value)
  if(!title)g.error='Пустое наименование'
- else if(!dir(r).startsWith(dir(root)))g.error='Вне папки проекта'
+  else if(!inProject83(r))g.error='Вне папки проекта'
  else if(!value||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(value)||value.length+4>255||/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(value))g.error='Недопустимое имя файла'
  else if(used.has(target)&&used.get(target)!==r.file)g.error='Имя уже занято в сборке'
  else if(dest.has(target))dest.get(target).error=g.error='Совпадают новые имена'

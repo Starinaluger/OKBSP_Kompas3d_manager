@@ -8,7 +8,7 @@ def apply_changes(params):
     started_at=time.perf_counter()
     connect()
     root=rootfile()
-    folder=root.parent
+    folder=project_base(root)
     require(params.get('stamp')==snapshot['stamp'] and params.get('root')==str(root),'Сборка изменилась. Обновите таблицу.')
     byid={r['uid']:r for r in snapshot['rows']}
     edits=defaultdict(dict)

@@ -138,3 +138,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #stepDirs111 .folder76{width:19px;height:16px;margin:0;flex:none}
 #stepDirs111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fHome111.idle111{opacity:.45;cursor:default}
+
+#fTreePane121{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+#fTreeNav121{flex:none;gap:4px;padding:5px}
+#fTreeNav121>button{height:29px;padding-inline:6px}

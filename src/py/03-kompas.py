@@ -44,7 +44,8 @@ def update(later=False):
     global snapshot
     connect()
     p=rootfile()
-    with document(p,opened()) as d:result=scan(d,p,later)
+    show_scan_progress122('Открываю сборку',p)
+    with document(p,opened()) as d:result=scan(d,p,later,show_progress=True)
     snapshot=result
     snapshot['project']=current
     keepstate()

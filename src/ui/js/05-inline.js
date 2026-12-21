@@ -98,7 +98,7 @@ if(keys.length===1&&keys[0]==='layer'&&targets[0]?.parent===null){modal('Сло�
 if(!targets.length)return
 if(keys.length===1&&keys[0]==='mat')return pickMaterial78(targets,ids.length-targets.length)
 let first=targets[0], multi=targets.length>1
-if(keys.includes('idx')&&(!first.file||!first.filename.toLowerCase().startsWith(root.filename.slice(0,root.filename.lastIndexOf('\\')+1).toLowerCase()))){modal('Переименование недоступно','<p>Выберите модель с отдельным файлом в папке проекта.</p>');return}
+if(keys.includes('idx')&&!inProject83(first)){modal('Переименование недоступно','<p>Выберите модель с отдельным файлом в папке проекта.</p>');return}
 let html='<p>'+esc(multi?'Выбрано объектов для правки — '+targets.length:first.name)+(ids.length>targets.length?' · Сборки пропущены':'')+'</p>'
 for(let k of keys){
 let value=targets.every(r=>r[k]===first[k])?first[k]:''

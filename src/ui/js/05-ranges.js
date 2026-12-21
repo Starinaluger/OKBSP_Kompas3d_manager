@@ -18,6 +18,39 @@ function selectPicked(){selected=new Set([...picked].map(x=>Number(x.split('-')[
 $('rows').onmouseover=e=>{let td=e.target.closest('[data-key]');if(trail&&td&&!td.closest('tr.context')&&e.buttons===1){picked=new Set([...trail.keep,...rect(trail.start,td.dataset.key)]);selectPicked()}}
 window.addEventListener('mouseup',()=>trail=null)
 window.addEventListener('blur',()=>trail=null)
+function copyPickedCells122(){
+ const keys=visibleCols(),rows=[],copiedColumns=new Set()
+ for(const tr of $('rows').rows){
+  const row=data[tr.dataset.id]
+  if(!row||tr.classList.contains('context'))continue
+  const values=new Map()
+  for(const cell of tr.cells){
+   const key=cell.dataset.key
+   if(!picked.has(key))continue
+   const column=key.slice(key.indexOf('-')+1)
+   let text=cell.querySelector('input.note')?.value??cell.innerText
+   if(column==='idx'){
+    const code=look.decimal60?row.mark:filenameColumn(row)
+    const name=cell.querySelector('[data-index-name63]')?row.name:''
+    text=[code&&code!=='—'?code:'',name].filter(Boolean).join('-')||'—'
+   }
+   values.set(column,String(text??'').replace(/[\t\r\n]+/g,' ').trim())
+   copiedColumns.add(column)
+  }
+  if(values.size)rows.push(values)
+ }
+ const columns=keys.filter(key=>copiedColumns.has(key))
+ return rows.map(row=>columns.map(key=>row.get(key)??'').join('\t')).join('\r\n')
+}
+document.addEventListener('keydown',async e=>{
+ if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyC'||!picked.size||!$('rows').getClientRects().length||
+    wide45||document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,[contenteditable="true"]'))return
+ if(getSelection()?.toString())return
+ const text=copyPickedCells122()
+ if(!text)return
+ e.preventDefault()
+ if(!await copyText111(text))noteStatus('Не удалось скопировать ячейки')
+})
 // Colour sets of the cell fill, eight colours in a row. The set is chosen in the settings.
 const fillSets76={
  classic:['Прежний','ffffff e2e8f0 b9d8fa bbe9eb b9ebc6 fff3a8 ffd5b0 f8cede cdd5df 859bb4 7ab7f9 6bd0c8 86d581 ffe44d f6a36e ee8daa 364859 173854 1e6ac2 047d87 23815d e9aa16 d9561d a33565'],

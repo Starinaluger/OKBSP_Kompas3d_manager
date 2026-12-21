@@ -23,6 +23,11 @@ def project_auto(root,levels=None):
     # «01 РКД» is usually one of the folders of the project.
     common={Path.home()/n for n in ('Desktop','Documents','Downloads','OneDrive','YandexDisk')}
     if len(levels)>1 and re.search(r'(^|[^а-яё])р?кд([^а-яё]|$)',root.parent.name,re.I) and levels[1] not in common:return levels[1]
+    # A sibling folder of the project, for example «01 РКД», widens the project to their common folder.
+    if len(levels)>1 and levels[1] not in common:
+        try:siblings=[e.name for e in levels[1].iterdir() if e.is_dir()]
+        except OSError:siblings=[]
+        if any(re.search(r'(^|[^а-яё])р?кд([^а-яё]|$)',name,re.I) for name in siblings):return levels[1]
     return root.parent
 def view_levels(root):
     """The folders above the assembly that «Папка проекта» may show: up to the folder of the user, not including it."""

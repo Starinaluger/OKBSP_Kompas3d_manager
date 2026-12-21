@@ -88,3 +88,8 @@ body #nameCheck[aria-pressed=true]{background:#a53449!important;color:white!impo
 #heads .toggleFile{max-width:45%;overflow:hidden}
 main>.line{flex-wrap:wrap}
 main.drawMode>:not(#tools65):not(#modeBar55):not(#toolbar):not(#drawingPanel):not(.projectHeading59):not(.rail72){display:none!important}
+
+#progress{max-width:min(42vw,560px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.busy #progress:not(:empty)::before{content:"";display:inline-block;width:.65em;height:.65em;margin-right:.5em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
+@keyframes progressSpin122{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){body.busy #progress::before{animation:none}}

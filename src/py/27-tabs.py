@@ -17,15 +17,16 @@ def choose_assembly(params):
             if not p:return None
         require(p.is_file() and p.suffix.lower()=='.a3d','Выберите файл сборки.')
         p=p.resolve()
+        show_scan_progress122('Открываю сборку',p)
         try:connect()
         except ValueError:
             global app
             app=gencache.EnsureDispatch('Kompas.Application.7')
             app.Visible=True
-        with document(p,opened()) as d:result=scan(d,p,True)
+        with document(p,opened()) as d:result=scan(d,p,True,show_progress=True)
     else:
         connect()
-        result=scan(app.ActiveDocument,later=True)
+        result=scan(app.ActiveDocument,later=True,show_progress=True)
     sid=next((k for k,v in projects.items() if Path(v['rows'][0]['filename'])==Path(result['rows'][0]['filename'])),None)
     if sid and sid in params.get('dirty',[]):
         select_tab(sid)

@@ -22,13 +22,14 @@ function mountBars72(){
  ]
  const presets=()=>[
   initialGroups.map(ids=>({ids:[...ids]})),
-  [['read','update'],['nameCheck','excel','repair45'],['dwGrouping','dwReplace49'],['dwOnly','dwEditedOnly'],['reset','historyBtn','undo','review'],['dwRevert72','dwFill33'],['dwCloseDocs','dwRead','dwFill','dwSave']].map((ids,i)=>({ids,...(i>=4?{x:1}:{})})),
+  [['read','update'],['nameCheck','excel','repair45','designationsButton121'],['dwGrouping','dwReplace49'],['dwOnly','dwEditedOnly'],['reset','historyBtn','undo','review'],['dwRevert72','dwFill33'],['dwCloseDocs','dwRead','dwFill','dwSave']].map((ids,i)=>({ids,...(i>=4?{x:1}:{})})),
   [['owner44','dwOwners'],['fold','dwFoldAll','layers98','clear','dwClear'],['status','fill','more'],['search73']].map(ids=>({ids})),[],[],[]
  ]
  $('otherTab').insertAdjacentHTML('afterbegin',icon('other'))
- for(const [id,title] of [['dwReplace49','Заменить'],['dwRevert72','Вернуть всё'],['layers98','Слои'],['print112','Печать']]){
+ for(const [id,title] of [['dwReplace49','Заменить'],['dwRevert72','Вернуть всё'],['layers98','Слои'],['print112','Печать'],['designationsButton121','Децимальные номера']]){
   const b=document.createElement('button');b.id=id;b.textContent=title;heading.append(b)
  }
+ $('designationsButton121').onclick=importDesignations121
  const defaults=presets(),ids=defaults.flat().flatMap(g=>g.ids),nodes=new Map()
  const sizes=[56,40,40],small75=['preview55',...exports]
  const prefs=look.bars72??={heights:sizes.slice(),hidden:[],rows:presets()}

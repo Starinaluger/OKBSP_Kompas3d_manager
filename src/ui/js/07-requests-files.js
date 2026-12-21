@@ -1,5 +1,27 @@
+let busySince122=0,busyLabel122='',busyClock122=0
+function paintProgress122(){
+ const progress=$('progress')
+ const seconds=Math.floor((performance.now()-busySince122)/1000)
+ progress.textContent=busyLabel122+(seconds>0?' · '+seconds+' с':'')
+ progress.title=progress.textContent
+}
+window.showScanProgress122=label=>{
+ if(!busyClock122)return
+ busyLabel122=label
+ paintProgress122()
+}
 function busy(text){
-$('progress').textContent=text
+ clearInterval(busyClock122)
+ busyClock122=0
+ busyLabel122=text
+ busySince122=performance.now()
+ if(text){
+  paintProgress122()
+  busyClock122=setInterval(paintProgress122,1000)
+ }else{
+  $('progress').textContent=''
+  $('progress').title=''
+ }
 document.querySelector('main').inert=!!text;$('tabs').inert=!!text;$('welcome').inert=!!text
 document.body.classList.toggle('busy',!!text)
 }

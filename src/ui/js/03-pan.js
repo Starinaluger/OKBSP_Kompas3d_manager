@@ -110,7 +110,10 @@ function installRightPan(){
   if(x||y)b.scrollBy(x,y)
   frame=requestAnimationFrame(tick)
  }
- function grid(e){return e.target.closest('.panel,.dwGrid,.scroll111')&&!e.target.closest('dialog,[popover]')?e.target.closest('.panel,.dwGrid,.scroll111'):null}
+ function grid(e){
+  if(e.target.closest('dialog,[popover]'))return null
+  return e.target.closest('.peekBox111 .peek111:not(.zip111),.panel,.dwGrid,.scroll111')
+ }
  for(let event of ['mousedown','auxclick'])window.addEventListener(event,e=>{
   if(e.button===1&&grid(e))e.preventDefault()
  },true)
@@ -144,12 +147,14 @@ function installRightPan(){
   if(![1,2].includes(e.button)||e.pointerType!=='mouse')return
   let box=grid(e)
   if(!box)return
+  const preview=box.matches('.peek111')
+  if(preview&&e.button!==2)return
   let o=panOptions(e.button===2?'right':'middle')
   if(o.mode==='off'||o.mode==='classic'&&e.button===1&&e.target.closest('#rows tr[data-id],#dwBody tr[data-copy]'))return
   let rect=box.getBoundingClientRect(),scale=rect.width/box.offsetWidth||1
   if(e.clientX-rect.left>=(box.clientWidth+box.clientLeft)*scale||e.clientY-rect.top>=(box.clientHeight+box.clientTop)*scale)return
-  pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:e.button===2?2:4,mode:o.mode,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}
-  if(e.button===2&&e.shiftKey){pan.rows43=true;blockMenu=true;e.preventDefault();e.stopImmediatePropagation()}
+  pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:e.button===2?2:4,mode:preview?'drag':o.mode,preview,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}
+  if(!preview&&e.button===2&&e.shiftKey){pan.rows43=true;blockMenu=true;e.preventDefault();e.stopImmediatePropagation()}
  },true)
  window.addEventListener('pointermove',e=>{
   if(!pan||pan.id!==e.pointerId)return
@@ -161,7 +166,7 @@ function installRightPan(){
    if(e.isTrusted)box.setPointerCapture(e.pointerId)
   }
   e.preventDefault()
-  pan.rows43=e.shiftKey&&pan.mask===2
+  pan.rows43=!pan.preview&&e.shiftKey&&pan.mask===2
   if(pan.rows43){
    cancelAnimationFrame(frame);frame=0
    let size=Math.round(132/(look.rowSpeed43||6)),base=pan.y43??pan.y,n=Math.trunc((e.clientY-base)/size)

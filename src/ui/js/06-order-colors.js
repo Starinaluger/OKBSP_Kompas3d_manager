@@ -5,9 +5,17 @@ function branchOrder(children){
 $('settings').onclick=()=>{
 let draft=groupOrder.slice()
 let palette=document.body.dataset.palette,def=paletteDefs[palette]
-let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div></section>'
+let checkPanel='<section id="checkPanel" hidden><div class="card74"><h4>Имя файла</h4><p class="muted">Для каких позиций сверять имя файла с наименованием и обозначением в КОМПАСе.</p>'+Object.entries(checkLabels).map(([k,label])=>'<label class="option set74"><span>'+label+'</span><input type="checkbox" value="'+k+'" '+(nameTypes.has(k)?'checked':'')+'></label>').join('')+'<p class="muted">Внутренний индекс и расширение файла не учитываются. Файлы без названия после индекса и компоненты PolynomLib пропускаются.</p></div><div class="card74"><h4>Форматы внутренних индексов</h4><label for="indexExamples122">Примеры индексов или имён файлов</label><textarea class="edit" id="indexExamples122" rows="4" maxlength="8000" spellcheck="false" style="display:block;width:100%;margin-top:6px">'+esc(look.indexExamples122??defaultIndexExamples122)+'</textarea><p class="muted">По одному примеру на строку. Менеджер запоминает число групп и расположение букв и цифр. Например, АШСД.21.Т2.00.06 добавит формат и для АШСД.22.Т3.01.07.</p></div></section>'
 let panel='<nav><button type="button" class="active" id="orderTab">Порядок в дереве</button><button type="button" id="lookTab">Шрифты и цвета</button><button type="button" id="rowTab">Шрифты строк</button><button type="button" id="checkTab">Проверка имён</button><button type="button" id="panTab">Мышь</button><button type="button" id="advTab">Вид</button><button type="button" id="paintingTab">Покраска</button><button type="button" id="rulesTab">Правила</button><button type="button" id="barsTab">Кнопки</button><button type="button" id="matTab">Материалы</button></nav><section id="painting35" hidden></section>'+materialsPanel78()+advanced33()+barsPanel75()+panPanel()+checkPanel+rowFontPanel()+'<section id="appearance" hidden>'+appearancePanels64()+'<div class="card74"><h4>Шрифт таблиц</h4><label class="set74"><span>Шрифт</span><select id="face"><option value="">Системный</option>'+faces.filter(f=>document.fonts.check('14px "' + f + '"')).map(f=>'<option>'+f+'</option>').join('')+'</select></label><label class="set74" title="Размер текста в таблицах. Для отдельных типов строк его можно поменять в «Шрифтах строк»"><span>Размер шрифта таблиц</span><select id="size"><option value="">Авто · 13 px</option>'+Array.from({length:11},(_,i)=>'<option value="'+(11+i)+'">'+(11+i)+' px</option>').join('')+'</select></label>'+switch74('allBold','<b>Жирный</b>')+switch74('allItalic','<i>Курсив</i>')+fontChooser38()+'</div>'+fillPanel76()+'<div class="card74"><h4>Цвета темы «'+def[0]+'»</h4><div id="tones">'+Object.entries(tones).filter(([v])=>!['root','sub','deep'].includes(v)).map(([v,label])=>'<label>'+label+'<input type="color" id="tone_'+v+'"></label>').join('')+'</div><div class="actions74"><button type="button" id="normalLook">Исходный шрифт и цвета темы</button></div></div></section>'
 modal('Настройки клиента',panel+'<section id="sorting"><div class="card74"><h4>Порядок групп</h4><p class="muted">Группы сортируются внутри каждой сборки. Порядок внутри группы берётся из КОМПАСа.</p><div id="groupRows"></div>'+switch74('nativeOrder','Как в КОМПАСе, без группировки')+'<div class="actions74"><button type="button" id="reverseGroups">Обратный порядок</button><button type="button" id="defaultGroups">По умолчанию</button></div></div></section>',()=>{
+const examples=$('indexExamples122').value.trim()
+const invalid=examples.split(/\r?\n/).find(line=>line.trim()&&!indexExample122(line))
+if(invalid){
+ $('checkTab').click()
+ $('error').textContent='Не удалось распознать пример индекса · '+invalid.trim().slice(0,90)
+ $('indexExamples122').focus()
+ return false
+}
 look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
 look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
 look.centerSearch65=$('centerSearch65').checked;syncSearch65()
@@ -17,6 +25,7 @@ try{localStorage.okbspLook=JSON.stringify(look)}catch{$('msg').textContent='Не
 theme()
 let nextTypes=new Set([...document.querySelectorAll('#checkPanel .option input:checked')].map(e=>e.value))
 if(filters.nameCheck&&standardGroups.some(k=>nameTypes.has(k)!==nextTypes.has(k)))clearSelection()
+look.indexExamples122=examples
 nameTypes=nextTypes
 groupOrder=draft.slice();nativeOrder=$('nativeOrder').checked;savePrefs()
 try{localStorage.setItem('okbsp.tree.order',JSON.stringify({order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}))}catch{$('msg').textContent='Не удалось сохранить настройки'}

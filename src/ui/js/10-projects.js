@@ -198,7 +198,7 @@ $('browseFile').onclick=async()=>{const path=await pickAssembly113();if(path)add
 const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files')
 function dragOff(){document.body.classList.remove('dragFile')}
 window.addEventListener('dragover',e=>{
-if(!hasFiles(e))return
+if(!hasFiles(e)||e.target.closest?.('#tileDrop121'))return
 e.preventDefault()
 if($('dlg').open||document.body.classList.contains('busy')){e.dataTransfer.dropEffect='none';return}
 e.dataTransfer.dropEffect='copy'
@@ -208,6 +208,7 @@ window.addEventListener('dragleave',e=>{if(!e.relatedTarget)dragOff()},true)
 window.addEventListener('dragend',dragOff)
 window.addEventListener('drop',e=>{
 dragOff()
+if(e.target.closest?.('#tileDrop121'))return
 if(!hasFiles(e)&&!e.dataTransfer?.files?.length)return
 e.preventDefault();e.stopPropagation()
 if($('dlg').open||document.body.classList.contains('busy'))return
@@ -257,7 +258,7 @@ function drawHome56(items){
  $('homeStatus56').textContent=''
  $('homeTiles56').innerHTML=items.map(tile=>'<article data-tile="'+tile.id+'"><button class="homeOpen56" '+(tile.available?'':'disabled')+'><span class="homePreview56">'+icon('tree')+'</span><strong>'+esc(tile.name)+'</strong><span>'+esc(tile.mark||'')+'</span><small title="'+esc(tile.path)+'">'+esc(tile.path)+'</small></button><div class="homeActions56">'+(tile.available?'':'<span>Сборка недоступна</span>')+'<button data-edit aria-label="Настройки плитки" title="Настройки плитки">⚙</button><button data-remove title="Убрать плитку">×</button></div></article>').join('')
  $('homeTiles56').insertAdjacentHTML('beforeend','<button class="addTile69" data-add69><span>'+folderIcon76+'<i>+</i></span><strong>Добавить проект</strong><small>Сборка КОМПАС, .a3d</small></button><button class="addTile69 freeTile111" data-free111 title="Открыть проводник на отдельной вкладке"><span>'+folderIcon76+'</span><strong>Проводник</strong><small>Файлы без проекта · домашняя папка</small></button>')
- const available=items.filter(tile=>tile.available)
+ const available=items.filter(tile=>tile.available||tile.picture).sort((a,b)=>Number(!!b.picture)-Number(!!a.picture))
  async function loadNext(){
   while(generation===homeLoad56&&homeVisible56&&available.length){
    const tile=available.shift(), node=$('homeTiles56').querySelector('[data-tile="'+tile.id+'"] .homePreview56')
@@ -335,6 +336,84 @@ function editHome56(tile){
 }
 $('homeTab56').onclick=()=>openHome56()
 $('homeAdd56').onclick=()=>editHome56()
+function editTilePicture121(tile){
+ const dialog=$('dlg')
+ let file=null,previewUrl='',saving=false
+ const reset=tile.picture?'<button type="button" id="tileReset121">Вернуть автоизображение</button>':''
+ modal('Заменить картинку','<button type="button" id="tileDrop121"><span>Перетащите картинку или нажмите Ctrl+V</span><small>Можно также выбрать файл</small></button><input id="tileFile121" type="file" accept="image/*" hidden>'+reset,
+  ()=>{if(file&&!saving)save('image');return false},'Сохранить')
+ const zone=$('tileDrop121'),picker=$('tileFile121')
+ $('ok').disabled=true
+ function setFile(next){
+  if(!next||saving)return
+  if(next.size>10*1024*1024){$('error').textContent='Выберите изображение до 10 МБ.';return}
+  if(previewUrl)URL.revokeObjectURL(previewUrl)
+  file=next
+  previewUrl=URL.createObjectURL(file)
+  const img=new Image()
+  img.alt='Предпросмотр картинки';img.src=previewUrl;img.draggable=false
+  zone.replaceChildren(img)
+  zone.setAttribute('aria-label','Выбрать другую картинку')
+  $('ok').disabled=false
+  $('error').textContent=''
+ }
+ async function save(action){
+  saving=true
+  $('ok').disabled=$('cancel').disabled=true
+  const resetButton=$('tileReset121')
+  if(resetButton)resetButton.disabled=true
+  try{
+   let image
+   if(action==='image'){
+    const reader=new FileReader()
+    image=await new Promise((resolve,reject)=>{
+     reader.onload=()=>resolve(reader.result.split(',')[1])
+     reader.onerror=()=>reject(new Error('Не удалось прочитать файл.'))
+     reader.readAsDataURL(file)
+    })
+   }
+   const result=await request('/home56',{action,id:tile.id,image})
+   if(zone.isConnected&&dialog.open)dialog.close()
+   if(homeVisible56)drawHome56(result.items)
+  }catch(error){
+   if(zone.isConnected&&dialog.open)$('error').textContent=error.message
+  }finally{
+   saving=false
+   if(zone.isConnected){
+    $('ok').disabled=!file;$('cancel').disabled=false
+    if(resetButton)resetButton.disabled=false
+   }
+  }
+ }
+ function paste(e){
+  if(!dialog.open||!zone.isConnected)return
+  e.preventDefault()
+  const image=[...e.clipboardData.files].find(item=>item.type.startsWith('image/'))
+  if(image)setFile(image)
+  else $('error').textContent='В буфере обмена нет изображения.'
+ }
+ zone.onclick=()=>{if(!saving)picker.click()}
+ picker.onchange=()=>setFile(picker.files[0])
+ zone.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';zone.classList.add('over')}
+ zone.ondragleave=()=>zone.classList.remove('over')
+ zone.ondrop=e=>{
+  e.preventDefault();e.stopPropagation()
+  zone.classList.remove('over')
+  if(e.dataTransfer.files.length===1)setFile(e.dataTransfer.files[0])
+  else $('error').textContent='Перетащите один файл изображения.'
+ }
+ if($('tileReset121'))$('tileReset121').onclick=()=>save('resetImage')
+ dialog.addEventListener('paste',paste)
+ dialog.addEventListener('close',()=>{
+  dialog.removeEventListener('paste',paste)
+  if(previewUrl)URL.revokeObjectURL(previewUrl)
+ },{once:true})
+ zone.focus()
+}
+$('homeTiles56').oncontextmenu=e=>{
+ const tile=homeTiles56.find(x=>x.id===e.target.closest('[data-tile]')?.dataset.tile)
+ if(tile)openMenu(e,tile.name,[['Заменить картинку…',()=>editTilePicture121(tile)]])
+}
 $('homeTiles56').onclick=async e=>{
  if(e.target.closest('[data-add69]'))return editHome56()
  if(e.target.closest('[data-free111]'))return openFree111()

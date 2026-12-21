@@ -3,7 +3,7 @@
 #folderView111.look111 .fBody111{display:grid;grid-template-columns:minmax(0,1fr) 7px var(--rail111,380px);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"stage split tree" "stage split chips" "stage split list" "stage split ticks"}
 #folderView111.look111.lookRight111 .fBody111{grid-template-columns:var(--rail111,380px) 7px minmax(0,1fr);grid-template-areas:"tree split stage" "chips split stage" "list split stage" "ticks split stage"}
 #folderView111.look111.wide111 .fBody111{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "stage" "stage" "stage"}
-#folderView111.look111.wide111 :is(#fTree111,#fileList111,#fChips111,#fTicks111,#fRailSplit111){display:none!important}
+#folderView111.look111.wide111 :is(#fTreePane121,#fileList111,#fChips111,#fTicks111,#fRailSplit111){display:none!important}
 #folderView111.look111 :is(#fInfo111,#fSplit111){display:none!important}
 /* Almost the whole window: the header, the toolbars and the footer go; the tabs of the projects and the bar of the folder stay. */
 body:has(#workspace:not([hidden]) main.folderMode111>#folderView111.look111:not([hidden])) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
@@ -13,7 +13,7 @@ body:has(#workspace:not([hidden]) main.folderMode111>#folderView111.look111:not(
 #folderView111.look111 #fRailSplit111{grid-area:split;display:block;margin:0 -3px;z-index:3;cursor:col-resize;position:relative}
 #fRailSplit111::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--ui-edge)}
 #fRailSplit111:hover::after,#fRailSplit111.drag111::after{background:var(--ui-accent);width:3px;left:2px}
-#folderView111.look111 #fTree111{grid-area:tree;max-height:32vh;border-right:0;border-bottom:1px solid var(--ui-edge)}
+#folderView111.look111 #fTreePane121{grid-area:tree;max-height:32vh;border-right:0;border-bottom:1px solid var(--ui-edge)}
 #folderView111.look111 #fChips111{grid-area:chips;display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-top:0;border-bottom:1px solid var(--ui-edge)}
 #fChips111 button{height:26px;min-height:0;padding:0 9px;border-radius:13px;font-size:12px;background:transparent;border:1px solid var(--ui-edge);color:var(--ui-muted)}
 #fChips111 button b{color:var(--ui-accent);font-weight:600}
@@ -114,3 +114,9 @@ body.free111 main.folderMode111>#folderView111{flex:1 1 auto}
 .peekMore111{margin:0;padding:4px 8px;font-size:12px}
 .peekBox111 table :is(td,th){height:auto;min-height:0;line-height:1.35}
 .peekBox111 table tr{background:transparent!important;color:inherit!important}
+
+.peekBox111 .grid111 .peekResized121{table-layout:fixed;max-width:none}
+.peekBox111 .grid111 .peekResized121 :is(td,th){max-width:none}
+.peekBox111 .grid111 .peekResize121{position:absolute;top:0;bottom:0;right:0;width:8px;cursor:col-resize;touch-action:none}
+.peekResize121:hover{background:var(--ui-accent)}
+#peekCell121{display:block;width:min(520px,72vw);min-height:150px;resize:vertical;white-space:pre-wrap;user-select:text}

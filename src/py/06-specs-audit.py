@@ -3,6 +3,10 @@
 def find_specs(state,read=True,later=False):
     state['specPdf']={};state['external44']={}
     rootDir=Path(state['rows'][0]['filename']).parent
+    # Restored tabs of older versions have no projectBase: the folder of the project is found on the fly.
+    if 'projectBase' not in state:
+        try:state['projectBase']=str(project_base(Path(state['rows'][0]['filename'])))
+        except Exception:state['projectBase']=str(rootDir)
     dirs={Path(row['filename']).parent for row in state['rows'] if row.get('file') and Path(row['filename']).is_relative_to(rootDir)}
     state['duplicates']={}
     for d in dirs:

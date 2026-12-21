@@ -33,6 +33,7 @@ async function showPeek111(box,x,alive,sheet=0){
   button.textContent=await copyText111(text)?'Скопировано':'Не удалось скопировать'
   setTimeout(()=>{if(button.isConnected)button.textContent='Копировать всё'},1400)
  }
+ if(r.kind==='table')bindPeekGrid121(box.querySelector('.grid111 table'),r.rows)
  // Clicks and drags in the text choose words, they do not pick files or turn pages.
  for(const t of ['click','dblclick','pointerdown','mousedown'])box.querySelector('.peek111')?.addEventListener(t,e=>e.stopPropagation())
 }
@@ -55,8 +56,50 @@ function peekText111(all){
 function peekTable111(rows,heads=false){
  const width=Math.max(0,...rows.map(r=>r.length))
  const letter=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}
- return '<table>'+(heads?'<thead><tr><th></th>'+Array.from({length:width},(_,i)=>'<th>'+letter(i)+'</th>').join('')+'</tr></thead>':'')+
+ return '<table>'+(heads?'<thead><tr><th></th>'+Array.from({length:width},(_,i)=>'<th>'+letter(i)+'<span class="peekResize121" title="Потяните, чтобы изменить ширину" aria-hidden="true"></span></th>').join('')+'</tr></thead>':'')+
   '<tbody>'+rows.map((r,n)=>'<tr>'+(heads?'<th>'+(n+1)+'</th>':'')+Array.from({length:width},(_,i)=>'<td>'+esc(r[i]??'')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+function bindPeekGrid121(table,rows){
+ const headers=[...table.tHead.rows[0].cells]
+ let columns,widths
+ table.ondblclick=e=>{
+  const cell=e.target.closest('td')
+  if(!cell)return
+  const text=String(rows[cell.parentElement.sectionRowIndex]?.[cell.cellIndex-1]??'')
+  modal('Текст ячейки','<textarea class="edit" id="peekCell121" readonly aria-label="Полный текст ячейки"></textarea>')
+  const area=$('peekCell121')
+  area.value=text
+  area.focus()
+  area.select()
+ }
+ table.onpointerdown=e=>{
+  const handle=e.target.closest('.peekResize121')
+  if(!handle||e.button!==0)return
+  e.preventDefault()
+  if(!columns){
+   widths=headers.map(th=>th.getBoundingClientRect().width)
+   columns=document.createElement('colgroup')
+   for(const width of widths){
+    const col=document.createElement('col')
+    col.style.width=width+'px'
+    columns.append(col)
+   }
+   table.prepend(columns)
+   table.classList.add('peekResized121')
+  }
+  const index=handle.parentElement.cellIndex,startX=e.clientX,startWidth=widths[index]
+  const applyWidth=()=>{
+   columns.children[index].style.width=widths[index]+'px'
+   table.style.width=widths.reduce((sum,width)=>sum+width,0)+'px'
+  }
+  applyWidth()
+  handle.setPointerCapture(e.pointerId)
+  handle.onpointermove=move=>{
+   widths[index]=Math.max(45,startWidth+move.clientX-startX)
+   applyWidth()
+  }
+  handle.onlostpointercapture=()=>{handle.onpointermove=null}
+ }
 }
 // ZIP: the chosen files and folders into one archive next to them; an archive into a folder with its name.
 function pack111(list=chosen111()){

@@ -88,3 +88,22 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #homeTiles56.moving56{cursor:grabbing;user-select:none}
 #homeTiles56 article.before56{box-shadow:inset 4px 0 var(--ui-accent)}
 #homeTiles56 article.after56{box-shadow:inset -4px 0 var(--ui-accent)}
+
+#tileDrop121{display:grid;place-content:center;gap:6px;width:min(420px,72vw);height:180px;margin:0 0 10px;border:1px dashed var(--ui-edge);background:var(--ui-shade);text-align:center}
+#tileDrop121.over,#tileDrop121:focus-visible{border-color:var(--ui-accent)}
+#tileDrop121 small{color:var(--ui-muted)}
+#tileDrop121 img{max-width:min(400px,68vw);max-height:160px;object-fit:contain;pointer-events:none}
+
+main:is(.drawMode,.folderMode111,:has(#specPanel:not([hidden])),:has(#buyPanel:not([hidden])),:has(#outside:not([hidden]))) [data-tool="designationsButton121"]{display:none}
+#dlg:has(#designations121){width:min(820px,92vw);max-width:92vw}
+#designations121{width:100%}
+#designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}
+.designationGrid121{max-height:34vh;overflow:auto;border:1px solid var(--ui-edge)}
+.designationGrid121 table{width:100%;table-layout:fixed}
+.designationGrid121 thead th{position:sticky;top:0;background:var(--ui-shade);z-index:1}
+.designationGrid121 td,.designationGrid121 th{padding:6px 8px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.designationGrid121 td small{display:block;color:var(--ui-muted)}
+#designationPool121{margin:6px 0;max-height:16vh;overflow:auto;min-height:38px;padding:5px;border:1px dashed var(--ui-edge)}
+.designationChip121{height:auto;min-height:24px;white-space:normal;cursor:grab;margin:2px}
+.designationChip121[aria-pressed="true"]{outline:2px solid var(--ui-accent)}
+#designationRejected121 pre{white-space:pre-wrap;max-height:15vh;overflow:auto}

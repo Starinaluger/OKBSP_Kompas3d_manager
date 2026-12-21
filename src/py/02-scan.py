@@ -4,11 +4,45 @@ def prop(obj,k,default=''):
     except Exception:return default
 def token(s):
     return re.sub(r'[\s_-]+',' ',s.strip()).casefold()
+_index_rules122=None
+
+def update_index_examples122(examples):
+    global _index_rules122
+    default='АШСД.12.20.21\nАШСД.21.Т2.00.06'
+    lines=('АШСД.12.20.21\n'+(examples if isinstance(examples,str) else default)).splitlines()
+    patterns={}
+    letters=r'[^\W\d_]'
+    for line in lines:
+        value=re.sub(r'\.(?:a3d|m3d|cdw|spw)$','',line.strip(),flags=re.I)
+        match=re.match(r'([^\W\d_][^\W_]*(?:\.[^\W_]+){2,})(?:-[0-9]{2})?(?=$|[\s_–—-])',value)
+        if not match:continue
+        prefix,*parts=match[1].split('.')
+        if not re.search(r'[0-9]',''.join(parts)):continue
+        shape=r'\.'.join(''.join((r'[0-9]' if run[0].isascii() and run[0].isdigit() else letters)+'{'+str(len(run))+'}'
+                              for run in re.findall(r'[0-9]+|[^\W\d_]+',part)) for part in parts)
+        core=re.escape(prefix)+r'\.'+shape+r'(?:-[0-9]{2})?'
+        pattern=r'^('+core+r')(?:СБ|ВО|ГЧ|МЧ|УЧ)?(?=$|[\s_–—-])'
+        if pattern not in patterns:
+            patterns[pattern]=re.compile(pattern,re.I)
+    _index_rules122=list(patterns.values())
+
 def index(stem):
+    if _index_rules122 is None:update_index_examples122(prefs_load().get('okbspLook',{}).get('indexExamples122'))
+    configured=max((match[1] for rule in _index_rules122 if (match:=rule.match(stem))),key=len,default='')
+    if configured:return configured
     # A drawing code right after the number (АШСД.09.00.00СБ) is not part of the number; schemes (Э4) stay apart.
     m=re.match(r'^(\S+?\.\d+\.\d+\.\d+(?:-\d{2})?)(?:СБ|ВО|ГЧ|МЧ|УЧ)?(?=[ -]|$)',stem)
     return m[1] if m else stem
-def scan(active,expected=None,later=False):
+def show_scan_progress122(stage,path):
+    if native is None:return
+    try:
+        label=json.dumps(f'{stage} · {Path(path).name}',ensure_ascii=True)
+        native.run_js(f'window.showScanProgress122?.({label})')
+    except Exception:
+        # The window may close while KOMPAS is still reading the model.
+        pass
+
+def scan(active,expected=None,later=False,show_progress=False):
     if not active or active.DocumentType!=5:raise ValueError('Откройте сборку A3D в КОМПАСе и сделайте её активной.')
     path=Path(active.PathName)
     if not path.is_file():raise ValueError('Для чтения нужна сохранённая сборка.')
@@ -51,8 +85,15 @@ def scan(active,expected=None,later=False):
         return []
     resolved_paths={}
     versions={}
+    last_progress=0
+    if show_progress:show_scan_progress122('Читаю сборку',path)
+
     def walk(x,owner,depth):
+        nonlocal last_progress
         raw=prop(x,'FileName') or ''
+        if show_progress and raw and time.monotonic()-last_progress>=.4:
+            last_progress=time.monotonic()
+            show_scan_progress122('Читаю',raw)
         local=depth and raw.startswith('>')
         p=path if not depth else (Path(raw) if raw and not local else None)
         if p and not p.is_absolute():p=owner/p
@@ -108,7 +149,8 @@ def scan(active,expected=None,later=False):
     used=set()
     _,r,children=walk(CastTo(active,'IKompasDocument3D').TopPart,folder,0)
     flatten(r,children,None,1,'')
-    return find_specs(dict(rows=rows,files=files,warnings=warnings,materials=materials(),stamp=time.strftime('%d.%m.%Y %H:%M:%S')),later=later)
+    if show_progress:show_scan_progress122('Сопоставляю документы',path)
+    return find_specs(dict(rows=rows,files=files,warnings=warnings,materials=materials(),stamp=time.strftime('%d.%m.%Y %H:%M:%S'),projectBase=str(project_base(path))),later=later)
 
 
 

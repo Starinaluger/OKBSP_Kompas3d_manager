@@ -137,7 +137,7 @@ $('dlg').addEventListener('close',()=>theme(),{once:true})
 paintingTab35()
 $('nativeOrder').checked=nativeOrder
 function draw(){
-$('groupRows').innerHTML=draft.map((k,i)=>'<div class="groupRow"><span class="muted">'+(i+1)+'</span><span class="tag '+k+'">'+groupNames[k]+'</span><span class="grow"></span><button type="button" title="Выше" data-pos="'+i+'" data-step="-1" '+(i===0?'disabled':'')+'>↑</button><button type="button" title="Ниже" data-pos="'+i+'" data-step="1" '+(i===draft.length-1?'disabled':'')+'>↓</button></div>').join('')
+$('groupRows').innerHTML=draft.map((k,i)=>'<div class="groupRow" data-group130="'+k+'" title="Перетащите строку, чтобы поменять порядок"><span class="grip130" aria-hidden="true">⠿</span><span class="muted">'+(i+1)+'</span><span class="tag '+k+'">'+groupNames[k]+'</span><span class="grow"></span><button type="button" title="Выше" data-pos="'+i+'" data-step="-1" '+(i===0?'disabled':'')+'>↑</button><button type="button" title="Ниже" data-pos="'+i+'" data-step="1" '+(i===draft.length-1?'disabled':'')+'>↓</button></div>').join('')
 $('groupRows').inert=$('nativeOrder').checked
 $('groupRows').style.opacity=$('nativeOrder').checked?'.45':'1'
 }
@@ -145,6 +145,24 @@ $('groupRows').onclick=e=>{
 let btn=e.target.closest('button');if(!btn)return
 let i=+btn.dataset.pos,j=i+Number(btn.dataset.step)
 if(j>=0&&j<draft.length){[draft[i],draft[j]]=[draft[j],draft[i]];draw()}
+}
+// A row is dragged with the mouse: the rows move in place, the order is taken from them on release. The arrows stay.
+$('groupRows').onpointerdown=e=>{
+ const box=$('groupRows'),row=e.target.closest('.groupRow')
+ if(!row||e.button||e.target.closest('button'))return
+ e.preventDefault();row.classList.add('drag130')
+ const move=v=>{
+  const rows=[...box.children],from=rows.indexOf(row)
+  const to=rows.findIndex(r=>r!==row&&(()=>{const b=r.getBoundingClientRect();return v.clientY>=b.top&&v.clientY<=b.bottom})())
+  if(to<0)return
+  box.insertBefore(row,to>from?rows[to].nextSibling:rows[to])
+  ;[...box.children].forEach((r,i)=>r.children[1].textContent=i+1)
+ }
+ const up=()=>{
+  removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up)
+  draft=[...box.children].map(r=>r.dataset.group130);draw()
+ }
+ addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)
 }
 $('nativeOrder').onchange=draw
 $('defaultGroups').onclick=()=>{draft=standardGroups.slice();$('nativeOrder').checked=false;draw()}

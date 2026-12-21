@@ -8,7 +8,7 @@ main.drawMode .projectHeading59>:not(h1):not(#titleidx):not(.grow){display:none!
 #dwHead .dwGrip:hover,#dwHead .dwGrip:active{background:var(--ui-accent)}
 #drawingTab.hasDraft:after{content:'●';color:var(--ui-accent);margin-left:4px}
 @media(max-height:600px){#drawingPanel p{display:none}}
-body:has(main.drawMode){min-width:0}main.drawMode{min-width:0}#drawingPanel .dwGrid{overflow:auto;flex:1;min-height:0;border:1px solid var(--ui-edge)}
+body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel .dwGrid{overflow:auto;flex:1;min-height:0;border:1px solid var(--ui-edge)}
 #drawingPanel table{width:100%;min-width:1220px;table-layout:fixed;border-collapse:separate;border-spacing:0}
 #drawingPanel td,#drawingPanel th{position:static;white-space:normal;height:auto;padding:7px;vertical-align:top;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);text-align:left}
 #drawingPanel th{position:sticky;top:0;background:var(--ui-shade);z-index:3}

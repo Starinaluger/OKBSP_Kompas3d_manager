@@ -6,8 +6,8 @@
 #folderView111.look111.wide111 :is(#fTreePane121,#fileList111,#fChips111,#fTicks111,#fRailSplit111){display:none!important}
 #folderView111.look111 :is(#fInfo111,#fSplit111){display:none!important}
 /* Almost the whole window: the header, the toolbars and the footer go; the tabs of the projects and the bar of the folder stay. */
-body:has(#workspace:not([hidden]) main.folderMode111>#folderView111.look111:not([hidden])) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
-body:has(#workspace:not([hidden]) main.folderMode111>#folderView111.look111:not([hidden])) main.folderMode111>#folderView111{flex:1 1 auto}
+body.look130:not(#n130):not(#m130) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
+body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 auto}
 #folderView111.look111 #fLook111{background:var(--ui-accent);color:#10201a;border-color:var(--ui-accent);font-weight:600}
 #folderView111.look111 #fStage111{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--ui-surface)}
 #folderView111.look111 #fRailSplit111{grid-area:split;display:block;margin:0 -3px;z-index:3;cursor:col-resize;position:relative}

@@ -146,17 +146,34 @@ function model36(tr){
  if(tr?.dataset.side36!==undefined)return {file:tr.dataset.side36,name:tr.dataset.name36,emb:+tr.dataset.emb35,pdf:[tr.dataset.previewPdf]}
  return data[tr?.dataset.id]
 }
+// Changes the text of an element without replacing its text node. With the many :has() rules of the page
+// a replaced node makes the browser recalculate the style of the whole page (~140 ms on 13 000 elements),
+// a changed text node does not (~5 ms). Use it for texts that change often: names, counters, statuses.
+function text130(el,text){
+ const node=el.firstChild
+ if(node&&node.nodeType===3&&!node.nextSibling){if(node.data!==text)node.data=text}
+ else el.textContent=text
+}
 function showDock36(body,tr,force=false){
  let dock=docks36.get(body),b=dock.querySelector('.picture36'),r=model36(tr)
  let pdf=look.hoverPdf&&r?.pdf?.[0]
  let id=viewKey35(r?.file)+'|'+r?.emb+'|'+(pdf||'')
  dock.row45=tr
  if(!force&&dock.current36===id)return
- pages42(dock,b,pdf);dock.current36=id;b.token36=null;b.onclick=null;b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
+ dock.current36=id;b.token36=null;b.onclick=null;b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
  let label=b.label36=r?.name||'Предпросмотр'
- dock.querySelector('b').textContent=label;dock.querySelector('b').title=label
- b.textContent=r?.file||pdf?'…':'Выберите строку для предпросмотра';b.title='ПКМ для настройки'
- previewSource37(b,r?.file,+r?.emb,null,1,pdf)
+ text130(dock.querySelector('b'),label);dock.querySelector('b').title=label
+ // The interface goes first: the row and the name change at once. While the rows are passed quickly
+ // (the wheel, the held arrow) the picture waits for a pause, so the server draws only the row where you stop.
+ const now=performance.now(),busy=now-(dock.last36||0)<350
+ dock.last36=now;clearTimeout(dock.wait36)
+ const load=()=>{
+  if(dock.current36!==id)return
+  pages42(dock,b,pdf)
+  b.textContent=r?.file||pdf?'…':'Выберите строку для предпросмотра';b.title='ПКМ для настройки'
+  previewSource37(b,r?.file,+r?.emb,null,1,pdf)
+ }
+ if(busy&&!force)dock.wait36=setTimeout(load,180);else load()
 }
 function updateDock36(body,force=false){
  let dock=docks36.get(body)

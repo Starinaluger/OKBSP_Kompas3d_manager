@@ -47,7 +47,7 @@ main .rail72 .item72>button.hasIssues{color:var(--doc-pdf)!important}
 main.drawMode .rail72 .model72, main:not(.drawMode) .rail72 .draw72,main .rail72 .item72[hidden],main .rail72 .item72:not(.idle74):has(>[hidden]),main .rail72 .group72.empty72{display:none!important}
 main .rail72.rail72 .item72.idle74{pointer-events:none}
 main .rail72.rail72 .item72.idle74>*{display:inline-flex!important;opacity:.36}
-main.drawMode:has(.item72[data-tool=flat]:not([hidden])) .rail72 .item72[data-tool=dwGrouping]{display:none}
+main.drawMode.flat130:not(.n130):not(.m130) .rail72 .item72[data-tool=dwGrouping]{display:none}
 main .rail72 .size72{position:absolute;bottom:0;left:0;right:0;height:5px;cursor:ns-resize;touch-action:none}
 main .rail72 .size72:hover, main .rail72 .size72:active{background:var(--ui-accent);opacity:.52}
 main .rail72 .moving72{opacity:.42}
@@ -108,9 +108,9 @@ main .rail72 .item72 #search73.search{box-sizing:border-box;display:flex;align-i
 #search73>span{display:flex;cursor:grab}
 #search73 input{display:none;min-width:0;width:100%;flex:1;background:transparent;color:inherit;font:inherit!important;height:100%;border:0;outline:0;padding:0;cursor:text}
 #search73 input::-webkit-search-cancel-button{display:none}
-main.drawMode #search73 #dwQuery,main:not(.drawMode):has(#toolbar.shop) #search73 #buySearch,main:not(.drawMode):has(#outside:not([hidden])) #search73 #outQuery65,main:not(.drawMode):not(:has(#outside:not([hidden]),#toolbar.shop)) #search73 #query{display:block}
+main.drawMode #search73 #dwQuery,main.shop130:not(#n130):not(.drawMode) #search73 #buySearch,main.outside130:not(#n130):not(.drawMode) #search73 #outQuery65,main:not(.drawMode):not(.outside130,.shop130):not(#n130) #search73 #query{display:block}
 main #search73 button{display:inline-flex!important;min-height:0!important;height:22px!important;width:22px;padding:0;align-items:center;justify-content:center;visibility:visible!important}
-main.drawMode #search73 #dwQuery:placeholder-shown ~ button,main:not(.drawMode):has(#toolbar.shop) #search73 #buySearch:placeholder-shown ~ button,main:not(.drawMode):has(#outside:not([hidden])) #search73 #outQuery65:placeholder-shown ~ button,main:not(.drawMode):not(:has(#outside:not([hidden]),#toolbar.shop)) #search73 #query:placeholder-shown ~ button{visibility:hidden!important}
+main.drawMode #search73 #dwQuery:placeholder-shown ~ button,main.shop130:not(#n130):not(.drawMode) #search73 #buySearch:placeholder-shown ~ button,main.outside130:not(#n130):not(.drawMode) #search73 #outQuery65:placeholder-shown ~ button,main:not(.drawMode):not(.outside130,.shop130):not(#n130) #search73 #query:placeholder-shown ~ button{visibility:hidden!important}
 #ownerPopup73{inset:auto;position:fixed;margin:0;width:min(460px,94vw);padding:12px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:6px;font:inherit}
 #ownerPopup73:popover-open{display:flex;flex-direction:column;gap:8px}
 #ownerPopup73 .line{margin:0;justify-content:space-between}

@@ -520,7 +520,7 @@ showDrawings — состояние панели и выбор строк
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:143, `showDock36`:149, `updateDock36`:161, `refresh36`:169, `settings36`:175, `change36`:176, `previewOptions41`:181, `previewMenu41`:186, `root`:188, `options`:202, `apply`:204, `mark`:215, `show`:216, `chooseView`:225, `cancel33`:252, `enter36`:264, `next`:295, `drawFill33`:302, `apply`:306, `shift`:320, `addGrip`:345
+`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:143, `text130`:152, `showDock36`:157, `load`:170, `updateDock36`:178, `refresh36`:186, `settings36`:192, `change36`:193, `previewOptions41`:198, `previewMenu41`:203, `root`:205, `options`:219, `apply`:221, `mark`:232, `show`:233, `chooseView`:242, `cancel33`:269, `enter36`:281, `next`:312, `drawFill33`:319, `apply`:323, `shift`:337, `addGrip`:362
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов
@@ -661,6 +661,11 @@ mountBars72 — группы, кнопки, перенос старых наст
 —
 
 `typoLook130`:6, `typoDistance130`:8, `typoForm130`:24, `typoCase130`:29, `typoScan130`:31, `best`:44, `typoFix130`:75, `typoSkip130`:79, `typoFields130`:84, `readTypo130`:92
+
+### 31-state130.js
+—
+
+`state130`:12, `shown`:15, `set`:18, `later`:29
 
 ## CSS: `src/ui/css`
 

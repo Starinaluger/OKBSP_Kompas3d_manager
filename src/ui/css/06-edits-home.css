@@ -7,7 +7,7 @@ body[data-palette] #dwBody td:has(.dirtyField) :is(.dwFile,.pdfFormat66){color:v
 body[data-palette] #dwBody textarea.dirtyField.warnField{border-inline-start:3px solid #ca5255}
 body[data-palette] #rows tr td.changed:has(.ndText) .ndText{color:var(--ui-text)}
 
-main:has(#toolbar.shop) #actions42{visibility:hidden;pointer-events:none}
+main.shop130:not(#n130) #actions42{visibility:hidden;pointer-events:none}
 #toolbar .dwZoom{display:flex;align-items:center;gap:2px;flex:none}
 #toolbar .dwZoom button{height:30px;padding:0 6px}
 #tools65 #toolbar .toolbarGroup59{flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}
@@ -94,7 +94,7 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #tileDrop121 small{color:var(--ui-muted)}
 #tileDrop121 img{max-width:min(400px,68vw);max-height:160px;object-fit:contain;pointer-events:none}
 
-main:is(.drawMode,.folderMode111,:has(#specPanel:not([hidden])),:has(#buyPanel:not([hidden])),:has(#outside:not([hidden]))) [data-tool="designationsButton121"]{display:none}
+main:is(.drawMode,.folderMode111,.spec130,.buy130,.outside130,#n130):not(.n130) [data-tool="designationsButton121"]{display:none}
 #dlg:has(#designations121){width:min(820px,92vw);max-width:92vw}
 #designations121{width:100%}
 #designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}

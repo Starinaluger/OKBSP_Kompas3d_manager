@@ -41,6 +41,8 @@
 | Оформление Excel | excelStyle122, excelStyleDialog122 в 11-purchases.js (look.excel122) → sheet.style → excel_export в 12-excel-history.py |
 | Ячейка таблицы в предпросмотре | bindPeekGrid121 в 26-files-peek.js: щелчок — поле .peekCell121 поверх ячейки; ручки ширины handle121, включая столбец номеров |
 | Настройки: группы вкладок | groups71 в 06-order-colors.js; вкладка «Чтение и выдача» — names77/bindNames77 в 02-names.js |
+| Штамп и ТТ пакетно (Чертежи) | кнопка #dwStamp130 → stampEditor130 в 09-stamp130.js: графы 110–115 (фамилии) и 130–135 (даты) как stamp:0:N, ТТ дописать/заменить/только пустые; шаблоны look.stamps130, look.tts130. Пустая графа пишется по номеру в apply_text_slots (13-stamp-tt.py) |
+| Опечатки в штампах и ТТ | typoScan130, typoFix130, настройки typoFields130/readTypo130 в 30-typo130.js (look.typo130); typos130, typoBlock130, typoAct130 в 09-stamp130.js → счётчик красной кнопки (09-checks.js) и окно problems87 (09-names.js) |
 | Разделитель в имени файла | look.nameSep77 → sepClass77, sepStrip77 (02-names.js); архивные имена — look.outSep77/outName77 → archive42 (08-export-pdf.py) |
 | Размер шрифта: общий | select#size «Размер шрифта таблиц» в 06-order-colors.js; «Общий · N px» в rowExamples (01-core.js) |
 | Перетаскивание вкладок | bindTabMove111, orderTabs111 в 10-projects.js; порядок в look.tabOrder, место «Проводника» в look.freeAt111 |
@@ -199,7 +201,7 @@
 ### 13-stamp-tt.py
 Штамп и ТТ в CDW, поиск и массовая замена текста, чтение и запись чертежей
 
-`stamp_slots`:4, `spw_read`:15, `replacement_scope`:18, `search_replacements`:24, `delete_tt_lines`:64, `write_tt`:80, `apply_formatted_replacements`:120, `drawing_text_slots`:194, `apply_text_slots`:203, `cdw_read`:213, `cdw_continued`:221, `cdw_apply`:224, `stamp_mass`:233, `close_drawings`:236
+`stamp_slots`:4, `spw_read`:15, `replacement_scope`:18, `search_replacements`:24, `delete_tt_lines`:64, `write_tt`:80, `apply_formatted_replacements`:120, `drawing_text_slots`:194, `apply_text_slots`:203, `cdw_read`:220, `cdw_continued`:228, `cdw_apply`:231, `stamp_mass`:240, `close_drawings`:243
 
 ### 14-drawings.py
 Список чертежей и их кэш, операции с CDW (`cdw_action`)
@@ -398,7 +400,7 @@ files_action — навигация, открытие, переименован�
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
 
-`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:107, `draw`:110, `draw`:137, `sortRows`:154, `compareTable60`:160, `get`:162, `convert`:173, `sortMain110`:180, `cycleModelSort63`:185
+`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:108, `draw`:111, `draw`:138, `sortRows`:155, `compareTable60`:161, `get`:163, `convert`:174, `sortMain110`:181, `cycleModelSort63`:186
 
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
@@ -425,6 +427,11 @@ showDrawings — состояние панели и выбор строк
 
 `clean`:4, `key`:5, `existing`:6, `preview`:30
 
+### 09-stamp130.js
+—
+
+`typos130`:3, `stampEditor130`:10, `common`:13, `field`:14, `list`:47, `item`:49, `save`:54, `typoBlock130`:84, `typoAct130`:89
+
 ### 09-owners.js
 Иерархия и фильтр вхождений
 
@@ -443,7 +450,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-names.js
 Имена файлов и расхождения
 
-`names86`:2, `alike`:5, `nameLines86`:10, `line`:13, `problems87`:18, `section`:20, `row`:21, `block`:23, `store`:28, `draw`:43, `takeName86`:67, `editName86`:73, `finish`:80, `fileDelta77`:92, `norm77`:94
+`names86`:2, `alike`:5, `nameLines86`:10, `line`:13, `problems87`:18, `section`:20, `row`:21, `block`:23, `store`:28, `draw`:43, `takeName86`:68, `editName86`:74, `finish`:81, `fileDelta77`:93, `norm77`:95
 
 ### 09-cells.js
 Построение ячеек и строк
@@ -648,7 +655,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 29-tips.js
 —
 
-`tip129`:74
+`tip129`:75
+
+### 30-typo130.js
+—
+
+`typoLook130`:6, `typoDistance130`:8, `typoForm130`:24, `typoCase130`:29, `typoScan130`:31, `best`:44, `typoFix130`:75, `typoSkip130`:79, `typoFields130`:84, `readTypo130`:92
 
 ## CSS: `src/ui/css`
 

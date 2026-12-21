@@ -121,7 +121,7 @@ def cdw_action(params):
                 continued=[] if spec else cdw_continued(d)
                 stampMass='' if spec else stamp_mass(d)
             require(actual=={**old,**patch},'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
-            saved[p]={k:[old[k],v] for k,v in patch.items()}
+            saved[p]={k:[old.get(k,''),v] for k,v in patch.items()}
             result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass))
         except Exception as e:
             reason=str(e)

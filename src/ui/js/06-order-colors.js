@@ -19,7 +19,7 @@ if(invalid){
 look.bold=$('allBold').checked;look.italic=$('allItalic').checked;look.font=$('face').value;look.size=Number($('size').value)
 look.fontColumns38=$('allFontCols38').checked?null:[...$('fontCols38').querySelectorAll('[data-font-choice38]:checked')].map(e=>e.value)
 look.centerSearch65=$('centerSearch65').checked;syncSearch65()
-look.excel122=readExcel122();readNames77()
+look.excel122=readExcel122();readNames77();look.typo130=readTypo130()
 look.fillSet76=$('appearance').querySelector('[name=fillSet76]:checked').value
 look.colors[palette]=readColors();saveTypes64();look.rows=readRowFonts();look.pan=readPan();read33();saveMaterials78()
 try{localStorage.okbspLook=JSON.stringify(look)}catch{$('msg').textContent='Не удалось сохранить оформление'}
@@ -101,6 +101,7 @@ for(const [group,items] of groups71){
  $(panels[id]).insertAdjacentHTML('afterbegin','<h3 class="section71">'+label+'</h3>')
 }
 }
+$('checkPanel').insertAdjacentHTML('beforeend',typoFields130())
 $('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Не проверять имена файлов в слоях</h4><input type="text" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div></div>')
 const field72=$('names72'),list72=$('fileLayers72')
 let loaded72=false

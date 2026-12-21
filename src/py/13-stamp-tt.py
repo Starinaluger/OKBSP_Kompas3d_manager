@@ -207,6 +207,13 @@ def apply_text_slots(d,patch):
         if key in remaining:
             text.Str=remaining.pop(key)
             owner.Update()
+    # An empty graph of the stamp (a date, a signature) is not listed by KOMPAS: it is filled by its number.
+    for key in [k for k in remaining if re.fullmatch(r'stamp:\d+:\d+',k) and remaining[k]]:
+        _,sheet,column=key.split(':')
+        require(int(sheet)<d.LayoutSheets.Count,'Лист чертежа не найден')
+        stamp=d.LayoutSheets.Item(int(sheet)).Stamp
+        stamp.Text(int(column)).Str=remaining.pop(key)
+        stamp.Update()
     require(not remaining,'Текстовое поле изменилось. Перечитайте чертёж.')
 
 

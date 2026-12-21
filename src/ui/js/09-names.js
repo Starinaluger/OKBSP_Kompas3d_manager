@@ -23,7 +23,7 @@
   const block=k=>section(drawFields[k],'','<div class="pair80">'+label86('Чертёж',r.lock?'':'own','↺','Вернуть значение чертежа')+
    '<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" aria-label="'+drawFields[k]+'" placeholder="Написать…" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea></div></div><div class="was96" hidden></div>'+
    (drawTarget(r,k)?'<div class="pair80">'+label86('Модель',r.lock?'':'model','↑','Взять из модели')+'<span data-text87></span></div>':''),'data-fix87="'+k+'"')
-  const link=lostLink88(r)?section('Связь с моделью','Нарушена',row(r.links?.length?'Чертёж ссылается на '+r.links.map(x=>esc(x)).join('<br>'):'В чертеже нет ссылки на модель','<button type="button" id="relink88">Исправить связь…</button>')):''
+  const link=lostLink88(r)?section('Связь с моделью','Нарушена',row(r.links?.length?'Чертёж ссылается на '+r.links.map(x=>'<span class="path130" title="'+esc(x)+'">'+esc(x.split(/[\\/]/).pop())+'</span>').join('<br>'):'В чертеже нет ссылки на модель','<button type="button" id="relink88">Исправить связь…</button>')):''
   const raEdit=!!rough&&!r.lock&&!!r.draft.ra,ra=raEdit?roughBlock93():rough?section('Шероховатость','Проверить',esc(rough)):''
   const store=()=>{
    const next=Object.fromEntries(keys.map(k=>[k,$('problems87').querySelector('[data-fix87="'+k+'"] textarea').value]))
@@ -38,7 +38,7 @@
    updateLine(r,i);refresh()
    status.textContent='Исправлено полей · '+undo.length+' · нажмите «Применить и обновить»'
   }
-  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
+  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
   const roughPick=raEdit?bindRough93($('rough93'),r):null
   const draw=box=>{
    const k=box.dataset.fix87,v=box.querySelector('textarea').value,target=drawTarget(r,k),note=box.querySelector('small')
@@ -57,6 +57,7 @@
   panel.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.matches('textarea')&&e.target.closest('[data-fix87]').dataset.fix87!=='tt'){e.preventDefault();$('form').requestSubmit()}}
   panel.onclick=e=>{
    if(e.target.closest('#relink88')){$('dlg').close();relink88(r.key);return}
+   if(typoAct130(e,i))return
    const button=e.target.closest('[data-take83]'),box=button?.closest('[data-fix87]')
    if(!box)return
    const k=box.dataset.fix87

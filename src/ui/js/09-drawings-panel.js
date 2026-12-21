@@ -60,7 +60,7 @@ async function showDrawings(items,session){
   $('dwFill33').disabled=!checked.size
   $('dwCloseDocs').textContent='Закрыть чертежи'+(checked.size?' · '+checked.size:'')
   $('dwBatch').textContent='Перв. примен. · '+editable
-  $('dwTTBatch').disabled=$('dwBatch').disabled=!editable
+  $('dwTTBatch').disabled=$('dwBatch').disabled=$('dwStamp130').disabled=!editable
  }
  function toggleDraw(ids,on){
   for(let i of ids)on?checked.add(i):checked.delete(i)

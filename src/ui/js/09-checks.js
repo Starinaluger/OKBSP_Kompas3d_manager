@@ -86,7 +86,7 @@
    compactLine71(tr,r,savedKey(r))
    tr.title=skipped71(r)
    tr.dataset.warn=message?'1':'0'
-   const bad=badFields85(r),list=bad.map(k=>drawFields[k]+' · '+drawFlag(r,k)+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):'')).join('\n'),rough=roughIssue87(r),lost=lostLink88(r),count=bad.length+Number(!!rough)+Number(lost)
+   const bad=badFields85(r),typos=typos130(i),list=[...bad.map(k=>drawFields[k]+' · '+drawFlag(r,k)+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):'')),...typos.map(t=>'Опечатка? · '+typoNames130[t.k]+' · '+t.word+(t.fix?' → '+t.fix:''))].join('\n'),rough=roughIssue87(r),lost=lostLink88(r),count=bad.length+Number(!!rough)+Number(lost)+typos.length
    const mark85=tr.querySelector('.document69>.count85')
    const fixed=!count&&!!(listed95(r).length||listedRough95(r)),shown85=count||'✓'
    if(mark85){mark85.hidden=!count&&!fixed;mark85.textContent=shown85;mark85.title=[fixed?'Исправлено, ещё не записано в чертёж':'',lost?r.reason:'',list,rough?'Шероховатость · '+rough:'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n')}

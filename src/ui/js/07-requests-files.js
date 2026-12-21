@@ -200,7 +200,8 @@ async function loadLayers71(s){
 const compact71=new Set(),recorded71=new Map(),seen111=new Set()
 function track71(key,row,version,patch){
  const before=recorded71.get(key)
- const fields=before?.version===row.version?before.fields:{}
+ // A grey row from the cache may have no version yet: undefined===undefined must not count as the same file.
+ const fields=before&&before.version===row.version?before.fields:{}
  for(const [k,to] of Object.entries(patch))fields[k]=[row.original[k],to]
  recorded71.set(key,{fields,version})
 }
@@ -209,7 +210,7 @@ function compactLine71(tr,row,key){
  tr.classList.toggle('compact71',on)
  if(!on)return
  const patch=drawPatch(row),saved=recorded71.get(key)
- const history=saved?.version===row.version?saved.fields:{}
+ const history=saved&&saved.version===row.version?saved.fields:{}
 
  for(let j=0;j<drawKeys.length;j++){
   const k=drawKeys[j],td=tr.cells[j+1]

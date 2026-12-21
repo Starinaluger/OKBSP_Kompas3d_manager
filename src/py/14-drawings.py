@@ -8,11 +8,25 @@ def drawing_cache77(folder):
         items=saved['items'] if saved.get('format')==1 else {}
     except (OSError,ValueError,KeyError,AttributeError):items={}
     return file,items if isinstance(items,dict) else {}
+def show_drawing_progress130(stage,p):
+    """The name of the drawing and what is read now, in the window, as show_scan_progress122 does for the models."""
+    if native is None:return
+    try:native.run_js(f'window.showDrawingProgress130?.({json.dumps(p.name,ensure_ascii=True)},{json.dumps(stage,ensure_ascii=True)})')
+    except Exception:pass
 def read_drawing77(p,docs,item):
     """Fill item from KOMPAS. Returns the part that may be cached, or None after an incomplete reading."""
+    step=lambda stage:show_drawing_progress130(stage,p)
+    step('открываю')
     with document(p,docs) as d:
-        data=dict(fields=cdw_read(d),rough=rough(d),locals35=local_marks35(d),sheetFormat=sheet_formats(d),stampMass=stamp_mass(d),continued=cdw_continued(d))
+        step('штамп и ТТ');fields=cdw_read(d)
+        step('шероховатость');rough_=rough(d)
+        step('местные знаки');locals_=local_marks35(d)
+        step('форматы листов');formats=sheet_formats(d)
+        step('масса в штампе');mass=stamp_mass(d)
+        step('листы продолжения');continued=cdw_continued(d)
+        data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued)
         whole=not data['rough'].get('error') and data['locals35']['complete'] and '?' not in data['sheetFormat']
+        step('ссылки на модели')
         try:data['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
         except Exception:data['links']=[];whole=False
         if p in docs and d.Changed:whole=False

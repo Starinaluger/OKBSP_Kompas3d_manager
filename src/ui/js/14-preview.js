@@ -156,6 +156,8 @@ function text130(el,text){
 }
 function showDock36(body,tr,force=false){
  let dock=docks36.get(body),b=dock.querySelector('.picture36'),r=model36(tr)
+ // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
+ if(body.id==='dwBody'&&read130?.on)return
  let pdf=look.hoverPdf&&r?.pdf?.[0]
  let id=viewKey35(r?.file)+'|'+r?.emb+'|'+(pdf||'')
  dock.row45=tr

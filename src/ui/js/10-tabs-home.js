@@ -1,10 +1,13 @@
 function openDrawings(rescan=false){
  if(diffs().length){modal('Есть правки в таблице','<p>Для сравнения используются сохранённые значения моделей. Сначала примените или отмените правки.</p>');return}
+ reading130(false)
  if(!rescan&&drawingDrafts.has(snapshot.project)){showDrawings([],drawingDrafts.get(snapshot.project));return}
  const kept=drawingViews77.get(snapshot.project)
  if(!rescan&&kept?.items&&kept.stamp===snapshot.stamp){
   // Grey rows left from an unfinished reading are read again, the others are compared with the files.
-  showDrawings(kept.items).then(()=>kept.items.some(x=>x.pending130)?confirmDrawings130():refreshDrawings77())
+  const grey=kept.items.some(x=>x.pending130)
+  if(grey)reading130(true)
+  showDrawings(kept.items).then(()=>grey?confirmDrawings130():refreshDrawings77())
   return
  }
  task(rescan?'Обновляю данные сборки…':'Читаю чертежи…',async()=>{
@@ -24,26 +27,53 @@ async function openCached130(){
  if(!cached.cached)return false
  const items=(cached.order||cached.items.map(x=>x.key)).map(k=>cached.items.find(x=>x.key===k)).filter(Boolean)
   .map(({pending,...x})=>({...x,fields:x.fields||{},pending130:true,lock:pendingLock130}))
+ reading130(true)
  await showDrawings(items)
  confirmDrawings130()
  return true
 }
+// While the rows are compared with the files: the preview stays in its place, dimmed and still, so nothing jumps;
+// the bar above says which drawing and which data KOMPAS reads now (showDrawingProgress130, sent by 14-drawings.py).
+// var: 14-preview.js reads it, also before this file has run.
+var read130={on:false,done:0,total:0,file:'',stage:''}
+function reading130(on){
+ read130.on=on;$('drawingPanel').classList.toggle('reading130',on)
+ if(on)return
+ read130.file='';read130.stage=''
+ if(!document.body.classList.contains('busy'))$('progress').textContent=''
+ if(drawingsOpen)updateDock36($('dwBody'),true)
+}
+function paintRead130(){
+ if(!read130.on)return
+ const now=read130.file?' · '+read130.file+' · '+read130.stage:''
+ $('progress').textContent='Сверяю чертежи'+(read130.total?' · '+read130.done+' из '+read130.total:'')+now
+ $('progress').title=$('progress').textContent
+}
+window.showDrawingProgress130=(file,stage)=>{
+ if(busyClock122){showScanProgress122('Чертёж · '+file+' · '+stage);return}
+ read130.file=file;read130.stage=stage;paintRead130()
+}
 async function confirmDrawings130(){
  const state=snapshot,turn=cdwTurn77,same=()=>snapshot===state&&drawingsOpen&&turn===cdwTurn77
- const say=text=>{if(same()){$('dwStatus').textContent=text;$('drawingPanel').classList.toggle('reading130',!!$('dwBody').pending130?.())}}
- say('Сверяю чертежи с файлами… · серые строки — прежние данные, их пока нельзя править')
+ const say=text=>{if(same())$('dwStatus').textContent=text}
+ const note=' · серые строки — прежние данные, их пока нельзя править'
+ read130.done=0;read130.total=$('dwBody').pending130?.()||0
+ say('Сверяю чертежи с файлами…'+note);paintRead130()
  try{
   await readDrawings77(false,false,(part,done,total)=>{
    if(!same())throw confirmDrawings130
    $('dwBody').merge130(part)
-   say('Сверяю чертежи с файлами · '+done+' из '+total+' · серые строки — прежние данные, их пока нельзя править')
+   read130.done=done;read130.total=total;paintRead130()
+   say('Сверяю чертежи с файлами · '+done+' из '+total+note)
   })
   if(same()){$('dwBody').merge130([]);const left=$('dwBody').pending130();say(left?'Не сверено чертежей · '+left+' · нажмите «Перечитать»':'Чертежи сверены с файлами')}
  }catch(e){
   if(e!==confirmDrawings130)say('Чертежи не дочитаны · серые строки не проверены · '+e.message)
+ }finally{
+  // Another reading of the drawings took over: it keeps its own state.
+  if(turn===cdwTurn77)reading130(false)
  }
-}
-// The table is already on the screen. Files changed since the last visit replace their rows.
+}// The table is already on the screen. Files changed since the last visit replace their rows.
 async function refreshDrawings77(){
  const state=snapshot,turn=cdwTurn77
  const same=()=>snapshot===state&&drawingsOpen&&turn===cdwTurn77

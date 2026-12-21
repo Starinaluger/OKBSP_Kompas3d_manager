@@ -67,10 +67,10 @@
 | Спецификация | 01-core.js:385 | specSwitch · 01-core.js:243 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
-| Чертежи | 10-tabs-home.js:63 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:67 |
-| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:51 | /cdw | cdw_action · `14-drawings.py`:67 |
-| Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:67 |
-| Заменить текст | 09-replace.js:106 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:67 |
+| Чертежи | 10-tabs-home.js:93 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:81 |
+| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:51 | /cdw | cdw_action · `14-drawings.py`:81 |
+| Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:81 |
+| Заменить текст | 09-replace.js:106 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:81 |
 | Применить изменения | 10-apply.js:64 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
 | PDF | 17-export.js:119 | export42 · 17-export.js:74 | /export | export · `08-export-pdf.py`:133 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:5 |
@@ -106,7 +106,7 @@
 | `/preflight` | `preflight` | `12-excel-history.py`:135 | 10-apply.js |
 | `/materials` | `material_action` | `09-materials.py`:147 | 22-materials.js |
 | `/history` | `history_action` | `12-excel-history.py`:76 | 10-tabs-home.js |
-| `/cdw` | `cdw_action` | `14-drawings.py`:67 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js |
+| `/cdw` | `cdw_action` | `14-drawings.py`:81 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js |
 | `/prefs` | `prefs_save` | `04-notes-prefs.py`:116 | 01-core.js |
 | `/notes` | `note_action` | `04-notes-prefs.py`:69 | 01-core.js |
 | `/tabs` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js |
@@ -209,7 +209,7 @@
 ### 14-drawings.py
 Список чертежей и их кэш, операции с CDW (`cdw_action`)
 
-`drawing_cache77`:4, `read_drawing77`:11, `list_drawings77`:21, `cached_drawings130`:56, `cdw_action`:67
+`drawing_cache77`:4, `show_drawing_progress130`:11, `read_drawing77`:16, `list_drawings77`:35, `cached_drawings130`:70, `cdw_action`:81
 
 ### 15-projections.py
 Проекции и предпросмотр моделей, виды, палитра, шероховатость
@@ -408,7 +408,7 @@ files_action — навигация, открытие, переименован�
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
 
-`paintProgress122`:2, `busy`:13, `request`:28, `task`:35, `setOutside`:39, `drawReport`:50, `eligible`:58, `outCount`:59, `auditNow`:66, `quickMatch`:82, `tallyFiles`:93, `unique`:95, `matchForCount`:104, `selectBranch`:105, `drawCompare`:114, `parseLayers71`:115, `key113`:119, `unchecked113`:120, `off`:123, `setUnchecked113`:127, `fileExcluded72`:133, `excluded71`:136, `skip`:142, `skipped71`:146, `rest112`:155, `idle112`:156, `settle112`:161, `loadLayers71`:185, `track71`:201, `compactLine71`:207
+`paintProgress122`:2, `busy`:13, `request`:28, `task`:35, `setOutside`:39, `drawReport`:50, `eligible`:58, `outCount`:59, `auditNow`:66, `quickMatch`:82, `tallyFiles`:93, `unique`:95, `matchForCount`:104, `selectBranch`:105, `drawCompare`:114, `parseLayers71`:115, `key113`:119, `unchecked113`:120, `off`:123, `setUnchecked113`:127, `fileExcluded72`:133, `excluded71`:136, `skip`:142, `skipped71`:146, `rest112`:155, `idle112`:156, `settle112`:161, `loadLayers71`:185, `track71`:201, `compactLine71`:208
 
 ### 08-drawings-base.js
 Данные чертежей, ширины, миниатюры, масштаб
@@ -488,7 +488,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-tabs-home.js
 Открытие и перечитывание чертежей, история
 
-`openDrawings`:1, `openCached130`:21, `confirmDrawings130`:31, `say`:33, `refreshDrawings77`:47, `same`:49, `face`:53
+`openDrawings`:1, `openCached130`:24, `reading130`:39, `paintRead130`:46, `confirmDrawings130`:56, `say`:58, `refreshDrawings77`:77, `same`:79, `face`:83
 
 ### 10-apply.js
 Проверка и применение правок, обновление проекта
@@ -523,7 +523,7 @@ showDrawings — состояние панели и выбор строк
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:143, `text130`:152, `showDock36`:157, `load`:170, `updateDock36`:178, `refresh36`:186, `settings36`:192, `change36`:193, `previewOptions41`:198, `previewMenu41`:203, `root`:205, `options`:219, `apply`:221, `mark`:232, `show`:233, `chooseView`:242, `cancel33`:269, `enter36`:281, `next`:312, `drawFill33`:319, `apply`:323, `shift`:337, `addGrip`:362
+`viewKey35`:3, `preview35`:4, `pump36`:14, `active`:22, `embedded36`:35, `next`:37, `previewUrl37`:48, `previewSource37`:51, `display36`:56, `valid`:60, `paint`:62, `sharpSpec111`:99, `select`:129, `model36`:143, `text130`:152, `showDock36`:157, `load`:172, `updateDock36`:180, `refresh36`:188, `settings36`:194, `change36`:195, `previewOptions41`:200, `previewMenu41`:205, `root`:207, `options`:221, `apply`:223, `mark`:234, `show`:235, `chooseView`:244, `cancel33`:271, `enter36`:283, `next`:314, `drawFill33`:321, `apply`:325, `shift`:339, `addGrip`:364
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов

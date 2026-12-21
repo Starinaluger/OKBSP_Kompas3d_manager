@@ -127,3 +127,7 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
 #dwBody tr.pending130>td{opacity:.42;filter:grayscale(1);transition:opacity .25s}
 #dwBody tr.pending130 textarea{cursor:not-allowed}
 #drawingPanel.reading130 #dwStatus{color:var(--ui-accent);font-weight:600}
+/* The preview keeps its place and size while the rows are compared: dimmed, not clickable. */
+#drawingPanel.reading130 .dock36{position:relative}
+#drawingPanel.reading130 .dock36>:not(div:first-child){opacity:.35;filter:grayscale(1);pointer-events:none}
+#drawingPanel.reading130 .dock36::after{content:'Предпросмотр — после сверки чертежей';position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:12px;color:var(--ui-muted);pointer-events:none}

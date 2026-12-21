@@ -1,0 +1,77 @@
+
+# The page is assembled from src/ui on every load. Include order is significant: all scripts share one scope.
+def ui_page():
+    ui=assets/'ui'
+    page=(ui/'page.html').read_text(encoding='utf-8-sig')
+    page=re.sub(r'/\*@include (\S+)\*/\n',lambda m:(ui/m[1]).read_text(encoding='utf-8-sig'),page)
+    return page.replace('{{Cat.png}}',base64.b64encode((assets/'Cat.png').read_bytes()).decode())
+
+class Handler(BaseHTTPRequestHandler):
+    timeout=3
+    def log_message(self,*a): pass
+    def reply(self,status,msg,kind='text/plain'):
+        self.send_response(status)
+        self.send_header('Content-Type',kind+'; charset=utf-8')
+        self.send_header('Cache-Control','no-store')
+        self.send_header('X-Frame-Options','DENY')
+        self.end_headers()
+        self.wfile.write(msg.encode('utf8'))
+    def do_GET(self):
+        if self.headers.get('Host')!=url[7:]:return self.reply(404,'')
+        if self.path.startswith('/preview/'):return preview_request(self)
+        if self.path.startswith('/file111/'):return file_thumb(self)
+        if self.path.startswith('/pdf/'):
+            key=self.path.split('/')[2]
+            p=Path(next((s['files'][key] for s in projects.values() if key in s['files']),''))
+            if p.suffix.lower()!='.pdf' or not p.is_file():return self.reply(404,'PDF не найден. Обновите таблицу.')
+            from urllib.parse import quote
+            import shutil
+            with p.open('rb') as f:
+                if not f.read(5)==b'%PDF-':return self.reply(422,'Некорректный PDF')
+                f.seek(0)
+                self.send_response(200)
+                self.send_header('Content-Type','application/pdf')
+                self.send_header('Content-Length',str(p.stat().st_size))
+                self.send_header('Content-Disposition',"inline; filename*=UTF-8''"+quote(p.name))
+                self.send_header('Cache-Control','no-store')
+                self.end_headers()
+                shutil.copyfileobj(f,self.wfile)
+            return
+        if self.path!='/':return self.reply(404,'')
+
+        prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
+        page=ui_page()
+        self.reply(200,page.replace('/*USER_PREFS*/{}',prefs,1),'text/html')
+    def do_POST(self):
+        if self.headers.get('Host')!=url[7:] or self.headers.get('Origin')!=url or self.headers.get('X-Manager')!='1':
+            return self.reply(403,'')
+        self.server.last=time.monotonic()
+        if self.path=='/ping':return self.reply(200,'')
+        sid=self.headers.get('X-Project')
+        if sid and self.path not in ('/clipboard','/materials','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
+            if sid not in projects:return self.reply(409,'Откройте проект заново')
+            select_tab(sid)
+        if self.path in ('/clipboard','/links112','/files111','/specPreview','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+            try:
+                size=int(self.headers.get('Content-Length',0))
+                if size>32000000:raise ValueError('Слишком много объектов')
+                params=json.loads(self.rfile.read(size) or '{}')
+                self.server.writing=self.path in ('/files111','/specPreview','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
+                try:result=operation(self.path,params)
+                finally:self.server.writing=False
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+
+        if self.path=='/state':return self.reply(200,json.dumps(snapshot,ensure_ascii=False),'application/json')
+        key=self.path[6:] if self.path.startswith('/open/') else ''
+        p=Path(snapshot['files'].get(key,''))
+        if not p.is_file() or p.suffix.lower() not in ('.pdf','.cdw','.m3d','.a3d','.spw'):
+            return self.reply(404,'Файл недоступен. Считайте сборку повторно.')
+        try:
+            if p.suffix.lower()=='.pdf':
+                os.startfile(str(p))
+                return self.reply(200,'Открыт PDF · '+p.name)
+            doc=open_for_edit(p)
+            self.reply(200,('КОМПАС оставил только чтение. Проверьте права и блокировку файла · ' if doc.ReadOnly else 'Редактирование · ')+p.name)
+        except Exception as e:self.reply(500,'КОМПАС не открыл файл. '+str(e))

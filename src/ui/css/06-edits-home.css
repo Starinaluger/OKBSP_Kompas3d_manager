@@ -1,0 +1,109 @@
+body[data-palette]{--pending-bg:#fff0c9;--pending-ink:#523200}
+body[data-palette] :is(#rows,#specRows,#list45) td.changed,
+body[data-palette] #dwBody td:has(.dirtyField){background:var(--pending-bg)!important;color:var(--pending-ink)!important}
+body[data-palette] #dwBody textarea.dirtyField{background:transparent!important;color:var(--pending-ink)!important;border-bottom-color:#b78427}
+body[data-palette] #dwBody td:has(.dirtyField) .dwSource{color:var(--pending-ink)}
+body[data-palette] #dwBody td:has(.dirtyField) :is(.dwFile,.pdfFormat66){color:var(--pending-ink)}
+body[data-palette] #dwBody textarea.dirtyField.warnField{border-inline-start:3px solid #ca5255}
+body[data-palette] #rows tr td.changed:has(.ndText) .ndText{color:var(--ui-text)}
+
+main.shop130:not(#n130) #actions42{visibility:hidden;pointer-events:none}
+#toolbar .dwZoom{display:flex;align-items:center;gap:2px;flex:none}
+#toolbar .dwZoom button{height:30px;padding:0 6px}
+#tools65 #toolbar .toolbarGroup59{flex-wrap:nowrap;white-space:nowrap;flex-shrink:0}
+main.drawMode #tools65 #toolbar{flex-wrap:wrap;row-gap:5px;overflow-x:auto}
+main.drawMode #toolbar #drawingWrite59{margin-left:0!important}
+#tools65:not(.center65) .search{align-self:center;margin-top:0}
+#dwHead th[data-col]{cursor:grab}
+#dwHead th[data-col] .dwTitle>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dwHead th[data-col] .dwTitle>span[data-code69]{cursor:pointer}
+#dwHead [data-file-sort]{border:0;color:var(--ui-accent)}
+#dwHead th.drop69{box-shadow:inset 3px 0 var(--ui-accent)}
+#dwBody .document69{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0;text-align:left}
+#dwBody .document69 .description69{min-width:0;display:grid;gap:2px}
+#dwBody .document69 .description69>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left!important}
+#dwBody .document69 .code69{font-weight:600;cursor:text}
+#dwBody .document69 .name69{opacity:.86;font-size:.94em}
+#dwBody .document69 .links69{display:flex;align-items:center;gap:3px}
+#dwBody .document69 .links69 button{display:inline-flex;align-items:center;padding:2px 3px;min-height:24px;height:auto;white-space:nowrap}
+#dwBody .document69 .links69 svg{width:17px;height:17px}
+#dwBody .document69 .links69 .missing69{color:var(--ui-muted);font-size:12px}
+#dwBody .description69:not(.decimal69):not(.editing69) textarea[data-k=mark],
+#dwBody .description69:is(.decimal69,.editing69) .code69{display:none!important}
+#dwBody .description69 textarea[data-k=mark]{height:28px!important;min-height:26px!important;max-height:28px!important;line-height:20px;padding:2px 4px;white-space:nowrap;text-align:left!important}
+#dwBody .description69 .dwSource{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto}
+body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69){
+ --edit-bg:color-mix(in srgb,#e0a534 18%,var(--ui-surface));
+ background:var(--edit-bg)!important;color:var(--ui-text)!important;box-shadow:inset 0 -2px #c38b26
+}
+body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) :is(.dwChange,.dwSource,.pdfFormat66,.dwFile,.dirtyField){color:var(--ui-text)!important}
+body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) .dwProblem{color:#8e2c20!important}
+body.dark[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) .dwProblem{color:#ffb6a8!important}
+body[data-palette] #dwBody tr td textarea.dirtyField{background:var(--ui-surface)!important;caret-color:var(--ui-text)}
+#homeAdd56{display:none}
+#projectHome56>.line{justify-content:center}
+#homeStatus56{text-align:center}
+#homeTiles56{gap:12px;max-width:1180px;margin:18px auto}
+#homeTiles56 article,#homeTiles56 .addTile69{flex:0 1 217px;width:217px;height:184px;border-radius:12px;position:relative;background:transparent;border:1px solid transparent;grid-template-rows:1fr}
+#homeTiles56 article:is(:hover,:focus-within),#homeTiles56 .addTile69:hover{background:var(--ui-shade);border-color:var(--ui-edge)}
+#homeTiles56 .homeOpen56{grid-template-rows:93px 21px 17px 30px;padding:8px;gap:2px;background:transparent}
+#homeTiles56 .homePreview56{height:92px;width:100%;background:transparent}
+#homeTiles56 .homePreview56 img{object-fit:contain}
+#homeTiles56 .homeOpen56 strong{white-space:nowrap;text-overflow:ellipsis;display:block}
+#homeTiles56 .homeOpen56 small{font-size:11px;line-height:14px;overflow-wrap:anywhere;color:var(--ui-muted)}
+#homeTiles56 .homeActions56{position:absolute;inset:5px 5px auto auto;gap:4px;padding:0;background:transparent}
+#homeTiles56 .homeActions56 button{height:25px;width:25px;padding:0;justify-content:center;border-radius:50%;font-size:16px}
+#homeTiles56 article:not(:hover):not(:focus-within) :is(.homeActions56,small){opacity:0}
+#homeTiles56 .addTile69{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+#homeTiles56 .addTile69 span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--ui-shade);font-size:28px;color:var(--ui-accent)}
+
+#drawingPanel #dwBody .document69 .description69 textarea[data-k=mark]{height:29px!important;min-height:29px!important;line-height:19px!important;overflow:hidden!important;padding:3px 4px;white-space:nowrap!important}
+#tools65:not(.center65) .search{align-self:start;margin-top:5px}
+#tools65 #toolbar .dwZoom{display:inline-flex!important;white-space:nowrap}
+main.drawMode #toolbar .toolbarGroup59{gap:4px}
+main.drawMode #toolbar .toolbarGroup59 button{padding-inline:5px}
+main.drawMode #toolbar .drawingTool59 label{display:flex;align-items:center;gap:3px}
+main.drawMode #toolbar #dwOwners{width:128px}
+main.drawMode #toolbar #dwFoldAll{width:104px}
+main.drawMode #toolbar #dwColumns{width:76px}
+#dwHead [data-code69]{cursor:pointer}
+#dwBody .description69 .name69{order:1}
+#dwBody .description69 .dwSource{order:2}
+#dwBody .document69 .description69{grid-template-columns:minmax(0,1fr)}
+#homeTiles56 article .homeOpen56 small{line-height:14px;max-height:28px}
+#viewer45 .viewerCounts{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-block:4px;border-top:1px solid var(--ui-edge)}
+#viewer45 .viewerCounts button{font:inherit;font-size:12px;padding:4px 6px;min-width:0}
+#viewer45 .viewerCounts strong{color:var(--ui-accent)}
+#viewer45 .viewerCounts [aria-pressed=true]{background:color-mix(in srgb,var(--ui-accent) 18%,transparent);box-shadow:inset 0 -2px var(--ui-accent)}
+#toolbar #dwGrouping{width:148px;flex:none}
+#toolbar #rowsTool59 #dwFoldAll{flex:0 0 126px;width:126px}
+#drawingPanel #dwBody tr[data-copy] :is(textarea,.ownerCopy70){font-family:inherit;font-size:inherit;line-height:1.35;font-variant-numeric:tabular-nums}
+#drawingPanel #dwBody tr[data-copy] :is(.ownerCopy70,textarea[data-k=first]){display:block;width:100%;margin:0;box-sizing:border-box;min-width:0;height:2.55em!important;min-height:2.55em!important;padding:.5em 6px;white-space:pre;overflow:auto;resize:none;text-align:inherit;color:inherit;background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:4px;user-select:text}
+#drawingPanel #dwBody .document69 span.code69{cursor:pointer}
+#drawingPanel #dwBody .document69 span.name69{font-size:inherit}
+
+/* Dragging tiles (bindTileMove56 in 10-projects.js). */
+#homeTiles56 article{touch-action:none}
+#homeTiles56 article.moving56{position:relative;z-index:5;pointer-events:none;opacity:.85;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:none}
+#homeTiles56.moving56{cursor:grabbing;user-select:none}
+#homeTiles56 article.before56{box-shadow:inset 4px 0 var(--ui-accent)}
+#homeTiles56 article.after56{box-shadow:inset -4px 0 var(--ui-accent)}
+
+#tileDrop121{display:grid;place-content:center;gap:6px;width:min(420px,72vw);height:180px;margin:0 0 10px;border:1px dashed var(--ui-edge);background:var(--ui-shade);text-align:center}
+#tileDrop121.over,#tileDrop121:focus-visible{border-color:var(--ui-accent)}
+#tileDrop121 small{color:var(--ui-muted)}
+#tileDrop121 img{max-width:min(400px,68vw);max-height:160px;object-fit:contain;pointer-events:none}
+
+main:is(.drawMode,.folderMode111,.spec130,.buy130,.outside130,#n130):not(.n130) [data-tool="designationsButton121"]{display:none}
+#dlg:has(#designations121){width:min(820px,92vw);max-width:92vw}
+#designations121{width:100%}
+#designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}
+.designationGrid121{max-height:34vh;overflow:auto;border:1px solid var(--ui-edge)}
+.designationGrid121 table{width:100%;table-layout:fixed}
+.designationGrid121 thead th{position:sticky;top:0;background:var(--ui-shade);z-index:1}
+.designationGrid121 td,.designationGrid121 th{padding:6px 8px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.designationGrid121 td small{display:block;color:var(--ui-muted)}
+#designationPool121{margin:6px 0;max-height:16vh;overflow:auto;min-height:38px;padding:5px;border:1px dashed var(--ui-edge)}
+.designationChip121{height:auto;min-height:24px;white-space:normal;cursor:grab;margin:2px}
+.designationChip121[aria-pressed="true"]{outline:2px solid var(--ui-accent)}
+#designationRejected121 pre{white-space:pre-wrap;max-height:15vh;overflow:auto}

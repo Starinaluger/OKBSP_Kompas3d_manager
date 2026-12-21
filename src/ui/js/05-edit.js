@@ -1,0 +1,117 @@
+function modal(title,html,save,ok='Применить'){
+const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|Столбцы |Вхождение$|Фильтр ·|Водяной знак ·|Папки экспорта$)/.test(title)
+// Every window closes with a click past it, as «Отмена» (the user asked for it in all of them).
+$('dlg').dataset.lightDismiss='true'
+$('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
+document.getElementById("ok").disabled=false
+$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
+$('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
+$('ok').textContent=save?ok:'Закрыть'
+$('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').close()}
+if(!$('dlg').open)$('dlg').showModal()
+const input=$('body').querySelector('input');if(input){input.focus();if(input.type==='text')input.select()}
+}
+$('cancel').onclick=()=>$('dlg').close()
+let settingsBackdrop59=false
+$('dlg').addEventListener('pointerdown',e=>{settingsBackdrop59=e.target===$('dlg')})
+$('dlg').addEventListener('click',e=>{
+ if(e.target===$('dlg')&&settingsBackdrop59&&$('dlg').dataset.lightDismiss==='true')$('dlg').close()
+})
+// Escape cancels the topmost dialog, including pending confirmations.
+$('dlg').addEventListener('cancel',e=>{
+ e.preventDefault();$('dlg').close()
+})
+$('dlg').addEventListener('click',e=>{
+ if($('dlg').open&&$('bigThumb')){e.preventDefault();e.stopPropagation();$('dlg').close()}
+},true)
+function batchNames(rows,k){
+let rename=k==='idx',groups=new Map(),dest=new Map(),used=new Map()
+let dir=r=>r.filename.slice(0,r.filename.lastIndexOf('\\')+1).toLowerCase()
+let path=(r,v)=>(dir(r)+v+r.filename.slice(-4)).toLowerCase()
+let key=r=>JSON.stringify([r.file,rename?null:r.emb])
+let models=new Map()
+for(let r of data)if(r.file){
+ for(let f of [path(r,r.idx),r.filename.toLowerCase()])used.set(f,r.file)
+ let id=key(r)
+ if(!models.has(id))models.set(id,[])
+ models.get(id).push(r)
+}
+let skipped=0
+for(let r of rows){
+ let issue=compareNames(r)
+ if(!issue?.fields.includes('name')){skipped++;continue}
+ let id=key(r),title=String(r.name||'').trim()
+ let value=rename?r.idx.slice(0,-issue.fileTitle.length)+title:issue.fileTitle
+ if(groups.has(id)){
+  let prev=groups.get(id)
+  if(prev.value!==value)prev.error='Разные значения для одного файла'
+  continue
+ }
+ let g={r,value,items:models.get(id),error:''}
+ groups.set(id,g)
+ if(!rename)continue
+ let target=path(r,value)
+ if(!title)g.error='Пустое наименование'
+  else if(!inProject83(r))g.error='Вне папки проекта'
+ else if(!value||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(value)||value.length+4>255||/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(value))g.error='Недопустимое имя файла'
+ else if(used.has(target)&&used.get(target)!==r.file)g.error='Имя уже занято в сборке'
+ else if(dest.has(target))dest.get(target).error=g.error='Совпадают новые имена'
+ else dest.set(target,g)
+}
+let all=[...groups.values()],valid=all.filter(g=>!g.error)
+let html='<div id="batchNames"><p>Выбрано строк · '+rows.length+'　К исправлению · <b>'+valid.length+'</b>　Конфликты · '+(all.length-valid.length)+'</p>'
+if(skipped)html+='<p class="muted">Без расхождения в наименовании · '+skipped+'. Эти строки пропущены.</p>'
+html+='<div class="review">'+all.map(({r,value,error,items})=>'<p><b>'+esc(fullFileName(r))+'</b>'+(items.length>1?' · Вхождений '+items.length:'')+'<br>'+esc(rename?fullFileName(r):r[k]||'—')+' → <b>'+esc(value+(rename?r.filename.slice(-4):''))+'</b>'+(error?'<br><strong>Пропуск · '+esc(error)+'</strong>':'')+'</p>').join('')+'</div><p class="muted">Изменения затронут все вхождения модели. Обозначения сохранятся. Для записи на диск нажмите «Применить изменения».</p></div>'
+modal(rename?'Переименовать файлы по наименованиям':'Взять наименования из имён файлов',html,valid.length?()=>{
+ saveStep()
+ for(let {items,value} of valid)for(let item of items)item[k]=value
+ clearSelection();render()
+}:null,'Внести в таблицу · '+valid.length)
+}
+
+function nameActions(r,cell){
+if(!cell)return []
+let issue=compareNames(r)
+if(!issue)return []
+let title=String(r.name||'').trim()
+let prefix=r.idx.slice(0,r.idx.length-issue.fileTitle.length)
+let stem=prefix+title
+let actions=[
+ ['Взять наименование из имени файла…',()=>edit([r.id],['name'],issue.fileTitle),!issue.fields.includes('name')],
+ ['Переименовать файл по наименованию…',()=>edit([r.id],['idx'],stem),!title||stem===r.idx]
+]
+if(issue.fields.includes('mark'))actions.push(['Изменить обозначение…',()=>edit([r.id],['mark'])])
+return [...actions,null]
+}
+function validateEdit60(first,k,value,multi){
+let v=value.trim()
+if(!v&&(!['mark','mat'].includes(k)||multi))throw Error('Введите значение')
+if(k==='idx'){
+v=v.replace(/[.](a3d|m3d)$/i,match=>match.toLowerCase()===first.filename.slice(-4).toLowerCase()?'':match)
+if(!v||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(v))throw Error('Проверьте имя файла')
+}
+if(k==='idx'&&(/[\\/:*?"<>|]/.test(v)||data.some(r=>r.file&&r.file!==first.file&&r.filename.slice(0,r.filename.lastIndexOf('\\')+1).toLowerCase()===first.filename.slice(0,first.filename.lastIndexOf('\\')+1).toLowerCase()&&r.filename.slice(-4).toLowerCase()===first.filename.slice(-4).toLowerCase()&&r.idx.toLowerCase()===v.toLowerCase())))throw Error('Индекс занят или содержит недопустимые символы')
+
+return v
+}
+function applyEdit60(targets,changes){
+if(targets.some(r=>Object.keys(changes).some(k=>r[k]!==changes[k]))){
+saveStep()
+for(let r of targets)for(let [k,v] of Object.entries(changes)){
+if(k==='layer'&&r.parent===null)continue
+for(let item of data){
+if(item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&k!=='layer'))))item[k]=v
+}}
+render()
+}
+}
+function materialShort60(value){
+ const full=String(value||'').trim()
+ if(!full)return '—'
+ // A terminal standards reference can be omitted. Keep any qualifiers beyond it.
+ const suffix=/(?:\s+|\s*[,;(]\s*)(?:\(\s*)?(?:ГОСТ(?:\s+(?:Р|ИСО|ISO|EN))?|ТУ|ОСТ|СТО)\s+\d[\p{L}\d./\u2010-\u2015-]*\s*\)?$/iu
+ const match=suffix.exec(full)
+ if(!match)return full
+ const compact=full.slice(0,match.index).trim()
+ return /\p{L}/u.test(compact)?compact:full
+}

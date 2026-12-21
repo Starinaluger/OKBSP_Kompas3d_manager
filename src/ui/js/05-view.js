@@ -1,0 +1,88 @@
+// The wheel button on «Свернуть всё» squeezes all the rows, foldTarget107 handles one row.
+function drawCompact80(){
+ for(const tr of $('rows').querySelectorAll('tr[data-id]')){
+  const size=rowSize111(data[+tr.dataset.id]).trim()
+  for(const name of ['compact77','open111'])tr.classList.toggle(name,name===size)
+ }
+ // The rows of the specifications in the structure: in the squeezed mode a little higher than a part (17-export.js).
+ for(const tr of $('rows').querySelectorAll('tr[data-spw42]'))tr.classList.toggle('compactSpec130',!look.rowsOpen80)
+ syncSqueeze104()
+}
+function toggleRow77(r){
+ const next=!isCompact80(r)
+ manual77.delete(r.uid)
+ if(isCompact80(r)!==next)manual77.set(r.uid,next)
+ drawCompact80()
+}
+$('fold').addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})
+$('fold').addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();squeezeRows104()}})
+function squeezeRows104(){
+ if(specMode||outside||buy||drawingsOpen)return
+ const rows=[...$('rows').querySelectorAll('tr[data-id]')].map(tr=>data[+tr.dataset.id])
+ const rest=rows.filter(r=>!keepsOpen111(r))
+ look.rowsOpen80=rest.length?rest.every(isCompact80):!look.rowsOpen80
+ manual77.clear();savePrefs();drawCompact80()
+}
+// The icon on «Свернуть всё» does the same as the middle button and shows whether the rows are squeezed.
+function showSqueeze104(id,on,ready=true){
+ const mark=document.querySelector('.squeeze104[data-for="'+id+'"]')
+ if(!mark)return
+ mark.classList.toggle('off104',!ready)
+ mark.setAttribute('aria-pressed',String(ready&&on))
+ mark.title=on?'Компактный режим включён · щёлкните, чтобы развернуть строки':'Компактный режим · сжать строки в одну линию'
+}
+function syncSqueeze104(){
+ const rows=[...$('rows').querySelectorAll('tr[data-id]')],rest=rows.filter(tr=>!keepsOpen111(data[+tr.dataset.id]))
+ showSqueeze104('fold',rows.length>0&&(rest.length?rest.every(tr=>tr.classList.contains('compact77')):!look.rowsOpen80),!specMode&&!outside&&!buy)
+}
+$('rows').ondblclick=e=>{
+if(e.target.matches('input[type=checkbox]')){
+let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
+if(e.target.closest('button,input'))return
+if(!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
+if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
+if(e.target.closest('.ownerText'))return
+const td=e.target.closest('[data-k]')
+if(!td)return
+const id=+td.parentNode.dataset.id
+const field=e.target.closest('[data-index-name63]')?'name':td.dataset.k
+if(canInline60(td,field))inlineEdit60(td,field)
+else if(!['idx','mark','mat','name','layer'].includes(td.dataset.k))edit([id],[td.dataset.k])
+}
+$('batch').onclick=()=>edit([...selected],['mat'])
+$('more').onclick=()=>edit([...selected],['color','layer'])
+function syncView74(){
+ const button=$('flat'),list=drawingsOpen?$('dwGrouping').value==='list':flat
+ $('tree').classList.toggle('active',!drawingsOpen&&!outside&&!specMode&&!buy&&!inFolder111())
+ button.innerHTML=icon(list?'list':'tree')+(list?'Список':'Дерево')
+ button.title=list?'Показать деревом':'Показать списком'
+ button.disabled=outside||!!buy||inFolder111()
+}
+$('tree').onclick=()=>{buy='';specSwitch(false);setOutside(false);render()}
+$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}render()}
+$('fold').onclick=()=>{
+ clearSelection()
+ let state=specMode?specClosed:foldSet
+ if(state.structure&&state.size){state.clear();state.structure=false}
+ else{
+  state.clear();state.structure=true
+  for(let r of data)if(specMode?r.a&&r.spw?.length:!r.a&&r.parent!=null)state.add(specMode?r.id:r.parent)
+ }
+ if(specMode)adjustView();else render()
+}
+$('query').oninput=()=>{clearSelection();render()}
+$('undo').onclick=()=>{let step=historyList.pop();data=step.data;paint=step.paint;persist();render()}
+$('reset').onclick=()=>modal('Сбросить правки?','<p>Сбросятся правки, заливка и фильтры. Комментарии сохранятся.</p>',()=>{data=structuredClone(initial);selected.clear();closed.clear();flat=false;anchor=null;historyList=[];filters={};$('query').value='';clearSelection();paint={};persist();render()},'Сбросить')
+const groupNames={'Спецификация':'Спецификации','Сборка':'Подсборки','Деталь':'Детали','ПКИ':'ПКИ','Крепёж':'Крепёж'}
+const standardGroups=[...Object.keys(groupNames).slice(1),'Спецификация']
+const checkLabels={'Деталь':'Детали','Сборка':'Сборки и подсборки','ПКИ':'ПКИ, включая покупные сборки','Крепёж':'Крепёж'}
+let nameTypes=new Set(['Деталь','Сборка'])
+let groupOrder=standardGroups.slice(),nativeOrder=false
+try{
+const saved=JSON.parse(localStorage.getItem('okbsp.tree.order'))
+if(Array.isArray(saved?.nameTypes))nameTypes=new Set(saved.nameTypes.filter(k=>standardGroups.includes(k)))
+if(saved?.order?.length===4&&!saved.order.includes('Спецификация'))saved.order.push('Спецификация')
+if(saved&&Array.isArray(saved.order)&&saved.order.length===5&&standardGroups.every(x=>saved.order.includes(x))){
+groupOrder=saved.order;nativeOrder=!!saved.native
+}
+}catch{}

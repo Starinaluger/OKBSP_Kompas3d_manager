@@ -1,0 +1,233 @@
+let busySince122=0,busyLabel122='',busyClock122=0
+function paintProgress122(){
+ const progress=$('progress')
+ const seconds=Math.floor((performance.now()-busySince122)/1000)
+ progress.textContent=busyLabel122+(seconds>0?' · '+seconds+' с':'')
+ progress.title=progress.textContent
+}
+window.showScanProgress122=label=>{
+ if(!busyClock122)return
+ busyLabel122=label
+ paintProgress122()
+}
+function busy(text){
+ clearInterval(busyClock122)
+ busyClock122=0
+ busyLabel122=text
+ busySince122=performance.now()
+ if(text){
+  paintProgress122()
+  busyClock122=setInterval(paintProgress122,1000)
+ }else{
+  $('progress').textContent=''
+  $('progress').title=''
+ }
+document.querySelector('main').inert=!!text;$('tabs').inert=!!text;$('welcome').inert=!!text
+document.body.classList.toggle('busy',!!text)
+}
+async function request(path,obj={}){
+if(!local)throw Error('Для работы с КОМПАСом запустите «Менеджер проекта.exe».')
+if(path==='/cdw'&&!obj.quiet)cdwTurn77++
+let res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
+if(!res.ok)throw Error(await res.text())
+return res.json()
+}
+async function task(text,fun){
+busy(text)
+try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию','<p>'+esc(e.message)+'</p>')}finally{busy('')}
+}
+function setOutside(on){
+if(on)buy=''
+if(on)specSwitch(false)
+outside=on
+if(on)$('outQuery65').value=''
+$('outside').hidden=!on
+table.parentNode.hidden=on
+$('otherTab').classList.toggle('active',on)
+for(let el of document.querySelectorAll('.bar:not(.rail72) > :not(nav), #choose,#review,#undo,#reset,#export'))el.hidden=on||(el.id==='clear'&&!($('query').value||Object.keys(filters).length))
+document.querySelector('footer').hidden=on;adjustView()
+}
+function drawReport(){
+let rows=report.rows
+$('location').textContent=report.folder
+$('stats').textContent='Проверено документов — '+report.checked+' · Моделей вне дерева — '+rows.filter(r=>!r.extra43).length+' · Для обзора — '+rows.filter(r=>r.extra43).length+' · Доступно для переноса — '+rows.filter(r=>!r.status).length
+$('issue').textContent=report.errors.length?'Не проверено документов — '+report.errors.length+'. Перенос заблокирован. '+report.errors[0]:''
+outFilters65();$('candidates').innerHTML=outRows65().map(r=>'<tr data-font="outside" '+(r.extra43?'style="opacity:.56"':'')+' ><td class="center"><input type="checkbox" value="'+r.id+'" '+(r.status?'disabled':'')+'></td><td class="outname '+(r.duplicate&&!ignored33(r,'dup')?'pos33':'')+'" title="'+esc(r.duplicate&&!ignored33(r,'dup')?'Возможный дубль · '+r.duplicate:r.file)+'">'+esc(r.file)+'</td><td>'+esc(r.file.includes('.')?r.file.split('.').pop().toUpperCase():'—')+'</td><td>'+Math.ceil(r.size/1024).toLocaleString('ru')+'</td><td class="'+(r.status?'':'safe')+'">'+esc(r.status||'Ссылок в проекте не найдено')+'</td></tr>').join('')||'<tr><td colspan="5" class="center">Все модели входят в сборку.</td></tr>'
+filterOutside65()
+}
+function eligible(){return [...$('candidates').querySelectorAll('tr:not([hidden]) input:not(:disabled)')]}
+function outCount(){
+let items=eligible(),n=items.filter(x=>x.checked).length
+$('allOut').checked=!!n&&n===items.length;$('allOut').indeterminate=n>0&&n<items.length
+$('move').disabled=!n;$('move').textContent='В Trash · '+n;$('allOut').disabled=!items.length
+}
+$('allOut').onchange=()=>{eligible().forEach(x=>x.checked=$('allOut').checked);outCount()}
+$('candidates').onchange=outCount
+async function auditNow(){
+report=await request('/audit')
+drawReport();setOutside(true)
+}
+$('otherTab').onclick=()=>task('Проверяю связи A3D, M3D, CDW и SPW…',auditNow)
+$('move').onclick=()=>{
+let items=eligible().filter(x=>x.checked).map(x=>x.value)
+let names=report.rows.filter(r=>items.includes(r.id)).map(r=>'<p>'+esc(r.file)+'</p>').join('')
+modal('Перенести в Trash · '+items.length,'<div class="review">'+names+'</div><p>'+esc(report.folder)+'\\Trash</p><p>Перед переносом связи будут проверены повторно. Ссылки из других проектов за пределами папки не проверяются.</p>',()=>{setTimeout(()=>task('Повторная проверка и перенос…',async()=>{
+let res=await request('/trash',{ids:items});await auditNow()
+modal('Перемещено · '+res.count,'<p>'+esc(res.folder)+'</p>')
+}),0)},'Перенести')
+}
+$('restore').onclick=()=>modal('Вернуть последнее перемещение?','<p>Файлы из последней партии вернутся на свои места без перезаписи существующих файлов.</p>',()=>{setTimeout(()=>task('Возвращаю модели…',async()=>{
+let res=await request('/restore');await auditNow();modal('Восстановлено · '+res.count,'<p>'+esc(res.folder)+'</p>')
+}),0)},'Вернуть')
+function quickMatch(r,k){
+ if(k===7)return !!r.spw?.length
+ return k===0?!!(r.a&&r.file):k===1?!!(r.type==='Деталь'&&r.file):k===2?!!r.docs.length:k===3?!!r.pdf.length:k===4?r.type==='Деталь'&&!!r.file&&!r.docs.length&&!excluded71(r,'docs'):k===5?r.a&&!!r.file&&!r.docs.length&&!excluded71(r,'docs'):r.a&&!!r.file&&!r.spw?.length&&!excluded71(r,'spw')
+}
+$('count').addEventListener('click',e=>{
+ let btn=e.target.closest('button[data-quick]');if(!btn)return
+ let n=+btn.dataset.quick
+ if(filters.quick?.has(n))delete filters.quick
+ else filters.quick=new Set([n])
+ clearSelection();render()
+})
+function tallyFiles(){
+let arr=data.filter(matchForCount)
+let unique=items=>new Set(items.filter(Boolean)).size
+let entries=[['Сборок',unique(arr.filter(r=>r.a).map(r=>r.file))],['Деталей',unique(arr.filter(r=>r.type==='Деталь').map(r=>r.file))],['Чертежей',unique(arr.flatMap(r=>r.docs))],['PDF',unique(arr.flatMap(r=>r.pdf))]]
+;['Детали без чертежей','Сборки без чертежей','Без спецификации'].forEach((t,i)=>entries.push([t,unique(arr.filter(r=>quickMatch(r,4+i)).map(r=>r.file))]))
+entries.push(['СП',unique(arr.flatMap(r=>r.spw||[]))])
+$('count').innerHTML=entries.map(([key,n],i)=>'<button class="quick plain" data-quick="'+i+'" aria-pressed="'+!!filters.quick?.has(i)+'">'+key+' <strong>'+n+'</strong></button>').join('')
+const sp=$('count').querySelector('[data-quick="7"]')
+sp.title='Спецификации';$('count').querySelector('[data-quick="3"]').after(sp)
+$('count').title='Уникальные файлы по фильтрам, включая свёрнутые ветки. ПКИ и крепёж не входят в число деталей.'
+}
+let matchForCount=()=>true
+function selectBranch(r){
+const ids=[...branchIds60(r.id)]
+let remove=ids.every(i=>selected.has(i))
+for(let id of ids)remove?selected.delete(id):selected.add(id)
+picked=new Set([...selected].flatMap(id=>visibleCols().map(k=>id+'-'+k)))
+anchor=r.id;originCell=null;sync()
+}
+const savedDrawings=new Map()
+const drawFields={name:'Наименование',mark:'Обозначение',mat:'Материал',first:'Перв. примен.',tt:'Технические требования'}
+function drawCompare(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()}
+function parseLayers71(text){
+ return [...new Set(String(text||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))]
+}
+// An object taken out of the checks by hand (card and red button). Kept by the file of the model on this computer.
+function key113(r){return r?(r.file?r.filename:'uid:'+r.uid).toLowerCase():''}
+function unchecked113(r){
+ const list=look.unchecked113
+ if(!list?.length||!r)return false
+ const off=x=>!!x&&list.includes(key113(x))
+ if(r.owners71)return r.owners71.length>0&&r.owners71.every(id=>off(initial[id]))
+ return off(r)
+}
+function setUnchecked113(r,on){
+ const key=key113(r),list=(look.unchecked113||[]).filter(x=>x!==key)
+ if(on)list.push(key)
+ look.unchecked113=list;savePrefs();render()
+ if(drawingsOpen)rebuild33?.()
+}
+function fileExcluded72(r){
+ return unchecked113(r)||!!r?.layerName71&&!!look.layerRules71?.fileNames?.includes(r.layerName71.trim().toLowerCase())
+}
+function excluded71(row,key){
+ if(unchecked113(row))return true
+ // A check switched off in «Настройки → Проверки» (32-checks130.js); a row of a drawing has owners71.
+ if(off130((row?.owners71?'dw:':'')+key))return true
+ const layers=look.layerRules71?.[key]
+ if(!layers?.length)return false
+ const skip=r=>!!r?.layerName71&&layers.includes(r.layerName71.trim().toLowerCase())
+ if(!row.owners71)return skip(row)
+ return row.owners71.length>0&&row.owners71.every(id=>skip(initial[id]))
+}
+function skipped71(row){
+ if(unchecked113(row))return 'Не проверяется · исключён вручную'
+ if(!look.layerRules71)return ''
+ // The checks switched off for all are not listed for each row.
+ const keys=Object.keys(checks71).filter(k=>!off130((row.owners71?'dw:':'')+k)&&excluded71(row,k))
+ if(fileExcluded72(row))keys.unshift('fileNames')
+ return keys.length?'Не проверялось · '+keys.map(k=>k==='fileNames'?'Имена файлов':checks71[k]).join(', '):''
+}
+// The project is shown at once. The links of new drawings and the names of the layers arrive in small portions.
+const rest112=ms=>new Promise(r=>setTimeout(r,ms))
+async function idle112(s){
+ await rest112(120)
+ while(snapshot===s&&(document.body.classList.contains('busy')||document.querySelector('dialog[open]')||document.activeElement?.matches('#rows input:not([type=checkbox]),#rows textarea')))await rest112(250)
+ return snapshot===s
+}
+async function settle112(s){
+ if(local&&s?.pending43){
+  const all=s.pending43
+  try{
+   let result
+   do{
+    if(!await idle112(s))return
+    noteStatus('Читаю связи чертежей · '+(all-(result?.left??all))+' из '+all)
+    result=await request('/links112',{project:s.project,stamp:s.stamp})
+    if(snapshot!==s)return
+    if(result.off){noteStatus('Связи новых чертежей не прочитаны · запустите КОМПАС и нажмите «Обновить»');break}
+   }while(result.left)
+   if(!result.off){
+    if(!await idle112(s))return
+    for(const k of ['files','specPdf','pdfFormats','unchecked43'])s[k]=result[k]
+    s.pending43=0
+    for(const list of [initial,data])for(const r of list)[r.docs,r.pdf]=result.rows[r.id].map(x=>x.slice())
+    if(!inFolder111())render()
+    noteStatus('Связи чертежей прочитаны')
+   }
+  }catch(e){if(snapshot===s)noteStatus('Связи чертежей не прочитаны · '+e.message)}
+ }
+ if(snapshot===s)loadLayers71(s)
+}
+async function loadLayers71(s){
+ if(!local||!s?.project||!Object.values(look.layerRules71||{}).some(v=>v.length))return
+ try{
+  let result
+  do{
+   if(!await idle112(s))return
+   result=await request('/layers',{checks71:true,project:s.project,stamp:s.stamp})
+   if(snapshot!==s)return
+  }while(result.left)
+  for(const r of data)r.layerName71=initial[r.id].layerName71=result.names[r.uid]||''
+  render()
+  if(drawingsOpen)$('dwHead').refreshFile70?.()
+  if(result.unread)noteStatus('Слои недоступны для сборок · '+result.unread+'. Проверки для них оставлены включёнными.')
+ }catch(e){if(snapshot===s)noteStatus('Не удалось прочитать слои · '+e.message)}
+}
+const compact71=new Set(),recorded71=new Map(),seen111=new Set()
+function track71(key,row,version,patch){
+ const before=recorded71.get(key)
+ // A grey row from the cache may have no version yet: undefined===undefined must not count as the same file.
+ const fields=before&&before.version===row.version?before.fields:{}
+ for(const [k,to] of Object.entries(patch))fields[k]=[row.original[k],to]
+ recorded71.set(key,{fields,version})
+}
+function compactLine71(tr,row,key){
+ const on=compact71.has(key)
+ tr.classList.toggle('compact71',on)
+ if(!on)return
+ const patch=drawPatch(row),saved=recorded71.get(key)
+ const history=saved&&saved.version===row.version?saved.fields:{}
+
+ for(let j=0;j<drawKeys.length;j++){
+  const k=drawKeys[j],td=tr.cells[j+1]
+  let el=td.querySelector('.summary71')
+  if(!el){el=document.createElement('div');el.className='summary71';td.append(el)}
+  el.replaceChildren()
+  const fields=k==='file'?['mark',...(!drawKeys.includes('name')?['name']:[]),...Object.keys({...history,...patch}).filter(v=>!Object.hasOwn(drawTitles,v))]:[k]
+  const changes=fields.filter(v=>Object.hasOwn(patch,v)||Object.hasOwn(history,v))
+  if(!changes.length)continue
+  const dot=document.createElement('i')
+  if(!changes.some(v=>Object.hasOwn(patch,v)))dot.className='saved71'
+  dot.title=changes.map(v=>{
+   const [old,next]=Object.hasOwn(patch,v)?[row.original[v],patch[v]]:history[v]
+   return (drawTitles[v]||v)+' · '+(old||'—')+' → '+(next||'—')
+  }).join('\n')
+  el.append(dot)
+ }
+}
+
+

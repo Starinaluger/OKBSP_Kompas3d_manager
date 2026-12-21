@@ -1,0 +1,132 @@
+/* «Просмотр» in «Папка проекта» (26-files-look.js): the sheet, the border, the explorer. */
+#fStage111,#fRailSplit111,#fTicks111{display:none}
+#folderView111.look111 .fBody111{display:grid;grid-template-columns:minmax(0,1fr) 7px var(--rail111,380px);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"stage split tree" "stage split chips" "stage split list" "stage split ticks"}
+#folderView111.look111.lookRight111 .fBody111{grid-template-columns:var(--rail111,380px) 7px minmax(0,1fr);grid-template-areas:"tree split stage" "chips split stage" "list split stage" "ticks split stage"}
+#folderView111.look111.wide111 .fBody111{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "stage" "stage" "stage"}
+#folderView111.look111.wide111 :is(#fTreePane121,#fileList111,#fChips111,#fTicks111,#fRailSplit111){display:none!important}
+#folderView111.look111 :is(#fInfo111,#fSplit111){display:none!important}
+/* Almost the whole window: the header, the toolbars and the footer go; the tabs of the projects and the bar of the folder stay. */
+body.look130:not(#n130):not(#m130) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
+body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 auto}
+#folderView111.look111 #fLook111{background:var(--ui-accent);color:#10201a;border-color:var(--ui-accent);font-weight:600}
+#folderView111.look111 #fStage111{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--ui-surface)}
+#folderView111.look111 #fRailSplit111{grid-area:split;display:block;margin:0 -3px;z-index:3;cursor:col-resize;position:relative}
+#fRailSplit111::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--ui-edge)}
+#fRailSplit111:hover::after,#fRailSplit111.drag111::after{background:var(--ui-accent);width:3px;left:2px}
+#folderView111.look111 #fTreePane121{grid-area:tree;max-height:32vh;border-right:0;border-bottom:1px solid var(--ui-edge)}
+#folderView111.look111 #fChips111{grid-area:chips;display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-top:0;border-bottom:1px solid var(--ui-edge)}
+#fChips111 button{height:26px;min-height:0;padding:0 9px;border-radius:13px;font-size:12px;background:transparent;border:1px solid var(--ui-edge);color:var(--ui-muted)}
+#fChips111 button b{color:var(--ui-accent);font-weight:600}
+#fChips111 button[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-text)}
+#folderView111.look111 #fileList111{grid-area:list;min-height:0}
+#folderView111.look111 #fTicks111{grid-area:ticks;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:7px 8px;border-top:1px solid var(--ui-edge)}
+#fTicks111 b{flex:1;font-size:13px;font-weight:600}
+#fTicks111 button{height:30px;min-height:0;padding:0 10px}
+/* The list */
+#fileList111.view-look{padding:2px 0}
+.lrow111{display:grid;grid-template-columns:22px 24px minmax(0,1fr) auto;align-items:center;gap:6px;height:36px;padding:0 10px 0 6px;border-left:4px solid transparent}
+.lrow111 .fIcon111{width:22px;height:24px}
+.lrow111 small{color:var(--ui-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lrow111 .lstar111{color:#e0a02f;font-weight:400}
+.lrow111 input{width:14px;height:14px;min-height:0;margin:0;cursor:pointer}
+#fileList111 .lrow111.on111{background:var(--ui-sub);border-left-color:var(--ui-accent)}
+#fileList111 .lrow111.on111 .fName111{color:var(--ui-accent)}
+/* The sheet */
+.sBar111{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--ui-edge)}
+.sBar111>button{height:32px;min-height:0;padding:0 11px}
+.sTitle111{display:flex;flex-direction:column;flex:1 1 200px;min-width:120px;overflow:hidden}
+.sTitle111 b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sTitle111 small{color:var(--ui-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sBar111 .pages111{padding:0;margin:0;gap:6px}
+.sBar111 .pages111[hidden]{display:none}
+.sBar111 .pages111 span{min-width:52px;text-align:center}
+.sPic111{flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden;background:color-mix(in srgb,#000 35%,var(--ui-surface));cursor:pointer}
+.sPic111 img{max-width:calc(100% - 24px);max-height:calc(100% - 24px);object-fit:contain;background:#fff;border-radius:2px;box-shadow:0 4px 18px #0008}
+.sPic111.zoom111{place-items:start;overflow:auto;cursor:zoom-out}
+.sPic111.zoom111 img{max-width:none;max-height:none;width:220%;margin:12px}
+.sEmpty111{display:grid;justify-items:center;gap:6px;color:var(--ui-muted);text-align:center;cursor:default}
+.sEmpty111 .fIcon111{width:80px;height:96px}
+.sEmpty111 .folder76{width:70px;height:58px;opacity:.6}
+.sStrip111{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--ui-edge);overflow-x:auto;flex:none}
+.sStrip111[hidden]{display:none}
+.sStrip111 button{height:auto;min-height:0;flex-direction:column;gap:3px;padding:4px;background:transparent;font-size:12px;flex:none}
+.sStrip111 button.on111{border-color:var(--ui-accent);background:var(--ui-sel)}
+.sThumb111{display:grid;place-items:center;height:74px;min-width:52px;background:#fff;color:#888;border-radius:2px}
+.sThumb111 img{height:74px;display:block}
+.sTiles111{align-self:stretch;justify-self:stretch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;gap:12px;padding:16px;overflow:auto;cursor:default;--pic111:110px}
+.sTile111{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1px solid transparent;border-radius:10px;cursor:pointer;text-align:center;font-size:13px;min-width:0}
+.sTile111:hover{border-color:var(--ui-edge);background:var(--ui-shade)}
+.sTile111 .pic111{width:100%}
+.sTile111 span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#fLook111[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);border-color:color-mix(in srgb,var(--ui-accent) 55%,var(--ui-edge))}
+/* The folders skipped by the search (26-files-actions.js). */
+#query111.skip111{box-shadow:inset 3px 0 #e0a02f}
+#skipDirs111{height:min(340px,42vh);overflow:auto;margin:8px 0;padding:5px;border:1px solid var(--ui-edge);border-radius:8px}
+#skipDirs111 label{display:flex;align-items:center;gap:8px;height:30px;margin:0;padding:0 8px 0 calc(var(--depth111)*16px + 8px);border-radius:6px;cursor:pointer}
+#skipDirs111 label[hidden]{display:none}
+#skipDirs111 label:hover{background:color-mix(in srgb,var(--ui-sel) 55%,transparent)}
+#skipDirs111 label:has(:checked){background:color-mix(in srgb,#e0a02f 20%,transparent)}
+#skipDirs111 input{width:auto;min-height:0;margin:0;flex:none}
+#skipDirs111 .folder76{width:19px;height:16px;margin:0;flex:none}
+#skipDirs111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The frame of the left button in the list of files (bindBand111 in 26-files-menu.js). */
+#fileList111{position:relative}
+#fileList111.banding111{user-select:none}
+.band111{position:absolute;z-index:5;border:1px solid var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 18%,transparent);border-radius:2px;pointer-events:none}
+/* «Проводник» without a project (26-files-free.js): only the explorer under the tabs. */
+body.free111 #workspace main.folderMode111>:not(#folderView111),body.free111 #workspace #tools65>*,body.free111 #workspace #modeBar55{display:none!important}
+body.free111 main.folderMode111>#folderView111{flex:1 1 auto}
+.fBar111 #query111{height:32px;min-height:0;width:220px;flex:0 1 220px;padding:0 10px;border:1px solid var(--ui-edge);border-radius:7px;background:var(--ui-surface);color:var(--ui-text)}
+#projects .free111 .folder76{width:18px;height:15px;margin:0 6px 0 0;flex:none;vertical-align:-2px}
+.freeTile111 span .folder76{opacity:.9}
+/* Moving the tabs with the mouse (bindTabMove111 in 10-projects.js). */
+#projects .project.moving111{position:relative;z-index:3;opacity:.85;box-shadow:0 4px 14px #0007;cursor:grabbing}
+#projects.moving111{cursor:grabbing}
+#projects.moving111 .project.before111{box-shadow:inset 3px 0 var(--ui-accent)}
+#projects.moving111.last111 .project:not(.moving111):last-of-type{box-shadow:inset -3px 0 var(--ui-accent)}
+/* Text, Word, Excel and ZIP in the preview (26-files-peek.js). */
+#fInfo111 .pic111.peekBox111{display:flex;flex-direction:column;place-items:stretch;height:auto;min-height:180px;max-height:62vh;overflow:hidden;background:var(--ui-surface);border:1px solid var(--ui-edge)}
+.sPic111.peekBox111{display:flex;flex-direction:column;place-items:stretch;overflow:hidden;cursor:auto;padding:12px;gap:6px}
+.peekBox111 .peek111{flex:1;min-height:0;overflow:auto;margin:0;user-select:text;-webkit-user-select:text;cursor:text}
+.peekBox111 .peek111 *{user-select:text;-webkit-user-select:text}
+.peekBox111 .peekFoot111{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:4px 6px 0}
+.peekBox111 .peekFoot111 .peekMore111{margin:0}
+.peekBox111 .copy111{height:24px;min-height:0;padding:0 9px;font-size:12px;color:var(--ui-accent);border-radius:5px}
+.peekBox111 .copy111:hover{background:var(--ui-sub)}
+.peekBox111 pre.peek111{padding:10px 12px;font:12.5px/1.5 Consolas,"Cascadia Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ui-text);background:transparent}
+.peekBox111 .doc111{padding:14px 18px;font-size:13.5px;line-height:1.55;background:#fbfbf8;color:#1e2522;border-radius:4px}
+.peekBox111 .doc111 h4{margin:.8em 0 .3em;font-size:15px}
+.peekBox111 .doc111 p{margin:0 0 .45em;white-space:pre-wrap}
+.peekBox111 .doc111 table{border-collapse:collapse;margin:6px 0 10px}
+.peekBox111 .doc111 td{border:1px solid #b9c2be;padding:3px 7px;vertical-align:top}
+.peekBox111 .grid111 table{border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.peekBox111 .grid111 :is(td,th){border:1px solid var(--ui-edge);padding:3px 7px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.peekBox111 .grid111 th{position:sticky;top:0;background:var(--ui-shade);color:var(--ui-muted);font-weight:500;z-index:1}
+.peekBox111 .grid111 tbody th{position:sticky;left:0;text-align:right;z-index:0}
+.peekBox111 .sheets111{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.peekBox111 .sheets111 button{height:26px;min-height:0;padding:0 10px;font-size:12px}
+.peekBox111 .zip111{padding:8px 10px;font-size:13px}
+.peekBox111 .zip111 div{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center;height:24px}
+.peekBox111 .zip111 .folder76{width:17px;height:14px;margin:0}
+.peekBox111 .zip111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peekBox111 .zip111 small{color:var(--ui-muted)}
+.peekWait111{margin:auto;padding:20px;color:var(--ui-muted);text-align:center}
+.peekMore111{margin:0;padding:4px 8px;font-size:12px}
+.peekBox111 table :is(td,th){height:auto;min-height:0;line-height:1.35}
+.peekBox111 table tr{background:transparent!important;color:inherit!important}
+
+.peekBox111 .grid111 .peekResized121{table-layout:fixed;max-width:none}
+.peekBox111 .grid111 .peekResized121 :is(td,th){max-width:none}
+.peekBox111 .grid111 .peekResize121{position:absolute;top:0;bottom:0;right:0;width:8px;cursor:col-resize;touch-action:none}
+.peekResize121:hover{background:var(--ui-accent)}
+#peekCell121{display:block;width:min(520px,72vw);min-height:150px;resize:vertical;white-space:pre-wrap;user-select:text}
+
+/* The full text of a cell of a sheet, opened over the cell by a click (bindPeekGrid121). */
+.peekCell121{position:fixed;z-index:60;max-width:min(560px,90vw);resize:both;margin:0;padding:3px 6px;font:inherit;line-height:1.35;color:var(--ui-text);background:var(--ui-panel,#1e2524);border:2px solid var(--ui-accent);border-radius:3px;box-shadow:0 6px 18px #0008;outline:0;white-space:pre-wrap;overflow:auto}/* The numbers of the rows take only their width; the corner has a grip as the other heads. */
+.peekBox111 .grid111 table:not(.peekResized121) :is(thead th:first-child,tbody th){width:1%;min-width:32px;white-space:nowrap}
+.peekBox111 .grid111 thead th:first-child{position:relative}
+
+/* The groups of the tabs of the settings (groups71, 06-order-colors.js). */
+.group71{margin:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-muted,#8a9a98)}
+.group71:first-of-type{margin-top:4px}
+.demo77{margin-top:8px;padding:7px 10px;border-radius:4px;background:color-mix(in srgb,var(--ui-text) 7%,transparent);font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}

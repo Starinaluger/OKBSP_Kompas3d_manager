@@ -1,0 +1,67 @@
+def pathstat(p):
+    try:return str(p.stat().st_mtime_ns)+':'+str(p.stat().st_size)
+    except OSError:return ''
+def links(d):
+    ok,items,_=CastTo(d,'IKompasDocument1').GetExternalFilesNamesEx(False)
+    require(ok,'Не прочитаны связи '+d.Name)
+    folder=Path(d.PathName).parent
+    return {(folder/Path(f)).resolve() for f in set(items or ()) if f and '>' not in f}
+def getlayers(d):return CastTo(d,'IKompasDocument3D1').Document3DManager.Layers3D
+def layerid(d,text):
+    layers=getlayers(d)
+    for i in range(layers.Count):
+        item=layers.Layer3D(i)
+        if str(item.Number)==text or item.Name.casefold()==text.casefold():return item.Number
+    item=layers.Add()
+    if text.isdecimal():item.Number=int(text)
+    else:item.Name=text
+    require(item.Update() and (not text.isdecimal() or item.Number==int(text)),'Не удалось создать слой '+text)
+    return item.Number
+@contextmanager
+def writing(p):
+    require(p not in opened(),'Файл уже открыт в КОМПАСе: '+p.name)
+    d=app.Documents.Open(str(p),False,False)
+    require(d and Path(d.PathName)==p,'Ошибка открытия '+p.name)
+    try:
+        require(not d.ReadOnly,'Только чтение: '+p.name)
+        yield d
+        d.Save()
+        require(not d.Changed,'Не удалось сохранить '+p.name)
+    finally:d.Close(0)
+def useemb(d,num):
+    top=CastTo(d,'IKompasDocument3D').TopPart
+    mgr=CastTo(top,'IEmbodimentsManager')
+    if mgr.CurrentEmbodimentIndex!=num:
+        require(mgr.SetCurrentEmbodiment(num) and mgr.CurrentEmbodimentIndex==num,'Исполнение недоступно: '+d.Name)
+    return CastTo(d,'IKompasDocument3D').TopPart
+def drawing_rename(request, folder, rows, files):
+    key=request.get('key')
+    require(key in files and any(key in r['docs'] for r in rows),'Чертёж отсутствует в проекте.')
+    drawing=Path(files[key])
+    require(drawing.is_relative_to(folder) and drawing.resolve()==drawing and drawing.suffix.lower()=='.cdw','Чертёж вне проекта.')
+    require(drawing.is_file() and request.get('version')==pathstat(drawing),'Чертёж изменён. Перечитайте чертежи.')
+    active=opened()
+    require(drawing not in active or not active[drawing].Changed,'Сохраните изменения чертежа в КОМПАСе.')
+    with document(drawing,active) as doc:
+        models={p for p in links(doc) if p.suffix.lower() in ('.m3d','.a3d')}
+    mode=request.get('mode')
+    require(mode in ('manual','fromModel','toModel'),'Неизвестный способ переименования.')
+    source=drawing
+    stem=request.get('stem','').strip()
+    if mode!='manual':
+        model=Path(request['model'])
+        require(model in models and model.is_file(),'Связь с моделью изменилась. Перечитайте чертежи.')
+        if mode=='fromModel':
+            stem=model.stem
+        else:
+            require(model.is_relative_to(folder) and model.resolve()==model,'Внешняя модель защищена.')
+            require(any(r['file'] and Path(r['filename'])==model for r in rows),'Модель отсутствует в сборке.')
+            source=model
+            stem=drawing.stem
+    require(stem and len(stem)<=250 and not re.search(r'[<>:"/\\|?*\x00-\x1f]',stem)
+            and not stem.endswith('.') and not stem.startswith('.') and not stem.lower().endswith(('.a3d','.m3d','.cdw')),
+            'Проверьте имя файла без расширения.')
+    target=source.with_name(stem+source.suffix)
+    require(source!=target,'Имена уже совпадают.')
+    require(not target.exists() and not target.is_reserved(),'Имя занято или недопустимо: '+target.name)
+    return drawing,models,source,target

@@ -1,0 +1,48 @@
+# These requests do not need the links of all drawings. Any other one waits until they are read.
+QUICK112={'/home56','/clipboard','/files111','/specPreview','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
+def operation(path,params):
+    if path not in QUICK112 and snapshot.get('pending43'):links_finish()
+    if path=='/links112':return links_next(params)
+    if path=='/home56':return home_action(params)
+    if path=='/clipboard':return dict(text=clipboard_text())
+    if path=='/files111':return files_action(params)
+    if path=='/specPreview':return spec_preview(params)
+    if path=='/project79':return project_action(params)
+    if path=='/change46':return change46(params)
+    if path=='/repair45':return repair45(params)
+    if path=='/views':return dict(names=custom_views(preview_model(params.get('key'))[0],True))
+    if path=='/projection':return projection35(params)
+    if path=='/savePalette':return save_palette35(params)
+    if path=='/palette':
+        file=here/'Палитра.json'
+        return json.loads((file if file.is_file() else assets/'Палитра.json').read_text(encoding='utf-8-sig'))
+    if path=='/preflight':return preflight(params)
+    if path=='/materials':return material_action(params)
+    if path=='/history':return history_action(params)
+    if path=='/cdw':return cdw_action(params)
+    if path=='/prefs':return prefs_save(params)
+    if path=='/notes':return note_action(params)
+    if path in ('/tabs','/add','/select','/close'):return tabs_action(path,params)
+    if path=='/excel':return excel_export(params)
+    if path=='/showExcel':
+        file=reports[params['key']]
+        require(file.is_file() and file.resolve()==file,'Файл недоступен')
+        os.startfile(str(file));return {}
+    if path=='/pin':return pin_window(params)
+    if path=='/apply':return apply_changes(params)
+    if path=='/update':return update(True)
+    if path=='/audit':return audit()
+    if path=='/remove':return remove_component(params)
+    if path=='/trash':return trash(params['ids'])
+    if path=='/restore':return restore()
+    if path=='/folder43':
+        key=params.get('key')
+        require(key in snapshot['files'],'Сначала обновите проект')
+        folder=Path(snapshot['files'][key]).parent
+        require(folder.is_dir(),'Папка недоступна')
+        os.startfile(str(folder))
+        return {}
+    if path=='/layers':return layer_list42(params)
+    if path=='/print':return print_action(params)
+    if path=='/export':return export(set(params.get('ids',[])),params.get('formats',[]),specs=params.get('specs') or None,options=params)
+    raise ValueError('Неизвестная операция')

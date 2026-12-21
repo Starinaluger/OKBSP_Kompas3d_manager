@@ -1,0 +1,262 @@
+
+
+stamp_fields={'name':1,'mark':2,'mat':3,'first':25}
+def stamp_slots(d,include_primary=False):
+    for sheet_index in range(d.LayoutSheets.Count):
+        stamp=d.LayoutSheets.Item(sheet_index).Stamp
+        column=stamp.GetNextColumnId(-1)
+        seen=set()
+        while column>0 and column not in seen:
+            seen.add(column)
+            if include_primary or sheet_index or column not in stamp_fields.values():
+                yield f'stamp:{sheet_index}:{column}',stamp.Text(column),stamp
+            column=stamp.GetNextColumnId(column)
+
+def spw_read(d):
+    return {key:text.Str or '' for key,text,_ in stamp_slots(d,True)}
+
+def replacement_scope(key):
+    if key=='tt':return 'tt'
+    if key.startswith('text:'):return 'text'
+    if key in stamp_fields or key.startswith('stamp:'):return 'stamp'
+    return ''
+
+def search_replacements(params,known,specifications,docs,folder):
+    needle=params.get('find','')
+    areas=params.get('areas',[])
+    require(isinstance(needle,str) and needle and len(needle)<=500,'Введите текст для поиска')
+    require(set(areas)<= {'stamp','tt','text'} and areas,'Выберите область поиска')
+    sources={key:known[key] for key in params.get('keys',[]) if key in known}
+    if params.get('specs') and 'stamp' in areas:sources.update(specifications)
+    results=[];errors=[]
+    for key,p in sources.items():
+        try:
+            require(p.is_file(),'Файл недоступен')
+            with document(p,docs) as d:
+                if p in docs:
+                    lock='Закройте документ в КОМПАСе перед заменой.'
+                    if d.Changed:lock='Есть несохранённые изменения в КОМПАСе.'
+                elif not p.is_relative_to(folder) or p.resolve()!=p:lock='Внешний файл защищён.'
+                elif not os.access(p,os.W_OK):lock='Только чтение.'
+                else:lock=''
+                spec=p.suffix.lower()=='.spw'
+                fields=spw_read(d) if spec else cdw_read(d)
+            for field,before in fields.items():
+                if spec and field.startswith('stamp:'):
+                    column=field.rsplit(':',1)[1]
+                    same=[k for k,value in fields.items() if k.endswith(':'+column) and value==before]
+                    if field!=same[0]:continue
+                    sheet_count=len(same)
+                else:sheet_count=1
+                area=replacement_scope(field)
+                if area not in areas:continue
+                for match in re.finditer(re.escape(needle),before):
+                    results.append(dict(key=key,file=p.name,field=field,area=area,version=pathstat(p),
+                        before=before,sheets=sheet_count,start=match.start(),end=match.end(),lock=lock,
+                        mark=fields.get('stamp:0:2' if spec else 'mark',''),
+                        name=fields.get('stamp:0:1' if spec else 'name','')))
+                    require(len(results)<=1200,'Слишком много совпадений. Уточните запрос.')
+        except Exception as e:
+            if len(results)>1200:raise
+            errors.append(dict(file=p.name,error=str(e)))
+    return dict(matches=results,errors=errors)
+
+def delete_tt_lines(tt,lines,removed):
+    # A continuation of a removed heading starts its own point if it survives.
+    numbering=None
+    for index,line in enumerate(lines):
+        if line.Numbering>=0:
+            numbering=line.Numbering if index in removed else None
+        elif index not in removed and numbering is not None:
+            line.Numbering=numbering
+            numbering=None
+    if len(removed)==len(lines):
+        require(tt.Delete() and not tt.IsCreated,'КОМПАС не удалил блок ТТ')
+        return
+    for index in sorted(removed,reverse=True):
+        require(lines[index].Delete(),'КОМПАС не удалил строку ТТ')
+    require(tt.Update(),'КОМПАС не обновил ТТ')
+
+def write_tt(tt,patch):
+    value=patch['tt'].replace('\r\n','\n')
+    previous=(tt.Text.Str or '').replace('\r\n','\n') if tt.IsCreated else ''
+    if not value.strip():
+        if tt.IsCreated:require(tt.Delete() and not tt.IsCreated,'КОМПАС не удалил блок ТТ')
+        patch['tt']=''
+        return
+    text=tt.Text
+    lines=value.split('\n')
+    old_lines=previous.split('\n')
+    if tt.IsCreated and len(lines)==len(old_lines):
+        # Clearing a populated row removes that point instead of keeping a numbered blank.
+        lines=[line for before,line in zip(old_lines,lines) if not before.strip() or line.strip()]
+        value='\n'.join(lines)
+    patch['tt']=value
+    if tt.IsCreated and text.Count==len(old_lines) and len(lines)<len(old_lines):
+        retained=0
+        removed=set()
+        for index,before in enumerate(old_lines):
+            if retained<len(lines) and lines[retained]==before:retained+=1
+            else:removed.add(index)
+        if retained==len(lines):
+            delete_tt_lines(tt,list(text.TextLines),removed)
+            return
+    prefix=previous if previous.endswith('\n') else previous+'\n'
+    if previous and value.startswith(prefix) and value[len(prefix):].strip():
+        existing=list(text.TextLines)
+        numbering=next((x.Numbering for x in reversed(existing) if x.Str and x.Numbering>=0),1)
+        for i,line_value in enumerate(value[len(prefix):].split('\n')):
+            if not i and previous.endswith('\n') and existing and not existing[-1].Str:
+                line=existing[-1]
+            else:line=text.Add()
+            line.Str=line_value
+            line.Numbering=numbering
+    elif tt.IsCreated and text.Count==len(lines):
+        for line,value in zip(text.TextLines,lines):
+            if line.Str!=value:line.Str=value
+    else:text.Str=patch['tt']
+    require(tt.Update(),'КОМПАС не обновил ТТ')
+
+def apply_formatted_replacements(d,old,patch,plans,spec):
+    slots={key:(text,owner) for key,text,owner in (stamp_slots(d,True) if spec else drawing_text_slots(d))}
+    if not spec:
+        stamp=d.LayoutSheets.Item(0).Stamp
+        slots.update((key,(stamp.Text(col),stamp)) for key,col in stamp_fields.items())
+        tt=CastTo(d,'IDrawingDocument').TechnicalDemand
+        if tt.IsCreated:slots['tt']=(tt.Text,tt)
+    if spec:
+        plans=dict(plans)
+        for key in list(plans):
+            column=key.rsplit(':',1)[1]
+            for alias,before in old.items():
+                if alias!=key and alias.endswith(':'+column) and before==old[key]:
+                    require(alias not in patch or patch[alias]==patch[key],'Связанные поля листов получили разные значения')
+                    plans[alias]=plans[key]
+                    patch[alias]=patch[key]
+    for key,changes in plans.items():
+        require(key in slots and key in old and replacement_scope(key),'Поле текста недоступно')
+        text,owner=slots[key]
+        original=old[key]
+        expected=original
+        last=len(original)
+        for start,end,value,needle in sorted(changes,reverse=True):
+            require(isinstance(start,int) and isinstance(end,int) and 0<=start<end<=last and
+                    original[start:end]==needle and isinstance(value,str) and not re.search(r'[\r\n\0]',value),
+                    'Совпадение изменилось или замена содержит перенос строки')
+            expected=expected[:start]+value+expected[end:]
+            last=start
+        require(expected==patch[key],'Не удалось подтвердить план замены')
+        live=spw_read(d).get(key) if spec else None
+        if spec and live==expected:continue
+        require(not spec or live==original,'КОМПАС изменил связанное поле штампа')
+        lines=list(text.TextLines or ())
+        plain=original.replace('\r\n','\n')
+        line_origins=plain.split('\n')
+        require(len(lines)==len(line_origins),'Структура текста не позволяет сохранить форматирование')
+        offsets=[]
+        cursor=0
+        for line in line_origins:
+            offsets.append(cursor)
+            cursor+=len(line)+1
+        next_lines=expected.replace('\r\n','\n').split('\n')
+        removed={i for i,(before,after) in enumerate(zip(line_origins,next_lines)) if key=='tt' and before.strip() and not after.strip()}
+        for start,end,value,needle in sorted(changes,reverse=True):
+            offset_start=len(original[:start].replace('\r\n','\n'))
+            offset_end=len(original[:end].replace('\r\n','\n'))
+            index=max(i for i,offset in enumerate(offsets) if offset<=offset_start)
+            a,b=offset_start-offsets[index],offset_end-offsets[index]
+            require(b<=len(line_origins[index]),'Замена пересекает границу строк')
+            if index in removed:continue
+            line=lines[index]
+            items=[CastTo(item,'ITextItem') for item in (line.TextItems or ())]
+            original_items=[item.Str or '' for item in items]
+            if ''.join(original_items)!=line.Str or b>len(line.Str):
+                start_utf16=len(line_origins[index][:a].encode('utf-16-le'))//2
+                require(line.ReplaceStr(start_utf16,needle,value,True,False,False),'КОМПАС не смог изменить составной текст')
+                continue
+            boundaries=[0]
+            for part in original_items:boundaries.append(boundaries[-1]+len(part))
+            for j,item in enumerate(items):
+                left,right=boundaries[j:j+2]
+                if a<right and b>left:
+                    head=original_items[j][:max(0,a-left)]
+                    tail=original_items[j][max(0,b-left):]
+                    item.Str=head+(value if left<=a<right else '')+tail
+                    item.Update()
+        if removed:
+            if not any(value.strip() for i,value in enumerate(next_lines) if i not in removed):
+                removed=set(range(len(lines)))
+            patch[key]='\n'.join(value for i,value in enumerate(next_lines) if i not in removed)
+            delete_tt_lines(owner,lines,removed)
+        else:owner.Update()
+
+
+def drawing_text_slots(d):
+    yield from stamp_slots(d)
+    views=CastTo(d,'IKompasDocument2D').ViewsAndLayersManager.Views
+    for view_index in range(views.Count):
+        texts=CastTo(views.Item(view_index),'IDrawingContainer').DrawingTexts
+        for index in range(texts.Count):
+            drawing_text=CastTo(texts.Item(index),'IDrawingText')
+            yield f'text:{view_index}:{index}',CastTo(drawing_text,'IText'),drawing_text
+
+def apply_text_slots(d,patch):
+    remaining={key:value for key,value in patch.items() if key.startswith(('stamp:','text:'))}
+    if not remaining:return
+    for key,text,owner in drawing_text_slots(d):
+        if key in remaining:
+            text.Str=remaining.pop(key)
+            owner.Update()
+    # An empty graph of the stamp (a date, a signature) is not listed by KOMPAS: it is filled by its number.
+    for key in [k for k in remaining if re.fullmatch(r'stamp:\d+:\d+',k) and remaining[k]]:
+        _,sheet,column=key.split(':')
+        require(int(sheet)<d.LayoutSheets.Count,'Лист чертежа не найден')
+        stamp=d.LayoutSheets.Item(int(sheet)).Stamp
+        stamp.Text(int(column)).Str=remaining.pop(key)
+        stamp.Update()
+    require(not remaining,'Текстовое поле изменилось. Перечитайте чертёж.')
+
+
+def cdw_read(d):
+    s=d.LayoutSheets.Item(0).Stamp
+    tt=CastTo(d,'IDrawingDocument').TechnicalDemand
+    fields={k:(s.Text(i).Str or '') for k,i in stamp_fields.items()}
+    fields['ra']=ra35(d)
+    fields['tt']=(tt.Text.Str or '').replace('\r\n','\n') if tt.IsCreated else ''
+    fields.update((key,text.Str or '') for key,text,_ in drawing_text_slots(d))
+    return fields
+def cdw_continued(d):
+    tt=CastTo(d,'IDrawingDocument').TechnicalDemand
+    return [i for i,line in enumerate(tt.Text.TextLines or ()) if line.Numbering==-1] if tt.IsCreated else []
+def cdw_apply(d,patch):
+    apply_text_slots(d,patch)
+    s=d.LayoutSheets.Item(0).Stamp
+    for k,i in stamp_fields.items():
+        if k in patch:s.Text(i).Str=patch[k]
+    if set(patch).intersection(stamp_fields):s.Update()
+    if 'ra' in patch:set_ra35(d,patch['ra'])
+    if 'tt' in patch:
+        write_tt(CastTo(d,'IDrawingDocument').TechnicalDemand,patch)
+def stamp_mass(d):
+    try:return d.LayoutSheets.Item(0).Stamp.Text(5).Str or ''
+    except Exception:return ''
+def close_drawings(known,docs,keys,folder):
+    result=[]
+    for key in dict.fromkeys(keys):
+        if key not in known:continue
+        p=known[key]
+        item={'key':key,'file':p.name}
+        result.append(item)
+        try:
+            require(p.suffix.lower()=='.cdw' and p.resolve()==p and p.is_relative_to(folder),'Внешний файл')
+            d=docs.get(p)
+            if d is not None:
+                require(Path(d.PathName)==p and d.Visible,'Не является открытым окном чертежа')
+                require(not d.Changed,'Есть несохранённые правки в КОМПАСе')
+                d.Close(0)
+                require(p not in opened(),'Окно осталось открытым')
+                item['closed']=True
+            if not os.access(p,os.W_OK):item['lock']='Только чтение'
+            item['version']=pathstat(p)
+        except Exception as e:item['error']=str(e)
+    return dict(items=result)

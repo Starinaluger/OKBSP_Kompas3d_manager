@@ -1,0 +1,133 @@
+main.drawMode .projectHeading59>:not(h1):not(#titleidx):not(.grow){display:none!important}
+#drawingPanel:not([hidden]){display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;gap:8px;color:var(--ui-text);padding:8px 0}
+#drawingPanel .line{flex-wrap:wrap;margin:0;gap:8px}
+#drawingPanel p{margin:0;font-size:12px}
+#drawingPanel .dwZoom{display:flex;align-items:center;gap:3px}
+#drawingPanel .dwZoom button{padding:0 9px}
+#dwHead .dwGrip{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none}
+#dwHead .dwGrip:hover,#dwHead .dwGrip:active{background:var(--ui-accent)}
+#drawingTab.hasDraft:after{content:'●';color:var(--ui-accent);margin-left:4px}
+@media(max-height:600px){#drawingPanel p{display:none}}
+body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel .dwGrid{overflow:auto;flex:1;min-height:0;border:1px solid var(--ui-edge)}
+#drawingPanel table{width:100%;min-width:1220px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+#drawingPanel td,#drawingPanel th{position:static;white-space:normal;height:auto;padding:7px;vertical-align:top;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);text-align:left}
+#drawingPanel th{position:sticky;top:0;background:var(--ui-shade);z-index:3}
+#drawingPanel #dwBody td:first-child,#drawingPanel #dwHead th:first-child{position:sticky;left:0;z-index:2;background:var(--ui-surface)}#drawingPanel #dwHead th:first-child{z-index:4;background:var(--ui-shade)}#drawingPanel textarea{box-sizing:border-box;display:block;width:100%;min-height:48px;resize:vertical;font:inherit;line-height:1.35;color:inherit;background:var(--ui-bg);border-radius:4px;padding:5px;border:1px solid var(--ui-edge);user-select:text}
+#drawingPanel textarea.warnField{border-color:#d45759;box-shadow:inset 3px 0 #d45759;background:#ce392113}
+#drawingPanel textarea.dirtyField{border-bottom:3px solid var(--ui-accent)}
+#dwBody button{white-space:normal;text-align:left;height:auto;overflow-wrap:anywhere;display:block;color:var(--ui-accent);padding:4px}
+#drawingPanel .dwProblem{color:#aa342c;font-size:12px;overflow-wrap:anywhere}.dark #drawingPanel .dwProblem{color:#ffaaa0}
+#dwQuery{max-width:220px}
+#historyList{max-height:48vh;overflow:auto}#historyList summary{padding:10px;cursor:pointer;background:var(--ui-shade);margin:4px 0}#historyList pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+#dlg:has(#historyList){width:690px;max-width:94vw}
+#count button.quick{border:1px solid transparent;padding:2px 6px;background:none;color:inherit;height:26px;font-size:inherit}
+#count button.quick:hover,#count button.quick[aria-pressed=true]{border-color:var(--ui-accent);background:var(--ui-sel)}
+#dlg:has(.plan22){width:710px;max-width:95vw}
+.plan22 label{display:block;padding:7px;border-bottom:1px solid var(--ui-edge);overflow-wrap:anywhere}
+.plan22 label small{display:block;color:var(--ui-muted);margin-left:24px}
+
+
+#dwHead .dwTitle{display:flex;align-items:center;gap:4px;padding-right:4px}
+#dwHead .dwTitle span{cursor:grab;flex:1;overflow-wrap:anywhere}
+#dwHead .dwTitle button{padding:0 4px;height:23px;border:1px solid var(--ui-edge);color:var(--ui-muted);font-size:16px}
+#dwHead .dwTitle button.active{background:var(--ui-accent)!important;color:var(--actionInk)!important}
+#drawingPanel #dwBody tr.dwGroup td{background:var(--ui-sub);padding:0}
+#drawingPanel #dwBody .dwCheck,#drawingPanel #dwHead .dwCheck{text-align:center;vertical-align:top;padding:9px 0}
+#drawingPanel #dwBody tr.dwMarked td{background:var(--ui-sel)}
+#drawingPanel .dwCheck input{cursor:pointer;accent-color:var(--ui-accent)}
+#drawingPanel #dwBody tr[data-copy] td:nth-child(2),#drawingPanel #dwHead th:nth-child(2){position:sticky;left:var(--dwGutter,36px);z-index:2;background:var(--ui-surface)}
+#drawingPanel #dwHead th:nth-child(2){z-index:4;background:var(--ui-shade)}
+#drawingPanel #dwBody tr.dwGroup button{left:var(--dwGutter,36px)}
+#drawingPanel #dwBatch:not(:disabled){color:var(--ui-accent);border-color:var(--ui-accent)}
+#drawingPanel #dwBody .dwGroup button{position:sticky;left:0;padding:8px 12px;color:var(--ui-text);font-weight:700;max-width:85vw}
+#drawingPanel #dwBody tr[data-copy] td{overflow-wrap:anywhere}
+#drawingPanel textarea[data-k="tt"]{resize:none;overflow:hidden;field-sizing:content;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere}
+#dwChoices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px 0}
+#options.dwOptions label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;padding:5px}
+#dwClear{color:var(--ui-accent)}
+#drawingPanel #dwQuery{width:160px}
+#dwTTInput{width:100%;height:auto;min-height:110px;box-sizing:border-box;resize:vertical;display:block;margin-top:8px;font:inherit;line-height:1.45;user-select:text}
+#dwTTStats{font-weight:600;margin:12px 0}
+#dwTTSkipped{white-space:pre-wrap;overflow-wrap:anywhere;max-height:23vh;overflow:auto}
+#dwTTDetails summary{cursor:pointer}
+#drawingPanel #dwTTBatch:not(:disabled){color:var(--ui-accent);border-color:var(--ui-accent)}
+#appVersion{font-size:12px;color:var(--ui-muted);white-space:nowrap;margin-right:6px}
+#dwOwnerMenu{position:fixed;inset:auto;margin:0;padding:12px;width:min(470px,94vw);border:1px solid var(--ui-edge);color:var(--ui-text);background:var(--ui-surface);border-radius:8px;box-shadow:0 10px 40px #0005;font:inherit}
+#dwOwnerMenu:popover-open{display:flex;flex-direction:column;gap:10px}
+#dwOwnerMenu .line{margin:0;gap:10px}
+#dwOwnerList{overflow:auto;min-height:0}
+#dwOwners{max-width:215px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#dwOwners.active{border-color:var(--ui-accent);color:var(--ui-accent)}
+.dwOpt{display:grid;grid-template-columns:18px 135px 1fr 30px;align-items:center;gap:9px;padding:7px;border-bottom:1px solid var(--ui-edge)}
+.dwOpt[hidden]{display:none}
+.dwOpt label{cursor:pointer;overflow-wrap:anywhere}
+.dwOpt:has(input:checked){background:var(--ui-sel)}
+.dwOpt b,.dwPath b{color:var(--ui-accent)}
+.dwOpt b{text-align:right}
+.dwNums{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.dwNum,.dwCopy{font-weight:600;user-select:text!important;-webkit-user-select:text!important;cursor:text;overflow-wrap:anywhere}
+.dwDecimal{font-size:.92em;font-weight:400}
+.dwPath,.dwNode{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dwPath{position:sticky;left:var(--dwGutter,36px);width:fit-content;max-width:calc((100vw - 120px)/var(--dwFactor,1));padding:5px}
+#drawingPanel #dwBody tr.dwGroup .dwPath button{position:static;padding:3px}
+#dwBody .dwNums{margin-bottom:3px}
+#dwBody tr[data-copy].dwEdited td{background-image:linear-gradient(#ecac2821,#ecac2821)!important;border-bottom-color:#be8b31}
+#dwBody tr.dwEdited .dwCheck{box-shadow:inset 4px 0 #e9aa31}
+#dwBody tr.dwSaved .dwCheck{box-shadow:inset 4px 0 #35ae76}
+#dwBody tr.dwSaved td{background-image:linear-gradient(#35ae7617,#35ae7617)!important}
+.dwChange{font-size:12px;font-weight:600;margin-top:3px}
+#dwBody .dwEdited .dwChange{color:#996311}.dark #dwBody .dwEdited .dwChange{color:#ffcb6e}
+#dwBody .dwSaved .dwChange{color:#208358}.dark #dwBody .dwSaved .dwChange{color:#68dea2}
+#rows .modelThumb,#dwBody .modelThumb{display:block;padding:0;width:100%;height:35px;text-align:center;cursor:zoom-in;overflow:hidden}
+#dwBody .modelThumb.dwLarge{height:92px}
+.modelThumb img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
+#bigThumb canvas{display:block;margin:auto;max-width:100%;max-height:68vh;width:400px;object-fit:contain}
+
+#drawingPanel #dwBody tr[data-copy] td:has(.dwMass){text-align:center;vertical-align:middle;font-variant-numeric:tabular-nums}
+#drawingPanel #dwHead [data-col=stampMass] .dwTitle{text-align:center}
+#dwHead [data-sort]{cursor:pointer}
+#dwHead [data-sort]:hover,#dwHead th:not([aria-sort=none]) [data-sort]{color:var(--ui-accent)}
+#drawingPanel #dwQuery{width:205px}
+#dwOwnerMenu .dwOpt{grid-template-columns:20px minmax(0,1fr) 32px}
+#dwOwnerMenu .dwOpt label{display:block;font-weight:600}
+.dwOwnerSub{font-size:12px;color:var(--ui-muted);margin-top:3px;overflow-wrap:anywhere}
+.dwMode{display:flex;gap:4px}
+.dwMode button{flex:1;padding:0 6px}
+#dwModeBar button[aria-pressed=true]{color:var(--actionInk);background:var(--ui-accent);border-color:var(--ui-accent)}
+.dwRoutes summary{cursor:pointer;font-weight:400;font-size:12px}
+.dwRoutes .dwCopy{font-weight:400;padding:4px 0}
+#rows .fileLinks{display:inline-flex;align-items:center;gap:4px}
+#rows .fileLinks button{display:inline-block;font-size:12px;font-weight:600;line-height:20px;padding:0 4px;color:var(--ui-accent);height:23px;border:1px solid var(--ui-edge)}
+#rows .fileLinks button:hover{background:var(--ui-sel)}
+#dwBody button.dwFile{font-weight:600;padding:1px 0 6px}
+#drawingPanel #dwBody textarea[data-k="mark"]{resize:none;min-height:29px;height:auto;overflow:hidden;padding:4px 6px}
+#dwBody .dwChange:empty,#dwBody .dwProblem:empty{display:none}
+#drawingPanel table.bracketed #dwBody .dwCheck,#drawingPanel table.bracketed #dwHead .dwCheck{padding-right:17px}
+#dwBody .dwPath{gap:7px}
+#dwBody tr.dwGroup td,#dwBody tr.dwGroup .dwNum{cursor:pointer}
+#dwBody tr.dwGroup:hover td{box-shadow:inset 0 -2px var(--ui-accent)}
+#drawingPanel #dwBody textarea:is([data-k=name],[data-k=mat],[data-k=first]){min-height:var(--dwAlign,48px)}
+#dwFoldAll{min-width:9em}
+#dwBody .dwNode{gap:4px}
+#dwBody .dwPath .dwNum{font-weight:600}
+#dwBody .dwGroupTotal{padding:1px 6px;border-radius:4px;background:var(--ui-surface)}
+#drawingPanel table.bracketed #dwBody tr[data-copy] .dwCheck:before,#drawingPanel table.bracketed #dwBody tr.dwGroup .dwCheck:before{content:'';position:absolute;right:0;width:12px;top:0;bottom:-1px;border-left:2px solid var(--ui-accent);opacity:.75;pointer-events:none}
+#drawingPanel table.bracketed #dwBody tr[data-copy] .dwCheck:after{content:'';position:absolute;right:0;top:16px;width:13px;border-top:2px solid var(--ui-accent);opacity:.75}
+#drawingPanel table.bracketed #dwBody tr.branchEnd .dwCheck:before{bottom:auto;height:17px}
+#drawingPanel table.bracketed #dwBody tr.dwGroup .dwCheck:before{top:50%;border-top:2px solid var(--ui-accent);border-top-left-radius:5px}
+#drawingPanel table.bracketed #dwBody tr.dwGroup.collapsed .dwCheck:before{display:none}
+
+#dwBody .dwSource[hidden]{display:none!important}
+#dwBody .dwFile:hover{text-decoration:underline}
+/* The column of the ticks and brackets and the name of the assembly stay at the left edge while the table scrolls sideways.
+   overflow:clip, not hidden: a hidden cell would hold the sticky name inside itself. */
+#drawingPanel #dwBody tr[data-copy] td.dwCheck,#drawingPanel #dwBody tr.dwGroup td.dwCheck{position:sticky;left:0;z-index:2}
+#drawingPanel #dwBody tr.dwGroup>td:nth-child(2){overflow:clip}
+/* Fast opening from the cache (openCached130, 10-tabs-home.js): a row not yet compared with its file is grey and locked. */
+#dwBody tr.pending130>td{opacity:.42;filter:grayscale(1);transition:opacity .25s}
+#dwBody tr.pending130 textarea{cursor:not-allowed}
+#drawingPanel.reading130 #dwStatus{color:var(--ui-accent);font-weight:600}
+/* The preview keeps its place and size while the rows are compared: dimmed, not clickable. */
+#drawingPanel.reading130 .dock36{position:relative}
+#drawingPanel.reading130 .dock36>:not(div:first-child){opacity:.35;filter:grayscale(1);pointer-events:none}
+#drawingPanel.reading130 .dock36::after{content:'Предпросмотр — после сверки чертежей';position:absolute;left:0;right:0;bottom:46px;text-align:center;font-size:12px;color:var(--ui-muted);pointer-events:none}

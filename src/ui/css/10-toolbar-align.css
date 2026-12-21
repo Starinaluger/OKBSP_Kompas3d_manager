@@ -1,0 +1,6 @@
+#toolbar.right42>nav:first-child{margin-left:0}
+#toolbar.center46{justify-content:center;flex-wrap:wrap}
+#toolbar.center46:after{content:"";order:-1;flex:0 0 100%;height:0}
+#toolbar.center46>nav{margin:0}
+#toolbar>nav{flex-shrink:0}
+#toolbar>nav:has(button):not(:has(button:not([hidden]))){display:none}

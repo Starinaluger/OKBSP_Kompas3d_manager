@@ -1,0 +1,71 @@
+.rightPan,.rightPan *{cursor:grabbing!important;user-select:none!important}
+#dlg:has(#bigThumb),#dlg:has(#bigThumb)::backdrop{cursor:zoom-out}
+#drawingPanel #dwBody textarea{overflow:hidden;resize:none;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;field-sizing:content}
+#dlg:has(#paint33){width:970px;max-width:96vw}
+#paint33 select{background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:6px;max-width:100%}
+.tools33{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.tools33 label,.group33 label,.rule33 label{cursor:pointer}
+#list33,#owners33{max-height:47vh;overflow:auto}
+#list33>div,.group33{display:grid;grid-template-columns:1.4fr 1.15fr 1fr 1.25fr;align-items:center;gap:10px;padding:7px;border-bottom:1px solid var(--ui-edge);overflow-wrap:anywhere}
+#list33>div:first-child{position:sticky;top:0;background:var(--ui-shade)}
+#list33 small{display:block;color:var(--ui-muted)}
+#list33 select{width:100%}
+.sample33{display:inline-block;width:28px;height:20px;vertical-align:middle;border:1px solid var(--ui-edge);border-radius:4px}
+#dlg:has(#owners33){width:660px}
+.group33{grid-template-columns:1fr 73px 93px}
+.group33 label,.group33 b{text-align:center}
+.group33:hover{background:var(--ui-shade)}
+.group33[hidden]{display:none}
+#hover33{position:fixed;pointer-events:none;z-index:5000;width:min(330px,44vw);height:min(330px,65vh);background:white;object-fit:contain;box-shadow:0 6px 32px #0006;border-radius:6px}
+#hover33.paper33{width:min(580px,45vw);height:min(650px,77vh)}
+body[data-thumb=edge] :is(#hover33:not(.paper33),.modelThumb img,#bigThumb canvas){filter:contrast(1.45) saturate(1.15) url(#line33)}
+#rows tr td,#specRows tr td,#buyRows tr td,#drawingPanel #dwBody tr[data-copy] td{height:var(--row33)!important}
+#rows td.pos33{box-shadow:inset 4px 0 #f6aa40!important;background-image:linear-gradient(#ff990021,#ff990021)!important}
+#heads th:is([data-col=modified],[data-col=comment],[data-col=type],[data-col=qty],[data-col=total],[data-col=mass]) *,#drawingPanel #dwHead th:is([data-col=modified],[data-col=stampMass]) *{font:600 12px "Segoe UI",sans-serif!important}
+#dwBody .raWarn{color:#df9025;font-weight:bold}
+#drawingPanel #dwBody tr.filled33 td{background-color:color-mix(in srgb,var(--fill33) 32%,var(--ui-surface))!important}
+#drawingPanel #dwBody tr.filled33 .dwCheck{box-shadow:inset 5px 0 var(--fill33)}
+#dwBody .dwCheck,#specHeaders th,.project [data-proj]{cursor:pointer}
+#fold{width:auto;min-width:32px;gap:5px}
+#count{overflow-x:auto;max-width:100%}
+#count .quick{white-space:nowrap;flex-shrink:0}
+#toolbar{flex-wrap:wrap}
+body:is([data-palette=excelLight],[data-palette=excelDark]) #rows .tag{border-radius:1px}
+body:is([data-palette=excelLight],[data-palette=excelDark]) #rows td{font-family:"GOST Type BU",Calibri,sans-serif}
+body[data-palette=excelLight] #rows .tag.Деталь{background:#92d050;color:#14250c}
+body[data-palette=excelLight] #rows .tag.Крепёж{background:#f2ceef;color:#421638}
+body[data-palette=excelLight] #rows .tag.ПКИ{background:#fff000;color:#362a00}
+#candidates td.pos33{box-shadow:inset 4px 0 #f6aa40!important;background-image:linear-gradient(#ff990021,#ff990021)!important}
+footer #count{gap:4px;flex-shrink:0;max-width:100%;align-items:center}
+footer .hint{display:none!important}
+footer #msg,footer #summary{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body[data-palette] #toolbar>button{padding-left:6px;padding-right:6px}
+#toolbar #fold{font-size:12px}
+#toolbar #status{font-size:11px}
+#drawingPanel #dwBody button.pdf{white-space:normal}
+body[data-palette=excelLight] #heads th{background:#f8cbad!important;color:#22170d!important}
+/* «Эксель тёмный» keeps the head of its theme, as «Графит» does (the brown head was removed at the user's request). */
+#mass34{accent-color:var(--ui-accent)}
+#mass34 .mInputs,#mass34 .mLabels{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#mass34 .mInputs label{flex:1;min-width:0}
+#mass34 .mInputs input{font-size:16px;font-variant-numeric:tabular-nums}
+#mass34 .mTrack{height:34px;position:relative;cursor:pointer;margin:8px 0 0}
+#mass34 .mTrack i{position:absolute;inset:14px 9px;height:6px;border-radius:4px;pointer-events:none;background:linear-gradient(to right,var(--ui-edge) var(--from),var(--ui-accent) var(--from) var(--to),var(--ui-edge) var(--to))}
+#mass34 .mTrack input{appearance:none;pointer-events:none;background:transparent;border:0;box-shadow:none;width:100%;height:34px;position:absolute;top:0;left:0;padding:0;margin:0}
+#mass34 .mTrack input::-webkit-slider-thumb{appearance:none;pointer-events:auto;cursor:grab;width:18px;height:18px;border:2px solid var(--ui-surface);background:var(--ui-accent);border-radius:50%;box-shadow:0 0 0 1px var(--ui-accent)}
+#mass34 .mTrack input:active::-webkit-slider-thumb{cursor:grabbing}
+#mass34 .mLabels{font-size:12px;color:var(--ui-muted)}
+#mass34 #mCount{display:block;margin:10px 0}
+#mass34 .line{justify-content:space-between}
+#re35 :is(input,select){background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:4px;padding:5px;height:30px;min-width:0}
+#dlg:has(#re35){width:685px;max-width:94vw}
+.range35{display:flex;flex-wrap:wrap;gap:5px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ui-edge)}
+.range35 b{color:var(--ui-accent);min-width:25px}
+#re35 button{min-width:42px;padding:5px 8px}
+#re35 #onlySign35{color:var(--ui-accent);border-color:var(--ui-accent)}
+#re35 #number35{width:150px}
+#dwBody button.ra35.raWarn{color:#e4982a;font-weight:700}
+#dwBody button.ra35.changed35{border-bottom:3px solid var(--ui-accent)}
+#dlg:has(#bigThumb .projection35){width:min(85vw,960px)}
+body[data-thumb=edge] :is(#hover33.projection35,.modelThumb img.projection35){filter:none!important}
+#toolbar #fold{white-space:nowrap}

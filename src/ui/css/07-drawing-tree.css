@@ -1,0 +1,18 @@
+#specPdf,#export{display:none!important}
+#toolbar.right42>nav:first-child{margin-left:auto}
+#toolbar.right42>nav{order:2}
+#toolbar.right42>#actions42{order:0}
+#toolbar #actions42 button{font-size:12px}
+#specRows tr[data-missing42] td{background:color-mix(in srgb,#ed9840 18%,var(--surface,#363333))!important}
+#specRows tr[data-missing42] td:first-child{box-shadow:inset 4px 0 #ed9840}
+#drawingPanel #dwBody tr[data-copy] td{vertical-align:middle!important;padding-block:6px}
+#specHeaders th:first-child{position:relative}
+#dwBody .tree42{background:repeating-linear-gradient(90deg,transparent 0 18px,color-mix(in srgb,var(--ui-accent) 24%,transparent) 18px 19px,transparent 19px 20px) left center / calc(100% - 100%) 100% no-repeat}
+#dwBody .tree42 svg{color:var(--ui-accent);width:16px;height:16px}
+#dwBody .tree42 .dwNum{font-weight:600}
+#dwBody .tree42 strong{font-size:1.04em}
+#dwBody .file42{padding-left:calc(7px + min(42px,var(--level42)*10px))!important}
+#dwBody .dwGroup:has(.tree42) td{cursor:pointer}
+ #dwBody tr[data-copy] textarea{display:block;margin-block:0;line-height:1.35}
+.pages42{justify-content:center;gap:12px;padding:4px;flex-shrink:0}
+.pages42 span{font-variant-numeric:tabular-nums}

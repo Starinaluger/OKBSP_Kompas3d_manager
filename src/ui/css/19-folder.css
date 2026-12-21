@@ -1,0 +1,147 @@
+/* «Папка проекта». */
+#folderView111{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--ui-edge);border-radius:10px;overflow:hidden;background:var(--ui-surface);user-select:none}
+#folderView111[hidden]{display:none}
+main.folderMode111>:not(#folderView111,.rail72,#tools65){display:none!important}
+/* The commands of the tables stay in place, dimmed. */
+main.folderMode111 .rail72 .item72:not([data-tool=folder111],[data-tool=tree],[data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33],[data-tool=search73],[data-tool=preview55],[data-tool=print112]){pointer-events:none}
+main.folderMode111 .rail72 .item72:not([data-tool=folder111],[data-tool=tree],[data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33],[data-tool=search73],[data-tool=preview55],[data-tool=print112],.idle74)>*{opacity:.36}
+main.folderMode111.folderMode111 .rail72 #search73 input:not(#query111){display:none!important}
+main.folderMode111.folderMode111 .rail72 #search73 #query111{display:block!important}
+main.folderMode111.folderMode111 .rail72 #search73 #query111:placeholder-shown~button{visibility:hidden!important}
+main .rail72.rail72.rail72 .item72[data-tool=folder111]>button{width:2.9em!important;min-width:0!important;padding-inline:0!important;justify-content:center;flex:none}
+main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;stroke-width:2;color:#d9a033}
+.fBar111{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--ui-edge);background:var(--ui-shade)}
+.fBar111>button,.fBar111>select{height:32px;min-height:0;padding:0 11px;border-radius:7px;flex:none}
+#fUp111 svg,#fFresh111 svg{width:17px;height:17px}
+#fCrumbs111{display:flex;align-items:center;flex:1 1 220px;min-width:160px;overflow:hidden;cursor:text}
+#fCrumbs111[hidden]{display:none}
+/* The typed path in place of the buttons of the path (26-files-jump.js). */
+.pathBox111{flex:1 1 220px;min-width:160px;height:28px;font:13px "Segoe UI";padding:0 8px}
+#fCrumbs111 button{display:block;min-height:0;min-width:0;height:28px;padding:0 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fCrumbs111 button:last-child{font-weight:600}
+#fCrumbs111 button:hover{background:var(--ui-sel)}
+#fCrumbs111 i{color:var(--ui-muted);font-style:normal}
+.segments111{display:flex;flex:none;border:1px solid var(--ui-edge);border-radius:8px;overflow:hidden}
+.segments111 button{width:34px;height:30px;min-height:0;padding:0;justify-content:center;border:0;border-radius:0;background:transparent;color:var(--ui-muted)}
+.segments111 button svg{width:17px;height:17px}
+.segments111 button[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent)}
+.fBody111{flex:1;min-height:0;display:flex}
+/* The tree and under it the chips of the kinds of files (chips111). In «Просмотр» both are cells of its grid. */
+#fLeft111{display:flex;flex-direction:column;flex:0 0 clamp(170px,21%,290px);min-width:0;min-height:0;border-right:1px solid var(--ui-edge);background:color-mix(in srgb,var(--ui-shade) 55%,var(--ui-surface))}
+#fTree111{display:block;flex:1 1 auto;min-height:0;overflow:auto;padding:8px}
+#fLeft111>#fChips111{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-top:1px solid var(--ui-edge)}
+#folderView111.look111 #fLeft111{display:contents}
+#fTree111 h4{display:flex;align-items:center;gap:7px;margin:10px 6px 5px;font:600 12px "Segoe UI";color:var(--ui-muted)}
+#fTree111 h4:first-child{margin-top:2px}
+#fTree111 h4 svg{width:14px;height:14px}
+#fTree111 p{margin:4px 8px 8px;font-size:12px;white-space:normal}
+.fDir111{display:flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 calc(var(--depth111,0)*14px + 2px);border-radius:7px;cursor:pointer}
+.fDir111:hover{background:color-mix(in srgb,var(--ui-sel) 60%,transparent)}
+.fDir111.active{background:var(--ui-sel);font-weight:600}
+.fDir111>span:not(.fIcon111){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fDir111 .folder76{flex:none;width:19px;height:16px;margin:0}
+.fDir111 .tw111{flex:none;width:18px;height:22px;min-height:0;padding:0;justify-content:center}
+.fDir111 .tw111 svg{width:12px;height:12px}
+.star111{padding-left:8px}
+.star111 .fIcon111{width:19px;height:20px}
+.star111 [data-unstar111]{min-height:0;height:22px;width:22px;padding:0;justify-content:center;visibility:hidden}
+.star111:hover [data-unstar111]{visibility:visible}
+#fileList111{container-type:inline-size;flex:1;min-width:0;overflow:auto;outline:0;position:relative}
+.fIcon111{flex:none;display:grid;place-items:center;width:24px;height:26px}
+.fIcon111 svg{width:100%;height:100%;margin:0}
+.sheet111 .page111{fill:color-mix(in srgb,var(--kind111) 10%,var(--ui-surface));stroke:color-mix(in srgb,var(--kind111) 65%,var(--ui-edge));stroke-width:1.6}
+.sheet111 .corner111{fill:none;stroke:color-mix(in srgb,var(--kind111) 65%,var(--ui-edge));stroke-width:1.6}
+.sheet111 rect{fill:var(--kind111)}
+.sheet111 text{fill:#fff;font:700 10px "Segoe UI"}
+#fileList111 table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
+#fileList111 th{position:sticky;top:0;z-index:2;height:34px;text-align:left;padding:0 10px;background:var(--ui-surface);border:0;border-bottom:1px solid var(--ui-edge);font-weight:600;color:var(--ui-muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fileList111 td{height:36px;padding:0 10px;border:0;white-space:nowrap;text-align:left}
+#fileList111 td.num{text-align:right}
+#fileList111 td{overflow:hidden;text-overflow:ellipsis}
+/* The edge of a header: the widths of the columns are dragged here. */
+#fileList111 .grip111{position:absolute;top:0;right:0;width:9px;height:100%;cursor:col-resize;z-index:1}
+#fileList111 .grip111::after{content:'';position:absolute;top:8px;bottom:8px;right:3px;width:1px;background:var(--ui-edge)}
+#fileList111 .grip111:hover::after,#fileList111 .grip111.drag111::after{background:var(--ui-accent);width:3px;right:2px}
+#fileList111 td>div{display:flex;align-items:center;gap:9px;min-width:0}
+.fItem111{cursor:default}
+.fItem111:hover{background:color-mix(in srgb,var(--ui-sel) 45%,transparent)}
+.fItem111.sel{background:var(--ui-sel)}
+.fItem111.cut111{opacity:.5}
+.fName111{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fName111 small{margin-left:9px;color:var(--ui-muted)}
+.starBtn111{min-height:0;height:24px;width:24px;padding:0;justify-content:center;margin-left:auto;flex:none;opacity:0;color:var(--ui-muted)}
+.starBtn111 svg{width:16px;height:16px}
+.fItem111:hover .starBtn111,.starBtn111:focus-visible{opacity:.8}
+#fileList111 .starBtn111.on{opacity:1;color:#e0a02f}
+.starBtn111.on svg{fill:currentColor}
+#fileList111.view-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px;padding:8px}
+.view-list .fItem111{display:flex;align-items:center;gap:9px;height:34px;padding:0 8px;border-radius:7px;min-width:0}
+#fileList111:is(.view-tiles,.view-big){display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile111),1fr));align-content:start;gap:10px;padding:12px;--tile111:132px;--pic111:96px}
+#fileList111.view-big{--tile111:230px;--pic111:190px}
+:is(.view-tiles,.view-big) .fItem111{position:relative;display:flex;flex-direction:column;gap:7px;padding:8px;border:1px solid transparent;border-radius:10px;min-width:0}
+:is(.view-tiles,.view-big) .fItem111.sel{border-color:var(--ui-accent)}
+.pic111{display:grid;place-items:center;height:var(--pic111,200px);border-radius:7px;overflow:hidden}
+.pic111 img{max-width:100%;max-height:var(--pic111,200px);object-fit:contain;background:#fff;border-radius:5px}
+.pic111 .fIcon111{width:calc(var(--pic111,150px)*.6);height:calc(var(--pic111,150px)*.68)}
+:is(.view-tiles,.view-big) .fName111{text-align:center;font-size:13px;line-height:17px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+:is(.view-tiles,.view-big) .starBtn111{position:absolute;right:4px;top:4px}
+.fEmpty111{grid-column:1/-1;display:grid;justify-items:center;gap:6px;padding:70px 20px;color:var(--ui-muted)}
+.fEmpty111 .folder76{width:60px;height:50px;opacity:.6}
+#fInfo111{flex:0 0 320px;min-width:200px;overflow:auto;padding:14px;--pic111:min(62vh,calc(var(--w111,320px)*1.2))}
+#fInfo111[hidden]{display:none}
+/* The border of the preview: drag it, «⇄» moves the preview to the left of the files. */
+#fSplit111{flex:0 0 7px;margin:0 -3px;z-index:3;cursor:col-resize;position:relative}
+#fSplit111::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--ui-edge)}
+#fSplit111:hover::after,#fSplit111.drag111::after{background:var(--ui-accent);width:3px;left:2px}
+#fSplit111[hidden],#fSide111[hidden]{display:none}
+#fSide111 svg,#fHome111 svg{width:17px;height:17px}
+#fHome111{gap:6px}
+/* «Слева»: the preview is the first, left of the tree. */
+.left111 #fInfo111{order:-2}
+.left111 #fSplit111{order:-1}
+#fInfo111 .acts111{margin:0 0 12px}
+.pages111{justify-content:center;gap:12px;padding:0 0 10px;margin-top:-4px}
+.pages111 span{font-variant-numeric:tabular-nums}
+#fInfo111 .pic111.turn111{cursor:pointer}
+.above111{flex:none;margin-right:6px;padding:2px 8px;border-radius:10px;font-size:12px;background:color-mix(in srgb,#e0a02f 22%,transparent);color:var(--ui-text)}
+.fDir111.own111>span:not(.fIcon111){font-weight:600;color:var(--ui-accent)}
+#fInfo111 .pic111{background:var(--ui-shade);margin-bottom:12px}
+#fInfo111 .pic111 .fIcon111{width:90px;height:108px}
+#fInfo111 strong{display:block;overflow-wrap:anywhere;font-size:14px;margin-bottom:8px}
+#fInfo111 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;margin:0 0 14px;font-size:13px}
+#fInfo111 dt{color:var(--ui-muted)}
+#fInfo111 dd{margin:0;overflow-wrap:anywhere}
+#fInfo111 .line{flex-wrap:wrap}
+#fInfo111 dl{margin-top:4px}
+.fFoot111{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--ui-edge);font-size:13px}
+#fileNote111{color:var(--ui-accent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fileNote111.err{color:#d35b50}
+
+/* The buttons of the columns above the drawings. */
+#quickCols111{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:none}
+#quickCols111[hidden]{display:none}
+#quickCols111 button{height:26px;min-height:0;padding:0 10px;border-radius:13px;font-size:12px;background:transparent;border:1px solid var(--ui-edge);color:var(--ui-muted)}
+#quickCols111 button:hover{border-color:var(--ui-accent)}
+#quickCols111 button[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-text);border-color:color-mix(in srgb,var(--ui-accent) 55%,var(--ui-edge))}
+#quickCols111 #quickSetup111{width:28px;padding:0;justify-content:center;border-color:transparent}
+#quickCols111 #quickSetup111 svg{width:15px;height:15px}
+#fBase111 svg{width:17px;height:17px}
+#bases111 .option{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;align-items:center;padding:7px 0}
+#bases111 small{grid-column:2;overflow-wrap:anywhere}
+/* The folder for a part made from STEP. */
+.stepHead111{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+.stepHead111 input{flex:1;min-width:0}
+.stepList111{max-height:130px;overflow:auto}
+#stepDirs111{height:min(300px,38vh);overflow:auto;padding:5px;border:1px solid var(--ui-edge);border-radius:8px}
+#stepDirs111 label{display:flex;align-items:center;gap:8px;height:30px;margin:0;padding:0 8px 0 calc(var(--depth111)*16px + 8px);border-radius:6px;cursor:pointer}
+#stepDirs111 label[hidden]{display:none}
+#stepDirs111 label:hover{background:color-mix(in srgb,var(--ui-sel) 55%,transparent)}
+#stepDirs111 label:has(:checked){background:var(--ui-sel)}
+#stepDirs111 input{width:auto;min-height:0;margin:0;flex:none}
+#stepDirs111 .folder76{width:19px;height:16px;margin:0;flex:none}
+#stepDirs111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fHome111.idle111{opacity:.45;cursor:default}
+
+#fTreePane121{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
+#fTreeNav121{flex:none;gap:4px;padding:5px}
+#fTreeNav121>button{height:29px;padding-inline:6px}

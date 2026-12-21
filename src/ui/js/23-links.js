@@ -55,7 +55,9 @@ function problems88(r){
  const field=(k,label,sign,tip)=>'<div class="pair80">'+label86(label,sign?k:'',sign,tip)+'<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" data-field88="'+k+'" aria-label="'+label+'" '+(k==='idx'&&!own?'readonly':'')+'>'+esc(r[k])+'</textarea></div></div><div class="was96" data-was96="'+k+'" hidden></div>'
  const names=fields.length?'<section class="fix87"><h4>Наименование и имя файла<small></small></h4>'+field('mark','Обозн.')+
   field('name','Наим.',own?'↓':'','Назвать файл по этому наименованию')+field('idx','Файл','↑','Взять наименование из имени файла')+'</section>':''
- const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div></section>':''
+ // «Возможный дубль»: the extra file goes to Trash right here (dupActions33, 12-row-menu.js); a file used in the tree only gets a line.
+ const dups=dupActions33(r)
+ const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div>'+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
  const off=unchecked113(r)
  modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+info+broken||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
@@ -68,6 +70,7 @@ function problems88(r){
  const panel=$('problems87'),input=k=>panel.querySelector('[data-field88="'+k+'"]'),value=k=>input(k).value
  // The window is drawn again: with the checks or without them.
  bindSkip113(panel,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)problems88(now)})
+ panel.querySelectorAll('[data-dup130]').forEach(b=>b.onclick=()=>dups[+b.dataset.dup130][1]())
  if(off)return
  // Both texts are remembered, so it is possible to go from one to the other any number of times.
  const first=!issue&&fixed95(r)?.issue?initial[r.id]:r,source={name:first.name,idx:first.idx}

@@ -18,7 +18,15 @@ async function goPath111(abs){
  if(!at)return folderNote111('Путь вне папки проекта · '+abs,true)
  if(at.view!==files111.view){files111.view=at.view;files111.open=new Set([''])}
  const file=/\.[^.\\]+$/.test(at.path)
- return file?goFolder111(upper111(at.path),at.path):goFolder111(at.path)
+ if(!file)return goFolder111(at.path)
+ await goFolder111(upper111(at.path),at.path)
+ toTop111(at.path)
+}
+// The file stands on the first line of the list (under the heads of the columns), as far as the list scrolls.
+function toTop111(path){
+ const box=$('fileList111'),el=box&&!looking111()&&box.querySelector('[data-file="'+CSS.escape(path)+'"]')
+ if(!el)return
+ box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-(box.querySelector('thead')?.offsetHeight||0)
 }
 // The path field: a click on the free part of the bar or Ctrl+L, Enter goes, Esc returns the buttons.
 function editPath111(){

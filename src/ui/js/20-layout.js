@@ -16,7 +16,7 @@ function mountBars72(){
  
  const drawing='dwGrouping dwReplace49 dwStamp130 dwOnly dwEditedOnly dwCloseDocs dwRead dwFill dwSave dwRevert72 dwFill33 dwOwners dwFoldAll dwClear'.split(' ')
  const modes='folder111 tree flat layers98 otherTab specTab drawingTab fast pki other33 preview55 search73'.split(' ')
- const exports=['quick42','water42','formats42','print112']
+ const exports=['quick42','water42','step130','formats42','print112']
  const initialGroups=[
   ['folder111','tree','flat'],['specTab','drawingTab','fast','pki','otherTab','other33'],exports,['preview55']
  ]
@@ -73,9 +73,15 @@ function mountBars72(){
   if(g&&!groups.some(g=>g.ids.includes('print112'))){g.ids.splice(g.ids.indexOf('formats42')+1,0,'print112');if(g.w)g.w+=76}
   return bars
  }
+ // «STEP» joins the block with «PDF + знак» in the layouts saved before.
+ function stepBar130(bars){
+  const groups=bars.rows.flat(),g=groups.find(g=>g.ids.includes('water42')||g.ids.includes('formats42'))
+  if(g&&!groups.some(g=>g.ids.includes('step130'))){const at=g.ids.indexOf('water42');g.ids.splice(at>=0?at+1:g.ids.indexOf('formats42'),0,'step130');if(g.w)g.w+=64}
+  return bars
+ }
  $('print112').title='Напечатать выбранные документы · Ctrl+P'
  $('folder111').innerHTML=icon('folder')
- print112(folder111(layers98(outside75(prefs))))
+ stepBar130(print112(folder111(layers98(outside75(prefs)))))
  mountLayers98()
  prefs.extra??=[false,false,false]
  prefs.left73??=[];prefs.right73??=[]

@@ -110,7 +110,7 @@ function export42(quick=false,wm=false,preview=null){
  if(quick)return preview?run(one,!!one.drawKeys.length,!!one.specs.length,false,false):run(one,!specMode,!drawingsOpen,false,false)
  modal('Экспорт файлов','<label class="option"><input type="radio" name="scope" id="one42" '+(has?'checked':'disabled')+'>Выделенные</label><label class="option"><input type="radio" name="scope" '+(has?'':'checked')+'>Все видимые</label><hr>'+['PDF из чертежей','PDF из спецификаций','STEP из деталей','STEP из сборок'].map((x,i)=>'<label class="option"><input type="checkbox" id="format42'+i+'" '+((!specMode&&!drawingsOpen||i===(specMode?1:0))?'checked':'')+'>'+x+'</label>').join('')+'<p>Папки экспорта · '+esc(Object.values(paths43()).join(' · '))+' . ПКМ по кнопке экспорта — настройки. Прежние версии → Old.</p>',()=>run($('one42').checked?one:many,...[0,1,2,3].map(i=>$('format42'+i).checked)),'Экспортировать')
 }
-$('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button><button id="formats42">Экспорт</button></nav>')
+$('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button><button id="step130" title="Выделенные детали и сборки в STEP — сразу, без окна. Потом папка STEP в «Папке проекта», новые файлы выделены">STEP</button><button id="formats42">Экспорт</button></nav>')
 $('settings').before($('move42'))
 $('move42').insertAdjacentHTML('beforeend','<button id="side46" title="Поменять местами предпросмотр и таблицу">⇄</button>')
 $('side46').onclick=()=>{
@@ -120,6 +120,30 @@ $('side46').onclick=()=>{
 $('quick42').onclick=()=>export42(true)
 $('formats42').onclick=$('export').onclick=()=>export42()
 $('water42').onclick=()=>export42(true,true)
+$('step130').onclick=()=>step130()
+// «STEP»: the chosen parts and assemblies to STEP without questions, then their folder in «Папка проекта» with the new files chosen.
+// stay130: the server does not open the Explorer of Windows, our own explorer shows the files.
+function step130(){
+ if(buy)return
+ const s=scope42(false)
+ if(!s.ids.length)return modal('STEP','Выделите детали или сборки.')
+ setTimeout(()=>task('Экспорт STEP…',async()=>{
+  const res=await request('/export',{...s,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},formats:['step'],stepTypes:['part','assembly'],watermark:null,stay130:true})
+  $('msg').textContent='STEP · '+res.done.length+(res.skipped.length?' · пропущено '+res.skipped.length:'')
+  if(res.done.length)await showNew130(res.folder,res.done)
+  if(res.skipped.length||!res.done.length)modal('STEP · '+res.done.length,'<div class="review">'+(res.skipped.map(x=>'<p>'+esc(x)+'</p>').join('')||'Подходящих файлов нет')+'</div>')
+ }),0)
+}
+// New files in «Папка проекта»: the folder of the first one, all of them chosen, the first on the top line.
+async function showNew130(folder,done){
+ const abs=done.map(p=>folder+'\\'+p)
+ await revealFile111(abs[0])
+ const here=new Set(files111.items.map(x=>x.path)),rel=abs.map(p=>relPath111(p)?.path).filter(p=>here.has(p))
+ if(!rel.length)return
+ files111.sel=new Set(rel);files111.anchor=files111.cursor=rel[0]
+ markFiles111()
+ toTop111([...$('fileList111').querySelectorAll('[data-file]')].find(el=>files111.sel.has(el.dataset.file))?.dataset.file||rel[0])
+}
 function watermark43(e){
  e.preventDefault()
  let v=look.water42||{text:'ОБРАЗЕЦ',opacity:12}

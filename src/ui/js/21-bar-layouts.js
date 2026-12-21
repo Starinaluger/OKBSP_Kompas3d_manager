@@ -13,7 +13,7 @@ function builtinBars75(){
  const apply=place=>[{ids:['reset','undo','review'],w:450,...place},{ids:['dwRevert72','dwSave'],w:450,...place}]
  const rare=(place,w=222)=>[{ids:['repair45','historyBtn'],w,...place},{ids:['dwCloseDocs'],w,...place}]
  const find={ids:['search73']},clear={ids:['clear','dwClear']},preview={ids:['preview55'],x:0}
- const exports=['quick42','water42','formats42','print112']
+ const exports=['quick42','water42','step130','formats42','print112']
  // Blocks that replace each other between the modes have one length, so nothing moves on switching.
  return [{name:'Над таблицей',hint:'Поиск, отбор и правка над таблицей, редкие кнопки над предпросмотром',bars:{...base,rows:[
   [preview,{ids:exports,...after('preview55')},{ids:modes,...table()}],
@@ -40,7 +40,7 @@ function builtinBars75(){
    {ids:['dwCloseDocs','dwRead','dwFill','dwSave'],x:1},
    {ids:['status','fill','more'],x:1},
    {ids:['reset','historyBtn','undo','review'],x:1}],
-  [{ids:['quick42','water42','formats42','print112'],x:0},
+  [{ids:['quick42','water42','step130','formats42','print112'],x:0},
    {ids:['clear','dwClear'],x:.12059,...at('quick42','after')},
    {ids:['flat','owner44','dwOwners','fold','dwFoldAll','layers98'],w:473,x:.45496},
    {ids:['dwOnly','dwEditedOnly'],w:323,x:.61637,...at('flat','after')},
@@ -60,7 +60,7 @@ function builtinBars75(){
   [{ids:['flat','owner44','dwOwners','fold','dwFoldAll','layers98','clear','dwClear'],x:0},
    {ids:['nameCheck'],x:.4,...at('flat','after')},
    {ids:['dwOnly','dwEditedOnly'],x:.4,...at('flat','after')},
-   {ids:['excel','quick42','water42','formats42','print112'],x:1}],
+   {ids:['excel','quick42','water42','step130','formats42','print112'],x:1}],
   [],[],[]]}}]
 }
 function barsPanel75(){

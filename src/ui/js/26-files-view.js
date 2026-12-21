@@ -56,19 +56,25 @@ function chips111(){
  const all=allFiles111(),counts=Object.fromEntries(lookFilters111.map(([k,,test])=>[k,all.filter(x=>!x.dir&&(!test||test(x.ext))).length]))
  $('fChips111').innerHTML=lookFilters111.map(([k,t])=>'<button type="button" data-filter111="'+k+'" aria-pressed="'+(lookFilter111()[0]===k)+'">'+t+' <b>'+counts[k]+'</b></button>').join('')
 }
+// Recently changed files, as in XYplorer: the last hour brighter, the rest of today softer. Folders are not marked.
+function fresh130(x){
+ if(x.dir||!x.time)return ''
+ const age=Date.now()-x.time
+ return age>=0&&age<36e5?' fresh130':new Date(x.time).toDateString()===new Date().toDateString()?' today130':''
+}
 let seenFiles111=null
 function drawFiles111(){
  if(looking111())return drawLook111()
  const prefs=files111Look(),list=sorted111(),box=$('fileList111'),query=$('query111').value.trim(),top=box.scrollTop,left=box.scrollLeft
  const cut=new Set(files111.clip?.move?files111.clip.paths:[])
  const star=x=>'<button class="plain starBtn111'+(starred111(x.path)?' on':'')+'" data-mark111 title="'+(starred111(x.path)?'Убрать из избранного':'В избранное')+'" aria-label="Избранное">'+icon('star')+'</button>'
- const attrs=x=>' data-file="'+esc(x.path)+'" class="fItem111'+(cut.has(x.path)?' cut111':'')+'" title="'+esc(x.name+(query?'\n'+(upper111(x.path)||files111.name):''))+'"'
+ const attrs=x=>' data-file="'+esc(x.path)+'" class="fItem111'+fresh130(x)+(cut.has(x.path)?' cut111':'')+'" title="'+esc(x.name+(query?'\n'+(upper111(x.path)||files111.name):''))+'"'
  box.className='scroll111 view-'+prefs.view
  if(prefs.view==='details'){
   const cols=shownCols111(),rest=cols.filter(([k])=>k!=='name')
   const cell={
    name:x=>'<td><div>'+fileIcon111(x)+'<span class="fName111">'+esc(x.name)+(query&&upper111(x.path)?'<small>'+esc(upper111(x.path))+'</small>':'')+'</span>'+star(x)+'</div></td>',
-   time:x=>'<td>'+fileTime111(x.time)+'</td>',ext:x=>'<td>'+esc(fileKind111(x)[2])+'</td>',
+   time:x=>'<td class="time130">'+fileTime111(x.time)+'</td>',ext:x=>'<td>'+esc(fileKind111(x)[2])+'</td>',
    size:x=>'<td class="num">'+(x.dir?'':fileSize111(x.size))+'</td>',used:x=>'<td class="muted">'+esc(x.used)+'</td>'}
   const head=([k,t])=>'<th data-col111="'+k+'"'+(k==='used'?'':' data-sort111="'+k+'"')+'>'+t+(prefs.sort===k?prefs.dir>0?' ↑':' ↓':'')+(k==='name'&&!rest.length?'':'<span class="grip111" data-grip111="'+k+'" title="Перетащите, чтобы изменить ширину · двойной щелчок — по умолчанию"></span>')+'</th>'
   // The name takes what is left, but not less than 220 px: then the table scrolls sideways.

@@ -242,7 +242,7 @@ def export(ids,formats,output=None,specs=None,options=None):
             if stage and stage.is_file():
                 try:stage.unlink()
                 except OSError:pass
-    if done and output is None:
+    if done and output is None and not options.get('stay130'):
         try:os.startfile(str(parent/done[0] if options.get('watermark') and len(done)==1 else parent))
         except OSError as err:skipped.append('Проводник · '+str(err))
     return dict(done=done,links42=links42,archive=archive,folder=str(parent),skipped=skipped,pdfFormats=snapshot.get('pdfFormats',{}),specPdf=snapshot.get('specPdf',{}),pdfPaths={k:snapshot['files'][k] for k in snapshot.get('specPdf',{}).values()})

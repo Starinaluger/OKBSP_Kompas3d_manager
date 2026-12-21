@@ -145,3 +145,11 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fTreePane121{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0}
 #fTreeNav121{flex:none;gap:4px;padding:5px}
 #fTreeNav121>button{height:29px;padding-inline:6px}
+/* Recently changed files (26-files-view.js fresh130): a bar on the left, the name and the date in color. The last hour is brighter than the rest of today. */
+.fItem111{--fresh130:transparent}
+.fItem111.fresh130{--fresh130:#e0a33a}
+.fItem111.today130{--fresh130:color-mix(in srgb,#e0a33a 45%,transparent)}
+div.fItem111:is(.fresh130,.today130),tr.fItem111:is(.fresh130,.today130)>td:first-child{box-shadow:inset 3px 0 var(--fresh130)}
+.fItem111.fresh130 .fName111{font-weight:650}
+.fItem111:is(.fresh130,.today130) .time130{color:var(--fresh130)}
+.fItem111.fresh130 .time130{font-weight:650}

@@ -207,7 +207,7 @@
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
   take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),
   apply:bars=>{
-   Object.assign(prefs,standard75(),print112(folder111(layers98(outside75(copy75(bars))))))
+   Object.assign(prefs,standard75(),stepBar130(print112(folder111(layers98(outside75(copy75(bars)))))))
    normalize75();rebuild()
   }
  }

@@ -25,7 +25,7 @@
 #dlg .set74 small{display:block;font-size:12px;color:var(--ui-muted)}
 #dlg .set74>:is(select,input:not([type=checkbox],[type=color])){width:240px;max-width:38vw}
 #dlg .set74>input[type=checkbox]{justify-self:end}
-#dlg .range74{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:center;gap:10px;width:360px;max-width:42vw}
+#dlg .range74{display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:10px;width:240px;max-width:38vw}
 #dlg .range74 input{width:100%;accent-color:var(--ui-accent);cursor:pointer}
 #dlg .range74 output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ui-muted)}
 #dlg .actions74{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}

@@ -85,13 +85,12 @@ function typoSkip130(word){
 function typoFields130(){
  const s=typoLook130()
  return '<div class="card74"><h4>Опечатки в штампах и ТТ</h4><p class="muted">Режим «Чертежи»: слово, которое встречается редко и отличается на одну букву от частого слова в других чертежах («Ивнов» при «Иванов»), и цифра, приклеенная к слову («5фсок»). Показывается в окне красной кнопки.</p>'+
-  '<label class="check130"><input type="checkbox" id="typoOn130"'+(s.on?' checked':'')+'> Искать опечатки</label>'+
-  '<label class="set74">Слово считается правильным, если встречается в чертежах не меньше <input type="number" id="typoMin130" min="2" max="20" step="1" value="'+s.min+'" style="width:64px"> раз</label>'+
-  '<label class="set74">Допустимая разница <select id="typoDist130"><option value="1"'+(s.dist===1?' selected':'')+'>1 буква</option><option value="2"'+(s.dist===2?' selected':'')+'>2 буквы</option></select> <span class="muted">у слов от 8 букв — на одну больше</span></label>'+
-  '<div class="set74">Проверять графы '+typoKeys130.map(k=>'<label class="check130"><input type="checkbox" data-typokey130="'+k+'"'+((s.off||[]).includes(k)?'':' checked')+'> '+typoNames130[k]+'</label>').join(' ')+'</div>'+
-  '<label>Не считать ошибкой (по слову в строке; сюда же попадает «Это не ошибка»)<textarea id="typoSkip130" class="edit" rows="4" placeholder="Ивнов">'+esc((s.skip||[]).join('\n'))+'</textarea></label></div>'
-}
-function readTypo130(){
+  '<label class="set74"><span>Искать опечатки</span><input type="checkbox" id="typoOn130"'+(s.on?' checked':'')+'></label>'+
+  '<label class="set74"><span>Слово считается правильным, если встречается не меньше чем в N чертежах<small>N от 2 до 20</small></span><input type="number" id="typoMin130" min="2" max="20" step="1" value="'+s.min+'"></label>'+
+  '<label class="set74"><span>Допустимая разница<small>У слов от 8 букв — на одну больше</small></span><select id="typoDist130"><option value="1"'+(s.dist===1?' selected':'')+'>1 буква</option><option value="2"'+(s.dist===2?' selected':'')+'>2 буквы</option></select></label>'+
+  '<div class="set74 block130"><span>Проверять графы</span><div class="chips130">'+typoKeys130.map(k=>'<label><input type="checkbox" data-typokey130="'+k+'"'+((s.off||[]).includes(k)?'':' checked')+'> '+typoNames130[k]+'</label>').join('')+'</div></div>'+
+  '<div class="set74 block130"><label for="typoSkip130">Не считать ошибкой<small>По слову в строке. Сюда же попадают слова, отмеченные «Это не ошибка»</small></label><textarea id="typoSkip130" class="edit" rows="4" spellcheck="false" placeholder="Ивнов">'+esc((s.skip||[]).join('\n'))+'</textarea></div></div>'
+}function readTypo130(){
  if(!$('typoOn130'))return look.typo130
  const min=Math.min(20,Math.max(2,Math.round(Number($('typoMin130').value)||3)))
  return {on:$('typoOn130').checked,min,dist:Number($('typoDist130').value)===2?2:1,skip:[...new Set($('typoSkip130').value.split(/[\n,;]+/).map(w=>w.trim().toLowerCase()).filter(Boolean))],off:[...document.querySelectorAll('[data-typokey130]')].filter(b=>!b.checked).map(b=>b.dataset.typokey130)}

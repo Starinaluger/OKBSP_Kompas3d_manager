@@ -532,7 +532,7 @@ showDrawings — состояние панели и выбор строк
 ### 16-dock.js
 Боковая панель предпросмотра, открытие PDF
 
-`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:33, `openPdf39`:79, `horizontalRow41`:87, `depth`:92, `isChild`:93, `indicateRow40`:109, `cursorBody76`:119, `panelSide42`:177, `resizeBoundary42`:180, `hidePreview42`:195, `followRow42`:202, `specPreview42`:213
+`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:33, `openPdf39`:85, `horizontalRow41`:93, `depth`:98, `isChild`:99, `indicateRow40`:115, `cursorBody76`:125, `panelSide42`:183, `resizeBoundary42`:186, `hidePreview42`:201, `followRow42`:208, `specPreview42`:219
 
 ### 17-export.js
 Листы PDF, экспорт, водяной знак, фильтр по сборке
@@ -662,7 +662,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 30-typo130.js
 —
 
-`typoLook130`:7, `typoDistance130`:9, `typoForm130`:25, `typoCase130`:30, `typoScan130`:32, `best`:45, `typoFix130`:76, `typoSkip130`:80, `typoFields130`:85, `readTypo130`:94
+`typoLook130`:7, `typoDistance130`:9, `typoForm130`:25, `typoCase130`:30, `typoScan130`:32, `best`:45, `typoFix130`:76, `typoSkip130`:80, `typoFields130`:85
 
 ### 31-state130.js
 —
@@ -672,7 +672,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 32-checks130.js
 —
 
-`off130`:28, `decimal130`:31, `checksFields130`:39, `group`:40, `bindChecks130`:47, `test`:50, `readChecks130`:56
+`off130`:27, `decimalLook130`:32, `decimalRuns130`:34, `decimalWords130`:38, `n`:39, `decimalRules130`:43, `decimal130`:58, `checksFields130`:59, `row`:60, `group`:61, `bindChecks130`:73, `show`:75, `readChecks130`:86
 
 ## CSS: `src/ui/css`
 

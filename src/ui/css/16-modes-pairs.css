@@ -166,6 +166,14 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 .tplItem130 [data-del130]{padding:2px 6px;color:var(--ui-muted)}
 .tpl130 .line{flex-wrap:wrap;gap:6px;justify-content:flex-start}
 @media (max-width:760px){.stamp130{grid-template-columns:1fr}.tpl130{border-left:0;padding-left:0}}
-/* «Настройки → Проверки»: the list of the checks (32-checks130.js) */
-.checks130{display:grid;gap:2px;margin:10px 0}.checks130>b{margin:6px 0 2px;font-weight:600}.check130{display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;padding:5px 0;text-align:left;cursor:pointer}.check130 input{margin-top:2px;flex:none}.checks130 .check130{border-bottom:1px solid var(--ui-edge)}.checks130 small{font-weight:400}
-#decimal130:invalid{border-color:#e75440}
+/* «Настройки → Проверки»: the list of the checks (32-checks130.js) and the cards of the decimal number and the typos (30-typo130.js) */
+#dlg .group130{margin:12px 0 2px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--ui-muted)}
+#dlg .group130+.set74{border-top:0}
+#dlg #decimalExamples130,#dlg #typoSkip130{display:block;box-sizing:border-box;width:100%;margin-top:6px;font-family:Consolas,monospace;resize:vertical}
+#dlg #decimalShape130{margin:8px 0 6px}
+#dlg #decimalTry130{font-family:Consolas,monospace}
+#dlg #decimalVerdict130.good130{color:var(--ui-accent);font-weight:600}#dlg #decimalVerdict130.bad130{color:#e75440;font-weight:600}
+#dlg .set74.block130{grid-template-columns:1fr;gap:6px;cursor:default}
+#dlg .set74.block130>label{cursor:default}
+#dlg .chips130{display:flex;flex-wrap:wrap;gap:6px}
+#dlg .chips130 label{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--ui-shade);border-radius:5px;cursor:pointer}

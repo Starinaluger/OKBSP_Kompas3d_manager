@@ -101,7 +101,7 @@ for(const [group,items] of groups71){
  $(panels[id]).insertAdjacentHTML('afterbegin','<h3 class="section71">'+label+'</h3>')
 }
 }
-$('checkPanel').insertAdjacentHTML('afterbegin',checksFields130());bindChecks130()
+{const p=$('checkPanel'),h=p.querySelector(':scope>.section71');(h||p).insertAdjacentHTML(h?'afterend':'afterbegin',checksFields130());bindChecks130()}
 $('checkPanel').insertAdjacentHTML('beforeend',typoFields130())
 $('checkPanel').insertAdjacentHTML('beforeend','<div class="card74"><h4>Не проверять имена файлов в слоях</h4><input type="text" id="names72" placeholder="Например, Электрика, Стандартные" value="'+esc((look.layerRules71?.fileNames||[]).join(', '))+'"><div id="fileLayers72"></div></div>')
 const field72=$('names72'),list72=$('fileLayers72')

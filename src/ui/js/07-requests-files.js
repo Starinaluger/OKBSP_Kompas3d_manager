@@ -135,6 +135,8 @@ function fileExcluded72(r){
 }
 function excluded71(row,key){
  if(unchecked113(row))return true
+ // A check switched off in «Настройки → Проверки» (32-checks130.js); a row of a drawing has owners71.
+ if(off130((row?.owners71?'dw:':'')+key))return true
  const layers=look.layerRules71?.[key]
  if(!layers?.length)return false
  const skip=r=>!!r?.layerName71&&layers.includes(r.layerName71.trim().toLowerCase())
@@ -144,7 +146,8 @@ function excluded71(row,key){
 function skipped71(row){
  if(unchecked113(row))return 'Не проверяется · исключён вручную'
  if(!look.layerRules71)return ''
- const keys=Object.keys(checks71).filter(k=>excluded71(row,k))
+ // The checks switched off for all are not listed for each row.
+ const keys=Object.keys(checks71).filter(k=>!off130((row.owners71?'dw:':'')+k)&&excluded71(row,k))
  if(fileExcluded72(row))keys.unshift('fileNames')
  return keys.length?'Не проверялось · '+keys.map(k=>k==='fileNames'?'Имена файлов':checks71[k]).join(', '):''
 }

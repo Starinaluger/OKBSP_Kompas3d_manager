@@ -41,7 +41,7 @@ let r=items[0],total=items.reduce((sum,x)=>sum+x.total,0)
 let names=unique(items.map(x=>x.mat).filter(m=>m&&norm(m)!=='не определено'))
 let mass=unique(items.map(x=>x.mass==null?'':x.mass.toFixed(3)))
 let parents=unique(items.map(sourceName))
-groups.push({...r,type:kind(r),qty:total,total,mat:names[0]||'',mass:mass.length===1?Number(mass[0]):null,parents,parentName:parents.join(' | '),items,docs:unique(items.flatMap(x=>x.docs)),pdf:unique(items.flatMap(x=>x.pdf)),comment:unique(items.map(x=>notes[x.uid])).join(' | '),idx:unique(items.map(x=>x.idx)).join(', '),uncertain:!names.length||items.some(x=>!x.mat||norm(x.mat)==='не определено')})
+groups.push({...r,type:kind(r),qty:total,total,mat:names[0]||'',mass:mass.length===1?Number(mass[0]):null,parents,parentName:parents.join(' | '),items,docs:unique(items.flatMap(x=>x.docs)),pdf:unique(items.flatMap(x=>x.pdf)),comment:unique(items.map(x=>notes[x.uid])).join(' | '),idx:unique(items.map(x=>x.idx)).join(', '),uncertain:!off130('matAll')&&(!names.length||items.some(x=>!x.mat||norm(x.mat)==='не определено'))})
 }}
 return groups
 }

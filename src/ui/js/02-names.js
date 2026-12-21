@@ -217,7 +217,7 @@ let clean=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCa
 let expected=clean(fileTitle),mark=String(r.mark||'').trim()
 let fields=[]
 if(!ignored33(r,'name')&&clean(r.name)!==expected)fields.push('name')
-if(!/^[A-ZА-ЯЁ]{4}\.\d{6}\.\d{3}(?:-\d{2})?(?:\s*СБ)?$/iu.test(mark)&&!ignored33(r,'mark')&&clean(mark)!==expected)fields.push('mark')
+if(!decimal130().test(mark)&&!ignored33(r,'mark')&&clean(mark)!==expected)fields.push('mark')
 if(!fields.length)return null
 return {fields,fileTitle,tip:[...(fields.includes('name')?[nameDiff77(r.name,fileTitle)]:[]),...(fields.includes('mark')?['Обозначение «'+(mark||'—')+'» не совпадает с именем файла']:[])].join('\n⚠ ')}
 }

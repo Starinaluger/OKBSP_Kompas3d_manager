@@ -5,7 +5,7 @@
  function before95(r){return {...r,draft:r.original}}
  function listed95(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k)||r.draft[k]!==r.original[k]&&drawFlag(before95(r),k))}
  function listedRough95(r){return roughIssue87(r)||(r.draft.ra!==r.original.ra?roughIssue87(before95(r)):'')}
- function lostLink88(r){return !r.error&&r.reason===lostText88}
+ function lostLink88(r){return !r.error&&r.reason===lostText88&&!off130('dw:link')}
  function flags(r,counted=true){
   if(r.error)return r.error
   let n=counted?badFields85(r).length:0

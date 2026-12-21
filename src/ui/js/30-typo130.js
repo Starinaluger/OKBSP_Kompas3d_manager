@@ -1,6 +1,7 @@
 // Typos in the stamps and TT of the drawings of one tab: a rare word that differs by a letter from a frequent one
 // («Ивнов» among «Иванов»), and a digit glued to a word («5фсок»). Settings: look.typo130, the «Проверки» tab.
-const typoDefault130={on:true,min:3,dist:1,skip:[]}
+// off: the fields of typoKeys130 that are not checked.
+const typoDefault130={on:true,min:3,dist:1,skip:[],off:[]}
 const typoKeys130=['stamp:0:110','stamp:0:111','stamp:0:112','stamp:0:114','stamp:0:115','tt']
 const typoNames130={'stamp:0:110':'Разраб.','stamp:0:111':'Пров.','stamp:0:112':'Т.контр.','stamp:0:114':'Н.контр.','stamp:0:115':'Утв.',tt:'ТТ'}
 function typoLook130(){return {...typoDefault130,...(look.typo130||{})}}
@@ -35,7 +36,7 @@ function typoScan130(drafts){
  drafts.forEach((d,i)=>{
   if(!d)return
   const seen=new Set()
-  for(const k of typoKeys130)for(const m of String(d[k]||'').matchAll(/\d*[А-Яа-яЁё]+/gu)){
+  for(const k of typoKeys130.filter(k=>!(set.off||[]).includes(k)))for(const m of String(d[k]||'').matchAll(/\d*[А-Яа-яЁё]+/gu)){
    const w=m[0].toLowerCase();found.push({i,k,word:m[0],w})
    if(!seen.has(w)){seen.add(w);count.set(w,(count.get(w)||0)+1)}
   }
@@ -84,13 +85,14 @@ function typoSkip130(word){
 function typoFields130(){
  const s=typoLook130()
  return '<div class="card74"><h4>Опечатки в штампах и ТТ</h4><p class="muted">Режим «Чертежи»: слово, которое встречается редко и отличается на одну букву от частого слова в других чертежах («Ивнов» при «Иванов»), и цифра, приклеенная к слову («5фсок»). Показывается в окне красной кнопки.</p>'+
-  '<label class="option set74"><input type="checkbox" id="typoOn130"'+(s.on?' checked':'')+'> Искать опечатки</label>'+
+  '<label class="check130"><input type="checkbox" id="typoOn130"'+(s.on?' checked':'')+'> Искать опечатки</label>'+
   '<label class="set74">Слово считается правильным, если встречается в чертежах не меньше <input type="number" id="typoMin130" min="2" max="20" step="1" value="'+s.min+'" style="width:64px"> раз</label>'+
   '<label class="set74">Допустимая разница <select id="typoDist130"><option value="1"'+(s.dist===1?' selected':'')+'>1 буква</option><option value="2"'+(s.dist===2?' selected':'')+'>2 буквы</option></select> <span class="muted">у слов от 8 букв — на одну больше</span></label>'+
+  '<div class="set74">Проверять графы '+typoKeys130.map(k=>'<label class="check130"><input type="checkbox" data-typokey130="'+k+'"'+((s.off||[]).includes(k)?'':' checked')+'> '+typoNames130[k]+'</label>').join(' ')+'</div>'+
   '<label>Не считать ошибкой (по слову в строке; сюда же попадает «Это не ошибка»)<textarea id="typoSkip130" class="edit" rows="4" placeholder="Ивнов">'+esc((s.skip||[]).join('\n'))+'</textarea></label></div>'
 }
 function readTypo130(){
  if(!$('typoOn130'))return look.typo130
  const min=Math.min(20,Math.max(2,Math.round(Number($('typoMin130').value)||3)))
- return {on:$('typoOn130').checked,min,dist:Number($('typoDist130').value)===2?2:1,skip:[...new Set($('typoSkip130').value.split(/[\n,;]+/).map(w=>w.trim().toLowerCase()).filter(Boolean))]}
+ return {on:$('typoOn130').checked,min,dist:Number($('typoDist130').value)===2?2:1,skip:[...new Set($('typoSkip130').value.split(/[\n,;]+/).map(w=>w.trim().toLowerCase()).filter(Boolean))],off:[...document.querySelectorAll('[data-typokey130]')].filter(b=>!b.checked).map(b=>b.dataset.typokey130)}
 }

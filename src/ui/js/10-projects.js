@@ -60,7 +60,7 @@ activate(old)
 modal('Есть неприменённые изменения','<p>Сборка уже открыта. Сохранены ваши правки на вкладке. Для повторного чтения нажмите «Обновить».</p>')
 return}
 views.delete(s.project);activate(s)
-if(s.warnings?.length)modal('Подсборки без компонентов','<p>'+esc(s.warnings.join(', '))+'</p>')
+if(s.warnings?.length&&!off130('subasm'))modal('Подсборки без компонентов','<p>'+esc(s.warnings.join(', '))+'</p>')
 })
 }
 $('projects').onclick=e=>{

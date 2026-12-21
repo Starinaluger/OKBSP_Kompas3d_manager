@@ -42,6 +42,8 @@
 | Ячейка таблицы в предпросмотре | bindPeekGrid121 в 26-files-peek.js: щелчок — поле .peekCell121 поверх ячейки; ручки ширины handle121, включая столбец номеров |
 | Настройки: группы вкладок | groups71 в 06-order-colors.js; вкладка «Чтение и выдача» — names77/bindNames77 в 02-names.js |
 | Штамп и ТТ пакетно (Чертежи) | кнопка #dwStamp130 → stampEditor130 в 09-stamp130.js: графы 110–115 (фамилии) и 130–135 (даты) как stamp:0:N, ТТ дописать/заменить/только пустые; шаблоны look.stamps130, look.tts130. Пустая графа пишется по номеру в apply_text_slots (13-stamp-tt.py) |
+| Проверки: включить/выключить | checks130, off130, checksFields130/readChecks130, decimal130 в 32-checks130.js (look.checks130, look.decimal130); общий выключатель в excluded71 (07-requests-files.js, строки чертежей с приставкой dw:). Описание всех проверок — docs/CHECKS.md |
+| Состояние окна для CSS | state130 в 31-state130.js: body.drawMode130/look130, main.outside130/shop130/spec130/buy130/flat130 вместо :has() у body и main |
 | Опечатки в штампах и ТТ | typoScan130, typoFix130, настройки typoFields130/readTypo130 в 30-typo130.js (look.typo130); typos130, typoBlock130, typoAct130 в 09-stamp130.js → счётчик красной кнопки (09-checks.js) и окно problems87 (09-names.js) |
 | Разделитель в имени файла | look.nameSep77 → sepClass77, sepStrip77 (02-names.js); архивные имена — look.outSep77/outName77 → archive42 (08-export-pdf.py) |
 | Размер шрифта: общий | select#size «Размер шрифта таблиц» в 06-order-colors.js; «Общий · N px» в rowExamples (01-core.js) |
@@ -400,12 +402,12 @@ files_action — навигация, открытие, переименован�
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
 
-`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:108, `draw`:111, `draw`:138, `sortRows`:155, `compareTable60`:161, `get`:163, `convert`:174, `sortMain110`:181, `cycleModelSort63`:186
+`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:109, `draw`:112, `draw`:139, `sortRows`:156, `compareTable60`:162, `get`:164, `convert`:175, `sortMain110`:182, `cycleModelSort63`:187
 
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
 
-`paintProgress122`:2, `busy`:13, `request`:28, `task`:35, `setOutside`:39, `drawReport`:50, `eligible`:58, `outCount`:59, `auditNow`:66, `quickMatch`:82, `tallyFiles`:93, `unique`:95, `matchForCount`:104, `selectBranch`:105, `drawCompare`:114, `parseLayers71`:115, `key113`:119, `unchecked113`:120, `off`:123, `setUnchecked113`:127, `fileExcluded72`:133, `excluded71`:136, `skip`:140, `skipped71`:144, `rest112`:152, `idle112`:153, `settle112`:158, `loadLayers71`:182, `track71`:198, `compactLine71`:204
+`paintProgress122`:2, `busy`:13, `request`:28, `task`:35, `setOutside`:39, `drawReport`:50, `eligible`:58, `outCount`:59, `auditNow`:66, `quickMatch`:82, `tallyFiles`:93, `unique`:95, `matchForCount`:104, `selectBranch`:105, `drawCompare`:114, `parseLayers71`:115, `key113`:119, `unchecked113`:120, `off`:123, `setUnchecked113`:127, `fileExcluded72`:133, `excluded71`:136, `skip`:142, `skipped71`:146, `rest112`:155, `idle112`:156, `settle112`:161, `loadLayers71`:185, `track71`:201, `compactLine71`:207
 
 ### 08-drawings-base.js
 Данные чертежей, ширины, миниатюры, масштаб
@@ -660,12 +662,17 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 30-typo130.js
 —
 
-`typoLook130`:6, `typoDistance130`:8, `typoForm130`:24, `typoCase130`:29, `typoScan130`:31, `best`:44, `typoFix130`:75, `typoSkip130`:79, `typoFields130`:84, `readTypo130`:92
+`typoLook130`:7, `typoDistance130`:9, `typoForm130`:25, `typoCase130`:30, `typoScan130`:32, `best`:45, `typoFix130`:76, `typoSkip130`:80, `typoFields130`:85, `readTypo130`:94
 
 ### 31-state130.js
 —
 
 `state130`:12, `shown`:15, `set`:18, `later`:29
+
+### 32-checks130.js
+—
+
+`off130`:28, `decimal130`:31, `checksFields130`:39, `group`:40, `bindChecks130`:47, `test`:50, `readChecks130`:56
 
 ## CSS: `src/ui/css`
 

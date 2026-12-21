@@ -247,7 +247,7 @@
 - Готовая программа — один файл `Менеджер проекта.exe`, установка не нужна.
 ## Для разработчиков
 
-Как устроен код и где что лежит — [CODEMAP.md](CODEMAP.md). План развития — [ROADMAP.md](ROADMAP.md). Что менялось — [CHANGELOG.md](CHANGELOG.md). Правила для ИИ-помощников — [AGENTS.md](AGENTS.md) и [AI-GUIDE.md](AI-GUIDE.md).
+Как устроен код и где что лежит — [CODEMAP.md](CODEMAP.md). Все проверки и их настройка — [docs/CHECKS.md](docs/CHECKS.md). План развития — [ROADMAP.md](ROADMAP.md). Что менялось — [CHANGELOG.md](CHANGELOG.md). Правила для ИИ-помощников — [AGENTS.md](AGENTS.md) и [AI-GUIDE.md](AI-GUIDE.md).
 
 Снимки экрана в `docs/img` сделаны на вымышленном демо-изделии.
 | Файл | Содержимое |

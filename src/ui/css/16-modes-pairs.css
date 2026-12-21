@@ -166,3 +166,6 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 .tplItem130 [data-del130]{padding:2px 6px;color:var(--ui-muted)}
 .tpl130 .line{flex-wrap:wrap;gap:6px;justify-content:flex-start}
 @media (max-width:760px){.stamp130{grid-template-columns:1fr}.tpl130{border-left:0;padding-left:0}}
+/* «Настройки → Проверки»: the list of the checks (32-checks130.js) */
+.checks130{display:grid;gap:2px;margin:10px 0}.checks130>b{margin:6px 0 2px;font-weight:600}.check130{display:flex;align-items:flex-start;justify-content:flex-start;gap:8px;padding:5px 0;text-align:left;cursor:pointer}.check130 input{margin-top:2px;flex:none}.checks130 .check130{border-bottom:1px solid var(--ui-edge)}.checks130 small{font-weight:400}
+#decimal130:invalid{border-color:#e75440}

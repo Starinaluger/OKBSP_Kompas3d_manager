@@ -5,7 +5,7 @@ function drawings88(){
  return new Map((view?.stamp===snapshot.stamp?view.items||[]:[]).map(x=>[x.key,x]))
 }
 function linkedTo88(item,r){return (item.links||[]).some(x=>x.toLowerCase()===r.filename.toLowerCase())}
-function lostDocs88(r,drawn=drawings88()){return r.file&&!unchecked113(r)?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
+function lostDocs88(r,drawn=drawings88()){return r.file&&!unchecked113(r)&&!off130('link')?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
 // All the rows of one model, one for each assembly that contains it.
 function places88(r){
  const rows=r.file?data.filter(x=>x.file===r.file):[r]

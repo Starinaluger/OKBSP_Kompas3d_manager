@@ -64,6 +64,18 @@ window.addEventListener('wheel',e=>{
  img.style.transformOrigin=((e.clientX-box.left)/box.width*100)+'% '+((e.clientY-box.top)/box.height*100)+'%'
  img.style.transform='scale('+scale+')'
 },{passive:false,capture:true})
+// The wheel over the picture of the side preview goes to the next or the previous row, as the arrows do.
+// Shift+wheel above still zooms the picture.
+let dockWheel130=0
+window.addEventListener('wheel',e=>{
+ const pic=e.target.closest('.picture36')
+ if(!pic||![...docks36.values()].some(d=>d.contains(pic))||e.shiftKey||e.ctrlKey||e.altKey||!e.deltaY)return
+ e.preventDefault()
+ if(e.timeStamp-dockWheel130<120)return
+ dockWheel130=e.timeStamp
+ // On the body, not on the document: the handler of the arrows reads event.target.closest.
+ document.body.dispatchEvent(new KeyboardEvent('keydown',{key:e.deltaY>0?'ArrowDown':'ArrowUp',bubbles:true,cancelable:true}))
+},{passive:false})
 function openPdf39(img){
  const file=img.dataset.pdf39
  if(!file)return

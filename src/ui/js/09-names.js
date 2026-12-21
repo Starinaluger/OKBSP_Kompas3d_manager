@@ -89,9 +89,11 @@
   input.onblur=()=>finish(false)
   span.replaceChildren(input);input.focus({preventScroll:true});input.select()
  }
- // The drawing is named after its model; assembly drawings may end with «СБ».
+ // The drawing is named after its model. An assembly drawing may have «СБ» after the designation or at the end
+ // and «Сборочный чертёж» at the end: «АШСД.21.12.00СБ Элемент активный в сборе Сборочный чертеж».
  function fileDelta77(r,stem){
   const own=r.model?.file&&r.links?.length&&!ignored33(r,'name')&&!fileExcluded72(r.model)?r.model.idx:''
-  const norm77=s=>drawCompare(s).replace(/[\s_–—-]*сб$/u,'')
+  // The index of a model can keep its extension (two files with one name: «Резонатор.m3d» and «Резонатор.a3d»).
+  const norm77=s=>drawCompare(s).replace(/\.(m3d|a3d)$/u,'').replace(/\s*сборочный\s+черт[её]ж$/u,'').replace(/^(\S+?)[\s_.–—-]*сб(?=\s|$)/u,'$1').replace(/[\s_–—-]*сб$/u,'')
   return own&&norm77(own)!==norm77(stem)?pairText80(own,stem)[1]:esc(stem)
  }

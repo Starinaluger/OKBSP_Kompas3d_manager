@@ -450,7 +450,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-names.js
 Имена файлов и расхождения
 
-`names86`:2, `alike`:5, `nameLines86`:10, `line`:13, `problems87`:18, `section`:20, `row`:21, `block`:23, `store`:28, `draw`:43, `takeName86`:68, `editName86`:74, `finish`:81, `fileDelta77`:93, `norm77`:95
+`names86`:2, `alike`:5, `nameLines86`:10, `line`:13, `problems87`:18, `section`:20, `row`:21, `block`:23, `store`:28, `draw`:43, `takeName86`:68, `editName86`:74, `finish`:81, `fileDelta77`:94, `norm77`:97
 
 ### 09-cells.js
 Построение ячеек и строк
@@ -530,7 +530,7 @@ showDrawings — состояние панели и выбор строк
 ### 16-dock.js
 Боковая панель предпросмотра, открытие PDF
 
-`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:33, `openPdf39`:67, `horizontalRow41`:75, `depth`:80, `isChild`:81, `indicateRow40`:97, `cursorBody76`:107, `panelSide42`:165, `resizeBoundary42`:168, `hidePreview42`:183, `followRow42`:190, `specPreview42`:201
+`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:33, `openPdf39`:79, `horizontalRow41`:87, `depth`:92, `isChild`:93, `indicateRow40`:109, `cursorBody76`:119, `panelSide42`:177, `resizeBoundary42`:180, `hidePreview42`:195, `followRow42`:202, `specPreview42`:213
 
 ### 17-export.js
 Листы PDF, экспорт, водяной знак, фильтр по сборке

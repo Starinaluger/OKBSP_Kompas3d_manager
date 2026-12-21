@@ -4,6 +4,8 @@ function drawCompact80(){
   const size=rowSize111(data[+tr.dataset.id]).trim()
   for(const name of ['compact77','open111'])tr.classList.toggle(name,name===size)
  }
+ // The rows of the specifications in the structure: in the squeezed mode a little higher than a part (17-export.js).
+ for(const tr of $('rows').querySelectorAll('tr[data-spw42]'))tr.classList.toggle('compactSpec130',!look.rowsOpen80)
  syncSqueeze104()
 }
 function toggleRow77(r){

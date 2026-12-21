@@ -62,8 +62,8 @@
 
 | Действие | Обработчик JS | Связанная функция JS | Запрос | Python |
 | --- | --- | --- | --- | --- |
-| Структура | 05-view.js:59 | render · 04-render.js:1 | — | — |
-| Дерево / список | 05-view.js:60 | syncView74 · 05-view.js:52 | — | — |
+| Структура | 05-view.js:61 | render · 04-render.js:1 | — | — |
+| Дерево / список | 05-view.js:62 | syncView74 · 05-view.js:54 | — | — |
 | Спецификация | 01-core.js:385 | specSwitch · 01-core.js:243 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
@@ -72,7 +72,7 @@
 | Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:81 |
 | Заменить текст | 09-replace.js:106 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:81 |
 | Применить изменения | 10-apply.js:64 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
-| PDF | 17-export.js:119 | export42 · 17-export.js:74 | /export | export · `08-export-pdf.py`:133 |
+| PDF | 17-export.js:120 | export42 · 17-export.js:75 | /export | export · `08-export-pdf.py`:133 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:5 |
 | Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:5 |
 | Изменить компонент | 19-component-dialogs.js:19 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:128 |
@@ -393,7 +393,7 @@ files_action — навигация, открытие, переименован�
 ### 05-view.js
 Плотность строк и переключение представления
 
-`drawCompact80`:2, `toggleRow77`:9, `squeezeRows104`:17, `showSqueeze104`:25, `syncSqueeze104`:32, `syncView74`:52
+`drawCompact80`:2, `toggleRow77`:11, `squeezeRows104`:19, `showSqueeze104`:27, `syncSqueeze104`:34, `syncView74`:54
 
 ### 05-designations.js
 Импорт децимальных номеров и ручное распределение
@@ -538,7 +538,7 @@ showDrawings — состояние панели и выбор строк
 ### 17-export.js
 Листы PDF, экспорт, водяной знак, фильтр по сборке
 
-`pages42`:1, `update`:9, `specs42`:19, `sync`:23, `mainSpecs42`:31, `scope42`:59, `keys`:62, `export42`:74, `run`:83, `watermark43`:122, `folder43`:143, `external44`:144, `ownerMatch44`:148, `updateOwnerCaption59`:155, `tally`:184, `specPdf43`:197, `paths43`:208, `exportSettings43`:209
+`pages42`:1, `update`:9, `specs42`:19, `sync`:23, `mainSpecs42`:31, `scope42`:60, `keys`:63, `export42`:75, `run`:84, `watermark43`:123, `folder43`:144, `external44`:145, `ownerMatch44`:149, `updateOwnerCaption59`:156, `tally`:185, `specPdf43`:198, `paths43`:209, `exportSettings43`:210
 
 ### 18-viewer.js
 Полноэкранный просмотр

@@ -176,3 +176,11 @@ main .rail72 .item72[data-tool=otherTab]>button svg{color:var(--mode-out)}
 #specHeaders .filter svg{width:15px;height:15px}
 #specHeaders .filter.active{color:var(--ui-accent)}
 #specRows .ownerCopy70{display:block;width:100%;box-sizing:border-box;min-width:0;height:26px;padding:0 6px;font:inherit;text-align:inherit;color:inherit;background:color-mix(in srgb,var(--ui-bg) 55%,transparent);border:1px solid var(--ui-edge);border-radius:4px;text-overflow:ellipsis;user-select:text}
+/* A specification in the structure, squeezed mode: a little higher than a part (25 px), in one line (05-view.js, 17-export.js). */
+#rows tr.compactSpec130{--row33:30px}
+#rows tr.compactSpec130 td{height:30px!important;padding-block:0!important;white-space:nowrap}
+#rows tr.compactSpec130 .modelThumb{height:28px;min-height:0}
+/* «↗ Спец. в другом проекте» goes after the name in the same line, cut with … ; the whole text is in the tooltip. */
+#rows tr.compactSpec130 td,#rows tr.compactSpec130 td:has(.ext44){height:30px!important;overflow:hidden;text-overflow:ellipsis}
+#rows tr[data-spw42] .ext44{display:inline;white-space:nowrap;margin-left:6px}
+#rows tr[data-spw42]:not(.compactSpec130) td:has(.ext44){height:var(--row33)!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

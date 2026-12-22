@@ -244,7 +244,7 @@ function bindRough93(box,r){
  return {value}
 }
 function raCell35(r){
- let a=rough33(r),why=ignored33(r,'ra')?'':a.tip
+ let a=rough33(r),why=roughTip200(r)
  let t=[excluded71(r,'ra')?'Не проверялось':why||a.text,a.detail,r.lock,'Щелчок · Изменить','ПКМ · Подробное окно'].filter(Boolean).join('\n')
  return '<button type="button" class="plain ra35 '+(why?'raWarn ':'')+(r.draft.ra!==r.original.ra?'changed35':'')+'" title="'+esc(t)+'">'+(why?(a.diff?'≠ ':'⚠ '):'')+esc(a.text)+(a.extra?' '+roughSymbol38:'')+'</button>'
 }

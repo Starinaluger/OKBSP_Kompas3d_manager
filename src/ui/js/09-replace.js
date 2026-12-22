@@ -26,7 +26,7 @@
     setTimeout(async()=>{
      saving=true
      let done=0
-     const results=[]
+     const results=[],wrote=[]
      try{
       for(const edit of edits.values()){
        busy('Замена текста · '+(done+1)+' / '+edits.size)
@@ -34,7 +34,8 @@
         const result=await request('/cdw',{edits:[edit]})
         const item=result.items?.[0]
         if(!item||item.error)throw Error(item?.error||'Запись не подтверждена')
-        results.push([edit.file,'Записано и проверено'+(result.warning?' · '+result.warning:'')])
+        const line=[edit.file,'Записано и проверено'+(result.warning?' · '+result.warning:'')]
+        results.push(line);wrote.push([edit.key,result.step,line]);zones200.step=''
         const row=rows.find(row=>row.key===item.key)
         if(row){
          track71(savedKey(row),row,item.version,edit.patch)
@@ -44,6 +45,12 @@
         }
        }catch(error){results.push([edit.file,'Ошибка · '+error.message])}
        done++
+      }
+      // Each drawing is its own step of the history, so its PDF is made with that step.
+      for(const [i,[key,step,line]] of wrote.entries()){
+       busy('Делаю PDF · '+(i+1)+' / '+wrote.length)
+       try{const pdf=await zoneExport200([key],step||'');line[1]+=pdf.made?' · PDF обновлён':' · PDF не сделан · '+pdf.bad.join('; ')}
+       catch(e){line[1]+=' · PDF не сделан · '+e.message}
       }
       drawUndo=[]
       pdfRevision132++

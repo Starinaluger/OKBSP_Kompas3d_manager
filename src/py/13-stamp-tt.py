@@ -245,7 +245,7 @@ def cdw_code200(d,patch,form):
     wanted=[k for k,v in patch.items() if re.fullmatch(r'stamp:\d+:'+str(CODE_CELL200),k) and v]
     there=lambda:{key for key,_,_ in stamp_slots(d)}
     cdw_apply(d,patch)
-    if not wanted or set(wanted)<=there():return False
+    if not wanted or not form and set(wanted)<=there():return False
     require(form,'В бланке чертежа нет графы «Код проекта»')
     form=form_file200(form);sheets=d.LayoutSheets
     for n in range(sheets.Count):
@@ -254,6 +254,50 @@ def cdw_code200(d,patch,form):
     apply_text_slots(d,{k:patch[k] for k in wanted})
     require(set(wanted)<=there(),'В бланке '+form.name+' тоже нет графы «Код проекта»')
     return True
+def off_page200(page):
+    """What a page of a PDF has beyond its sheet: (the outline or the word, its rectangle in points from the corner of the
+    sheet). The page is left enlarged by OFF_FAR200 on every side: the text beyond the sheet is given only then."""
+    import fitz
+    far=OFF_FAR200;w,h=page.rect.width,page.rect.height;gap=2*72/25.4;found=[]
+    page.set_mediabox(fitz.Rect(-far,-far,w+far,h+far));back=(-far,-far,-far,-far)
+    for what,r in [(x[4],fitz.Rect(x[:4])+back) for x in page.get_text('words')]+[(str(g['items']),g['rect']+back) for g in page.get_drawings()]:
+        if min(r.x0,r.y0,w-r.x1,h-r.y1)<-gap:found.append((what,r))
+    return found
+OFF_FAR200=3000
+def off_sheet200(p):
+    """What the drawing prints beyond its sheets, to compare two versions of it."""
+    import fitz
+    out=storage/(uuid.uuid4().hex+'.pdf')
+    try:
+        app.Converter(r'C:\Program Files\ASCON\KOMPAS-3D v23\Bin\Pdf2d.dll').Convert(str(p),str(out),0,False)
+        short=lambda what:re.sub(r'-?\d+\.\d+',lambda m:'%.1f'%(float(m[0])*25.4/72),what)
+        with pdfLock,fitz.open(str(out)) as doc:
+            return {(n,short(what),round(r.x0),round(r.y0)) for n,page in enumerate(doc) for what,r in off_page200(page)}
+    finally:
+        if out.exists():out.unlink()
+def code_place200(p,before):
+    """A form may keep the cell of the project code outside of the sheet: КОМПАС says nothing about it."""
+    require(not off_sheet200(p)-off_sheet200(before),'В бланке чертежа графа «Код проекта» стоит за пределами листа')
+def code_form200(before,patch):
+    """The first form that puts the code on the sheet of this drawing, tried on a copy: the one of the settings, then its neighbours."""
+    chosen=prefs_load().get('okbspLook',{}).get('templates200',{});seen=[]
+    for name in (chosen.get('drawForm'),chosen.get('specForm')):
+        try:form=form_file200(name) if name else None
+        except ValueError:form=None
+        if form:seen+=[form,*sorted(form.parent.glob('*.lyt'))]
+    for form in dict.fromkeys(seen):
+        trial=storage/(uuid.uuid4().hex+'.cdw')
+        try:
+            shutil.copy2(before,trial)
+            with writing(trial) as d:cdw_code200(d,patch,str(form))
+            code_place200(trial,before)
+            return str(form)
+        except Exception:continue
+        finally:
+            for f in storage.glob(trial.stem+'*'):
+                try:f.unlink()
+                except OSError:pass
+    return ''
 def same_fields200(actual,wanted,form):
     """A cleared cell of the stamp leaves the list of КОМПАС. With another form it fills the cell of the file name (44) by itself."""
     own=lambda fields:{k:v for k,v in fields.items() if (v or not k.startswith('stamp:')) and not (form and re.fullmatch(r'stamp:\d+:44',k))}

@@ -147,7 +147,6 @@ body[data-view190] .halves190>.half200{display:none!important}
 #views200 p{margin:4px 8px 2px;font-size:11px}
 /* Off the toolbars: 20-position.js. */
 main .rail72 .retired200,main .retired200{display:none!important}
-.mid190 .only200[aria-pressed=true]{color:var(--ui-accent);border-color:var(--ui-accent)}
 .mid190 [hidden]{display:none}
 /* The path above the table (48-spec-notes200.js). */
 .halfBar190.rows200{top:71px;height:26px;pointer-events:none}
@@ -177,7 +176,6 @@ body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main]>.more
 /* The second half goes away by the button on the border, not by a × of its own. */
 .halves190>.dock36>.dockHeader134>button:last-child{display:none}
 .mid190 .side200 svg{width:18px;height:18px}
-.mid190 .side200[aria-pressed=true]{color:var(--ui-accent)}
 body[data-side42=right] .mid190 .side200 svg{transform:scaleX(-1)}
 /* The search and the chips of a half (49-find200.js). */
 .halfBar190.find200{top:39px;height:29px}
@@ -296,7 +294,6 @@ button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.spot200{animation:none}}
 .spLine150.placeRow200{outline:2px solid var(--status-error);outline-offset:-1px}
 /* 🔗 off (59-link200.js): the sign is crossed out. */
-.mid190 .link190[aria-pressed=true]{color:var(--ui-accent)}
 .mid190 .link190[aria-pressed=false]{position:relative;color:var(--status-warn);border-color:var(--status-warn)}
 .mid190 .link190[aria-pressed=false]::after{content:'';position:absolute;left:5px;right:5px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
 /* «Нормоконтроль» (60-norm200.js): the mask lies on the sheet as it is fitted into its page. */
@@ -312,15 +309,16 @@ button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
 /* The checks on the sheets of the strip (63-zones200.js): the box lies on the sheet as it is fitted into its page. */
 .zones200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2;container-type:size}
 .strip190 .zone200{position:absolute;min-width:0;min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:2px;background:none;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.strip190 .zone200:is(:hover,:focus-visible){outline:2px solid var(--ui-accent);outline-offset:1px}
-body .strip190 .zones200 .zone200.ok{border-color:color-mix(in srgb,var(--status-ok) 55%,transparent)!important;background:color-mix(in srgb,var(--status-ok) 7%,transparent)!important}
-body .strip190 .zones200 .zone200.off{border:1px dashed #8a96a066!important;background:none!important}
-body .strip190 .zones200 .zone200.bad{border:2px solid var(--status-error)!important;background:color-mix(in srgb,var(--status-error) 22%,transparent)!important}
-body .strip190 .zones200 .zone200.warn{border:2px solid var(--status-warn)!important;background:color-mix(in srgb,var(--status-warn) 22%,transparent)!important}
-body .strip190 .zones200 .zone200.new{border:2px solid #2f7fd0!important;background:color-mix(in srgb,#2f7fd0 14%,transparent)!important}
-.zone200>span{display:grid;place-content:center;width:100%;height:100%;background:#fff;color:#1d5fa6;line-height:1.15;padding:0 .3em;white-space:pre-line;text-align:center;font-style:italic}
+.strip190 .zone200:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
+/* Only a tint: the lines and the text of the sheet stay as printed. What is in order shows itself under the mouse only. */
+body .strip190 .zones200 .zone200{border:0!important;background:none!important;mix-blend-mode:multiply}
+body .strip190 .zones200 .zone200.zone200.zone200:is(.ok,.off):hover{background:color-mix(in srgb,var(--ui-accent) 12%,transparent)!important}
+body .strip190 .zones200 .zone200.zone200.zone200.bad{background:color-mix(in srgb,var(--status-error) 17%,transparent)!important}
+body .strip190 .zones200 .zone200.zone200.zone200.warn{background:color-mix(in srgb,var(--status-warn) 20%,transparent)!important}
+body .strip190 .zones200 .zone200.zone200.zone200.new{background:color-mix(in srgb,#2f7fd0 13%,transparent)!important}
+.zone200>span{display:grid;place-content:center;width:100%;height:100%;background:#eef5fc;color:#1d5fa6;line-height:1.15;padding:0 .3em;white-space:pre-line;text-align:center;font-style:italic}
 .zone200.up>span{writing-mode:vertical-rl;transform:rotate(180deg);padding:.3em 0}
-.strip190 .zoneSay200{flex:none;display:flex;gap:4px;align-items:center;height:26px;overflow:auto hidden;scrollbar-width:thin}
+.strip190 .zoneSay200{flex:none;display:flex;gap:4px;align-items:center;height:26px;overflow:auto hidden;scrollbar-width:none}
 .strip190 .zoneSay200[hidden]{display:none}
 .strip190 .zoneSay200>*{height:auto;min-height:0;padding:2px 7px;border-radius:4px;font-size:11px;line-height:1.3;flex:none;white-space:nowrap;background:var(--ui-surface);border:1px solid var(--ui-edge)}
 .strip190 .zoneSay200>.muted{border:0;background:none}
@@ -341,3 +339,32 @@ body .strip190 .zones200 .zone200.new{border:2px solid #2f7fd0!important;backgro
 .help200 details p{margin:0 0 9px 16px;line-height:1.45}
 #helpList200{max-height:56vh;overflow:auto}
 .remark181 .what200{color:var(--ui-muted)}
+/* «Просмотр чертежа» (65-drawing-window200.js) */
+#drawingWin200{position:fixed;inset:0;margin:auto;width:calc(100vw - 32px);height:calc(100vh - 32px);max-width:none;max-height:none;padding:0;border:1px solid var(--ui-edge);border-radius:10px;background:var(--ui-surface);color:var(--ui-text,inherit);box-shadow:0 20px 60px #0008;overflow:hidden}
+#drawingWin200:popover-open{display:flex;flex-direction:column}
+#drawingWin200::backdrop{background:#0007}
+#drawingWin200 header{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--ui-edge)}
+#drawingWin200 header .line{display:flex;align-items:center;gap:4px;flex:none}
+#drawingWin200 header [hidden]{display:none}
+#drawingWin200 .dwTitle200{display:grid;min-width:0}
+#drawingWin200 .dwTitle200>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#drawingWin200 small.bad{color:var(--status-error-ink)}
+#drawingWin200 .grow{flex:1}
+#drawingWin200 header button{margin:0;height:30px}
+#drawingWin200 small{letter-spacing:0;font-weight:400}
+.dwStage200{flex:1;min-height:0;overflow:auto;display:flex;background:#7f8683;user-select:none}
+.dwStage200 img{margin:auto;flex:none;background:#fff;box-shadow:0 2px 14px #0006}
+.dwStage200 p{margin:auto;padding:12px 18px;border-radius:8px;background:var(--ui-surface);color:var(--ui-text,inherit)}
+.dwStage200 [hidden]{display:none}
+.dwStage200.zoomed200{cursor:grab}.dwStage200.drag200{cursor:grabbing}
+/* A switch that is on is filled, one that is off is empty. */
+body[data-palette] :is(.mid190,.zoneBar200) button[aria-pressed=true],body[data-palette] .halfHead190 .halfFiles200[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important;box-shadow:none}
+body[data-palette] :is(.mid190,.zoneBar200) button[aria-pressed=true]:hover{filter:brightness(1.08)}
+body[data-palette] .mid190 button[aria-pressed=false]{background:transparent!important}
+/* The position under the mouse in all the views (66-hover200.js). */
+:is(#rows,#rows2,#dwBody) tr.hover200>td{box-shadow:inset 0 2px #e39a2d,inset 0 -2px #e39a2d!important}
+.spLine150.hover200{box-shadow:inset 0 0 0 2px #e39a2d!important;background:color-mix(in srgb,#e39a2d 22%,transparent)}
+.sbPage180 .sbLead180.hover200,.sbLead180.hover200{border-color:#e39a2d!important;background:color-mix(in srgb,#e39a2d 30%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,#e39a2d 55%,transparent)!important}
+.hoverRows200>i{position:absolute;box-sizing:border-box;border:2px solid #e39a2d;background:color-mix(in srgb,#e39a2d 20%,transparent);mix-blend-mode:multiply}
+/* The place around a sheet does not light up under the mouse: it is large and it flashes. */
+body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[data-palette] .dock36 button.picture36.picture36:hover:not(:disabled){background:transparent!important}

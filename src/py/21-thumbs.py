@@ -24,13 +24,20 @@ def model_thumb(path):
     except Exception:return None
 import threading
 pdfLock=threading.Lock()
-def pdf_thumb(path,large=False,index=0):
+def pdf_thumb(path,large=False,index=0,wide=False,big=False):
     try:
         with pdfLock:
             import fitz
             with fitz.open(str(path)) as doc:
                 page=doc[index]
-                z=(2400 if large else 740)/max(page.rect.width,page.rect.height)
+                if wide:
+                    w,h=page.rect.width,page.rect.height;box=fitz.Rect(0,0,w,h);far=OFF_FAR200
+                    for _,r in off_page200(page):box=fitz.Rect(min(box.x0,r.x0),min(box.y0,r.y0),max(box.x1,r.x1),max(box.y1,r.y1))
+                    # Something lost very far away must not turn the sheet into a dot.
+                    box=(box+(-15,-15,15,15))&fitz.Rect(-1.5*w,-1.5*h,2.5*w,2.5*h)
+                    page.draw_rect(fitz.Rect(far,far,far+w,far+h),color=(.2,.45,.8),width=1.2)
+                    page.set_mediabox(fitz.Rect(box.x0,h-box.y1,box.x1,h-box.y0))
+                z=((5600 if big else 2400) if large else 740)/max(page.rect.width,page.rect.height)
                 pic=page.get_pixmap(matrix=fitz.Matrix(z,z),alpha=False)
                 if large:return pic.tobytes('png')
                 from PIL import Image
@@ -58,8 +65,9 @@ def preview_request(handler):
         if not p.is_file():return handler.reply(404,'')
     large=pdf and hq
     index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if large else 0
-    token=(p,pathstat(p) if pdf or spec else row.get('version'),large,index)
-    send_thumb(handler,token,lambda:pdf_thumb(p,large,index) if pdf else model_thumb(p),large)
+    asked=handler.path.partition('?')[2].split('&');wide,big=large and 'wide=1' in asked,large and 'big=1' in asked
+    token=(p,pathstat(p) if pdf or spec else row.get('version'),large,index,wide,big)
+    send_thumb(handler,token,lambda:pdf_thumb(p,large,index,wide,big) if pdf else model_thumb(p),large)
 def send_thumb(handler,token,make,large=False):
     if token not in thumb_cache:
         if sum(not f.done() for f in thumb_cache.values())>=6:return handler.reply(202,'')

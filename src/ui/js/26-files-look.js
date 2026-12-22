@@ -86,6 +86,12 @@ async function pagesOf111(x){
   return {count:await lookPages111.get(mark),url:(n,large)=>fileUrl111(x,large)+'&page='+n}
  }
  const pdf=['.cdw','.spw'].includes(x.ext)?printable111(x).key:null
+ // A drawing that is newer than its PDF, or has none, is shown from the CDW itself.
+ const own=x.ext==='.cdw'&&drawingKey200(x.path)
+ if(own){
+  const got=await request('/specPreview',{key:own,drawing:true,pdf:pdf||''}).catch(()=>({}))
+  if(got.formats)return {count:got.formats.trim().split(/\s+/).length,url:n=>previewUrl37(own,got.version)+'&hq=1&page='+n}
+ }
  if(pdf&&snapshot.files?.[pdf]){
   const count=(snapshot.pdfFormats?.[pdf]||'').trim().split(/\s+/).filter(Boolean).length||1
   return {count,url:n=>previewUrl37(pdf)+'&hq=1&page='+n}

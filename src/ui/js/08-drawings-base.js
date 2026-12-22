@@ -39,6 +39,10 @@ function drawTarget(row,k){
  return k==='mark'&&m.a&&!/сб$/i.test(v)?sbMark33(v):v
 }
 function drawFlag(row,k){
+ const flag=drawFlagAll200(row,k)
+ return flag&&!skipOn200(row.key,drawSign200(row,k))?flag:''
+}
+function drawFlagAll200(row,k){
  if(ignored33(row,k))return ''
  let v=drawCompare(row.draft[k]),target=drawCompare(drawTarget(row,k))
  if(!v)return k==='mat'&&row.model?.a?'':'Пусто'
@@ -54,7 +58,7 @@ function drawFlag(row,k){
 function posMiss130(r){
  if(r.error||!r.leaders130||off130('dw:pos'))return []
  const owners=new Set(r.owners71||[]),free=new Set(r.leaders130.free.map(String))
- const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130)))
+ const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130))&&!skipOn200(r.key,posSign200(x)))
  return [...new Map(own.map(x=>[x.pos130+'|'+x.name,x])).values()]
 }
 function posText130(x,free){return 'Поз. '+x.pos130+' · '+x.name+' · на чертеже нет выноски с этим номером'+(free.length?' · вписаны вручную: '+free.join(', '):'')}

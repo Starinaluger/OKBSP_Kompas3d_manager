@@ -16,7 +16,7 @@ const menuSigns200=[
  [/ZIP|[Аа]рхив|Распаковать|Комплектовщик/,'mZip200'],[/^Остановить/,'mStop200'],[/^Новая папка/,'mPlus200'],
  [/^(Открыть|Показать) (папку|в папке|в [«]?Проводник|в проводник)|Папка проекта|^Выбрать в окне|домашн/i,'folder'],[/спецификаци|^Открыть (чертёж|PDF)|^Штамп|^Перв/i,'doc'],
  [/^Добавить пункт ТТ|^Заменить текст|наименования из/,'mText200'],[/связи/i,'link'],[/^(Показать в структуре|Перейти к модели|Меню строки)|^Дерево|ветку$/,'tree'],
- [/^Открыть/,'mOpen200'],[/Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·/,'mEye200'],[/^Скрыть/,'mHide200'],
+ [/^Открыть/,'mOpen200'],[/^Просмотр чертежа|Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·/,'mEye200'],[/^Скрыть/,'mHide200'],
  [/^Переименовать|^Дать |^Взять|^Изменить|^Исправить/,'edit'],[/^Развернуть|^Свернуть|^Сжать/,'fold'],[/^Фильтр|^Отобрать|^Исключить|^Искать/,'mFilter200'],[/^По (возрастанию|убыванию)/,'mSort200'],
  [/толбц|^Настройки|^Снимки|^Высота|^Указать/,'sliders'],[/^Не прокручивать/,'mPin200'],[/длина|разделитель|ряд$/,'mWidth200'],[/^Преобразовать|^Забрать/,'mCube200'],[/^Заменить/,'mSwap200'],
  [/^Убрать пустую/,'mTrash200'],[/^(Поднять|Опустить)/,'mSort200'],[/^Перенести/,'mSwap200'],[/^Записать/,'edit'],[/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200']]
@@ -78,7 +78,7 @@ function fileMenu200(e,keys,row){
  openMenu(e,list.length>1?'Файлов · '+list.length:name(list[0]),[
   ...each('Показать в папке проекта',k=>task('Ищу файл в папке проекта…',()=>revealFile111(snapshot.files[k])),k=>!inside(k)),
   ...each('Показать в проводнике Windows',k=>task('Открываю папку…',()=>request('/folder43',{key:k,select:true}))),null,
-  ...each('Открыть',openFile),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
+  ...list.filter(isDrawing200).map(k=>['Просмотр чертежа'+tail(k),()=>drawingWindow200(k)]),...each('Открыть',openFile),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
   ...(row?[null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))]]:[])])
  return true
 }
@@ -119,7 +119,7 @@ if(single){
 actions.push(null,['Карточка объекта…',()=>card105(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
 if(r.file)actions.push(['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
 actions.push(null)
-if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')])
+if(r.docs.length)actions.push(['Просмотр чертежа',()=>drawingWindow200(r.docs[0])],['Открыть чертёж',()=>showLinked(r,'docs')])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
 else if(r.a&&r.file&&inProject83(r))actions.push(['Создать спецификацию…',()=>newSpec130(r)])

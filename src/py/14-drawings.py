@@ -158,6 +158,7 @@ def cdw_action(params):
                 continued=[] if spec else cdw_continued(d)
                 stampMass='' if spec else stamp_mass(d)
             require(same_fields200(actual,{**old,**patch},form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
+            if plans is None and any(k.endswith(':'+str(CODE_CELL200)) and v for k,v in patch.items()):code_place200(p,dest)
             saved[p]={k:[old.get(k,''),v] for k,v in patch.items()}
             result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass))
         except Exception as e:
@@ -168,7 +169,9 @@ def cdw_action(params):
                     shutil.copy2(dest,p)
                 except Exception as er:reason+=' · Проверьте восстановление: '+str(er)+' · '+str(backup)
             result.append(dict(key=key,error=reason))
+            if '«Код проекта»' in reason and plans is None:result[-1]['form']=code_form200(dest,patch)
     if saved:
         try:record_step('Чертежи',folder,backup,saved,{}, {p.name:v for p,v in saved.items()})
         except Exception as e:return dict(items=result,warning='Не записана история: '+str(e)+' · '+str(backup))
+        return dict(items=result,step=backup.name)
     return dict(items=result)

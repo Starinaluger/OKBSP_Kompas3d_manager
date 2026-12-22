@@ -73,6 +73,51 @@ def record_step(title,folder,backup,paths,renames,changes,oldaliases=None):
         files.append(dict(before=str(p.relative_to(folder)),after=str(q.relative_to(folder)),original=filehash(backup/p.relative_to(folder)),saved=filehash(q)))
     records.append(dict(id=backup.name,title=title,date=time.strftime('%d.%m.%Y %H:%M:%S'),folder=str(folder),files=files,changes=changes,aliases={str(x):(oldaliases or {}).get(str(x)) for x in set(renames)|set(renames.values())}))
     save_json(history_path(),records)
+# The PDFs made right after a write belong to its step: the undo brings the former ones back from «Old».
+def pdf_step200(step,kept):
+    steps=history_read();own=next((x for x in steps if x['id']==step and not x.get('undone')),None)
+    require(own,'Запись не найдена в истории')
+    backup=storage/'Резервные копии'/step/'PDF';backup.mkdir(parents=True,exist_ok=True)
+    for target,old in kept:
+        spare=''
+        if old:
+            # «Old» may be cleaned by the user before the undo.
+            spare=uuid.uuid4().hex+'.pdf';shutil.copy2(old,backup/spare)
+        own.setdefault('pdfs',[]).append(dict(file=str(target),old=str(old) if old else '',spare=spare,saved=filehash(target)))
+    save_json(history_path(),steps)
+def pdf_back200(step):
+    """After the drawings are back: (names of the PDFs that are back or gone, what could not be done)."""
+    done=[];left=[]
+    backup=storage/'Резервные копии'/step['id']/'PDF'
+    for x in reversed(step.get('pdfs') or []):
+        target=Path(x['file']);old=Path(x['old']) if x['old'] else None
+        try:
+            require(target.suffix.lower()=='.pdf' and target.resolve()==target,'Недопустимый путь')
+            require(target.is_file() and filehash(target)==x['saved'],'PDF с тех пор менялся, оставлен как есть')
+            spare=backup/x['spare'] if x['spare'] else None
+            source=old if old and old.is_file() and (not spare or not spare.is_file() or filehash(old)==filehash(spare)) else spare
+            require(not old or source and source.is_file(),'Прежний PDF не найден')
+            # The PDF of the undone write is kept beside the former ones as well.
+            aside=target.parent/'Old'/(target.stem+' — отменён'+target.suffix);n=2
+            aside.parent.mkdir(exist_ok=True)
+            while aside.exists():aside=aside.with_name(target.stem+' — отменён_'+str(n)+target.suffix);n+=1
+            target.rename(aside)
+            try:
+                if source:shutil.copy2(source,target)
+            except Exception:
+                aside.replace(target);raise
+            if source is not None and source==old:
+                try:old.unlink()
+                except OSError:pass
+            key=ident(str(target).casefold())
+            if source is None:
+                snapshot['files'].pop(key,None);snapshot.get('pdfFormats',{}).pop(key,None)
+                for r in snapshot['rows']:
+                    if key in (r.get('pdf') or []):r['pdf'].remove(key)
+            elif key in snapshot['files']:snapshot.setdefault('pdfFormats',{})[key]=pdf_formats(target)
+            done.append(target.name)
+        except Exception as e:left.append(target.name+' · '+str(e))
+    return done,left
 def history_action(params):
     global snapshot
     steps=history_read()
@@ -131,7 +176,9 @@ def history_action(params):
         snapshot=old
         keepstate()
         raise
-    return dict(snapshot=snapshot)
+    pdfs,left=pdf_back200(step)
+    if pdfs:keepstate()
+    return dict(snapshot=snapshot,pdfs=pdfs,pdfLeft=left)
 def preflight(params):
     byid={r['uid']:r for r in snapshot['rows']}
     folder=project_base(rootfile())  # the whole folder of the project, as in apply_changes

@@ -10,6 +10,7 @@ async function loadOrigin200(s,quick=true){
  if(s.issueKey!==stamp)return
  s.origin=r
  if(session150===s&&$('spSheets150'))paintIssues200()
+ else window.zonesPaint200?.()
 }
 // {row id: its row of the comparison}. The rows are known by their texts in the SPW, not by what has been typed over them.
 function originRows200(s){
@@ -34,19 +35,21 @@ function originIssues200(s){
  }
  return out
 }
-async function loadIssues200(s,again=0){
+// apart: for a printed sheet of the strip (64-spec-zones200.js), whatever sheet «СП» is open; it waits for the comparison too.
+async function loadIssues200(s,again=0,apart=false){
  const spw=s.assembly.spw?.[0],key=spw&&snapshot.stamp+'|'+spw+'|'+(s.form?.version||'')
  if(!spw||!local||s.issueKey===key&&!again)return
  s.issueKey=key
  while(document.body.classList.contains('busy'))await new Promise(r=>setTimeout(r,200))
- if(session150!==s||s.issueKey!==key){if(s.issueKey===key)s.issueKey='';return}
+ if(session150!==s&&!apart||s.issueKey!==key){if(s.issueKey===key)s.issueKey='';return}
  let r
  try{r=await request('/specFormats200',{spw})}
  catch(error){if(s.issueKey===key){s.issueKey='';s.issueError=error.message;if(session150===s)paintIssues200()}return}
  if(s.issueKey!==key)return
- if(r.wait){s.issueKey='';if(again<20)setTimeout(()=>{if(session150===s)loadIssues200(s,again+1)},3000);return}
+ if(r.wait){s.issueKey='';if(again<20){if(apart){await new Promise(r=>setTimeout(r,3000));return loadIssues200(s,again+1,true)}setTimeout(()=>{if(session150===s)loadIssues200(s,again+1)},3000)}return}
  s.issueError='';s.issues=r.issues
- loadOrigin200(s,!s.readAsm200);s.readAsm200=false
+ const compared=loadOrigin200(s,!s.readAsm200);s.readAsm200=false
+ if(apart)await compared
  if(session150===s&&$('spSheets150'))paintIssues200()
 }
 // The rows of the sheet an issue stands for. A format typed on the draft by hand answers it only on this sheet.
@@ -73,7 +76,7 @@ function paintDots200(s){
   const state=states.get(line.dataset.sprow150)
   line.classList.toggle('spOwn200',state==='own')
   let dot=line.querySelector('.spDot200')
-  if(!state){dot?.remove();continue}
+  if(!state||!zonesOn200()){dot?.remove();continue}
   if(!dot){dot=document.createElement('i');line.append(dot)}
   dot.className='spDot200 '+state+'200';dot.title=stateNames200[state]
  }
@@ -82,21 +85,30 @@ function paintDots200(s){
  if(s.drawing)paintLeaders180()
  return states
 }
+function listIssues200(s){
+ s.originRows=originRows200(s)
+ const spw=s.assembly.spw?.[0]
+ s.skipped200=[]
+ return s.shownIssues=[...(s.issues||[]),...ownIssues200(s),...originIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length||x.whole).filter(x=>{
+  x.sign=specSign200(x);x.label=[x.pos&&'Поз. '+x.pos,plain150(x.name||''),x.text].filter(Boolean).join(' · ')
+  return !skipOn200(spw,x.sign)||!s.skipped200.push(x)
+ })
+}
 function paintIssues200(){
  const s=session150,bar=$('spIssues200')
  if(!s||!$('spSheets150'))return
  for(const el of root150().querySelectorAll('.spBad200,.spWarn200')){el.classList.remove('spBad200','spWarn200');el.removeAttribute('title')}
- s.originRows=originRows200(s)
- const list=s.shownIssues=[...(s.issues||[]),...ownIssues200(s),...originIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length||x.whole)
- for(const x of list)for(const row of x.rows){
+ const list=listIssues200(s),on=zonesOn200()
+ if(on)for(const x of list)for(const row of x.rows){
   const cell=root150().querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="'+(x.field||'format')+'"]')
   if(cell){cell.classList.add(x.level==='bad'?'spBad200':'spWarn200');cell.title=x.text}
  }
  const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
  const o=s.origin,apart=!o?'':(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':'')+
   (o.wait?'<button type="button" id="originRead200" title="КОМПАС откроет сборку только для чтения">Сравнить со сборкой</button>':o.error?'<span class="muted">Со сборкой не сравнено: '+esc(o.error)+'</span>':o.apart?'<span class="muted">Со сборкой не сравнено: СП к ней не подключена</span>':'')
+ if(strip190.box&&!strip190.box.hidden)zonesPaint200()
  if(!bar)return
- bar.hidden=!list.length&&!s.issueError&&!apart
+ bar.hidden=!on||!list.length&&!s.issueError&&!apart
  if(!list.length){bar.innerHTML=s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':s.origin?.rows&&!s.origin.apart?'<span class="muted">Замечаний нет</span>':'';bar.innerHTML+=apart;return}
  const i=s.issueAt=Math.min(s.issueAt||0,list.length-1),x=list[i]
  bar.innerHTML='<b>Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+

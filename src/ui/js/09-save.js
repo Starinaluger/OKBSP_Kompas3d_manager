@@ -48,18 +48,28 @@
   saving=true;busy('Сохраняю чертежи…');status.textContent='Сохраняю и проверяю файлы…'
   try{
    let result=await request('/cdw',{edits})
-   let errors=0
+   let errors=0,fresh=[]
+   if(result.step)zones200.step=result.step
    drawUndo=[]
    for(let x of result.items){
     let r=rows.find(y=>y.key===x.key)
     r.failed=x.error||''
     if(x.error){errors++;continue}
     track71(savedKey(r),r,x.version,drawPatch(r))
-    r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields}
+    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields}
    }
    status.textContent='Записано и проверено · '+(edits.length-errors)+' · Пропущено · '+errors+' '+(result.warning||'')
    if(errors<edits.length)pdfRevision132++
    redraw();updateDock36($('dwBody'),true)
+   if(fresh.length){
+    const said=status.textContent
+    busy('Делаю PDF…')
+    try{
+     const pdf=await zoneExport200(fresh)
+     status.textContent=said+' · PDF обновлены · '+pdf.made
+     if(pdf.bad.length)modal('PDF не сделаны','<div class="review">'+pdf.bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
+    }catch(e){status.textContent=said+' · PDF не сделаны · '+e.message}
+   }
   }catch(e){status.textContent=e.message}
   finally{saving=false;busy('')}
  }

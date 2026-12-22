@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Менеджер проекта ОКБСП: описание программы</title>
+<style>
+:root{color-scheme:light;--bg:#f6f7f8;--card:#fff;--ink:#1d2329;--soft:#56616c;--line:#d5dadf;--accent:#1f5f99;--accent-bg:#e6eff8;--ok:#2d6b43;--ok-bg:#e5f2e9;--warn:#8a5200;--warn-bg:#fbefd9;--bad:#a5302b;--bad-bg:#fae6e4;--box:#eef1f4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#16191c;--card:#1e2226;--ink:#e6e9ec;--soft:#a5afb8;--line:#3a4249;--accent:#83b9ec;--accent-bg:#1f3347;--ok:#8fd0a6;--ok-bg:#1e3828;--warn:#ecbd72;--warn-bg:#40311a;--bad:#f0a09a;--bad-bg:#472524;--box:#2a3036}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#16191c;--card:#1e2226;--ink:#e6e9ec;--soft:#a5afb8;--line:#3a4249;--accent:#83b9ec;--accent-bg:#1f3347;--ok:#8fd0a6;--ok-bg:#1e3828;--warn:#ecbd72;--warn-bg:#40311a;--bad:#f0a09a;--bad-bg:#472524;--box:#2a3036}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.page{display:grid;grid-template-columns:270px minmax(0,900px);gap:48px;max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+nav{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;font-size:14.5px}
+nav b{display:block;margin:14px 0 4px;color:var(--soft);font-weight:600}
+nav a{display:block;padding:3px 0;color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--accent);text-decoration:underline}
+#theme{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+h1{font-size:34px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h2{font-size:25px;line-height:1.25;margin:56px 0 12px;padding-top:20px;border-top:1px solid var(--line);text-wrap:balance}
+h3{font-size:18.5px;line-height:1.35;margin:28px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+ul,ol{margin:0 0 14px;padding-left:24px;max-width:74ch}
+li{margin:4px 0}
+.lead{font-size:18.5px}
+.muted,figcaption{color:var(--soft);font-size:14.5px}
+figure{margin:20px 0 24px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.scroll,.tbl{overflow-x:auto}
+figcaption{margin-top:10px;max-width:80ch}
+svg{display:block;width:100%;min-width:720px;height:auto;font-family:"Segoe UI",system-ui,sans-serif}
+svg text{fill:var(--ink);font-size:14px}
+svg .h{font-weight:600}
+svg .s{fill:var(--soft);font-size:13px}
+svg .b{fill:var(--box);stroke:var(--soft);stroke-width:1.2}
+svg .a{fill:var(--accent-bg);stroke:var(--accent);stroke-width:1.2}
+svg .g{fill:var(--ok-bg);stroke:var(--ok);stroke-width:1.2}
+svg .w{fill:var(--warn-bg);stroke:var(--warn);stroke-width:1.2}
+svg .r{fill:var(--bad-bg);stroke:var(--bad);stroke-width:1.2}
+svg .z{fill:none;stroke:var(--line);stroke-width:1.5}
+svg .l{fill:none;stroke:var(--soft);stroke-width:1.6}
+svg .d{stroke-dasharray:5 4}
+svg .m{fill:var(--soft)}
+svg .t{fill:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:540px;margin:0 0 18px;font-size:15px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+th{background:var(--box)}
+.note{background:var(--warn-bg);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin:16px 0}
+.good{background:var(--ok-bg);border-color:var(--ok)}
+.note p:last-child{margin:0}
+kbd{font:inherit;font-size:.9em;border:1px solid var(--line);background:var(--box);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.red{color:var(--bad);font-weight:600}.yel{color:var(--warn);font-weight:600}.blu{color:var(--accent);font-weight:600}
+@media (max-width:960px){.page{grid-template-columns:minmax(0,1fr);gap:20px;padding:20px 16px 60px}nav{position:static;max-height:none}h1{font-size:28px}}
+@media print{nav{display:none}.page{display:block;max-width:none}svg{min-width:0}figure,table{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="page">
+<nav aria-label="Оглавление">
+<button id="theme" type="button">Сменить тему</button>
+<b>Начало</b>
+<a href="#about">Что это за программа</a>
+<a href="#how">Как она устроена</a>
+<a href="#kompas">Связь с КОМПАСом</a>
+<a href="#read">Как читается проект</a>
+<b>Окно</b>
+<a href="#window">Две половины</a>
+<a href="#home">Домашняя страница и вкладки</a>
+<a href="#tree">Структура</a>
+<a href="#card">Карточка и состав сборки</a>
+<a href="#draw">Чертежи</a>
+<a href="#spec">СП</a>
+<a href="#sb">СБ</a>
+<a href="#view">Просмотр</a>
+<a href="#strip">Лента и контроль ошибок</a>
+<a href="#files">Проводник</a>
+<b>Работа</b>
+<a href="#checks">Проверки и сверка</a>
+<a href="#write">Запись и отмена</a>
+<a href="#pdf">PDF, STEP, печать, Excel</a>
+<a href="#settings">Настройки</a>
+<a href="#extra">Полезные мелочи</a>
+<b>Справка</b>
+<a href="#scen">Частые задачи</a>
+<a href="#keys">Клавиши и мышь</a>
+<a href="#limits">Чего программа не делает</a>
+<a href="#store">Где что лежит</a>
+<a href="#words">Словарь</a>
+</nav>
+<main>
+<h1 id="about">Менеджер проекта ОКБСП</h1>
+<p class="lead">Программа показывает сборку КОМПАСа целиком: детали, покупные изделия, чертежи, спецификации и PDF в одном окне. Она находит расхождения между ними, помогает их исправить и выпускает документы.</p>
+<p>В КОМПАСе каждый документ открывается отдельно, и ошибки между ними видны плохо: в модели одно наименование, в штампе другое, в спецификации третье. Менеджер читает всё сразу и сравнивает.</p>
+<h3>Что с ней делают</h3>
+<ul>
+<li>смотрят состав изделия, находят деталь и все места, где она стоит;</li>
+<li>исправляют наименования, обозначения, материалы и имена файлов пачкой;</li>
+<li>проверяют и правят штампы, технические требования и шероховатость;</li>
+<li>сверяют спецификацию со сборкой и со сборочным чертежом;</li>
+<li>выпускают PDF и STEP, печатают, делают ведомость в Excel;</li>
+<li>ведут файлы проекта вместо проводника Windows.</li>
+</ul>
+<div class="note good"><p><b>Главное правило.</b> Пока вы правите таблицу или лист, файлы на диске не меняются. Они меняются только после кнопки записи. Перед записью программа делает копию, после записи проверяет результат.</p></div>
+<p class="muted">Описание соответствует версии 1.15.30 и изменениям в исходниках на 22 декабря 2026 года. Составлено по коду программы.</p>
+
+<h2 id="how">Как она устроена</h2>
+<p>Программа ставится одним файлом <b>.exe</b>. Внутри две части: окно, которое вы видите, и рабочая часть, которая говорит с КОМПАСом и с файлами. Интернет для работы не нужен: обе части общаются внутри вашего компьютера.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: общее устройство программы"><svg viewBox="0 0 860 330" role="img" aria-label="Схема: общее устройство программы"><defs><marker id="howm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="z" x="10" y="10" width="400" height="310" rx="10"/><text class="s" x="24" y="32">Менеджер проекта, один файл .exe</text>
+<rect class="a" x="35" y="50" width="350" height="70" rx="6"/>
+<text class="h" x="210.0" y="80.5" text-anchor="middle">Окно</text>
+<text class="s" x="210.0" y="99.5" text-anchor="middle">таблица, листы, кнопки</text>
+<rect class="a" x="35" y="175" width="350" height="70" rx="6"/>
+<text class="h" x="210.0" y="205.5" text-anchor="middle">Рабочая часть</text>
+<text class="s" x="210.0" y="224.5" text-anchor="middle">читает, проверяет, пишет, выпускает</text>
+<path class="l" d="M210 120 L210 175" marker-end="url(#howm)" marker-start="url(#howm)"/>
+<rect class="b" x="35" y="265" width="350" height="40" rx="6"/>
+<text class="h" x="210.0" y="290.0" text-anchor="middle">Фоном: картинки, архив, буфер обмена</text>
+<rect class="b" x="570" y="30" width="270" height="70" rx="6"/>
+<text class="h" x="705.0" y="60.5" text-anchor="middle">КОМПАС-3D</text>
+<text class="s" x="705.0" y="79.5" text-anchor="middle">открывает документы</text>
+<rect class="b" x="570" y="135" width="270" height="70" rx="6"/>
+<text class="h" x="705.0" y="165.5" text-anchor="middle">Файлы проекта</text>
+<text class="s" x="705.0" y="184.5" text-anchor="middle">a3d · m3d · cdw · spw · pdf</text>
+<rect class="b" x="570" y="240" width="270" height="70" rx="6"/>
+<text class="h" x="705.0" y="270.5" text-anchor="middle">Папка программы</text>
+<text class="s" x="705.0" y="289.5" text-anchor="middle">настройки, копии, история</text>
+<path class="l" d="M385 195 L490 195 L490 65 L570 65" marker-end="url(#howm)" marker-start="url(#howm)"/>
+<path class="l" d="M705 100 L705 135" marker-end="url(#howm)" marker-start="url(#howm)"/>
+<path class="l" d="M385 210 L530 210 L530 170 L570 170" marker-end="url(#howm)" marker-start="url(#howm)"/>
+<path class="l" d="M385 225 L530 225 L530 275 L570 275" marker-end="url(#howm)" marker-start="url(#howm)"/>
+<rect class="t" x="148" y="138" width="124" height="18"/><text class="s" x="210" y="152" text-anchor="middle">внутри компьютера</text>
+<rect class="t" x="462" y="111" width="56" height="18"/><text class="s" x="490" y="125" text-anchor="middle">команды</text></svg></div><figcaption>Общее устройство. Окно ничего не пишет само: оно просит рабочую часть.</figcaption></figure>
+<p>Команды КОМПАСу идут по одной. Поэтому во время долгой записи остальные действия ждут очереди. Окно не закроется, пока запись не закончена.</p>
+
+<h2 id="kompas">Связь с КОМПАСом</h2>
+<p>Нужен КОМПАС-3D версии 23. Обычно он должен быть уже запущен: программа подключается к работающему КОМПАСу. Документы для чтения она открывает невидимо и закрывает сразу. То, что открыли вы сами, после чтения остаётся открытым.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: связь с КОМПАСом"><svg viewBox="0 0 860 430" role="img" aria-label="Схема: связь с КОМПАСом"><defs><marker id="komm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="a" x="290" y="10" width="280" height="50" rx="6"/>
+<text class="h" x="430.0" y="40.0" text-anchor="middle">Действие в программе</text>
+<path class="l" d="M430 60 L430 85" marker-end="url(#komm)"/>
+<rect class="b" x="290" y="85" width="280" height="55" rx="6"/>
+<text class="h" x="430.0" y="108.0" text-anchor="middle">Подключение</text>
+<text class="s" x="430.0" y="127.0" text-anchor="middle">к запущенному КОМПАСу</text>
+<path class="l" d="M290 112 L140 112 L140 175" marker-end="url(#komm)"/>
+<path class="l" d="M570 112 L700 112 L700 175" marker-end="url(#komm)"/>
+<rect class="a" x="10" y="175" width="260" height="75" rx="6"/>
+<text class="h" x="140.0" y="198.5" text-anchor="middle">Файл открыт вами?</text>
+<text class="s" x="140.0" y="217.5" text-anchor="middle">да: читаем его как есть</text>
+<text class="s" x="140.0" y="236.5" text-anchor="middle">нет: открываем невидимо</text>
+<path class="l" d="M140 250 L140 290" marker-end="url(#komm)"/>
+<rect class="g" x="10" y="290" width="260" height="75" rx="6"/>
+<text class="h" x="140.0" y="313.5" text-anchor="middle">После чтения</text>
+<text class="s" x="140.0" y="332.5" text-anchor="middle">свой закрываем без сохранения,</text>
+<text class="s" x="140.0" y="351.5" text-anchor="middle">ваш оставляем открытым</text>
+<rect class="a" x="560" y="175" width="290" height="75" rx="6"/>
+<text class="h" x="705.0" y="198.5" text-anchor="middle">Есть несохранённые правки?</text>
+<text class="s" x="705.0" y="217.5" text-anchor="middle">нет: закрываем файл</text>
+<text class="s" x="705.0" y="236.5" text-anchor="middle">и готовим запись</text>
+<path class="l" d="M560 212 L505 212" marker-end="url(#komm)"/>
+<rect class="r" x="300" y="175" width="205" height="75" rx="6"/>
+<text class="h" x="402.5" y="198.5" text-anchor="middle">Отказ</text>
+<text class="s" x="402.5" y="217.5" text-anchor="middle">«Сохраните документ</text>
+<text class="s" x="402.5" y="236.5" text-anchor="middle">в КОМПАСе»</text>
+<path class="l" d="M705 250 L705 275" marker-end="url(#komm)"/>
+<rect class="b" x="560" y="275" width="290" height="55" rx="6"/>
+<text class="h" x="705.0" y="298.0" text-anchor="middle">Копия, запись, сохранение</text>
+<text class="s" x="705.0" y="317.0" text-anchor="middle">СП открывается на экране</text>
+<path class="l" d="M705 330 L705 355" marker-end="url(#komm)"/>
+<rect class="g" x="560" y="355" width="290" height="60" rx="6"/>
+<text class="h" x="705.0" y="380.5" text-anchor="middle">Открываем заново и сверяем</text>
+<text class="s" x="705.0" y="399.5" text-anchor="middle">окна, что были открыты, возвращаем</text>
+<rect class="t" x="191" y="103" width="49" height="18"/><text class="s" x="215" y="117" text-anchor="middle">чтение</text>
+<rect class="t" x="616" y="103" width="49" height="18"/><text class="s" x="640" y="117" text-anchor="middle">запись</text>
+<rect class="t" x="522" y="190" width="22" height="18"/><text class="s" x="533" y="204" text-anchor="middle">да</text></svg></div><figcaption>Что происходит с документом при чтении и при записи.</figcaption></figure>
+<h3>Что программа делает в КОМПАСе</h3>
+<div class="tbl"><table>
+<tr><th>Файл</th><th>Читает</th><th>Может изменить</th></tr>
+<tr><td>Сборка <b>.a3d</b></td><td>состав, количество, слои, цвета, позиции, разделы, погашенные компоненты</td><td>свойства, слой, раздел, примечание, виртуальные позиции; удалить или заменить компонент</td></tr>
+<tr><td>Деталь <b>.m3d</b></td><td>наименование, обозначение, материал, массу, цвет, исполнение</td><td>наименование, обозначение, материал, цвет, оптику, имя файла</td></tr>
+<tr><td>Чертёж <b>.cdw</b></td><td>штамп, технические требования, шероховатость, формат, выноски, ссылки на модели</td><td>штамп, технические требования, общую шероховатость, тексты заменой, ссылку на модель, бланк</td></tr>
+<tr><td>Спецификация <b>.spw</b></td><td>строки, штамп, подключённые документы</td><td>порядок строк, строки, вписанные вручную, штамп, бланк, подключённые документы</td></tr>
+</table></div>
+<h3>Что бывает видно на экране</h3>
+<ul>
+<li>Чтение и запись моделей и чертежей идут невидимо.</li>
+<li>Спецификация при записи открывается на несколько секунд: порядок строк КОМПАС меняет только в видимом окне. В это время не щёлкайте в КОМПАСе.</li>
+<li>Если изменяемый файл открыт и сохранён, программа закроет его, запишет и откроет снова. Если в нём есть несохранённые правки, она откажется и попросит сохранить.</li>
+</ul>
+
+<h2 id="read">Как читается проект</h2>
+<p>Откройте сборку в КОМПАСе и нажмите <b>«Считать из КОМПАСа»</b>. Можно также перетащить файл <b>.a3d</b> в окно или выбрать его кнопкой «＋». Появится вкладка проекта.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: чтение проекта"><svg viewBox="0 0 860 270" role="img" aria-label="Схема: чтение проекта"><defs><marker id="ream" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="b" x="10" y="20" width="180" height="85" rx="6"/>
+<text class="h" x="100.0" y="48.5" text-anchor="middle">1. Сборка</text>
+<text class="s" x="100.0" y="67.5" text-anchor="middle">открывается только</text>
+<text class="s" x="100.0" y="86.5" text-anchor="middle">для чтения</text>
+<rect class="b" x="230" y="20" width="180" height="85" rx="6"/>
+<text class="h" x="320.0" y="48.5" text-anchor="middle">2. Состав</text>
+<text class="s" x="320.0" y="67.5" text-anchor="middle">детали, количество,</text>
+<text class="s" x="320.0" y="86.5" text-anchor="middle">свойства</text>
+<rect class="b" x="450" y="20" width="180" height="85" rx="6"/>
+<text class="h" x="540.0" y="48.5" text-anchor="middle">3. Документы рядом</text>
+<text class="s" x="540.0" y="67.5" text-anchor="middle">чертежи, СП, PDF</text>
+<text class="s" x="540.0" y="86.5" text-anchor="middle">по имени и номеру</text>
+<rect class="g" x="670" y="20" width="180" height="85" rx="6"/>
+<text class="h" x="760.0" y="48.5" text-anchor="middle">4. Таблица</text>
+<text class="s" x="760.0" y="67.5" text-anchor="middle">уже можно</text>
+<text class="s" x="760.0" y="86.5" text-anchor="middle">работать</text>
+<path class="l" d="M190 62 L230 62" marker-end="url(#ream)"/>
+<path class="l" d="M410 62 L450 62" marker-end="url(#ream)"/>
+<path class="l" d="M630 62 L670 62" marker-end="url(#ream)"/>
+<path class="l" d="M760 105 L760 160" marker-end="url(#ream)"/>
+<rect class="a" x="560" y="160" width="290" height="85" rx="6"/>
+<text class="h" x="705.0" y="188.5" text-anchor="middle">5. Чертежи по очереди</text>
+<text class="s" x="705.0" y="207.5" text-anchor="middle">на какую модель ссылается вид,</text>
+<text class="s" x="705.0" y="226.5" text-anchor="middle">порциями около секунды</text>
+<path class="l" d="M560 202 L470 202" marker-end="url(#ream)"/>
+<rect class="b" x="210" y="160" width="260" height="85" rx="6"/>
+<text class="h" x="340.0" y="188.5" text-anchor="middle">6. Память программы</text>
+<text class="s" x="340.0" y="207.5" text-anchor="middle">неизменённый чертёж</text>
+<text class="s" x="340.0" y="226.5" text-anchor="middle">в другой раз не открывается</text></svg></div><figcaption>Чтение проекта. Файлы при этом не меняются.</figcaption></figure>
+<p>Таблица видна сразу, а связи чертежей дочитываются следом. В следующий раз неизменённые чертежи берутся из памяти программы, поэтому открытие быстрее. После правок в самом КОМПАСе сохраните файлы и нажмите <b>«Обновить»</b>.</p>
+
+<h2 id="window">Две половины окна</h2>
+<p>Под кнопками окно делится на две половины. В каждой выбирается свой вид: Структура, Чертежи, СП, СБ, Просмотр, Лента или Проводник. Вид меняется стрелками ‹ ›, щелчком по названию или колесом мыши над ним.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: связь двух половин окна"><svg viewBox="0 0 860 330" role="img" aria-label="Схема: связь двух половин окна"><defs><marker id="halm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="a" x="10" y="20" width="300" height="150" rx="6"/>
+<text class="h" x="160.0" y="62.0" text-anchor="middle">Половина 1</text>
+<text class="s" x="160.0" y="81.0" text-anchor="middle">Структура · Чертежи</text>
+<text class="s" x="160.0" y="100.0" text-anchor="middle">СП · СБ · Просмотр</text>
+<text class="s" x="160.0" y="119.0" text-anchor="middle">Лента · Проводник</text>
+<text class="s" x="160.0" y="138.0" text-anchor="middle">любой из этих видов</text>
+<rect class="a" x="550" y="20" width="300" height="150" rx="6"/>
+<text class="h" x="700.0" y="62.0" text-anchor="middle">Половина 2</text>
+<text class="s" x="700.0" y="81.0" text-anchor="middle">Структура · Чертежи</text>
+<text class="s" x="700.0" y="100.0" text-anchor="middle">СП · СБ · Просмотр</text>
+<text class="s" x="700.0" y="119.0" text-anchor="middle">Лента · Проводник</text>
+<text class="s" x="700.0" y="138.0" text-anchor="middle">другой вид или вторая Структура</text>
+<path class="l" d="M310 70 L550 70" marker-end="url(#halm)" marker-start="url(#halm)"/>
+<path class="l d" d="M310 125 L550 125" marker-end="url(#halm)" marker-start="url(#halm)"/>
+<rect class="b" x="10" y="225" width="260" height="85" rx="6"/>
+<text class="h" x="140.0" y="253.5" text-anchor="middle">Своё у половины 1</text>
+<text class="s" x="140.0" y="272.5" text-anchor="middle">поиск, отбор,</text>
+<text class="s" x="140.0" y="291.5" text-anchor="middle">сборка, прокрутка</text>
+<rect class="g" x="300" y="225" width="260" height="85" rx="6"/>
+<text class="h" x="430.0" y="253.5" text-anchor="middle">Общее</text>
+<text class="s" x="430.0" y="272.5" text-anchor="middle">данные, правки,</text>
+<text class="s" x="430.0" y="291.5" text-anchor="middle">выделенные строки</text>
+<rect class="b" x="590" y="225" width="260" height="85" rx="6"/>
+<text class="h" x="720.0" y="253.5" text-anchor="middle">Своё у половины 2</text>
+<text class="s" x="720.0" y="272.5" text-anchor="middle">поиск, отбор,</text>
+<text class="s" x="720.0" y="291.5" text-anchor="middle">сборка, прокрутка</text>
+<path class="l" d="M140 170 L140 225" marker-end="url(#halm)"/>
+<path class="l" d="M720 170 L720 225" marker-end="url(#halm)"/>
+<path class="l" d="M260 170 L260 198 L400 198 L400 225" marker-end="url(#halm)"/>
+<path class="l" d="M600 170 L600 198 L460 198 L460 225" marker-end="url(#halm)"/>
+<rect class="t" x="402" y="48" width="56" height="18"/><text class="s" x="430" y="62" text-anchor="middle">🔗 выбор</text>
+<rect class="t" x="358" y="103" width="144" height="18"/><text class="s" x="430" y="117" text-anchor="middle">наведение: подсветка</text></svg></div><figcaption>Выбор переходит между половинами, пока связь 🔗 включена.</figcaption></figure>
+<ul>
+<li><b>Половины связаны.</b> Выбрали деталь слева, справа показались её строка в спецификации, выноска или чертёж.</li>
+<li><b>🔗</b> разрывает связь: соседняя половина стоит на месте. После перезапуска половины снова связаны.</li>
+<li><b>⇄</b> меняет половины местами, <b>½</b> делает их равными, <b>◧</b> прячет вторую.</li>
+<li><b>⊟</b> оставляет в таблице только сборку, выбранную в другой половине.</li>
+<li><b>⛶</b> или двойной щелчок по заголовку открывает половину на весь экран, <kbd>Esc</kbd> возвращает.</li>
+<li><b>Наведите мышь</b> на номер выноски, строку спецификации или таблицы: та же позиция подсветится во всех видах. Выбор при этом не меняется.</li>
+</ul>
+<p>Можно поставить рядом две «Структуры». Данные у них общие, а поиск, отбор и выбранная сборка у каждой свои.</p>
+
+<h2 id="home">Домашняя страница и вкладки</h2>
+<ul>
+<li>Проекты лежат плитками с картинкой сборки. Щелчок открывает, ⚙ меняет название, файл и картинку.</li>
+<li>Каждая открытая сборка живёт в своей вкладке со своими правками и видом. Точка у имени означает незаписанные правки.</li>
+<li>После перезапуска вкладки восстанавливаются. Перед закрытием вкладки с правками программа спросит.</li>
+<li>Правой кнопкой по вкладке: папка проекта, архив ZIP с сегодняшней датой, «Комплектовщик документов» АСКОН.</li>
+</ul>
+
+<h2 id="tree">Структура</h2>
+<p>Главный вид: всё изделие деревом или списком. В строке обозначение, имя файла, картинка, наименование, количество, примечание, материал, масса, документы и другие столбцы.</p>
+<h3>Найти</h3>
+<ul>
+<li>Поиск <kbd>Ctrl+F</kbd> складывает дерево до найденных веток.</li>
+<li>Кнопки отбора: Сборки, Детали, Крепёж, ПКИ, Виртуальные, Исключённые, С комментарием, С замечаниями, Вне сборки. Можно добавить свои слова.</li>
+<li>Стрелка в заголовке столбца открывает фильтр по значениям.</li>
+<li>Числа внизу тоже нажимаются, например «Детали без чертежей».</li>
+</ul>
+<h3>Исправить</h3>
+<ul>
+<li>Двойной щелчок по ячейке начинает правку. <kbd>Enter</kbd> принимает, <kbd>Esc</kbd> отменяет, <kbd>Ctrl+Z</kbd> возвращает.</li>
+<li>Правка детали относится ко всем местам, где стоит этот файл. Слой, раздел и примечание относятся к месту в сборке.</li>
+<li>Материал выбирается с поиском по библиотекам, плотность подставляется сама.</li>
+<li>Для нескольких строк: наименования из имён файлов, имена файлов по наименованиям, перенос на слой.</li>
+<li>«Децимальные номера»: вставьте список номеров с наименованиями, программа разложит их по деталям.</li>
+</ul>
+<h3>Документы строки</h3>
+<p>Значки показывают, есть ли модель, чертёж, спецификация и PDF. Щелчок показывает документ в другой половине, двойной щелчок открывает его. Правая кнопка действует на файл именно этого значка.</p>
+<h3>Слои</h3>
+<p>Это слои отметок в окне, не слои КОМПАСа. Кнопка «Слои» включает и прячет контроль ошибок, отметки проверок, связи с документами, рамку и скобку сборки, спецификации в дереве, номера позиций и группы «разделами».</p>
+<h3>Для себя</h3>
+<p>Заливка ячеек, цвет строки сборки и комментарии в файлы КОМПАСа не попадают. Комментарии видят все, кто запускает программу из той же общей папки.</p>
+
+<h2 id="card">Карточка и состав сборки</h2>
+<p><b>Карточка объекта</b> собирает всё о детали или сборке: картинку, свойства, замечания, состав, где применяется, документы и комментарий. Её открывает значок в начале строки, клавиша <kbd>Enter</kbd> или команда в меню. На листе СП и на выноске работает двойной щелчок. Поля можно править прямо в ней.</p>
+<h3>Команды для сборки, правая кнопка мыши</h3>
+<div class="tbl"><table>
+<tr><th>Команда</th><th>Что произойдёт</th></tr>
+<tr><td>Удалить из сборки</td><td>Уберёт все одинаковые вхождения этой строки. Файл уйдёт в папку Trash, только если он больше нигде в проекте не нужен.</td></tr>
+<tr><td>Преобразовать в деталь</td><td>Заменит подсборку одной деталью. Положение и масса сверяются.</td></tr>
+<tr><td>Добавить виртуальную позицию</td><td>Добавит провод, клей и подобное без файла: раздел, наименование, количество, масса.</td></tr>
+<tr><td>Забрать в проект</td><td>Скопирует внешнюю деталь в проект и переключит сборки на копию. Исходный файл не тронет.</td></tr>
+<tr><td>Создать спецификацию</td><td>Создаст СП рядом со сборкой и подключит её.</td></tr>
+<tr><td>Восстановить связи</td><td>Найдёт модели для чертежей с потерянной ссылкой. Запишет только отмеченное.</td></tr>
+</table></div>
+
+<h2 id="draw">Чертежи</h2>
+<p>Таблица всех чертежей: штамп рядом с данными модели. Видно, где наименование или материал отличаются, где пусто, какая шероховатость и формат.</p>
+<ul>
+<li>Правка прямо в ячейке. Стрелка <b>↑</b> берёт значение из модели, «Обновить из моделей» берёт наименование и материал сразу для всех видимых.</li>
+<li><b>«Заменить»</b> ищет текст в штампах, требованиях и надписях. Сначала показывает все совпадения, вы отмечаете нужные.</li>
+<li><b>«Штамп и ТТ…»</b> вписывает фамилии, даты и тексты в отмеченные чертежи, есть шаблоны.</li>
+<li>Общая шероховатость меняется вместе со знаком. Знаки на поверхностях остаются как были.</li>
+<li>Чертёж переименовывается вручную или по модели, ссылки проверяются.</li>
+<li><b>«Применить и обновить»</b> пишет чертежи и сразу выпускает их PDF.</li>
+</ul>
+<p>Серые строки ещё сверяются с файлами, править их пока нельзя.</p>
+
+<h2 id="spec">СП: лист спецификации</h2>
+<p>Вид «СП» показывает спецификацию такой, какой её печатает КОМПАС, и даёт править прямо на листе.</p>
+<ul>
+<li><b>Строки из сборки.</b> Новое наименование, обозначение или примечание уйдёт в модель или сборку. Количество, формат и номер позиции ставит КОМПАС.</li>
+<li><b>Строки, вписанные вручную,</b> меняются в самой спецификации.</li>
+<li><b>Правая кнопка по строке:</b> добавить строку, пустая строка, поднять, опустить, сменить раздел, копировать, удалить, вернуть удалённую.</li>
+<li><b>«Записать в СП…»</b> сначала показывает план: что добавится, изменится или уйдёт. Потом меняет порядок, а КОМПАС заново расставляет позиции и на листе, и на выносках чертежа.</li>
+<li><b>Штамп</b> правится на листе и записывается отдельной кнопкой.</li>
+<li><b>«PDF без связи»</b> сохраняет лист с вашими правками в PDF. Файлы КОМПАСа не меняются.</li>
+</ul>
+<p>Зелёная точка у строки означает: сверено со сборкой, расхождений нет. Синим на листе показано то, чего ещё нет в файле спецификации. Сверху подсказки: почему пуст «Формат», чем строки отличаются от сборки, какой чертёж не подключён.</p>
+<div class="note"><p><b>Номер позиции вписать нельзя.</b> Можно задать порядок строк, а номера расставит КОМПАС. Так устроена связь спецификации со сборкой и чертежом.</p></div>
+
+<h2 id="sb">СБ: сборочный чертёж</h2>
+<p>Лист чертежа, где номера выносок нажимаются. Щелчок по номеру показывает деталь в «Структуре» и строку в «СП», двойной щелчок открывает карточку. Если выносок с этой деталью несколько, программа ведёт по ним по очереди.</p>
+<p>Красным и жёлтым отмечены проблемы: номер вписан рукой, номер устарел, такой строки нет в спецификации, у детали нет выноски.</p>
+
+<h2 id="view">Просмотр</h2>
+<ul>
+<li>Показывает выбранную позицию: картинку модели, лист чертежа, спецификацию или PDF. Источник выбирается в заголовке.</li>
+<li>Для детали можно построить проекции линиями и повернуть вид.</li>
+<li><b>Клавиша <kbd>F</kbd></b> открывает режим просмотра: слева листы, справа узкий список чертежей с отметками для выпуска и печати.</li>
+</ul>
+
+<h2 id="strip">Лента и контроль ошибок</h2>
+<p>«Лента» показывает листы всех чертежей подряд, сборка за сборкой. Колесо листает, <kbd>Ctrl</kbd>+колесо меняет масштаб.</p>
+<p>Кнопка <b>«Контроль ошибок»</b> подсвечивает места прямо на листе:</p>
+<ul>
+<li><span class="red">красное</span>: замечание, например наименование не как в модели;</li>
+<li><span class="yel">жёлтое</span>: стоит проверить, например пустая графа;</li>
+<li><span class="blu">синее</span>: ваша правка, ещё не записанная;</li>
+<li>без цвета: замечаний нет.</li>
+</ul>
+<p>Щёлкните по месту, выберите готовый вариант или впишите свой. Затем «Записать · N»: чертёж запишется и сразу выйдет новый PDF. «↶ Отменить запись» вернёт и чертёж, и прежний PDF.</p>
+<ul>
+<li><b>Листы спецификаций</b> проверяются так же. Видно строки с замечаниями, ошибки штампа и устаревший PDF.</li>
+<li><b>«Код проекта»</b> проверяется по месту. Если графа печатается за листом, программа отменит запись и предложит подходящий бланк.</li>
+<li><b>«CDW»</b> открывает сам чертёж, а не старый PDF: крупно, по листам, вместе с тем, что лежит за рамкой листа.</li>
+</ul>
+
+<h2 id="files">Проводник</h2>
+<p>Файлы проекта прямо в программе: дерево папок, список или плитки, избранное, поиск по подпапкам.</p>
+<ul>
+<li>Копировать, вставлять, переносить, создавать папки, упаковывать в ZIP, перетаскивать файлы в почту и другие программы.</li>
+<li>Модели и чертежи проекта переименовываются вместе со ссылками на них. Перенести связанный файл простым перетаскиванием программа не даст, чтобы не порвать сборку.</li>
+<li>Удаление идёт в корзину Windows. Перед ним видно, где файл используется.</li>
+<li><kbd>Ctrl+Пробел</kbd> включает крупный просмотр: PDF, чертежи, картинки, тексты, DOCX, XLSX и содержимое ZIP. Office не нужен.</li>
+<li>STEP превращается в деталь КОМПАСа командой из меню.</li>
+</ul>
+
+<h2 id="checks">Проверки и сверка</h2>
+<p>Красная кнопка с числом в строке открывает её замечания. Общая кнопка <b>«Замечания»</b> вверху собирает все замечания проекта.</p>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: сверка сборки, спецификации, чертежей и PDF"><svg viewBox="0 0 860 400" role="img" aria-label="Схема: сверка сборки, спецификации, чертежей и PDF"><defs><marker id="chem" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="a" x="20" y="30" width="230" height="75" rx="6"/>
+<text class="h" x="135.0" y="63.0" text-anchor="middle">Сборка и модели</text>
+<text class="s" x="135.0" y="82.0" text-anchor="middle">состав, свойства</text>
+<rect class="a" x="610" y="30" width="230" height="75" rx="6"/>
+<text class="h" x="725.0" y="63.0" text-anchor="middle">Спецификация</text>
+<text class="s" x="725.0" y="82.0" text-anchor="middle">строки, штамп</text>
+<rect class="a" x="20" y="290" width="230" height="75" rx="6"/>
+<text class="h" x="135.0" y="323.0" text-anchor="middle">Чертежи деталей</text>
+<text class="s" x="135.0" y="342.0" text-anchor="middle">штамп, ТТ, шероховатость</text>
+<rect class="a" x="610" y="290" width="230" height="75" rx="6"/>
+<text class="h" x="725.0" y="323.0" text-anchor="middle">Сборочный чертёж</text>
+<text class="s" x="725.0" y="342.0" text-anchor="middle">выноски</text>
+<rect class="b" x="330" y="165" width="200" height="65" rx="6"/>
+<text class="h" x="430.0" y="193.0" text-anchor="middle">PDF</text>
+<text class="s" x="430.0" y="212.0" text-anchor="middle">то, что уйдёт в работу</text>
+<path class="l" d="M250 60 L610 60" marker-end="url(#chem)" marker-start="url(#chem)"/>
+<path class="l" d="M80 105 L80 290" marker-end="url(#chem)" marker-start="url(#chem)"/>
+<path class="l" d="M780 105 L780 290" marker-end="url(#chem)" marker-start="url(#chem)"/>
+<path class="l" d="M250 345 L570 345 L570 95 L610 95" marker-end="url(#chem)"/>
+<path class="l" d="M610 75 L480 75 L480 165" marker-end="url(#chem)"/>
+<path class="l" d="M200 290 L200 197 L330 197" marker-end="url(#chem)"/>
+<rect class="t" x="338" y="38" width="185" height="18"/><text class="s" x="430" y="52" text-anchor="middle">состав, количество, тексты</text>
+<rect class="t" x="32" y="176" width="96" height="18"/><text class="s" x="80" y="190" text-anchor="middle">наименование,</text>
+<rect class="t" x="35" y="193" width="90" height="18"/><text class="s" x="80" y="207" text-anchor="middle">обозначение,</text>
+<rect class="t" x="49" y="210" width="62" height="18"/><text class="s" x="80" y="224" text-anchor="middle">материал</text>
+<rect class="t" x="752" y="181" width="56" height="18"/><text class="s" x="780" y="195" text-anchor="middle">позиции</text>
+<rect class="t" x="745" y="198" width="69" height="18"/><text class="s" x="780" y="212" text-anchor="middle">и выноски</text>
+<rect class="t" x="365" y="323" width="90" height="18"/><text class="s" x="410" y="337" text-anchor="middle">формат листа</text>
+<rect class="t" x="418" y="116" width="124" height="18"/><text class="s" x="480" y="130" text-anchor="middle">не устарел ли PDF</text>
+<rect class="t" x="227" y="175" width="76" height="18"/><text class="s" x="265" y="189" text-anchor="middle">место граф</text></svg></div><figcaption>Каждая стрелка — отдельная сверка.</figcaption></figure>
+<div class="tbl"><table>
+<tr><th>Что сверяется</th><th>Примеры замечаний</th></tr>
+<tr><td>Модель и имя файла</td><td>другое наименование, нет внутреннего индекса, один индекс у двух файлов, дубль «(1)»</td></tr>
+<tr><td>Модель и чертёж</td><td>разные наименование, обозначение или материал; нет чертежа; чертёж не связан с моделью</td></tr>
+<tr><td>Чертёж сам по себе</td><td>пустые «Перв. примен.» или технические требования, нет шероховатости, опечатка в фамилии, другой код проекта</td></tr>
+<tr><td>Спецификация и сборка</td><td>другое количество, компонента нет в СП, строки больше нет в сборке, пустой формат</td></tr>
+<tr><td>Спецификация и сборочный чертёж</td><td>нет выноски, лишняя выноска, номер вписан рукой или устарел</td></tr>
+<tr><td>Спецификация и PDF</td><td>PDF выпущен раньше последних изменений</td></tr>
+</table></div>
+<p>Щелчок по замечанию «СП ↔ СБ» показывает место сразу на листе и на чертеже. Стрелки ведут к следующему.</p>
+<p>Лишнюю проверку можно выключить целиком, для слоя, для файлов с нужным словом в имени или для одной детали. Одно замечание на листе отключает правая кнопка мыши: «Не проверять». Если данные изменятся, оно появится снова. Всё выключенное собрано в списке «Отключённые проверки», там же оно возвращается.</p>
+<div class="note"><p>Сверка со сборкой и СБ читает <b>сохранённые</b> файлы. Правки, не сохранённые в КОМПАСе, она не видит.</p></div>
+
+<h2 id="write">Запись и отмена</h2>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: запись с резервной копией, проверкой и отменой"><svg viewBox="0 0 860 560" role="img" aria-label="Схема: запись с резервной копией, проверкой и отменой"><defs><marker id="wrim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="a" x="20" y="10" width="390" height="55" rx="6"/>
+<text class="h" x="215.0" y="33.0" text-anchor="middle">Ваши правки в окне</text>
+<text class="s" x="215.0" y="52.0" text-anchor="middle">файлы ещё не тронуты</text>
+<path class="l" d="M215 65 L215 90" marker-end="url(#wrim)"/>
+<rect class="b" x="20" y="90" width="390" height="60" rx="6"/>
+<text class="h" x="215.0" y="115.5" text-anchor="middle">Можно ли писать?</text>
+<text class="s" x="215.0" y="134.5" text-anchor="middle">не менялся ли файл, нет ли чужих правок</text>
+<path class="l" d="M410 120 L560 120" marker-end="url(#wrim)"/>
+<rect class="r" x="560" y="90" width="280" height="60" rx="6"/>
+<text class="h" x="700.0" y="115.5" text-anchor="middle">Отказ с причиной</text>
+<text class="s" x="700.0" y="134.5" text-anchor="middle">файлы не тронуты</text>
+<path class="l" d="M215 150 L215 175" marker-end="url(#wrim)"/>
+<rect class="g" x="20" y="175" width="390" height="45" rx="6"/>
+<text class="h" x="215.0" y="202.5" text-anchor="middle">Резервная копия</text>
+<path class="l" d="M110 220 L110 250" marker-end="url(#wrim)"/>
+<path class="l" d="M430 235 L430 250" marker-end="url(#wrim)"/>
+<path class="l" d="M215 220 L215 235 L720 235 L720 250" marker-end="url(#wrim)"/>
+<rect class="b" x="10" y="250" width="250" height="85" rx="6"/>
+<text class="h" x="135.0" y="278.5" text-anchor="middle">Модель, сборка</text>
+<text class="s" x="135.0" y="297.5" text-anchor="middle">свойства, имена, ссылки,</text>
+<text class="s" x="135.0" y="316.5" text-anchor="middle">перестроение</text>
+<rect class="b" x="300" y="250" width="250" height="85" rx="6"/>
+<text class="h" x="425.0" y="278.5" text-anchor="middle">Чертёж</text>
+<text class="s" x="425.0" y="297.5" text-anchor="middle">штамп, ТТ, шероховатость,</text>
+<text class="s" x="425.0" y="316.5" text-anchor="middle">место «Кода проекта»</text>
+<rect class="b" x="590" y="250" width="260" height="85" rx="6"/>
+<text class="h" x="720.0" y="278.5" text-anchor="middle">Спецификация</text>
+<text class="s" x="720.0" y="297.5" text-anchor="middle">порядок, строки, номера,</text>
+<text class="s" x="720.0" y="316.5" text-anchor="middle">затем выноски на СБ</text>
+<path class="l" d="M110 335 L110 365" marker-end="url(#wrim)"/>
+<path class="l" d="M430 335 L430 365" marker-end="url(#wrim)"/>
+<path class="l" d="M720 335 L720 350 L500 350 L500 365" marker-end="url(#wrim)"/>
+<rect class="b" x="20" y="365" width="530" height="50" rx="6"/>
+<text class="h" x="285.0" y="395.0" text-anchor="middle">Открыть заново и сверить с тем, что просили</text>
+<path class="l" d="M550 390 L600 390" marker-end="url(#wrim)"/>
+<rect class="r" x="600" y="365" width="250" height="50" rx="6"/>
+<text class="h" x="725.0" y="385.5" text-anchor="middle">Не совпало</text>
+<text class="s" x="725.0" y="404.5" text-anchor="middle">возврат из копии</text>
+<path class="l" d="M140 415 L140 445" marker-end="url(#wrim)"/>
+<rect class="g" x="20" y="445" width="260" height="85" rx="6"/>
+<text class="h" x="150.0" y="473.5" text-anchor="middle">История</text>
+<text class="s" x="150.0" y="492.5" text-anchor="middle">что изменено</text>
+<text class="s" x="150.0" y="511.5" text-anchor="middle">и в каких файлах</text>
+<path class="l" d="M280 487 L320 487" marker-end="url(#wrim)"/>
+<rect class="b" x="320" y="445" width="240" height="85" rx="6"/>
+<text class="h" x="440.0" y="473.5" text-anchor="middle">Чертежи: новый PDF</text>
+<text class="s" x="440.0" y="492.5" text-anchor="middle">прежний уходит в Old,</text>
+<text class="s" x="440.0" y="511.5" text-anchor="middle">но запоминается</text>
+<path class="l" d="M560 487 L600 487" marker-end="url(#wrim)"/>
+<rect class="w" x="600" y="445" width="250" height="85" rx="6"/>
+<text class="h" x="725.0" y="473.5" text-anchor="middle">Отмена</text>
+<text class="s" x="725.0" y="492.5" text-anchor="middle">последняя запись:</text>
+<text class="s" x="725.0" y="511.5" text-anchor="middle">файлы и их прежние PDF</text>
+<rect class="t" x="471" y="98" width="28" height="18"/><text class="s" x="485" y="112" text-anchor="middle">нет</text>
+<rect class="t" x="154" y="421" width="56" height="18"/><text class="s" x="182" y="435" text-anchor="middle">совпало</text></svg></div><figcaption>Запись. Копия делается всегда, проверка идёт по заново открытому файлу.</figcaption></figure>
+<h3>Как записать правки таблицы</h3>
+<ol>
+<li>Нажмите «Применить изменения». Откроется список: было и стало.</li>
+<li>Снимите галочки с лишнего. Для строк, которые записать нельзя, указана причина.</li>
+<li>Подтвердите. Программа сделает копию, запишет, откроет файлы заново и сверит.</li>
+</ol>
+<p>Если проверка не прошла, программа возвращает файлы из копии и пишет причину. При записи нескольких чертежей неудача одного не мешает остальным.</p>
+<h3>Как отменить</h3>
+<ul>
+<li>До записи: <kbd>Ctrl+Z</kbd> или «Сброс».</li>
+<li>После записи: «История» → «Вернуть предыдущую версию…». Отменяется последняя запись, затем предыдущая и так далее.</li>
+<li>Закройте эти файлы в КОМПАСе. Если файл меняли после записи, отмена остановится, чтобы не потерять новую работу.</li>
+<li>Вместе с чертежами возвращаются и прежние PDF.</li>
+</ul>
+<div class="note"><p><b>Кнопкой из «Истории» не отменяются:</b> удаление из сборки, преобразование в деталь, добавление виртуальной позиции, привязка сборочного чертежа, запись штампа и бланка спецификации. Резервная копия для них есть, но вернуть файл из неё нужно вручную.</p></div>
+
+<h2 id="pdf">PDF, STEP, печать, Excel</h2>
+<figure><div class="scroll" tabindex="0" role="group" aria-label="Схема: выпуск PDF и STEP"><svg viewBox="0 0 860 280" role="img" aria-label="Схема: выпуск PDF и STEP"><defs><marker id="pdfm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="m" d="M0 0L10 5L0 10z"/></marker></defs><rect class="a" x="10" y="20" width="190" height="85" rx="6"/>
+<text class="h" x="105.0" y="48.5" text-anchor="middle">Что выпускаем</text>
+<text class="s" x="105.0" y="67.5" text-anchor="middle">выделенные строки,</text>
+<text class="s" x="105.0" y="86.5" text-anchor="middle">чертежи, СП</text>
+<path class="l" d="M200 62 L235 62" marker-end="url(#pdfm)"/>
+<rect class="b" x="235" y="20" width="190" height="85" rx="6"/>
+<text class="h" x="330.0" y="48.5" text-anchor="middle">КОМПАС</text>
+<text class="s" x="330.0" y="67.5" text-anchor="middle">чертёж, СП → PDF</text>
+<text class="s" x="330.0" y="86.5" text-anchor="middle">модель → STEP</text>
+<path class="l" d="M425 62 L460 62" marker-end="url(#pdfm)"/>
+<rect class="b" x="460" y="20" width="180" height="85" rx="6"/>
+<text class="h" x="550.0" y="48.5" text-anchor="middle">Проверка</text>
+<text class="s" x="550.0" y="67.5" text-anchor="middle">файл целый?</text>
+<text class="s" x="550.0" y="86.5" text-anchor="middle">иначе прежний цел</text>
+<path class="l" d="M640 62 L675 62" marker-end="url(#pdfm)"/>
+<rect class="b" x="675" y="20" width="175" height="85" rx="6"/>
+<text class="h" x="762.5" y="58.0" text-anchor="middle">Водяной знак</text>
+<text class="s" x="762.5" y="77.0" text-anchor="middle">если выбран</text>
+<path class="l" d="M762 105 L762 165" marker-end="url(#pdfm)"/>
+<rect class="g" x="600" y="165" width="250" height="85" rx="6"/>
+<text class="h" x="725.0" y="193.5" text-anchor="middle">Папка PDF или STEP</text>
+<text class="s" x="725.0" y="212.5" text-anchor="middle">новый файл на месте,</text>
+<text class="s" x="725.0" y="231.5" text-anchor="middle">прежний в Old</text>
+<path class="l" d="M600 207 L550 207" marker-end="url(#pdfm)"/>
+<rect class="b" x="300" y="165" width="250" height="85" rx="6"/>
+<text class="h" x="425.0" y="193.5" text-anchor="middle">Архивная папка</text>
+<text class="s" x="425.0" y="212.5" text-anchor="middle">копия с понятным именем:</text>
+<text class="s" x="425.0" y="231.5" text-anchor="middle">номер, название, формат</text>
+<path class="l" d="M300 207 L250 207" marker-end="url(#pdfm)"/>
+<rect class="b" x="10" y="165" width="240" height="85" rx="6"/>
+<text class="h" x="130.0" y="193.5" text-anchor="middle">Связь со строкой</text>
+<text class="s" x="130.0" y="212.5" text-anchor="middle">значок PDF в «Структуре»</text>
+<text class="s" x="130.0" y="231.5" text-anchor="middle">открывает новый файл</text></svg></div><figcaption>Выпуск документов. Прежний файл не теряется, он уходит в папку Old.</figcaption></figure>
+<ul>
+<li><b>PDF</b> и <b>STEP</b> выпускаются для выделенных строк, отмеченных чертежей или спецификаций. Правая кнопка по кнопке открывает папки и имена.</li>
+<li><b>«PDF + знак»</b> ставит на лист диагональную надпись. Файл сохраняется отдельно от обычного.</li>
+<li><b>Печать</b> сама подбирает бумагу под формат листа. Есть выбор принтера, копий и чёрно-белый режим.</li>
+<li><b>Excel</b> выгружает дерево или сводный список. Выбираются типы позиций, столбцы и оформление. Excel на компьютере для этого не нужен.</li>
+</ul>
+<div class="note"><p>PDF делается из файла на диске. Сначала сохраните документ в КОМПАСе, потом выпускайте.</p></div>
+
+<h2 id="settings">Настройки</h2>
+<div class="tbl"><table>
+<tr><th>Раздел</th><th>Что настраивается</th></tr>
+<tr><td>Оформление, Шрифты строк, Мышь</td><td>темы, палитры, цвета сборок, шрифты, прокрутка</td></tr>
+<tr><td>Таблицы и панели, Структура, Кнопки</td><td>подсветка, порядок групп, расположение кнопок</td></tr>
+<tr><td>Чтение и выдача, Правила имён</td><td>как выглядит внутренний индекс, имена выпускаемых файлов, исключения</td></tr>
+<tr><td>Проверки</td><td>какие проверки включены, пример децимального номера, опечатки, слои без проверки</td></tr>
+<tr><td>Материалы, Покраска</td><td>библиотеки материалов, цвета и оптика</td></tr>
+<tr><td>Шаблоны</td><td>бланк спецификации и чертежа. Остальные пути пока только хранятся</td></tr>
+<tr><td>Excel</td><td>шрифт, цвета, столбцы и масштаб печати</td></tr>
+</table></div>
+<p>Кнопки на полосах можно переставлять мышью. Настройки сохраняются сами, программа держит их копии за последние дни работы.</p>
+
+<h2 id="extra">Полезные мелочи</h2>
+<ul>
+<li><b>«Буфер обмена»</b> помнит до 30 скопированных текстов, картинок и файлов, пока программа открыта.</li>
+<li><b>«Библиотека»</b> запускает менеджер крепежа. Материал из него можно перетащить на деталь.</li>
+<li><b>«Поверх окон»</b> держит программу над КОМПАСом.</li>
+<li><b>«?»</b> вверху открывает справку с поиском и расшифровкой цветов.</li>
+<li>Рядом с проектом сохраняется файл структуры, его можно посмотреть на телефоне.</li>
+</ul>
+
+<h2 id="scen">Частые задачи</h2>
+<h3>Исправить наименования</h3>
+<ol><li>Включите отбор «С замечаниями».</li><li>Нажмите красную кнопку в строке и выберите, что верно: имя файла или наименование.</li><li>Нажмите «Применить изменения», проверьте список и подтвердите.</li></ol>
+<h3>Проверить и выпустить чертежи</h3>
+<ol><li>Откройте «Ленту» и включите «Контроль ошибок».</li><li>Стрелками пройдите по чертежам с замечаниями, исправьте на листах.</li><li>Нажмите «Записать · N». Новые PDF выйдут сами.</li></ol>
+<h3>Сверить спецификацию с чертежом</h3>
+<ol><li>Поставьте «СП» слева и «СБ» справа.</li><li>Откройте «Замечания» → «СП ↔ СБ» → «Проверить все».</li><li>Щёлкните замечание: место покажется в обеих половинах.</li></ol>
+<h3>Поменять порядок строк в спецификации</h3>
+<ol><li>В «СП» перетащите строки за точки слева.</li><li>Нажмите «Записать в СП…» и прочитайте план.</li><li>Подтвердите и подождите, пока КОМПАС закончит.</li></ol>
+
+<h2 id="keys">Клавиши и мышь</h2>
+<div class="tbl"><table>
+<tr><th>Действие</th><th>Что делает</th></tr>
+<tr><td><kbd>Ctrl+F</kbd></td><td>поиск в активной половине</td></tr>
+<tr><td><kbd>Tab</kbd></td><td>перейти в другую половину</td></tr>
+<tr><td><kbd>Ctrl+←</kbd> <kbd>Ctrl+→</kbd></td><td>сменить вид половины</td></tr>
+<tr><td><kbd>Ctrl+U</kbd></td><td>поменять половины местами</td></tr>
+<tr><td><kbd>F</kbd></td><td>режим просмотра</td></tr>
+<tr><td><kbd>Ctrl+Z</kbd></td><td>отменить правку до записи</td></tr>
+<tr><td><kbd>Ctrl+P</kbd></td><td>печать</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>закрыть окно, выйти из полного экрана</td></tr>
+<tr><td><kbd>Ctrl</kbd> или <kbd>Shift</kbd> + щелчок</td><td>выделить несколько строк</td></tr>
+<tr><td>Правая кнопка мыши</td><td>команды для строки, ячейки, значка или вкладки</td></tr>
+</table></div>
+
+<h2 id="limits">Чего программа не делает</h2>
+<ul>
+<li>Не чертит: размеры, виды, выноски и геометрия остаются в КОМПАСе.</li>
+<li>Не сохраняет за вас работу, открытую в КОМПАСе. Файл с несохранёнными правками она не запишет.</li>
+<li>Не меняет файлы вне папки проекта и библиотечные детали.</li>
+<li>Не видит ссылки из других проектов. Перед переименованием общей детали проверьте их сами.</li>
+<li>Не вписывает номер позиции: его ставит КОМПАС.</li>
+<li>Не заполняет лист регистрации изменений.</li>
+<li>Не загружает правки из Excel. Подсказка об этом есть, но самой загрузки в программе сейчас нет.</li>
+<li>Не работает со старыми файлами DOC и XLS в просмотре.</li>
+</ul>
+<p>Без запущенного КОМПАСа можно смотреть последний снимок проекта и готовые PDF, вести файлы, печатать PDF и выгружать Excel. Считать проект, записать правки или выпустить новый PDF нельзя.</p>
+
+<h2 id="store">Где что лежит</h2>
+<div class="tbl"><table>
+<tr><th>Место</th><th>Что там</th></tr>
+<tr><td>Папка проекта</td><td>PDF, STEP, архивные папки, Excel, Trash. Прежние выпуски лежат в подпапке Old</td></tr>
+<tr><td>Рядом с программой</td><td>общие комментарии и палитра</td></tr>
+<tr><td>%LOCALAPPDATA%\OKBSP\ProjectManager</td><td>настройки, вкладки, история, папка «Резервные копии»</td></tr>
+</table></div>
+<p>Резервные копии не удаляйте: из них работает отмена.</p>
+
+<h2 id="words">Словарь</h2>
+<div class="tbl"><table>
+<tr><th>Слово</th><th>Значение</th></tr>
+<tr><td>СП</td><td>спецификация, файл .spw</td></tr>
+<tr><td>СБ</td><td>сборочный чертёж</td></tr>
+<tr><td>ТТ</td><td>технические требования на чертеже</td></tr>
+<tr><td>ПКИ</td><td>покупные изделия</td></tr>
+<tr><td>Децимальный номер</td><td>обозначение документа, например АБВГ.301234.001</td></tr>
+<tr><td>Внутренний индекс</td><td>рабочий номер в начале имени файла, например АБВГ.10.02.03</td></tr>
+<tr><td>Виртуальная позиция</td><td>строка без файла модели: провод, клей, смазка</td></tr>
+<tr><td>Исполнение</td><td>вариант детали внутри одного файла</td></tr>
+<tr><td>Выноска</td><td>полка с номером позиции на чертеже</td></tr>
+<tr><td>Бланк</td><td>рамка и штамп листа, файл .lyt</td></tr>
+</table></div>
+</main>
+</div>
+<script>
+(function(){
+ var root=document.documentElement,key='okbsp-help-theme'
+ function dark(){return root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
+ function label(){document.getElementById('theme').textContent=dark()?'Светлая тема':'Тёмная тема'}
+ try{var t=localStorage.getItem(key);if(t)root.dataset.theme=t}catch(e){}
+ document.getElementById('theme').onclick=function(){root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem(key,root.dataset.theme)}catch(e){}label()}
+ label()
+})()
+</script>
+</body>
+</html>

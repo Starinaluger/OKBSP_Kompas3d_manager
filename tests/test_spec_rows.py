@@ -82,7 +82,7 @@ class ArchiveName(unittest.TestCase):
             space, row = app['archive42'].__globals__, dict(mark='А.01', name='Шток')
             for formats, how, name in (('А3', True, 'А.01 - Шток (А3).pdf'), ('А1 А4 А4', True, 'А.01 - Шток (А1+А4).pdf'),
                                        ('300×500', True, 'А.01 - Шток.pdf'), ('А3', False, 'А.01 - Шток.pdf')):
-                with patch.dict(space, pdf_formats=lambda p: formats, publish42=lambda a, b: None):
+                with patch.dict(space, pdf_formats=lambda p: formats, publish42=lambda *a: None):
                     self.assertEqual(app['archive42'](folder, out, 'pdf', row, False, False, set(), dict(PDF_archive=folder), dict(format=how)), name)
 
 

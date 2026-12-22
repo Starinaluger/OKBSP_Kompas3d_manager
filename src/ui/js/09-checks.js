@@ -1,11 +1,11 @@
  function badFields85(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k))}
  // The number of fields to check is shown as a red badge, so the text can go without it.
- function roughIssue87(r){return r.error||ignored33(r,'ra')?'':rough33(r).tip}
+ function roughIssue87(r){return r.error?'':roughTip200(r)}
  // Corrected fields stay in the list of problems until the drawing is saved.
  function before95(r){return {...r,draft:r.original}}
  function listed95(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k)||r.draft[k]!==r.original[k]&&drawFlag(before95(r),k))}
  function listedRough95(r){return roughIssue87(r)||(r.draft.ra!==r.original.ra?roughIssue87(before95(r)):'')}
- function lostLink88(r){return !r.error&&r.reason===lostText88&&!off130('dw:link')}
+ function lostLink88(r){return !r.error&&r.reason===lostText88&&!off130('dw:link')&&!skipOn200(r.key,'link')}
  function flags(r,counted=true){
   if(r.error)return r.error
   let n=counted?badFields85(r).length:0
@@ -31,7 +31,7 @@
  }
  function passes(p,k,f){
   if(k==='ra'){
-   if(excluded71(rows[p.i],'ra')&&['need35','noSign','otherRa'].includes(f.mode))return false
+   if((excluded71(rows[p.i],'ra')||skipOn200(rows[p.i].key,roughSign200(rows[p.i])))&&['need35','noSign','otherRa'].includes(f.mode))return false
    let a=currentRa35(rows[p.i])
    if(f.mode==='need35')return !!rough33(rows[p.i]).missing
    if(f.mode==='local35')return !!rows[p.i].locals35?.count

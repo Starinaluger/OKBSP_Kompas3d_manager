@@ -72,8 +72,9 @@ function lineMenu200(e,line){
   ['Добавить строку сюда',()=>addRow200(p.after)],...(paste?[paste]:[]),null,
   ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,...back,write])
  const gap=gaps200(s).get(row.id),under=p.below&&gaps200(s).get(p.below.id)
+ const has=x=>x.rows.some(r=>r.id===row.id),spw=s.assembly.spw?.[0],checks=spw?skipItems200(spw,(s.shownIssues||[]).filter(has),(s.skipped200||[]).filter(has).map(x=>({s:x.sign,k:x.field||'format',t:x.label}))):[]
  openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),[
-  ['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],null,
+  ...checks,null,['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],null,
   ['Добавить пустую строку выше',()=>setGap200(row.id,1),!gap],['Добавить пустую строку ниже',()=>setGap200(p.below.id,1),!under],
   ['Убрать пустую строку выше',()=>setGap200(row.id,-1),!gap?.now],null,
   ['Поднять строку',()=>shiftRow200(row.id,-1),!p.above],['Опустить строку',()=>shiftRow200(row.id,1),!p.below],

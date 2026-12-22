@@ -54,6 +54,36 @@ class DrawingsCache(unittest.TestCase):
         self.state['CastTo'] = lambda d, _: type('D', (), dict(ViewsAndLayersManager=type('M', (), dict(Views=views))()))()
         return Drawing(), sheet
 
+    def test_undo_brings_the_former_pdf_back(self):
+        """PDF записи принадлежат её шагу истории: отмена достаёт прежний, даже если папку Old очистили."""
+        s = self.state
+        s['storage'] = self.base / 'store'
+        s['storage'].mkdir()
+        s['current'] = 'проект'
+        s['pdf_formats'] = lambda p: 'A4'
+        s['save_json'](s['history_path'](), [dict(id='шаг')])
+        folder = self.base / 'Проект' / 'PDF'
+        folder.mkdir()
+        old_kept, cleaned, first, touched = (folder / (n + '.pdf') for n in ('а', 'б', 'в', 'г'))
+        kept = []
+        for p in (old_kept, cleaned, first, touched):
+            if p != first:
+                p.write_bytes(b'before')
+            fresh = folder / (p.stem + '.tmp')
+            fresh.write_bytes(b'after')
+            s['publish42'](fresh, p, kept)
+        s['pdf_step200']('шаг', kept)
+        (folder / 'Old' / 'б.pdf').unlink()
+        touched.write_bytes(b'printed again')
+        done, left = s['pdf_back200'](s['history_read']()[0])
+        self.assertEqual((len(done), len(left)), (3, 1))
+        self.assertEqual(old_kept.read_bytes(), b'before')
+        self.assertEqual(cleaned.read_bytes(), b'before')
+        self.assertFalse(first.exists())
+        self.assertEqual(touched.read_bytes(), b'printed again')
+        self.assertFalse((folder / 'Old' / 'а.pdf').exists())
+        self.assertEqual((folder / 'Old' / 'а — отменён.pdf').read_bytes(), b'after')
+
     def test_project_code_needs_its_cell(self):
         write, edit = self.state['cdw_code200'], {'stamp:0:1500': 'Л10-30'}
         d, sheet = self.code_drawing({1, 2, 1500})
@@ -65,6 +95,14 @@ class DrawingsCache(unittest.TestCase):
         d, sheet = self.code_drawing({1, 2})
         self.assertTrue(write(d, dict(edit), str(form)))
         self.assertEqual((sheet.LayoutLibraryFileName, sheet.LayoutStyleNumber), (str(form), 1))
+
+    def test_project_code_stays_on_the_sheet(self):
+        """В бланке графа есть, но нарисована за листом: такой бланк отклоняется, старый мусор за листом не мешает."""
+        s = self.state
+        s['off_sheet200'] = lambda p: {'мусор'} if p == self.old else {'мусор', 'графа'} if p == self.new else {'мусор'}
+        s['code_place200'](self.base / 'хороший.cdw', self.old)
+        with self.assertRaisesRegex(ValueError, 'за пределами листа'):
+            s['code_place200'](self.new, self.old)
 
     def test_same_fields(self):
         same = self.state['same_fields200']

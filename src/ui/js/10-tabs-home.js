@@ -94,12 +94,11 @@ $('drawingTab').onclick=()=>hosted200(dwPanel)?wholePanel200('dw'):drawingsOpen?
 $('historyBtn').onclick=()=>task('Открываю историю проекта…',async()=>{
  let h=await request('/history')
  let list=h.items.map(x=>'<details><summary>'+esc(x.date+' · '+x.title+' · '+x.files.length+(x.undone?' · отменено':''))+'</summary>'+x.files.map(f=>'<div>'+esc(f.before+(f.before!==f.after?' → '+f.after:''))+'</div>').join('')+'<pre>'+esc(JSON.stringify(x.changes,null,2))+'</pre></details>').join('')
- let can=!!h.latest&&!diffs().length&&!drawingDrafts.has(snapshot.project)
+ let can=!!h.latest&&!diffs().length&&!drawingDrafts.has(snapshot.project)&&!zonePending200().length
  modal('История проекта','<div id="historyList">'+(list||'Пока нет записанных изменений.')+'</div><p class="muted" style="overflow-wrap:anywhere">'+esc(h.path)+'</p>'+(h.latest?'<p>Можно вернуть предыдущую версию последовательно, начиная с последней операции. Для этого закройте затронутые документы в КОМПАСе и завершите правки таблицы.</p>':''),can?()=>{
   setTimeout(()=>modal('Вернуть предыдущую версию?','<p>Будут восстановлены все файлы последней операции от '+esc(h.items.find(x=>x.id===h.latest).date)+'. Если файлы изменились на диске, восстановление будет остановлено.</p>',()=>{
    setTimeout(()=>task('Восстанавливаю резервные копии…',async()=>{
-    let result=await request('/history',{restore:h.latest})
-    loadSnapshot(result.snapshot);noteStatus('Предыдущая версия восстановлена')
+    await historyBack200(h.latest)
    }),0)
   },'Восстановить'),0)
  }:null,'Вернуть предыдущую версию…')

@@ -20,7 +20,8 @@ def watermark42(path,settings):
     finally:
         if tmp.exists():tmp.unlink()
 
-def publish42(temp,target):
+def publish42(temp,target,kept=None):
+    """The former file goes to «Old» beside. kept: a list that gets (the file, where the former one is now, or None)."""
     old=None
     if target.exists():
         require(target.is_file() and target.resolve()==target,'Занято или перенаправлено: '+target.name)
@@ -37,9 +38,10 @@ def publish42(temp,target):
     except Exception:
         if old is not None and not target.exists():old.rename(target)
         raise
+    if kept is not None:kept.append((target,old))
     return target
 
-def archive42(parent,out,fmt,row,spec,marked,occupied,destinations,how=None):
+def archive42(parent,out,fmt,row,spec,marked,occupied,destinations,how=None,kept=None):
     mark=(row.get('mark') or '').strip()
     require(mark and mark!='—','Нет обозначения для архива')
     # «Настройки → Обозначения и имена → Выдача»: the separator and whether the name follows the mark.
@@ -60,7 +62,7 @@ def archive42(parent,out,fmt,row,spec,marked,occupied,destinations,how=None):
     temp=folder/(uuid.uuid4().hex+'.tmp')
     try:
         shutil.copyfile(out,temp)
-        publish42(temp,file)
+        publish42(temp,file,kept)
     finally:
         if temp.exists():temp.unlink()
     return str(file.relative_to(parent))
@@ -136,7 +138,7 @@ def layer_list42(params):
 
 def export(ids,formats,output=None,specs=None,options=None):
     options=options or {}
-    archive=[];links42={}
+    archive=[];links42={};kept=[] if options.get('step') else None
     connect()
     docs=opened()
     targets={}
@@ -228,9 +230,9 @@ def export(ids,formats,output=None,specs=None,options=None):
                 except Exception:
                     out.unlink()
                     raise
-            out=publish42(out,target)
+            out=publish42(out,target,kept)
             done.append(str(out.relative_to(parent)))
-            try:archive.append(archive42(parent,out,fmt,targets[p,fmt,num],p.suffix.lower()=='.spw',marked,allocated,destinations,options.get('outName77')))
+            try:archive.append(archive42(parent,out,fmt,targets[p,fmt,num],p.suffix.lower()=='.spw',marked,allocated,destinations,options.get('outName77'),kept))
             except Exception as err:skipped.append('Архив · '+p.name+' · '+str(err))
             if marked or 'uid' not in targets[p,fmt,num]:continue
             if fmt=='pdf':snapshot.setdefault('pdfFormats',{})[ident(str(out).casefold())]=pdf_formats(out)
@@ -247,6 +249,9 @@ def export(ids,formats,output=None,specs=None,options=None):
             if stage and stage.is_file():
                 try:stage.unlink()
                 except OSError:pass
+    if kept:
+        try:pdf_step200(str(options['step']),kept)
+        except Exception as err:skipped.append('Прежние PDF при отмене не вернутся · '+str(err))
     # stay130: the interface shows the new files in its own explorer («Папка проекта»), the Explorer of Windows is not opened.
     stay=options.get('stay130') is True
     if done and output is None and not stay:

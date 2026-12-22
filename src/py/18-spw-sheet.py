@@ -147,7 +147,10 @@ def spw_sheet200(params):
     require(owner,'Обновите список документов.')
     p=Path(files.get(key,''));require(p.suffix.lower()=='.spw' and p.is_file(),'Документ не найден')
     pdf=spec_sheet(p)
-    if not pdf.is_file():
+    if params.get('pdf'):
+        # The print shown in the strip, as old as it may be: the marks must lie on what it says.
+        pdf=Path(files.get(params['pdf'],''));require(pdf.suffix.lower()=='.pdf' and pdf.is_file(),'PDF не найден')
+    elif not pdf.is_file():
         exported=next((k for k in owner.get('pdf') or [] if Path(files.get(k,'')).stem.casefold()==p.stem.casefold()),'')
         state=spec_preview(dict(key=key,pdf=exported))
         if state['state']=='current':pdf=Path(files[exported])

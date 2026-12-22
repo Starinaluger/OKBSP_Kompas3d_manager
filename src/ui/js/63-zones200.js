@@ -36,7 +36,7 @@ async function zonesLoad200(){
  const z=zones200,key=snapshot?.project+'|'+snapshot?.stamp
  if(!local||!snapshot?.project||z.key===key)return
  z.key=key
- if(z.project!==snapshot.project){z.project=snapshot.project;z.rows=new Map();z.stale=new Map()}
+ if(z.project!==snapshot.project){z.project=snapshot.project;z.rows=new Map();z.stale=new Map();z.step=''}
  const same=()=>z.key===snapshot.project+'|'+snapshot.stamp,view=drawingViews77.get(snapshot.project)
  try{
   const known=view?.stamp===snapshot.stamp&&view.items
@@ -52,7 +52,8 @@ function zoneSure200(){
  const z=zones200
  clearTimeout(z.later)
  z.later=setTimeout(async()=>{
-  const p=strip190.pages[strip190.current],row=zoneRow200(p),key=z.key
+  const p=strip190.pages[strip190.current],spec=specEntry200(p),row=spec?null:zoneRow200(p),key=z.key
+  if(zonesOn200()&&!strip190.box?.hidden&&spec&&!spec.state)return document.body.classList.contains('busy')?zoneSure200():specLoad200(spec)
   if(!zonesOn200()||strip190.box?.hidden||!row||row.sure200||z.loading)return
   if(document.body.classList.contains('busy'))return zoneSure200()
   z.loading=row.key
@@ -66,7 +67,8 @@ function zoneSure200(){
 }
 function zoneReadAll200(){
  const z=zones200,keys=[...z.rows.values()].filter(r=>r.unread200).map(r=>r.key),key=z.key
- if(!keys.length)return
+ const specs=async()=>{for(const e of specsUnread200()){if(z.key!==key)return;noteStatus('Проверяю СП · '+baseName77(snapshot.files[e.spw]||''));await specLoad200(e)}noteStatus('Чертежи и СП прочитаны')}
+ if(!keys.length)return specs()
  task('Читаю чертежи…',async()=>{
   for(let rest=keys;rest?.length&&z.key===key;){
    busy('Читаю чертежи · осталось '+rest.length)
@@ -74,10 +76,12 @@ function zoneReadAll200(){
    zoneTake200(part.items,true);rest=part.rest
   }
   zonesPaint200()
+  // Outside of the task: the reading of a specification waits until the window is free.
+  setTimeout(specs,0)
  })
 }
 function zoneRow200(p){
- if(!p||p.spec)return null
+ if(!p||p.spec||specPage200(p))return null
  const z=zones200
  if(z.byPdf.has(p.key)||z.rows.has(p.key))return z.byPdf.get(p.key)||z.rows.get(p.key)
  const stem=k=>baseName77(snapshot.files[k]||'').replace(/\.[^.]+$/,'').toLowerCase()
@@ -97,23 +101,24 @@ function zoneAll200(){
  const typos=typoScan130(rows.map(r=>zoneRead200(r)?r.draft:null)),codes=zoneCodes200(),bare=v=>v.replace(/[^\p{L}\d]/gu,'').toLowerCase()
  const withCode=codes.reduce((n,x)=>n+x[1],0)
  rows.forEach((r,i)=>{
-  const list=[],add=(k,text,level='bad',more={})=>list.push({k,text,level,...more})
+  const list=[],add=(k,text,level='bad',more={})=>list.push({k,text,level,label:(k?zoneNames200[k]+' · ':'')+text,...more})
   if(r.error)add('',r.error)
   else if(!r.unread200){
    for(const k of Object.keys(drawFields)){
     const flag=drawFlag(r,k)
-    if(flag)add(k,flag==='Пусто'?'не заполнено':'в модели «'+drawTarget(r,k)+'»')
+    if(flag)add(k,flag==='Пусто'?'не заполнено':'в модели «'+drawTarget(r,k)+'»','bad',{sign:drawSign200(r,k)})
    }
-   const rough=ignored33(r,'ra')?'':rough33(r).tip
-   if(rough)add('ra',rough)
-   for(const t of typos.get(i)||[])add(t.k,'возможная опечатка «'+t.word+'»'+(t.fix?', чаще «'+t.fix+'»':''),'warn',{typo:t})
-   if(!ignored33(r,'code')&&!off130('dw:code')){
+   const rough=roughTip200(r)
+   if(rough)add('ra',rough,'bad',{sign:roughSign200(r)})
+   for(const t of typos.get(i)||[])if(!skipOn200(r.key,typoSign200(t)))add(t.k,'возможная опечатка «'+t.word+'»'+(t.fix?', чаще «'+t.fix+'»':''),'warn',{typo:t,sign:typoSign200(t)})
+   if(!ignored33(r,'code')&&!off130('dw:code')&&!skipOn200(r.key,codeSign200(r))){
+    const sign=codeSign200(r)
     const code=(r.draft[zoneCode200]||'').trim(),n=codes.find(x=>x[0]===code)?.[1]||0
-    if(!code){if(withCode*2>=read.length&&withCode)add(zoneCode200,'не вписан, в проекте чаще «'+codes[0][0]+'»','warn')}
-    else{const like=codes.find(x=>x[0]!==code&&x[1]>n&&bare(x[0])===bare(code));if(like)add(zoneCode200,'в проекте чаще «'+like[0]+'»','warn')}
+    if(!code){if(withCode*2>=read.length&&withCode)add(zoneCode200,'не вписан, в проекте чаще «'+codes[0][0]+'»','warn',{sign})}
+    else{const like=codes.find(x=>x[0]!==code&&x[1]>n&&bare(x[0])===bare(code));if(like)add(zoneCode200,'в проекте чаще «'+like[0]+'»','warn',{sign})}
    }
-   if(r.reason===lostText88&&!off130('dw:link'))add('','Нет связи с моделью')
-   for(const x of posMiss130(r))add('',posText130(x,r.leaders130.free))
+   if(r.reason===lostText88&&!off130('dw:link')&&!skipOn200(r.key,'link'))add('','Нет связи с моделью','bad',{sign:'link'})
+   for(const x of posMiss130(r))add('',posText130(x,r.leaders130.free),'bad',{sign:posSign200(x)})
   }
   if(r.failed)add('','Не записано · '+r.failed)
   out.set(r.key,list)
@@ -127,9 +132,9 @@ function zoneRects200({p,w,h},row){
  if(p.page)return [['mark',right-120,base-15,110,15]]
  out.push(['mark',right-120,base-55,120,15],['name',right-120,base-40,70,25],['first',5,h-292,15,60,true],[zoneCode200,5,h-172,15,27,true])
  if(!asmDraw33(row))out.push(['mat',right-120,base-15,70,15],['ra',right-55,5,55,24])
- ;[['110',35],['111',30],['112',25],['114',15],['115',10]].forEach(([n,y])=>out.push(['stamp:0:'+n,right-168,base-y,23,5]))
+ ;[['110',30],['111',25],['112',20],['114',10],['115',5]].forEach(([n,y])=>out.push(['stamp:0:'+n,right-168,base-y,23,5]))
  // КОМПАС puts the requirements over the title block, about 7 mm for a line of 185 mm.
- const lines=String(row.draft.tt||'').split('\n').reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/75)),0),high=Math.min(h-90,Math.max(14,lines*7+4))
+ const count=v=>String(v||'').split('\n').reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/75)),0),high=Math.min(h-90,Math.max(count(row.draft.tt),count(row.original.tt))*7+14)
  out.push(['tt',right-185,base-57-high,185,high])
  return out.filter(z=>z[1]>=0&&z[2]>=0)
 }
@@ -140,7 +145,8 @@ function zoneText200(k,v){
 function zonePage200(el){
  el.querySelector('.zones200')?.remove()
  if(!zonesOn200())return
- const p=strip190.pages[+el.dataset.page190],row=zoneRow200(p)
+ const p=strip190.pages[+el.dataset.page190],spec=specPage200(p),row=spec?null:zoneRow200(p)
+ if(spec)return specPaint200(el,p)
  if(!row)return
  const list=zoneIssues200(row),stale=zones200.stale.get(row.key),patch=drawPatch(row)
  const sheet=normSheet200(el)
@@ -148,11 +154,22 @@ function zonePage200(el){
  const {w,h}=sheet,box=document.createElement('div'),pc=(a,b)=>(a/b*100).toFixed(3)+'%'
  box.className='zones200';box.style.setProperty('--ratio200',w/h)
  box.innerHTML=zoneRects200(sheet,row).map(([k,x,y,ww,hh,up])=>{
-  const own=list.filter(i=>i.k===k),edited=Object.hasOwn(patch,k),fresh=edited||stale?.has(k),off=ignored33(row,k)
+  const own=list.filter(i=>i.k===k),edited=Object.hasOwn(patch,k),fresh=edited||stale?.has(k),skips=skipsHere200(row,k),off=ignored33(row,k)||!!skips.length
   const kind=own.some(i=>i.level==='bad')?'bad':own.length?'warn':fresh?'new':off||!zoneText200(k,row.draft[k]).trim()?'off':'ok'
-  const title=[zoneNames200[k]+' · '+(zoneText200(k,row.draft[k])||'пусто'),...own.map(i=>i.text),edited?'Изменено, ещё не записано в чертёж':fresh?'Записано в чертёж, PDF прежний':'',off?'Не проверяется':'',row.lock||'Щелчок — изменить'].filter(Boolean).join('\n')
+  const title=[zoneNames200[k]+' · '+(zoneText200(k,row.draft[k])||'пусто'),...own.map(i=>i.text),edited?'Изменено, ещё не записано в чертёж':fresh?'Записано в чертёж, PDF прежний':'',skips.length?'Не проверяется: '+skips.map(x=>x.t).join('; '):off?'Не проверяется':'',row.lock||'Щелчок — изменить'+(own.length?', правая кнопка — не проверять':'')].filter(Boolean).join('\n')
   return '<button type="button" class="zone200 '+kind+(up?' up':'')+'" data-zone200="'+esc(k)+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" style="left:'+pc(x,w)+';top:'+pc(y,h)+';width:'+pc(ww,w)+';height:'+pc(hh,h)+'">'+
    (fresh&&k!=='tt'?'<span style="font-size:'+(k==='mark'||k==='name'?5:3.5)/h*100+'cqh">'+esc(zoneText200(k,row.draft[k])||'—')+'</span>':'')+'</button>'
+ }).join('')
+ el.append(box)
+}
+function specPaint200(el,p){
+ const sheet=normSheet200(el)
+ if(!sheet)return
+ const {w,h}=sheet,box=document.createElement('div'),pc=(a,b)=>(a/b*100).toFixed(3)+'%'
+ box.className='zones200';box.style.setProperty('--ratio200',w/h)
+ box.innerHTML=specZones200(p).map(([x,left,top,ww,hh])=>{
+  const title=x.title+' · '+x.text+'\nЩелчок — исправить, правая кнопка — не проверять'
+  return '<button type="button" class="zone200 '+x.level+'" data-zone200="'+x.k+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" style="left:'+pc(left,w)+';top:'+pc(top,h)+';width:'+pc(ww,w)+';height:'+pc(hh,h)+'"></button>'
  }).join('')
  el.append(box)
 }
@@ -166,25 +183,45 @@ function zonesPaint200(){
 function zonePending200(){return [...zones200.rows.values()].filter(r=>Object.keys(drawPatch(r)).length)}
 function zoneWrong200(){
  const seen=new Set(),out=[]
- strip190.pages.forEach((p,i)=>{const row=zoneRow200(p);if(row&&!seen.has(row.key)&&zoneIssues200(row).length){seen.add(row.key);out.push(i)}})
+ strip190.pages.forEach((p,i)=>{
+  const spec=specEntry200(p)
+  if(spec){if(!seen.has(spec.key)){seen.add(spec.key);if(specIssues200(p).length)out.push(i)}return}
+  const row=zoneRow200(p);if(row&&!seen.has(row.key)&&zoneIssues200(row).length){seen.add(row.key);out.push(i)}
+ })
  return out
 }
 function zoneBar200(){
  const s=strip190,b=s.box?.querySelector('.zoneBar200')
  if(!b)return
- const on=zonesOn200(),wrong=on?zoneWrong200():[],n=zonePending200().length,unread=on?[...zones200.rows.values()].filter(r=>r.unread200).length:0
- const row=zoneRow200(s.pages[s.current]),at=wrong.findIndex(i=>zoneRow200(s.pages[i])===row)
- b.innerHTML='<button type="button" data-zoneact200="on" aria-pressed="'+on+'" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, зелёное — в порядке, синее — ваша правка">Проверки</button>'+
-  (on?'<button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>‹</button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей с замечаниями в этой ленте">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>›</button>':'')+
-  (unread?'<button type="button" data-zoneact200="read" title="Эти чертежи ещё не прочитаны, проверок по ним нет. Нужен запущенный КОМПАС">Прочитать · '+unread+'</button>':'')+
+ const on=zonesOn200(),wrong=on?zoneWrong200():[],n=zonePending200().length,unread=on?[...zones200.rows.values()].filter(r=>r.unread200).length+specsUnread200().length:0
+ const now=s.pages[s.current],spec=on?specEntry200(now):null,row=spec?null:zoneRow200(now),at=wrong.findIndex(i=>spec?s.pages[i].key===spec.key:!!row&&zoneRow200(s.pages[i])===row)
+ b.innerHTML='<button type="button" data-zoneact200="on" aria-pressed="'+on+'" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, зелёное — в порядке, синее — ваша правка">Контроль ошибок</button>'+
+  (on?'<button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>‹</button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей и СП с замечаниями в этой ленте">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>›</button>':'')+
+  (unread?'<button type="button" data-zoneact200="read" title="Эти чертежи и СП ещё не прочитаны, замечаний по ним нет. Нужен запущенный КОМПАС">Прочитать · '+unread+'</button>':'')+
+  (now&&drawingOf200(now)?'<button type="button" data-zoneact200="cdw" title="Показать сам чертёж CDW, а не его PDF: крупно, с тем, что лежит за листом">CDW</button>':'')+
   (n?'<button type="button" class="primary" data-zoneact200="save" title="Показать список правок и записать их в чертежи">Записать · '+n+'</button>':'')+
-  (zones200.stale.size?'<button type="button" data-zoneact200="pdf" title="Чертежи записаны, а их PDF прежние. Выпустить заново">PDF · '+zones200.stale.size+'</button>':'')
+  (zones200.stale.size?'<button type="button" data-zoneact200="pdf" title="Чертежи записаны, а их PDF прежние. Выпустить заново">PDF · '+zones200.stale.size+'</button>':'')+
+  (zones200.step&&!n?'<button type="button" data-zoneact200="undo" title="Вернуть чертежи и их PDF, какими они были до последней записи">↶ Отменить запись</button>':'')
  // The remarks of the sheet in place: one line that is always there, so that the sheets do not jump and nothing covers them.
- const say=s.box.querySelector('.zoneSay200'),list=zoneIssues200(row)
+ const say=s.box.querySelector('.zoneSay200'),list=spec?specIssues200(now):zoneIssues200(row)
  say.hidden=!on
- say.innerHTML=!row?'':(row.unread200?'<button type="button" class="plain" data-zoneread200>Чертёж ещё не прочитан · прочитать</button>':list.map(x=>'<button type="button" class="plain '+x.level+'"'+(x.k?' data-zone200="'+esc(x.k)+'"':'')+' title="'+esc(x.text)+'">'+esc((x.k?zoneNames200[x.k]+' · ':'')+x.text)+'</button>').join('')||'<span class="muted">Замечаний нет</span>')+
+ say.innerHTML=spec?specSay200(spec,list):!row?'':(row.unread200?'<button type="button" class="plain" data-zoneread200>Чертёж ещё не прочитан · прочитать</button>':list.map((x,i)=>'<button type="button" data-say200="'+i+'" class="plain '+x.level+'"'+(x.k?' data-zone200="'+esc(x.k)+'"':'')+' title="'+esc(x.text)+'">'+esc((x.k?zoneNames200[x.k]+' · ':'')+x.text)+'</button>').join('')||'<span class="muted">Замечаний нет</span>')+
   (row.lock?'<span class="muted">'+esc(row.lock)+'</span>':'')+(row.said200?'<span class="muted">'+esc(row.said200)+'</span>':'')
  if(zones200.said){noteStatus(zones200.said);zones200.said=''}
+}
+function specsUnread200(){
+ const seen=new Map()
+ for(const p of strip190.pages){const e=specEntry200(p);if(e&&!e.state)seen.set(e.key,e)}
+ return [...seen.values()]
+}
+function specSay200(e,list){
+ const say=t=>'<span class="muted">'+esc(t)+'</span>'
+ if(e.state==='wait'||!e.state)return say('Проверяю СП…')
+ if(e.state==='error')return say('СП не проверена · '+e.error)
+ const o=e.s.origin,old=specOld200(e)
+ return (old?'<span class="warn" title="Замечания относятся к СП, места — к этому PDF">PDF отличается от СП, выпустите его заново</span>':'')+
+  (list.map((x,i)=>'<button type="button" data-say200="'+i+'" class="plain '+x.level+'" data-zone200="'+x.k+'" title="'+esc(x.text)+'">'+esc(x.title+(x.k.startsWith('stamp')?' · '+x.text:''))+'</button>').join('')||say('Замечаний нет'))+
+  (e.s.issueError?say('Формат не проверен · '+e.s.issueError):'')+(o?.error?say('Со сборкой не сравнено · '+o.error):o?.wait?'<button type="button" class="plain" data-specasm200 title="КОМПАС откроет сборку только для чтения">Сравнить со сборкой</button>':o?.apart?say('СП не подключена к сборке'):'')
 }
 function zoneJump200(step){
  const s=strip190,wrong=zoneWrong200()
@@ -199,6 +236,12 @@ function zoneSet200(row,k,v){
  if(k in row.original||v)row.draft[k]=v;else delete row.draft[k]
  row.failed='';zones200.issues=null
  zonesPaint200()
+}
+function zonePlace200(pop,from){
+ zones200.popTop=strip190.scroll?.scrollTop||0
+ const a=from.getBoundingClientRect(),b=pop.getBoundingClientRect()
+ pop.style.left=Math.max(8,Math.min(innerWidth-b.width-8,a.left))+'px'
+ pop.style.top=Math.max(8,a.top-b.height-6>=8?a.top-b.height-6:Math.min(innerHeight-b.height-8,a.bottom+6))+'px'
 }
 function zoneEdit200(row,k,from){
  zoneClose200()
@@ -229,9 +272,7 @@ function zoneEdit200(row,k,from){
   '<small class="muted">'+(k==='tt'?'Ctrl+Enter':'Enter')+' — готово, Esc — закрыть. В файл попадёт после «Записать».</small>'
  // Inside an open window of the program (dialog) the body would lie under it; the strip is never in one.
  document.body.append(pop)
- const a=from.getBoundingClientRect(),b=pop.getBoundingClientRect()
- pop.style.left=Math.max(8,Math.min(innerWidth-b.width-8,a.left))+'px'
- pop.style.top=Math.max(8,a.top-b.height-6>=8?a.top-b.height-6:Math.min(innerHeight-b.height-8,a.bottom+6))+'px'
+ zonePlace200(pop,from)
  const area=pop.querySelector('textarea'),tidy=v=>k==='tt'?v.replace(/\r\n/g,'\n'):v.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).join(k==='name'||k==='mat'?'\n':' ')
  const done=v=>{zoneClose200();if(tidy(v)!==tidy(now))zoneSet200(row,k,tidy(v))}
  area.focus();area.select()
@@ -254,7 +295,9 @@ function zoneClick200(e){
  if(!page||!b)return false
  // The place of the requirements is only near, on a drawing of an assembly it may lie over a number of a leader.
  if(b.dataset.zone200==='tt'&&stripNear190(e,page))return false
- zoneEdit200(zoneRow200(strip190.pages[+page.dataset.page190]),b.dataset.zone200,b)
+ const p=strip190.pages[+page.dataset.page190]
+ if(specPage200(p))specOpen200(p,b.dataset.zone200,b)
+ else zoneEdit200(zoneRow200(p),b.dataset.zone200,b)
  return true
 }
 window.addEventListener('pointerdown',e=>{if(zones200.pop&&!e.target.closest('.zonePop200'))zoneClose200()},true)
@@ -265,45 +308,96 @@ function zoneSave200(form='',only=null){
  const all=only||zonePending200(),rows=all.filter(r=>!table.has(r.key)),busy200=all.filter(r=>table.has(r.key))
  const show=(k,v)=>esc(zoneText200(k,v)||'пусто')
  const html=rows.map(r=>'<p><b>'+esc(r.file)+'</b>'+(r.opened?' <span class="muted">открыт в КОМПАСе, будет закрыт</span>':'')+Object.entries(drawPatch(r)).map(([k,v])=>'<br>'+esc(zoneNames200[k]||k)+': '+show(k,r.original[k])+' → <b>'+show(k,v)+'</b>').join('')+'</p>').join('')+
-  (form?'<p>Будет поставлен бланк '+esc(form)+'. Тексты штампа сохранятся.</p>':'')+
+  (form?'<p>Будет поставлен бланк '+esc(form)+'. Тексты штампа сохранятся. На копии чертежа проверено: код проекта встаёт на лист.'+(look.templates200?.drawForm!==form?' Этот бланк запомнится в настройках.':'')+'</p>':'')+
   busy200.map(r=>'<p class="muted">'+esc(r.file)+' · сначала запишите его правки в «Чертежах»</p>').join('')
- modal(form?'Сменить бланк и записать':'Записать в чертежи · '+rows.length,'<div class="review">'+html+'</div><p class="muted">Перед записью программа сделает резервную копию. Отмена — «История проекта».</p>',rows.length?()=>{
+ modal(form?'Сменить бланк и записать':'Записать в чертежи · '+rows.length,'<div class="review">'+html+'</div><p class="muted">Перед записью программа сделает резервную копию. После записи сразу выпустит PDF, прежние уйдут в папку Old.</p>',rows.length?()=>{
   setTimeout(()=>task('Записываю чертежи…',()=>zoneWrite200(rows,form)),0)
  }:null,form?'Сменить бланк и записать':'Записать')
 }
 async function zoneWrite200(rows,form){
  const z=zones200
  const result=await request('/cdw',{edits:rows.map(r=>({key:r.key,version:r.version,patch:drawPatch(r),closeClean:!!r.opened,...form?{form}:{}})),quiet:true})
- const bad=[],noCell=[],view=drawingViews77.get(snapshot.project)
+ if(result.step)z.step=result.step
+ let own=''
+ const bad=[],noCell=[],fresh=[],view=drawingViews77.get(snapshot.project)
  for(const x of result.items){
   const r=rows.find(y=>y.key===x.key)
-  if(x.error){if(!form&&/нет графы «Код проекта»/.test(x.error))noCell.push(r);else bad.push(r.file+' · '+x.error);r.failed=x.error;continue}
+  if(x.error){if(x.form&&x.form!==form||!form&&/нет графы «Код проекта»/.test(x.error)){noCell.push(r);own=x.form||own}else bad.push(r.file+' · '+x.error);r.failed=x.error;continue}
   const stale=z.stale.get(r.key)||new Set()
   for(const k of Object.keys(drawPatch(r)))stale.add(k)
-  if(r.pdf33)z.stale.set(r.key,stale)
+  z.stale.set(r.key,stale);fresh.push(r.key)
   Object.assign(r,{failed:'',opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,original:{...x.fields},draft:{...x.fields}})
   const item=view?.items?.find(y=>y.key===r.key)
   if(item)Object.assign(item,{opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,fields:{...x.fields}})
  }
  z.issues=null;zonesPaint200()
  noteStatus('Записано чертежей · '+(rows.length-bad.length-noCell.length)+(bad.length+noCell.length?' · не записано · '+(bad.length+noCell.length):'')+(result.warning?' · '+result.warning:''))
+ if(fresh.length){
+  busy('Делаю PDF…')
+  try{
+   const pdf=await zoneExport200(fresh)
+   noteStatus('Записано чертежей · '+fresh.length+' · PDF обновлены · '+pdf.made)
+   bad.push(...pdf.bad.map(x=>'PDF · '+x))
+  }catch(e){bad.push('PDF · '+e.message)}
+ }
  if(drawShown200())refreshDrawings77()
- const own=look.templates200?.drawForm||look.templates200?.specForm||''
- if(bad.length)modal('Не записано','<div class="review">'+bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
+ // The form has put the code on the sheet: the next drawings get it at once.
+ if(form&&fresh.length&&look.templates200?.drawForm!==form){look.templates200={...look.templates200,drawForm:form};savePrefs()}
+ if(bad.length)modal('Сделано не всё','<div class="review">'+bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
  else if(noCell.length&&own)zoneSave200(own,noCell)
- else if(noCell.length)modal('Код проекта не вписан','<div class="review">'+noCell.map(r=>'<p>'+esc(r.file)+'</p>').join('')+'</div><p>В бланке этих чертежей нет графы для кода проекта. Укажите свой бланк в «Настройки → Шаблоны → Бланк чертежа» и нажмите «Записать» ещё раз.</p>')
+ else if(noCell.length)modal('Код проекта не вписан','<div class="review">'+noCell.map(r=>'<p>'+esc(r.file)+'</p>').join('')+'</div><p>В бланке этих чертежей нет графы для кода проекта. Бланк с такой графой на листе рядом с бланком из настроек не найден. Укажите его в «Настройки → Шаблоны → Бланк чертежа» и нажмите «Записать» ещё раз.</p>')
+}
+// The PDFs of the written drawings. They belong to the step of the history, so its undo brings the former ones back from «Old».
+async function zoneExport200(keys,step=zones200.step){
+ const z=zones200,stem=x=>String(x).split(/[\\/]/).pop().replace(/\.[^.]+$/,'').toLowerCase()
+ const res=await request('/export',{ids:data.filter(r=>r.docs?.some(k=>keys.includes(k))).map(r=>r.uid),drawKeys:keys,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:['pdf'],stepTypes:[],watermark:null,stay130:true,...step?{step}:{}})
+ const done=res.done.map(stem)
+ for(const k of keys)if(done.includes(stem(snapshot.files[k])))z.stale.delete(k)
+ if(res.done.length)await exported200(res)
+ // A drawing without a PDF has one now.
+ z.key='';await zonesLoad200();zonesPaint200()
+ return {made:res.done.length,bad:res.skipped.filter(x=>!x.startsWith('Архив · '))}
 }
 function zonePdf200(){
- const keys=[...zones200.stale.keys()]
- task('Экспорт…',async()=>{
-  const res=await request('/export',{ids:data.filter(r=>r.docs?.some(k=>keys.includes(k))).map(r=>r.uid),drawKeys:keys,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:['pdf'],stepTypes:[],watermark:null,stay130:true})
-  const stem=x=>String(x).split(/[\\/]/).pop().replace(/\.[^.]+$/,'').toLowerCase(),done=res.done.map(stem)
-  for(const k of keys)if(done.some(n=>n.startsWith(stem(snapshot.files[k]))))zones200.stale.delete(k)
-  if(res.done.length)await exported200(res)
-  zonesPaint200()
-  noteStatus('PDF обновлены · '+res.done.length)
-  if(res.skipped.length)modal('PDF обновлены · '+res.done.length,'<div class="review">'+res.skipped.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
+ task('Делаю PDF…',async()=>{
+  const {made,bad}=await zoneExport200([...zones200.stale.keys()])
+  noteStatus('PDF обновлены · '+made)
+  if(bad.length)modal('PDF не сделаны','<div class="review">'+bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
  })
+}
+// The undo of the last write from the strip. The same request as «История проекта».
+async function zoneUndo200(){
+ const step=zones200.step
+ if(diffs().length||drawingDrafts.has(snapshot.project))return modal('Есть незаписанные правки','<p>Сначала примените или отмените правки в таблицах: после отмены записи проект покажется заново.</p>')
+ try{
+  if((await request('/history')).latest!==step){zones200.step='';zoneBar200();return noteStatus('После этой записи были другие. Отмените их по порядку: «История»')}
+ }catch(e){return noteStatus(e.message)}
+ modal('Отменить последнюю запись?','<p>Чертежи вернутся из резервной копии, их прежние PDF — из папки Old. Если файлы с тех пор менялись, программа остановится и скажет об этом.</p>',()=>{
+  setTimeout(()=>task('Возвращаю чертежи и PDF…',()=>historyBack200(step)),0)
+ },'Отменить запись')
+}
+async function historyBack200(step){
+ const at=strip190.pages[strip190.current],result=await request('/history',{restore:step}),z=zones200
+ z.step='';z.rows=new Map();z.stale=new Map();z.key=''
+ const view=drawingViews77.get(snapshot.project);if(view)view.items=null
+ loadSnapshot(result.snapshot)
+ if(result.pdfs?.length)freshPdf200(result.pdfs)
+ // The sheet that was in place comes back.
+ const i=at?strip190.pages.findIndex(p=>p.key===at.key&&p.page===at.page):-1
+ if(i>=0&&strip190.box&&!strip190.box.hidden){stripGo190(i);stripTree190(strip190.pages[i])}
+ // The sheet «СП» in the other half draws itself later and takes the strip along.
+ if(at)setTimeout(()=>{const p=strip190.pages[strip190.current],n=strip190.pages.findIndex(p=>p.key===at.key&&p.page===at.page);if(n>=0&&p?.key!==at.key&&!strip190.box?.hidden)stripGo190(n)},500)
+ zoneCurrent200()
+ noteStatus('Предыдущая версия восстановлена'+(result.pdfs?.length?' · прежних PDF · '+result.pdfs.length:''))
+ if(result.pdfLeft?.length)modal('Чертежи восстановлены, PDF не все','<div class="review">'+result.pdfLeft.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
+}
+// «Контроль ошибок», one switch for the strip and for «Слои» (23-links.js): the marks of errors on the sheets of drawings, on the
+// printed and the edited sheets of the specifications and on the leaders. The red buttons «Замечания» stay.
+function zoneSwitch200(on){
+ look.zones200=on;savePrefs();zoneClose200();zonesPaint200()
+ if(on){zonesLoad200();zoneSure200()}
+ if(session150&&$('spSheets150'))paintIssues200()
+ for(const d of [halves190?.main?.sbDrawing180,halves190?.dock2?.sbDrawing180,...strip190.leaves?.values()||[]])if(d?.data)paintLeaders180(d)
 }
 // ---- the strip calls these (42-strip190.js)
 function zoneMount200(box,scroll){
@@ -312,23 +406,38 @@ function zoneMount200(box,scroll){
  box.querySelector('.sbBar180 .grow').after(b)
  b.onclick=e=>{
   const act=e.target.closest('[data-zoneact200]')?.dataset.zoneact200
-  if(act==='on'){look.zones200=!zonesOn200();savePrefs();zoneClose200();zonesPaint200();if(zonesOn200()){zonesLoad200();zoneSure200()}}
+  if(act==='on')zoneSwitch200(!zonesOn200())
   else if(act==='next'||act==='back')zoneJump200(act==='next'?1:-1)
   else if(act==='read')zoneReadAll200()
   else if(act==='save')zoneSave200()
   else if(act==='pdf')zonePdf200()
+  else if(act==='cdw')drawingWindow200(drawingOf200(strip190.pages[strip190.current]),strip190.pages[strip190.current].page)
+  else if(act==='undo')zoneUndo200()
  }
  const say=document.createElement('div')
  say.className='zoneSay200';say.hidden=true
  box.querySelector('.sbBar180').after(say)
+ say.addEventListener('wheel',e=>{if(!e.ctrlKey&&say.scrollWidth>say.clientWidth){e.preventDefault();say.scrollLeft+=e.deltaY||e.deltaX}},{passive:false})
  say.onclick=e=>{
-  const row=zoneRow200(strip190.pages[strip190.current]),x=e.target.closest('[data-zone200]')
+  const now=strip190.pages[strip190.current],spec=specEntry200(now),row=zoneRow200(now),x=e.target.closest('[data-zone200]')
+  if(spec){
+   if(e.target.closest('[data-specasm200]')){e.target.closest('button').disabled=true;noteStatus('Читаю сборку в КОМПАСе…');loadOrigin200(spec.s,false).then(()=>{noteStatus('СП сверена со сборкой');zonesPaint200()})}
+   else if(x){
+    const issue=specIssues200(now).find(y=>y.k===x.dataset.zone200)
+    const away=issue?.page!=null&&issue.page!==now.page,k=x.dataset.zone200
+    const open=()=>specOpen200(now,k,strip190.scroll.querySelector('.current190 .zones200 [data-zone200="'+CSS.escape(k)+'"]')||say)
+    // The scroll to the other sheet closes the small window, so it opens after it.
+    if(away){stripGo190(strip190.current-now.page+issue.page);setTimeout(open,200)}else open()
+   }
+   return
+  }
   if(e.target.closest('[data-zoneread200]')){row.sure200=false;zoneSure200()}
   else if(x)zoneEdit200(row,x.dataset.zone200,strip190.scroll.querySelector('.current190 .zones200 [data-zone200="'+CSS.escape(x.dataset.zone200)+'"]')||x)
  }
  // A picture of a sheet has come: now it is known how the sheet lies.
  scroll.addEventListener('load',e=>{const el=e.target.closest?.('[data-page190]');if(el)zonePage200(el)},true)
- scroll.addEventListener('scroll',zoneClose200)
+ // The event of a scroll made before the window opened may come later.
+ scroll.addEventListener('scroll',()=>{if(Math.abs(scroll.scrollTop-(zones200.popTop||0))>3)zoneClose200()})
  zoneBar200()
 }
 function zoneCurrent200(){if(zonesOn200()){zonesLoad200();zoneSure200()}zoneBar200()}

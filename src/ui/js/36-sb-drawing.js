@@ -96,14 +96,14 @@ function paintLeaders180(d=drawing180){
  if(!d?.data||(!d.dock&&!s?.drawing))return
  const ties=ties200(d),hl=d.dock?d.hl:s.hl,shown=new Set(ties.map(p=>p.now))
  let manual=0,ghost=0,old=0
- const own=d.dock?draft150(d.assembly):s,states=rowStates200(own)
+ const own=d.dock?draft150(d.assembly):s,states=rowStates200(own),marks=zonesOn200()
  for(const b of d.box.querySelectorAll('.sbLead180')){
   const l=d.data.leaders[+b.dataset.sblead180],p=ties[+b.dataset.sblead180],stale=!p.gone&&p.now!==l.pos
   b.classList.toggle('sbHl180',litBy200(p,hl))
-  b.classList.toggle('sbManual180',!l.linked||stale)
-  b.classList.toggle('sbGhost180',p.gone)
+  b.classList.toggle('sbManual180',marks&&(!l.linked||stale))
+  b.classList.toggle('sbGhost180',marks&&p.gone)
   const worst=[...p.rows].map(id=>states.get(id)),state=!own.issues?'':p.gone||worst.includes('bad')?'bad':!l.linked||stale||worst.includes('warn')?'warn':worst.includes('ok')?'ok':'',note=state||(worst.includes('own')?'own':'')
-  for(const k of ['bad','warn','ok'])b.classList.toggle(k+'200',state===k)
+  for(const k of ['bad','warn','ok'])b.classList.toggle(k+'200',marks&&state===k)
   if(!l.linked)manual++
   if(p.gone)ghost++
   if(stale)old++

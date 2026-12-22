@@ -41,4 +41,9 @@ def spec_preview(params):
             except OSError:pass
     formats=pdf_formats(sheet)
     require(formats or field=='spw','Не удалось прочитать листы предпросмотра')
-    return dict(state='ready',formats=formats or 'А4',version=pathstat(sheet))
+    result=dict(state='ready',formats=formats or 'А4',version=pathstat(sheet))
+    if params.get('beyond') is True:
+        # The window of the drawing says what lies beyond the sheets: how many things on each page.
+        import fitz
+        with pdfLock,fitz.open(str(sheet)) as doc:result['beyond']=[len(off_page200(page)) for page in doc]
+    return result

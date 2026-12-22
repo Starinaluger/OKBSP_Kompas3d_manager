@@ -2,7 +2,7 @@
  let typoCache130=null
  function typos130(i){
   if(!typoCache130){typoCache130=typoScan130(rows.map(r=>r.error?null:r.draft));queueMicrotask(()=>{typoCache130=null})}
-  return typoCache130.get(i)||[]
+  return (typoCache130.get(i)||[]).filter(t=>!skipOn200(rows[i].key,typoSign200(t)))
  }
  // The stamp and TT editor: signatures and TT go into the marked drawings; the templates are on the right.
  const stampRows130=[['110','130','Разраб.'],['111','131','Пров.'],['112','132','Т.контр.'],['114','134','Н.контр.'],['115','135','Утв.']]

@@ -1,4 +1,4 @@
-# «Перенумеровать и применить»: the order of the rows of a sheet goes into the SPW, the numbers are set by КОМПАС itself
+# «Записать в СП…»: the order of the rows of a sheet goes into the SPW, the numbers are set by КОМПАС itself
 # (docs/SPEC-API.md, «Расстановка позиций»). A number cannot be written, only the order can: a row is moved by the command
 # «Объект вверх», an empty line is added by «Добавить вспомогательный объект», then «Расставить позиции» numbers the rows. In a
 # section that КОМПАС sorts the sorting is switched off first. The leaders of the assembly drawing take the numbers when it is
@@ -70,8 +70,9 @@ def number_choose200(sd,o):
     sd.CurrentObject=o;ref=o.Reference
     settled200(lambda:getattr(sd.CurrentObject,'Reference',None),lambda now:now==ref,'КОМПАС не выбрал строку')
 
-def number_added200(sd,jobs,write=False):
-    """The rows typed on the sheet become rows of the SPW itself: КОМПАС keeps them, they do not come from the models."""
+def number_added200(sd,jobs,write=False,moved=None):
+    """The rows typed on the sheet become rows of the SPW itself: КОМПАС keeps them, they do not come from the models.
+    moved: {(section, index): base objects} of the rows that only change their section."""
     for job in jobs:
         section=int(job['section']);have={(bare_text200(m),bare_text200(n)) for _,m,n in number_texts200(number_objects200(sd,section))}
         for i in job.get('added') or []:
@@ -80,6 +81,10 @@ def number_added200(sd,jobs,write=False):
             require(key not in have,'Такая строка уже есть в разделе «'+SECTION_NAMES200.get(section,str(section))+'»: '+' '.join(str(r.get('name') or r.get('mark')).split()))
             have.add(key)
             if not write:continue
+            own=(moved or {}).get((section,i))
+            if own:
+                for b in own:require(b['o'].SetSection(section) and b['o'].Update() and int(b['o'].Section)==section,'КОМПАС не перенёс строку «'+row_title200(r)+'»')
+                row_fill200(own,{k:str(r[k]) for k in ROW_FIELDS200 if r.get(k)},row_title200(r));continue
             o=CastTo(sd.BaseObjects.Add(section,0),'ISpecificationObject')
             for c in o.Columns or ():
                 field=ADDED_FIELDS200.get(int(c.ColumnType))
@@ -118,10 +123,13 @@ def number_jobs200(params):
         for i in added:
             for k in ADDED_FIELDS200.values():
                 v=rows[i].get(k) or ''
-                require(isinstance(v,str) and len(v)<=250 and not re.search(r'[\x00-\x09\x0b-\x1f]',v),'Проверьте длину и символы в добавленной строке')
+                require(isinstance(v,str) and len(v)<=2000 and not re.search(r'[\x00-\x09\x0b-\x1f]',v),'Проверьте длину и символы в добавленной строке')
         blanks=job.get('blanks') or [];spaced=job.get('spaced') or []
         require(isinstance(spaced,list) and all(i in order for i in spaced),'Неверное число пустых строк')
+        job['section']=int(job['section'])
         require(isinstance(blanks,list) and len(blanks) in (0,len(rows)) and all(n is None or isinstance(n,int) and 0<=n<=60 for n in blanks),'Неверное число пустых строк')
+    require(len({job['section'] for job in jobs})==len(jobs),'Неверный порядок строк')
+    rows_check200(jobs)
     return jobs
 
 def number_move200(sd,section,wanted,command):
@@ -168,24 +176,34 @@ def lost_leads200(name,before,after,numbers):
             for b,a in zip(before,after) if a['pos']==b['pos'] and numbers.get(b['pos'],b['pos'])!=b['pos']]
 
 def spec_number200(params):
-    files,owner,spw,_=format_owner200(params);jobs=number_jobs200(params)
+    files,owner,spw,_=format_owner200(params);jobs=number_jobs200(params);back=off_rows200(owner,params.get('show'));asm=Path(owner['filename'])
     connect();docs=opened();hide=app.HideMessage
+    def tied200(linked):
+        # The rows are told apart by the assembly; a SPW that is not tied to it has only rows of its own.
+        return asm_keys200(asm,opened()) if rows_touch200(jobs) and any(same_path170(p,asm) for p in linked) else set()
     if params.get('action')!='write':
         app.HideMessage=1
         try:
             with document(spw,docs) as d:
-                sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0);number_added200(sd,jobs)
+                sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0)
+                rows=rows_plan200(sd,jobs,tied200(linked200(d)));rows_drop200(jobs,rows);number_added200(sd,jobs)
                 plan,locked,spaces=number_plan200(sd,jobs)
                 cdws=[p for p in linked200(d) if p.suffix.lower()=='.cdw']
         finally:app.HideMessage=hide
         return dict(moved=[SECTION_NAMES200.get(n,str(n)) for n in plan],sorted=locked,spaced=[SECTION_NAMES200.get(int(j['section']),str(j['section'])) for j in jobs if j.get('spaced')],
-            drawings=[p.name for p in cdws])
+            drawings=[p.name for p in cdws],hidden=sorted(set(rows['hide'].values())),gone=[t for _,t in rows['gone']],edited=[x[2] for x in rows['edits']],
+            sections=[row_title200(j['rows'][i])+' → '+SECTION_NAMES200[j['section']] for j in jobs for i in range(len(j['rows'])) if (j['section'],i) in rows['moved']],
+            back=[r['name'] for r in back],skipped=rows['skipped'],missed=rows['missed'])
     require(params.get('stamp')==snapshot.get('stamp'),'Проект изменился. Перечитайте проект.')
-    folder=project_base(rootfile());asm=Path(owner['filename'])
-    app.HideMessage=1;front=app.ActiveDocument;touched=[];backup=None;notices=[];positions={}
+    folder=project_base(rootfile())
+    app.HideMessage=1;front=app.ActiveDocument;touched=[];backup=None;notices=[];positions={};offs={}
     try:
         with document(spw,docs) as d:
-            linked=linked200(d);before=spec_rows160(d)
+            linked=linked200(d);before=spec_rows160(d);tied=tied200(linked)
+            first=rows_plan200(CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0),jobs,tied);hidden=dict(first['hide']);notices+=first['skipped']
+            # The numbers of the rows that go away: their leaders stay on the drawing.
+            gone={cell[1]:row_title200(j['rows'][i]) for j in jobs for i,cell in row_find200(CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0),j).items() if i in (j.get('gone') or []) and cell[1]}
+        require(not (hidden or back) or any(same_path170(p,asm) for p in linked),'СП не подключена к сборке '+asm.name)
         cdws=[p for p in linked if p.suffix.lower()=='.cdw'];own_files=list(dict.fromkeys([spw,asm]+linked))
         for p in own_files:require(p.resolve()==p and p.is_relative_to(folder) and os.access(p,os.W_OK),'Файл вне папки проекта или только для чтения: '+p.name)
         # The SPW and the drawing take the rows from the assembly, the open one with its unsaved edits too.
@@ -220,7 +238,9 @@ def spec_number200(params):
                 app.ExecuteKompasCommand(n,False)
                 # A new line stays open for typing: the next command would only close it and do nothing.
                 if n==EMPTY_LINE200:app.StopCurrentProcess(True,d)
-            number_added200(sd,jobs,True)
+            # The SPW has taken the assembly over by now: the rows switched off there are gone from it.
+            rows=rows_plan200(sd,jobs,tied);require(not rows['hide'],'СП не убрала строки сборки: '+', '.join(sorted(set(rows['hide'].values()))))
+            rows_write200(rows);rows_drop200(jobs,rows);number_added200(sd,jobs,True,rows['moved'])
             plan,_,spaces=number_plan200(sd,jobs,True)
             for section,wanted in plan.items():
                 number_unsort200(sd,section,command)
@@ -234,24 +254,28 @@ def spec_number200(params):
             positions['now']=spec_rows160(d)
         try:
             leads={p:number_leads200(p) for p in cdws}
+            if hidden or back:touched.append(asm);offs=asm_rows200(asm,owner,hidden,back,opened())
             shown(spw,number)
             for p in cdws:shown(p,lambda d:None)
             with document(spw,opened()) as d:after=spec_rows160(d)
             line=lambda rows:[(x['section'],x['pos'],x['mark'],x['name']) for x in rows]
             numbers={x['pos']:y for x in before if x['pos'] for y in [next((z['pos'] for z in after if z['key']==x['key']),'')] if y}
-            for p in cdws:notices+=lost_leads200(p.name,leads[p],number_leads200(p),numbers)
+            for p in cdws:
+                now=number_leads200(p);lost=lead_left200(p.name,leads[p],now,gone)
+                notices+=lost or lost_leads200(p.name,leads[p],now,numbers)
             require(line(after)==line(positions['now']),'После сохранения номера в СП другие')
         except Exception as error:raise put_back200(touched,backup,folder,error)
     finally:to_front200(front);app.HideMessage=hide
+    marks=off_marks200(owner,offs or [])
     try:new_versions200(own_files)
     except Exception as e:notices.append('Снимок вкладки не сохранён. '+str(e))
     if not cdws:notices.append('К СП не подключён сборочный чертёж, выноски не обновлялись')
     was={x['key']:x['pos'] for x in before if x['key']}
     changed=[dict(name=x['name'],before=was[x['key']],after=x['pos']) for x in after if x['key'] in was and was[x['key']]!=x['pos']]
-    try:record_step('Позиции в СП',folder,backup,own_files,{},[dict(file=spw.name,field='position',before=x['before'],after=x['after']+' · '+x['name']) for x in changed]+[dict(file=spw.name,field='position',before='',after='Добавлена строка · '+' '.join(str(j['rows'][i].get('name') or j['rows'][i].get('mark')).split())) for j in jobs for i in j.get('added') or []] or [dict(file=spw.name,field='position',before='',after='Расставлены заново')],readaliases())
+    try:record_step('Позиции в СП',folder,backup,own_files,{},[dict(file=spw.name,field='position',before=x['before'],after=x['after']+' · '+x['name']) for x in changed]+[dict(file=spw.name,field='position',before='',after='Добавлена строка · '+' '.join(str(j['rows'][i].get('name') or j['rows'][i].get('mark')).split())) for j in jobs for i in j.get('added') or []]+[dict(file=spw.name,field='position',before=t,after='Строка удалена') for t in dict.fromkeys(gone.values())]+[dict(file=asm.name,field='position',before='',after='Возвращена в СП · '+r['name']) for r in back] or [dict(file=spw.name,field='position',before='',after='Расставлены заново')],readaliases())
     except Exception as e:notices.append('История не записана. '+str(e))
     issues=[]
     if cdws:
         try:issues=spec_check160(dict(spw=params['spw']))['issues']
         except Exception as e:notices.append('Проверка СП ↔ СБ не выполнена. '+str(e))
-    return dict(changed=changed,drawings=[p.name for p in cdws],issues=[x['text'] for x in issues],notices=notices,backup=str(backup))
+    return dict(changed=changed,drawings=[p.name for p in cdws],issues=[x['text'] for x in issues],notices=notices,backup=str(backup),off=marks)

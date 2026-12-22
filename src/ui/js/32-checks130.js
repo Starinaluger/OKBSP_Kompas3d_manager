@@ -62,7 +62,7 @@ function checksFields130(){
  const group=([title,list])=>'<div class="group130">'+esc(title)+'</div>'+list.map(x=>row(...x)).join('')
  const d=decimalLook130(),box=(id,on,name,hint)=>'<label class="set74"><span>'+name+'<small>'+hint+'</small></span><input type="checkbox" id="'+id+'"'+(on?' checked':'')+'></label>'
  return '<div class="card74"><h4>Какие проверки включены</h4><p class="muted">Выключенная проверка не красит строки и не входит в красные счётчики во всех проектах. Один объект можно убрать из проверок в окне красной кнопки, группу файлов — в «Правилах имён» или слоем ниже. Подробно о каждой проверке — docs/CHECKS.md.</p>'+
-  checks130.map(group).join('')+'</div>'+
+  checks130.map(group).join('')+'<div class="actions74">'+offButton200()+'</div></div>'+
   '<div class="card74"><h4>Децимальный номер</h4><p class="muted">Обозначение, похожее на децимальный номер, не сравнивается с именем файла. Впишите один или несколько своих номеров — программа сама поймёт, сколько в них букв и цифр и какие знаки между ними.</p>'+
   '<label for="decimalExamples130">Примеры номеров, по одному в строке</label><textarea id="decimalExamples130" class="edit" rows="3" spellcheck="false" placeholder="АШСД.301234.001">'+esc(d.examples)+'</textarea>'+
   '<div class="demo77" id="decimalShape130"></div>'+

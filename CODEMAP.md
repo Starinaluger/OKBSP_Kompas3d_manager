@@ -76,7 +76,7 @@
 | Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:90 |
 | Заменить текст | 09-replace.js:107 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:90 |
 | Применить изменения | 10-apply.js:74 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
-| PDF | 17-export.js:149 | export42 · 17-export.js:100 | /export | export · `08-export-pdf.py`:133 |
+| PDF | 17-export.js:149 | export42 · 17-export.js:100 | /export | export · `08-export-pdf.py`:137 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:33 |
 | Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:33 |
 | Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:156 |
@@ -96,7 +96,7 @@
 
 | Адрес | Функция Python | Файл | Откуда вызывается (JS) |
 | --- | --- | --- | --- |
-| `/links112` | `links_next` | `08-export-pdf.py`:64 | 07-requests-files.js |
+| `/links112` | `links_next` | `08-export-pdf.py`:68 | 07-requests-files.js |
 | `/home56` | `home_action` | `26-home.py`:59 | 10-browse.js, 10-projects.js, 26-files-actions.js |
 | `/clipboard` | `clipboard_text` | `19-thumbs.py`:29 | 25-structure.js |
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js, 38-tree-search.js |
@@ -105,7 +105,7 @@
 | `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:118 | 52-sheet200.js, 53-templates200.js |
 | `/sheetPdf200` | `sheet_pdf200` | `18-sheet-pdf.py`:47 | 56-sheet-pdf200.js |
 | `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
-| `/specNumber200` | `spec_number200` | `18-spec-number.py`:170 | 55-number200.js |
+| `/specNumber200` | `spec_number200` | `18-spec-number.py`:178 | 55-number200.js |
 | `/specFormats200` | `spec_formats200` | `18-spec-format.py`:66 | 54-spec-issues200.js |
 | `/specOrigin200` | `spec_origin200` | `18-spec-origin.py`:80 | 54-spec-issues200.js |
 | `/templates200` | `templates_action200` | `18-spw-stamp.py`:86 | 53-templates200.js |
@@ -133,9 +133,9 @@
 | `/remove` | `remove_component` | `07-remove-trash.py`:1 | 12-row-menu.js |
 | `/trash` | `trash` | `07-remove-trash.py`:130 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
 | `/restore` | `restore` | `07-remove-trash.py`:143 | 07-requests-files.js, 38-tree-search.js |
-| `/layers` | `layer_list42` | `08-export-pdf.py`:119 | 05-inline.js, 06-order-colors.js, 07-requests-files.js, 24-card.js |
+| `/layers` | `layer_list42` | `08-export-pdf.py`:123 | 05-inline.js, 06-order-colors.js, 07-requests-files.js, 24-card.js |
 | `/print` | `print_action` | `22-print.py`:95 | 18-viewer.js |
-| `/export` | `export` | `08-export-pdf.py`:133 | 01-core.js, 17-export.js |
+| `/export` | `export` | `08-export-pdf.py`:137 | 01-core.js, 17-export.js |
 
 Адреса без своей функции (`/palette`, `/showExcel`, `/folder43`) обрабатываются прямо в `operation()`. `/state`, `/open/…`, `/ping` и GET-запросы (`/`, `/pdf/…`, `/preview/…`, `/file111/…`) — в `23-http.py`.
 
@@ -151,7 +151,7 @@
 ### 02-scan.py
 Чтение сборки: свойства, обозначения, индекс файлов проекта (`scan`, `index`)
 
-`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `kind200`:36, `show_scan_progress122`:44, `scan`:53, `materials`:190
+`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `kind200`:36, `show_scan_progress122`:44, `scan`:53, `materials`:195
 
 Меняет общие переменные: `_index_rules122`
 
@@ -187,7 +187,7 @@
 ### 08-export-pdf.py
 Водяной знак, публикация и архив PDF, проверка слоёв, экспорт (`export`)
 
-`watermark42`:1, `publish42`:23, `archive42`:42, `links_next`:64, `links_finish`:73, `check_layers71`:78, `layer_list42`:119, `export`:133
+`watermark42`:1, `publish42`:23, `archive42`:42, `links_next`:68, `links_finish`:77, `check_layers71`:82, `layer_list42`:123, `export`:137
 
 ### 09-material-drop.py
 Перенос материала мышью из базы крепежа: POST /dropMaterial113 → экран в окно → materialDrop113 в странице (`material_drop113`)
@@ -248,14 +248,14 @@
 ### 17-take-in.py
 Забрать внешний файл в проект: копия и подстановка в сборки (`take_in46`)
 
-`take_in46`:5, `new_spec130`:86
+`take_in46`:5, `new_spec130`:92
 
 Меняет общие переменные: `snapshot`
 
 ### 18-sb-check.py
 Диагностика «СП ↔ СБ» по ключам, только чтение: таблица соответствий SPW, СП на листе CDW и выносок; связь выноски со строкой — у КОМПАСа (`sb_check190`, `match190`, POST /sbCheck190); примечания СП для столбца «Прим.» (`spec_notes200`, POST /specNotes200)
 
-`spw_pairs190`:11, `line200`:21, `match190`:23, `spec_columns190`:99, `spw_base200`:108, `spw_read190`:117, `cdw_read190`:128, `sb_check190`:154, `lead_rows200`:201, `sb_keys200`:218, `note_text200`:271, `note_key200`:275, `match_notes200`:277, `spw_notes200`:295, `note_write200`:309, `sync_notes200`:324, `spec_notes200`:359
+`spw_pairs190`:11, `line200`:21, `match190`:23, `spec_columns190`:99, `spw_base200`:108, `spw_read190`:117, `cdw_read190`:128, `sb_check190`:154, `lead_rows200`:201, `sb_keys200`:218, `note_text200`:271, `note_key200`:275, `match_notes200`:277, `spw_notes200`:295, `note_write200`:309, `sync_notes200`:324, `spec_notes200`:360
 
 ### 18-sb-drawing.py
 Интерактивный чертёж: лист СБ сборки картинкой и позиционные выноски с местом на листе, только чтение (`sb_drawing180`, POST /sbDrawing180)
@@ -290,7 +290,7 @@
 ### 18-spec-number.py
 «Перенумеровать и применить»: порядок строк и номера в SPW командами КОМПАСа, выноски СБ (`spec_number200`, POST /specNumber200)
 
-`bare_text200`:12, `number_target200`:14, `number_objects200`:31, `number_texts200`:35, `number_blank200`:46, `number_gaps200`:48, `settled200`:59, `number_choose200`:68, `number_added200`:73, `number_plan200`:89, `number_jobs200`:109, `number_move200`:127, `number_unsort200`:140, `number_space200`:148, `number_leads200`:161, `lost_leads200`:164, `spec_number200`:170
+`bare_text200`:12, `number_target200`:14, `number_objects200`:31, `number_texts200`:35, `number_blank200`:46, `number_gaps200`:48, `settled200`:59, `number_choose200`:68, `number_added200`:73, `number_plan200`:94, `number_jobs200`:114, `number_move200`:135, `number_unsort200`:148, `number_space200`:156, `number_leads200`:169, `lost_leads200`:172, `spec_number200`:178
 
 ### 18-spec-origin.py
 СП против сборки: какие строки пришли из сборки, какие только в СП, что не совпадает (`spec_origin200`, `origin_match200`, POST /specOrigin200)
@@ -301,6 +301,11 @@
 Предпросмотр листов спецификации SPW
 
 `spec_sheet`:7, `drawing_sheet132`:8, `spec_preview`:11
+
+### 18-spec-rows.py
+Строки СП из сборки и ручные: удаление, правка граф, перенос раздела, «Вернуть в СП» (часть `spec_number200`)
+
+`row_title200`:8, `bases200`:10, `row_bases200`:19, `row_find200`:26, `rows_plan200`:35, `rows_check200`:65, `rows_touch200`:79, `rows_drop200`:81, `rows_write200`:89, `row_fill200`:96, `asm_keys200`:104, `off_rows200`:109, `asm_rows200`:116, `off_marks200`:152, `lead_left200`:165
 
 ### 18-spw-sheet.py
 Лист СП из печати КОМПАСа: форма, штамп и строки PDF спецификации (`spw_sheet200`, `sheet_read200`, POST /spwSheet200)
@@ -417,7 +422,7 @@ files_action — навигация, открытие, переименован�
 ### 02-names.js
 Имена файлов, обозначения, вхождение, дата изменения
 
-`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:41, `saveStep`:48, `changeParentMode`:49, `indexExample122`:65, `standardIndex122`:70, `shortIndex`:88, `setFileMode`:92, `fullFileName`:103, `prepare43`:105, `filenameColumn`:122, `baseName77`:123, `indexTooltip63`:124, `nameDiff77`:130, `tidy`:131, `cut`:140, `pairText80`:147, `words`:148, `flush`:153, `edited103`:180, `inProject83`:184, `listed83`:190, `pairs80`:194, `label86`:200, `sepClass77`:205, `sepStrip77`:206, `fileTitle77`:207, `compareNames`:211, `clean`:217, `parentNumber`:245, `modelDepth64`:250, `railMarkup64`:255, `parentCell`:258, `parentLabel`:262, `modifiedTime`:272, `modifiedLabel`:280, `section130`:285, `canSection130`:286, `sectionSelect130`:287, `massText200`:296, `value`:297, `names77`:300, `opt`:302, `readNames77`:311, `bindNames77`:312, `draw`:313
+`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:41, `saveStep`:48, `changeParentMode`:49, `indexExample122`:65, `standardIndex122`:70, `shortIndex`:88, `setFileMode`:92, `fullFileName`:103, `prepare43`:105, `filenameColumn`:122, `baseName77`:123, `indexTooltip63`:124, `nameDiff77`:130, `tidy`:131, `cut`:140, `pairText80`:147, `words`:148, `flush`:153, `edited103`:180, `inProject83`:184, `listed83`:190, `pairs80`:194, `label86`:200, `sepClass77`:205, `sepStrip77`:206, `fileTitle77`:207, `compareNames`:211, `clean`:217, `parentNumber`:245, `modelDepth64`:250, `railMarkup64`:255, `parentCell`:258, `parentLabel`:262, `modifiedTime`:272, `modifiedLabel`:280, `section130`:285, `canSection130`:286, `sectionSelect130`:287, `massText200`:296, `value`:297, `names77`:300, `opt`:302, `readNames77`:312, `bindNames77`:313, `draw`:314
 
 ### 03-pan.js
 Прокрутка правой и средней кнопкой мыши
@@ -627,7 +632,7 @@ showDrawings — состояние панели и выбор строк
 ### 19-component-dialogs.js
 Диалоги изменения компонента и форматов
 
-`changeDialog46`:1, `props46`:34, `formatPanel46`:39, `options`:41, `all`:42, `formats46`:48, `islands46`:60, `newSpec130`:77, `outside46`:98, `takeIn46`:99
+`changeDialog46`:1, `props46`:34, `formatPanel46`:39, `options`:41, `all`:42, `formats46`:48, `islands46`:60, `newSpec130`:77, `outside46`:98, `projectFolder200`:99, `folders200`:101, `takeIn46`:109
 
 ### 20-toolbars.js
 Поиск и общие элементы панелей
@@ -762,7 +767,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 33-spec-editor.js
 —
 
-`selectedAssembly150`:8, `format150`:19, `assemblyDrawing150`:22, `plain150`:24, `wrap150`:26, `sectionNo150`:27, `parts150`:30, `match150`:31, `links150`:33, `kind150`:43, `fill150`:51, `fillKeep200`:74, `draft150`:94, `persist150`:112, `mutate150`:115, `root150`:125, `remount150`:126, `showSpecEditor150`:127, `commands150`:146, `addMissing150`:162, `mountEditor150`:166, `status150`:206, `at150`:216, `fit150`:217, `lines150`:228, `push`:231, `pending150`:251, `sectionToTree200`:274, `moveSection200`:294, `undoSheet200`:301, `acceptPending150`:307, `settle150`:311, `line150`:327, `pendingTitle150`:367, `name`:368, `fitCell150`:377, `fitSheet150`:394, `run`:400, `sheets150`:404, `drawSheet150`:421, `drawSources150`:440, `onSheet150`:472, `inBranch150`:473, `dockSheet150`:474, `componentHl150`:504, `sheetButton150`:516, `host`:517, `closeDock150`:529, `mountDock150`:540, `clearTree150`:566, `treeMarks150`:570, `sheetText150`:590, `highlight150`:595, `paintHl150`:606, `hover150`:624, `insert150`:687, `clearDrop150`:780, `emptyPlace200`:785, `real`:788, `row`:792
+`selectedAssembly150`:8, `format150`:19, `assemblyDrawing150`:22, `plain150`:24, `wrap150`:26, `sectionNo150`:27, `parts150`:30, `match150`:31, `links150`:33, `kind150`:43, `fill150`:51, `fillKeep200`:74, `draft150`:94, `persist150`:112, `mutate150`:115, `root150`:125, `remount150`:126, `showSpecEditor150`:127, `commands150`:146, `dropped200`:162, `needsRow200`:164, `addMissing150`:166, `mountEditor150`:170, `status150`:210, `at150`:220, `fit150`:221, `lines150`:232, `push`:235, `pending150`:255, `sectionToTree200`:278, `moveSection200`:298, `cellToTree200`:308, `undoSheet200`:326, `acceptPending150`:332, `settle150`:336, `line150`:352, `pendingTitle150`:392, `name`:393, `fitCell150`:402, `fitSheet150`:419, `run`:425, `sheets150`:429, `drawSheet150`:446, `drawSources150`:465, `onSheet150`:497, `inBranch150`:498, `dockSheet150`:499, `componentHl150`:529, `sheetButton150`:541, `host`:542, `closeDock150`:554, `mountDock150`:565, `clearTree150`:591, `treeMarks150`:595, `sheetText150`:615, `highlight150`:620, `paintHl150`:631, `hover150`:649, `insert150`:712, `clearDrop150`:806, `emptyPlace200`:811, `real`:814, `row`:818
 
 ### 34-spec-check.js
 —
@@ -872,7 +877,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 55-number200.js
 —
 
-`numberJobs200`:5, `gap`:24, `onlyOrder200`:30, `askNumber200`:34, `applyNumber200`:55, `list`:67
+`handRow200`:4, `numberJobs200`:12, `place`:15, `gap`:47, `waits200`:59, `settleWritten200`:63, `askNumber200`:72, `list`:86, `names`:87, `applyNumber200`:100, `list`:114
 
 ### 56-sheet-pdf200.js
 —
@@ -882,7 +887,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 57-sheet-menu200.js
 —
 
-`sectionTitle200`:4, `linePlace200`:6, `setGap200`:23, `addRow200`:31, `shiftRow200`:37, `sectionMenu200`:48, `lineMenu200`:55, `refreshSheet200`:88
+`sectionTitle200`:4, `linePlace200`:6, `setGap200`:23, `addRow200`:31, `shiftRow200`:37, `sectionMenu200`:48, `backMenu200`:56, `removeRow200`:59, `lineMenu200`:64, `refreshSheet200`:98
 
 ### 58-place200.js
 —
@@ -898,6 +903,16 @@ mountBars72 — группы, кнопки, перенос старых наст
 —
 
 `norm200`:7, `normSheet200`:9, `normSpec200`:19, `normZones200`:20, `add`:22, `normPage200`:33, `normAll200`:43, `normSettings200`:49, `normMount200`:62
+
+### 61-off200.js
+—
+
+`offList200`:4, `title`:7, `add`:8, `showOff200`:25, `part`:27, `offButton200`:40
+
+### 62-help200.js
+—
+
+`showHelp200`:22
 
 ## CSS: `src/ui/css`
 

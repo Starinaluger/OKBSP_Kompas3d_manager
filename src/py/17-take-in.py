@@ -32,7 +32,8 @@ def take_in46(params):
     require(source not in active or not active[source].Changed,'Сохраните в КОМПАСе '+source.name)
     # The copy goes next to the first assembly that uses it, or to the folder the user chose inside the project.
     dest=Path(params['dest']) if params.get('dest') else next(iter(owners)).parent
-    require(dest.is_dir() and dest.resolve()==dest and dest.is_relative_to(folder),'Папка вне проекта')
+    require(dest.is_absolute() and '..' not in dest.parts and dest.resolve()==dest and dest.is_relative_to(folder) and not (dest.exists() and not dest.is_dir()),'Папка вне проекта')
+    made=[p for p in (dest,*dest.parents) if not p.exists()]
     target=dest/source.name
     require(not target.exists(),'В папке уже есть файл · '+target.name)
     backup=newfolder(storage,'Резервные копии')
@@ -49,6 +50,7 @@ def take_in46(params):
         for p in reopen:
             active[p].Close(0)
             require(p not in opened(),'КОМПАС не закрыл '+p.name)
+        dest.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source,target);copied=True
         for p in owners:
             with writing(p) as d:
@@ -75,6 +77,10 @@ def take_in46(params):
             saved=backup/p.relative_to(folder)
             if filehash(saved)!=filehash(p):shutil.copy2(saved,p)
         if copied and target.exists():target.rename(backup/('copy-'+target.name))
+        # Only the empty folders that were made for the copy.
+        for p in made:
+            try:p.rmdir()
+            except OSError:break
         snapshot=prev
         reopen46()
         raise

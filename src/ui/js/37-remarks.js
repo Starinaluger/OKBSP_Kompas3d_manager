@@ -64,7 +64,7 @@ function showRemarks181(){
  modal('Замечания',
   block('Данные структуры',rows.length,part1||'<p class="muted">Расхождений имён, индексов и связей нет.</p>')+
   block('Чертежи',drawingViews77.get(snapshot.project)?draws.length:null,part2,'не прочитаны')+
-  block('СП ↔ СБ'+(specs.size?' <button type="button" id="specAll181" title="Прочитать все спецификации и сборочные чертежи через КОМПАС">Проверить все</button>':''),specChecks181.size?specTotal:null,part3||'<p class="muted">В проекте нет спецификаций.</p>','через КОМПАС, по кнопке'),null)
+  block('СП ↔ СБ'+(specs.size?' <button type="button" id="specAll181" title="Прочитать все спецификации и сборочные чертежи через КОМПАС">Проверить все</button>':''),specChecks181.size?specTotal:null,part3||'<p class="muted">В проекте нет спецификаций.</p>','через КОМПАС, по кнопке')+'<div class="actions74">'+offButton200()+'</div>',null)
  const box=$('body')
  box.onclick=async e=>{
   const go=e.target.closest('[data-remark181],[data-fix181]'),spec=e.target.closest('[data-spec181]')

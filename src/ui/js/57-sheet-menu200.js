@@ -1,5 +1,5 @@
 // The menu of a line of the sheet: the work with the rows of a specification that КОМПАС has (add, empty lines, move, delete).
-// All of it changes the sheet only and is taken back by the undo arrow. «Записать строки в СП…» writes it (55-number200.js).
+// All of it changes the sheet only and is taken back by the undo arrow. «Записать в СП…» writes it (55-number200.js).
 let copiedRow200=null
 const sectionTitle200=n=>sections150.find(([x])=>x===n)?.[1]||''
 // Where a line stands: the rows of its section above and below it and the empty lines between them.
@@ -52,15 +52,25 @@ function sectionMenu200(e,row,back){
   const [own]=d.rows.splice(index,1);delete own.gap;d.rows.push({...own,section:n})
  }),n===row.section])])
 }
+// Components that stand in the assembly and give no row: «Создавать объекты спецификации» is off.
+function backMenu200(e,off,place,back){
+ openMenu(e,'Вернуть в СП',[['‹ Назад',back],null,...off.map(r=>[plain150([r.mark,r.name].filter(Boolean).join(' ')),()=>{insert150(r,sectionNo150(section130(r)));noteStatus('Строка вернётся в СП после «Записать в СП…»')}])])
+}
+function removeRow200(id){
+ const s=session150,row=s.draft.rows.find(r=>r.id===id),from=row&&!handRow200(s,row)&&s.layout?.printed.some(r=>r.id===id)
+ mutate150(d=>{d.rows=d.rows.filter(r=>r.id!==id)})
+ if(from)noteStatus('Строка убрана с листа. «Записать в СП…» уберёт её из СП, деталь останется в сборке')
+}
 function lineMenu200(e,line){
  const s=session150,p=linePlace200(line)
  if(!p)return
  const {row,section}=p,own=row&&componentOf200({assembly:s.assembly},[...(s.links.byRow.get(row.id)||[])]),short=v=>v.length>40?v.slice(0,39)+'…':v
  const paste=copiedRow200&&['Вставить строку · '+short(factText200(copiedRow200.name||copiedRow200.mark)),()=>addRow200(p.after,copiedRow200)]
- const write=['Записать строки в СП…',askNumber200,!s.form||!local]
+ const write=['Записать в СП…',askNumber200,!s.form||!local]
+ const off=data.filter(r=>r.parent===s.assembly.id&&!r.excluded&&r.noSpec200&&!s.links.byUid.has(r.uid)),back=off.length?[['Вернуть в СП · '+off.length+'…',()=>backMenu200(e,off,p.after,()=>lineMenu200(e,line))]]:[]
  if(!row)return openMenu(e,p.head?sectionTitle200(section):'Пустая строка · '+sectionTitle200(section),[
   ['Добавить строку сюда',()=>addRow200(p.after)],...(paste?[paste]:[]),null,
-  ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,write])
+  ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,...back,write])
  const gap=gaps200(s).get(row.id),under=p.below&&gaps200(s).get(p.below.id)
  openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),[
   ['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],null,
@@ -71,7 +81,7 @@ function lineMenu200(e,line){
   ['Копировать строку',()=>{const {format,mark,name,quantity,note}=row;copiedRow200={format,mark,name,quantity,note};noteStatus('Строка скопирована · '+factText200(name||mark))}],
   ...(paste?[[paste[0]+' ниже',paste[1]]]:[]),null,
   ['Карточка…',()=>card105(own),!own],['Показать в структуре',()=>{ctrl200=true;showPart200(own)},!own],null,
-  write,['Удалить строку с листа',()=>mutate150(d=>{d.rows=d.rows.filter(r=>r.id!==row.id)}),false,'bad']])
+  ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad']])
 }
 // The right button leaves the cursor where it is: a cell that takes it moves «Структура» to its component, and the menu closes.
 window.addEventListener('mousedown',e=>{

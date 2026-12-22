@@ -46,6 +46,10 @@ def archive42(parent,out,fmt,row,spec,marked,occupied,destinations,how=None):
     how=how if isinstance(how,dict) else {}
     sep=how.get('sep') if how.get('sep') in (' - ',' ','_','-',' – ') else ' - '
     name=mark+(sep+row['name'] if how.get('name',True) and row.get('name') else '')+(' — Спецификация' if spec else '')+(' — с водяным знаком' if marked else '')
+    # The formats of the sheets, each once: «… (А3)», «… (А1+А4)». A size that is not a standard one is left out.
+    if fmt=='pdf' and how.get('format'):
+        sizes=[x for x in dict.fromkeys(str(pdf_formats(out) or '').split()) if re.fullmatch(r'[АA]\d(?:[×x]\d+)?',x)]
+        if sizes:name+=' ('+'+'.join(sizes)+')'
     name=re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',name).strip(' .')
     folder=destinations[fmt.upper()+'_archive']
     require(folder.resolve()==folder,'Путь архива перенаправлен')

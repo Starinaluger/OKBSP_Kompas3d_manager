@@ -221,7 +221,7 @@ function rebase200(d,next,stamp){
   const made=new Map(),used=new Map(),gone=new Set(base.rows.filter(r=>!now.has(r.id)).map(at))
   for(const r of d.rows){
    // A row that was typed here and has been written is the same row of the new print.
-   const b=was.get(r.id),i=at(b||r)
+   const b=was.get(r.id),first=at(b||r),i=first<0&&b?at(r):first
    if(i<0||used.has(i)){if(!b||key(r)!==key(b))made.set(r,{...r});continue}
    const n=structuredClone(next[i])
    if(b)for(const k of fields)if(cell200(k,r[k])!==cell200(k,b[k]))n[k]=r[k]

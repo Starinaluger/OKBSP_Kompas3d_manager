@@ -330,7 +330,8 @@ def sync_notes200(noted,rows,files,folder,backup):
             keys=byid[owner].get('spw') or []
             p=Path(files.get(keys[0],'')) if keys else None
             if not p or not p.is_file():
-                notices.append('Примечание записано в сборку, СП у неё нет: '+byid[owner]['name']);continue
+                if notes:notices.append('Примечание записано в сборку, СП у неё нет: '+byid[owner]['name'])
+                continue
             if p not in done:
                 docs=opened();was=p in docs
                 if not p.is_relative_to(folder) or was and docs[p].Changed:
@@ -344,7 +345,7 @@ def sync_notes200(noted,rows,files,folder,backup):
                     chosen=form_file200('') if form else None
                     if chosen:form_apply200(d,chosen)
                     elif form:
-                        notices.append('Примечание записано в сборку, а СП не сохранена, чтобы не потерять её бланк: '+p.name+'. Укажите бланк СП: «Настройки» → «Шаблоны»');continue
+                        notices.append('Правки записаны в сборку, а СП не сохранена, чтобы не потерять её бланк: '+p.name+'. Укажите бланк СП: «Настройки» → «Шаблоны»');continue
                     d.Save();done.add(p)
                 finally:
                     if d and not was:d.Close(0)

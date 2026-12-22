@@ -39,7 +39,9 @@ def apply_changes(params):
             patch=positionplans[container].setdefault((parent['emb'] or 0,r['uid']),{})
             require(k not in patch or patch[k]==v,'Конфликт изменений: '+r['name'])
             patch[k]=v
-            if k=='note200':noted.setdefault(parent['uid'],{})[r['uid']]=v
+            # The SPW of the assembly takes a note, a section or a text of a virtual item when it is opened after the writing.
+            if k!='virtualMass46':noted.setdefault(parent['uid'],{})
+            if k=='note200':noted[parent['uid']][r['uid']]=v
             continue
         require(k!='virtualMass46','Масса задаётся виртуальной позиции')
         require(r['file'] and p.is_file(),'Нет файла: '+r['name'])
@@ -65,6 +67,8 @@ def apply_changes(params):
         dest=edits[p].setdefault(r['emb'] or 0,{})
         require(k not in dest or dest[k]==v,'Конфликт изменений: '+p.name)
         dest[k]=v
+        # Typed on the sheet of a specification: that SPW takes the new text too.
+        if ch.get('sheet') and k in ('name','mark') and r['parent'] is not None:noted.setdefault(snapshot['rows'][r['parent']]['uid'],{})
     rename_request=params.get('drawingRename')
     if rename_request:
         require(not params['changes'],'Примените изменения отдельно.')
@@ -318,7 +322,7 @@ def apply_changes(params):
         try:
             synced,notices=sync_notes200(noted,rows,oldfiles,folder,backup)
             warnings+=notices
-        except Exception as e:warnings.append('Примечание записано в сборку. СП не обновлена. '+str(e))
+        except Exception as e:warnings.append('Правки записаны в сборку. СП не обновлена. '+str(e))
     try:
         log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k']=='note200' else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
         if rename_request:log.append(dict(file=source.name,field='idx',before=source.name,after=target.name))

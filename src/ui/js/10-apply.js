@@ -23,7 +23,7 @@ if(seenFiles.has(r.file))return false
 seenFiles.add(r.file);return true
 }).map(({r,k,old})=>({uid:r.uid,k,old:k==='note200'?notes200.map.get(r.uid)||'':old,value:r[k],r}))
 if(!changes.length)return
-let pack=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:{uid,k,value}
+let pack=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:sheetEdits200.has(uid+'|'+k)?{uid,k,value,sheet:true}:{uid,k,value}
 task('Проверяю доступ к файлам…',async()=>{
 let errors=await request('/preflight',{changes:changes.map(pack)})
 let html='<p>Снимите отметки с правок, которые нужно пропустить. После записи пропущенные правки будут сброшены.</p><div class="review plan22">'+changes.map(({r,k,old,value,uid},i)=>{

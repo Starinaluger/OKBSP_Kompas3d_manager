@@ -96,6 +96,16 @@ function newSpec130(r){
 }
 // «Забрать в проект»: an outside model is copied into the project and the assemblies use the copy (take_in46 in 17-take-in.py).
 function outside46(r){return !!r?.file&&!inProject83(r)&&!/\\(PolynomLib|PLib_)/i.test(r.filename||'')&&/\.(m3d|a3d)$/i.test(r.filename||'')}
+const projectFolder200=()=>String(snapshot.projectBase||root.filename.slice(0,root.filename.lastIndexOf('\\'))).replace(/[\\/]+$/,'')
+// The folders of the project that hold its files, as paths from the folder of the project.
+function folders200(){
+ const base=projectFolder200()+'\\',out=new Set()
+ for(const f of [...data.map(r=>r.filename),...Object.values(snapshot.files||{})])if(f&&f.toLowerCase().startsWith(base.toLowerCase())){
+  const parts=f.slice(base.length).split('\\').slice(0,-1)
+  for(let i=1;i<=parts.length;i++)out.add(parts.slice(0,i).join('\\'))
+ }
+ return [...out].sort((a,b)=>a.localeCompare(b,'ru'))
+}
 function takeIn46(r){
  const parent=data[r.parent],near=parent?.filename?parent.filename.replace(/\\[^\\]+$/,''):'',top=root.filename.replace(/\\[^\\]+$/,'')
  const owners=new Set(data.filter(x=>x.file&&x.filename===r.filename&&x.parent!=null).map(x=>data[x.parent]?.name)).size
@@ -103,9 +113,15 @@ function takeIn46(r){
  modal('Забрать в проект · '+r.name,'<p>Файл лежит вне папки проекта:</p><p class="muted">'+esc(r.filename)+'</p><p>Копия ляжет в папку проекта, а сборки проекта ('+owners+') будут ссылаться на копию. Исходный файл не меняется. Потом копию можно переименовать как обычный файл проекта.</p>'+
   '<label class="option"><input type="radio" name="dest46" value="'+esc(near)+'" checked> Рядом со сборкой · '+esc(near.split('\\').pop())+'</label>'+
   (top!==near?'<label class="option"><input type="radio" name="dest46" value="'+esc(top)+'"> В папку главной сборки · '+esc(top.split('\\').pop())+'</label>':'')+
+  '<label class="option"><input type="radio" name="dest46" value="*"> Другая папка проекта</label><input id="destOther200" class="edit" list="destFolders200" placeholder="Например: Покупные\\Двигатели" aria-label="Папка внутри проекта" title="Путь от папки проекта. Новую папку программа создаст"><datalist id="destFolders200">'+folders200().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>'+
   '<p class="muted">Перед записью создаётся резервная копия сборок. Открытые в КОМПАСе сборки менеджер закроет сам и откроет снова.</p>',()=>{
   if(running)return false
-  const dest=document.querySelector('[name=dest46]:checked')?.value||''
+  let dest=document.querySelector('[name=dest46]:checked')?.value||''
+  if(dest==='*'){
+   const path=$('destOther200').value.trim().replaceAll('/','\\').replace(/^\\+|\\+$/g,'')
+   if(!path||path.split('\\').some(x=>!x.trim()||/[<>:"|?*]|[. ]$/.test(x))){$('error').textContent='Впишите папку внутри проекта, например: Покупные\\Двигатели';$('destOther200').focus();return false}
+   dest=projectFolder200()+'\\'+path
+  }
   running=true;$('ok').disabled=true;$('error').textContent='';busy('Копирую и подставляю в сборки…')
   ;(async()=>{
    try{
@@ -120,4 +136,5 @@ function takeIn46(r){
   })()
   return false
  },'Забрать в проект')
+ $('destOther200').oninput=$('destOther200').onfocus=()=>{document.querySelector('[name=dest46][value="*"]').checked=true}
 }

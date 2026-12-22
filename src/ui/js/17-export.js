@@ -112,7 +112,7 @@ function export42(quick=false,wm=false,preview=null){
  if(asm)stepTypes.push('assembly')
  if(stepTypes.length)formats.push('step')
  if(draw)formats.push('pdf')
- let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null,stay130:true}
+ let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null,stay130:true}
  if(!(s.outsideIds?.length&&(draw||spec||stepTypes.length))&&!payload.specs.length&&!(draw&&s.drawKeys.length)&&(!stepTypes.length||!s.ids.length)){
  if(quick)modal('PDF','Выберите строки с документами.')
  else $('error').textContent='Выберите формат и подходящие строки'
@@ -157,7 +157,7 @@ function step130(){
  const s=scope42(false)
  if(!s.ids.length)return modal('STEP','Выделите детали или сборки.')
  setTimeout(()=>task('Экспорт STEP…',async()=>{
-  const res=await request('/export',{...s,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false},formats:['step'],stepTypes:['part','assembly'],watermark:null,stay130:true})
+  const res=await request('/export',{...s,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:['step'],stepTypes:['part','assembly'],watermark:null,stay130:true})
   $('msg').textContent='STEP · '+res.done.length+(res.skipped.length?' · пропущено '+res.skipped.length:'')
   if(res.done.length)await showNew130(res.folder,res.done)
   if(res.skipped.length||!res.done.length)modal('STEP · '+res.done.length,'<div class="review">'+(res.skipped.map(x=>'<p>'+esc(x)+'</p>').join('')||'Подходящих файлов нет')+'</div>')

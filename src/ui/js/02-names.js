@@ -305,19 +305,20 @@ function names77(){
   '<label class="set74"><span>Пример имени файла</span><input type="text" id="nameDemoIn77" class="edit" value="АШСД.21.04.00_Излучатель лазера.a3d"></label><div class="demo77" id="nameDemo77"></div></div>'+
   '<div class="card74"><h4>Выдача PDF и STEP · архив</h4><p class="muted">Имя копии в папках «Архив PDF» и «Архив STEP». Обычный экспорт сохраняет имя файла КОМПАСа.</p>'+
   '<label class="set74"><span>Разделитель</span><select id="outSep77">'+opt(' - ','« - »',out)+opt(' ','пробел',out)+opt('_','_',out)+opt('-','-',out)+'</select></label>'+
-  '<label class="option set74"><span>Добавлять наименование после обозначения</span><input type="checkbox" id="outName77" '+(look.outName77!==false?'checked':'')+'></label><div class="demo77" id="outDemo77"></div>'+
+  '<label class="option set74"><span>Добавлять наименование после обозначения</span><input type="checkbox" id="outName77" '+(look.outName77!==false?'checked':'')+'></label>'+
+  '<label class="option set74"><span>Добавлять формат листа в имя PDF</span><input type="checkbox" id="outFormat200" '+(look.outFormat200!==false?'checked':'')+'></label><div class="demo77" id="outDemo77"></div>'+
   '<div class="actions74"><button type="button" id="dirs77">Папки экспорта…</button><button type="button" id="water77">Водяной знак…</button></div></div>'
 }
-function readNames77(){look.nameSep77=$('nameSep77').value;look.outSep77=$('outSep77').value;look.outName77=$('outName77').checked}
+function readNames77(){look.nameSep77=$('nameSep77').value;look.outSep77=$('outSep77').value;look.outName77=$('outName77').checked;look.outFormat200=$('outFormat200').checked}
 function bindNames77(){
  const draw=()=>{
-  const was=[look.nameSep77,look.outSep77,look.outName77]
+  const was=[look.nameSep77,look.outSep77,look.outName77,look.outFormat200]
   readNames77()
   const stem=$('nameDemoIn77').value.replace(/\.[^.]+$/,''),code=shortIndex({idx:stem,filename:stem})
   const rest=code?stem.slice(code.length).replace(sepStrip77(),''):''
   $('nameDemo77').textContent=code&&rest?'→ обозначение: '+code+' · наименование: '+rest:'→ обозначение не найдено при этом разделителе'
-  $('outDemo77').textContent='Пример → АШСД.741632.008'+(look.outName77?look.outSep77+'Крышка большая левая':'')+'.pdf'
-  ;[look.nameSep77,look.outSep77,look.outName77]=was
+  $('outDemo77').textContent='Пример → АШСД.741632.008'+(look.outName77?look.outSep77+'Крышка большая левая':'')+(look.outFormat200?' (А3)':'')+'.pdf'
+  ;[look.nameSep77,look.outSep77,look.outName77,look.outFormat200]=was
  }
  $('names77').oninput=draw;draw()
  $('dirs77').onclick=()=>{readNames77();savePrefs();$('dlg').close();setTimeout(exportSettings43,0)}

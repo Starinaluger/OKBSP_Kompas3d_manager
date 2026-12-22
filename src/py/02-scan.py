@@ -158,6 +158,10 @@ def scan(active,expected=None,later=False,show_progress=False):
         if depth and not excluded:
             pos=position130(x)
             if pos:row['pos130']=pos
+            # «Создавать объекты спецификации» is off: the component gives no row to the specification.
+            try:
+                if not x.CreateSpcObjects:row['noSpec200']=True
+            except Exception:pass
         if a:
             parts=x.Parts
             for i in range(parts.Count):
@@ -166,6 +170,7 @@ def scan(active,expected=None,later=False,show_progress=False):
                 if sig in children:
                     children[sig][0]['qty']+=1
                     if child.get('pos130'):children[sig][0].setdefault('pos130',child['pos130'])
+                    if not child.get('noSpec200'):children[sig][0].pop('noSpec200',None)
                 else:children[sig]=(child,desc)
             if depth and not children:warnings.append(name)
         return ident((key,row.get('section130'),round(mass,5) if mass!=None else None,[(k,c[0]['qty']) for k,c in children.items()])),row,children

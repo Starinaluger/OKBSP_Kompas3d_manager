@@ -43,7 +43,7 @@ class SpecNumber(unittest.TestCase):
         jobs = self.app['number_jobs200']
         job = dict(section=20, rows=[dict(mark='', name='Гайка'), dict(mark='', name='Новая', quantity='2')], order=[1, 0], added=[1])
         self.assertEqual(jobs(dict(jobs=[job])), [job])
-        for bad in (dict(added=[5]), dict(section=99), dict(rows=[dict(name='Гайка'), dict(name='x' * 300)])):
+        for bad in (dict(added=[5]), dict(section=99), dict(rows=[dict(name='Гайка'), dict(name='x' * 3000)])):
             with self.assertRaises(ValueError):
                 jobs(dict(jobs=[dict(job, **bad)]))
 

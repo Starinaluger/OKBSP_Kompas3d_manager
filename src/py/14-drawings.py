@@ -129,7 +129,7 @@ def cdw_action(params):
         plans=edit.get('replacePlan')
         spec=plans is not None and key in specifications and key not in known
         p=(specifications if spec else known).get(key)
-        started=False
+        started=form=False
         try:
             require(p and p.is_relative_to(folder) and p.resolve()==p and p.suffix.lower()==('.spw' if spec else '.cdw'),'Внешний или недоступный файл')
             if plans is not None:require(key not in docs,'Закройте документ в КОМПАСе')
@@ -150,14 +150,14 @@ def cdw_action(params):
                 old=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:old_marks35=local_marks35(d)
                 started=True
-                if plans is None:cdw_apply(d,patch)
+                if plans is None:form=cdw_code200(d,patch,edit.get('form'))
                 else:apply_formatted_replacements(d,old,patch,plans,spec)
             with document(p,{}) as d:
                 actual=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:require(local_marks35(d)==old_marks35,'Набор местных обозначений изменился')
                 continued=[] if spec else cdw_continued(d)
                 stampMass='' if spec else stamp_mass(d)
-            require(actual=={**old,**patch},'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
+            require(same_fields200(actual,{**old,**patch},form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
             saved[p]={k:[old.get(k,''),v] for k,v in patch.items()}
             result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass))
         except Exception as e:

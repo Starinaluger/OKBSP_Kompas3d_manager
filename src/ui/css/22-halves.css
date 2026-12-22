@@ -302,10 +302,38 @@ button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
 /* «Нормоконтроль» (60-norm200.js): the mask lies on the sheet as it is fitted into its page. */
 .norm200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2}
 .norm200>i{position:absolute;box-sizing:border-box;background:color-mix(in srgb,#e0483e var(--alpha200),transparent)}
+.norm200>.band{position:absolute;inset:0;width:100%;height:100%}
+.norm200>.band>.fill{fill:#e0483e;fill-opacity:calc(var(--alpha200)/2);shape-rendering:crispEdges}
+.norm200>.band>.line{fill:none;stroke:#e0483e;stroke-width:1.5px;vector-effect:non-scaling-stroke}
 .norm200>.stamp{background:color-mix(in srgb,#e39a2d var(--alpha200),transparent);outline:1px solid #e39a2d}
 .norm200>.tt{background:color-mix(in srgb,#3d8fe0 var(--alpha200),transparent);outline:1px dashed #3d8fe0}
 .normButton200[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
 .normLine200{display:grid;grid-template-columns:1fr 84px 90px;gap:10px;align-items:center;padding:3px 0}
+/* The checks on the sheets of the strip (63-zones200.js): the box lies on the sheet as it is fitted into its page. */
+.zones200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2;container-type:size}
+.strip190 .zone200{position:absolute;min-width:0;min-height:0;margin:0;padding:0;border:1px solid transparent;border-radius:2px;background:none;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.strip190 .zone200:is(:hover,:focus-visible){outline:2px solid var(--ui-accent);outline-offset:1px}
+body .strip190 .zones200 .zone200.ok{border-color:color-mix(in srgb,var(--status-ok) 55%,transparent)!important;background:color-mix(in srgb,var(--status-ok) 7%,transparent)!important}
+body .strip190 .zones200 .zone200.off{border:1px dashed #8a96a066!important;background:none!important}
+body .strip190 .zones200 .zone200.bad{border:2px solid var(--status-error)!important;background:color-mix(in srgb,var(--status-error) 22%,transparent)!important}
+body .strip190 .zones200 .zone200.warn{border:2px solid var(--status-warn)!important;background:color-mix(in srgb,var(--status-warn) 22%,transparent)!important}
+body .strip190 .zones200 .zone200.new{border:2px solid #2f7fd0!important;background:color-mix(in srgb,#2f7fd0 14%,transparent)!important}
+.zone200>span{display:grid;place-content:center;width:100%;height:100%;background:#fff;color:#1d5fa6;line-height:1.15;padding:0 .3em;white-space:pre-line;text-align:center;font-style:italic}
+.zone200.up>span{writing-mode:vertical-rl;transform:rotate(180deg);padding:.3em 0}
+.strip190 .zoneSay200{flex:none;display:flex;gap:4px;align-items:center;height:26px;overflow:auto hidden;scrollbar-width:thin}
+.strip190 .zoneSay200[hidden]{display:none}
+.strip190 .zoneSay200>*{height:auto;min-height:0;padding:2px 7px;border-radius:4px;font-size:11px;line-height:1.3;flex:none;white-space:nowrap;background:var(--ui-surface);border:1px solid var(--ui-edge)}
+.strip190 .zoneSay200>.muted{border:0;background:none}
+.strip190 .zoneSay200>.bad{border-color:var(--status-error);color:var(--status-error-ink)}
+.strip190 .zoneSay200>.warn{border-color:var(--status-warn);color:var(--status-warn-ink)}
+.zoneBar200{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
+.zoneBar200 [aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
+.zoneBar200 .bad{color:var(--status-error-ink);font-weight:600}
+.zonePop200{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);display:grid;gap:6px;padding:10px;background:var(--ui-surface);color:var(--ui-text,inherit);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 10px 30px #0005}
+.zonePop200 textarea{width:100%;resize:vertical}
+.zonePop200 small.bad{color:var(--status-error-ink)}
+.zonePop200 small.warn{color:var(--status-warn-ink)}
+.zonePop200 .offer200{text-align:left;white-space:normal;height:auto}
 /* «Справка» (62-help200.js). */
 .help200{display:grid;gap:10px}
 .help200 details{border-bottom:1px solid var(--ui-edge)}

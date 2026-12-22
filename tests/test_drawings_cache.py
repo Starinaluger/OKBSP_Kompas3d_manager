@@ -28,6 +28,51 @@ class DrawingsCache(unittest.TestCase):
         file, _ = self.state['drawing_cache77'](p)
         self.state['save_json'](file, dict(format=1, items={str(self.old): dict(version='старая', data=dict(fields=dict(name='Плита')))}))
 
+    def code_drawing(self, cells):
+        """A drawing whose form has only the given cells: КОМПАС takes the text of another one but does not list it."""
+        class Text:
+            Str = ''
+        class Stamp:
+            def __init__(self): self.texts = {}
+            def Text(self, n): return self.texts.setdefault(n, Text())
+            def Update(self): pass
+            def GetNextColumnId(self, n):
+                return next((c for c in sorted(sheet.cells) if c > n and self.Text(c).Str), -1)
+        class Sheet:
+            LayoutStyleNumber = 1
+            def __setattr__(self, k, v):
+                object.__setattr__(self, k, v)
+                if k == 'LayoutLibraryFileName' and 'свой' in v: self.cells = {1, 2, 1500}
+            def Update(self): pass
+        class Sheets:
+            Count = 1
+            def Item(self, n): return sheet
+        class Drawing:
+            LayoutSheets = Sheets()
+        sheet = Sheet(); sheet.Stamp = Stamp(); sheet.cells = set(cells)
+        views = type('V', (), dict(Count=0))()
+        self.state['CastTo'] = lambda d, _: type('D', (), dict(ViewsAndLayersManager=type('M', (), dict(Views=views))()))()
+        return Drawing(), sheet
+
+    def test_project_code_needs_its_cell(self):
+        write, edit = self.state['cdw_code200'], {'stamp:0:1500': 'Л10-30'}
+        d, sheet = self.code_drawing({1, 2, 1500})
+        self.assertFalse(write(d, dict(edit), None))
+        self.assertEqual(sheet.Stamp.Text(1500).Str, 'Л10-30')
+        d, _ = self.code_drawing({1, 2})
+        with self.assertRaisesRegex(ValueError, 'нет графы «Код проекта»'): write(d, dict(edit), None)
+        form = self.base / 'свой.lyt'; form.write_bytes(b'lyt')
+        d, sheet = self.code_drawing({1, 2})
+        self.assertTrue(write(d, dict(edit), str(form)))
+        self.assertEqual((sheet.LayoutLibraryFileName, sheet.LayoutStyleNumber), (str(form), 1))
+
+    def test_same_fields(self):
+        same = self.state['same_fields200']
+        self.assertTrue(same({'name': 'А'}, {'name': 'А', 'stamp:0:114': ''}, False))
+        self.assertFalse(same({}, {'name': ''}, False))
+        self.assertFalse(same({'stamp:0:44': 'a.cdw'}, {}, False))
+        self.assertTrue(same({'stamp:0:44': 'a.cdw'}, {}, True))
+
     def test_cached_without_kompas(self):
         self.state['connect'] = lambda: self.fail('Кэш не должен обращаться к КОМПАСу')
         result = self.state['cdw_action'](dict(cached=True))

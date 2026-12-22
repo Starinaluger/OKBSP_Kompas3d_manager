@@ -237,6 +237,27 @@ def cdw_apply(d,patch):
     if 'ra' in patch:set_ra35(d,patch['ra'])
     if 'tt' in patch:
         write_tt(CastTo(d,'IDrawingDocument').TechnicalDemand,patch)
+CODE_CELL200=1500  # «Код проекта» on the left, between the frames: only the user's own form has it
+def cdw_code200(d,patch,form):
+    """cdw_apply for a patch that may hold the project code. КОМПАС takes the text of a cell the form does not have and
+    forgets it in the file, so the list of the cells is asked (docs/SPEC-API.md). With `form` the drawing gets this form,
+    every sheet keeps its style. True when the form was changed."""
+    wanted=[k for k,v in patch.items() if re.fullmatch(r'stamp:\d+:'+str(CODE_CELL200),k) and v]
+    there=lambda:{key for key,_,_ in stamp_slots(d)}
+    cdw_apply(d,patch)
+    if not wanted or set(wanted)<=there():return False
+    require(form,'В бланке чертежа нет графы «Код проекта»')
+    form=form_file200(form);sheets=d.LayoutSheets
+    for n in range(sheets.Count):
+        sheet=sheets.Item(n);style=sheet.LayoutStyleNumber
+        sheet.LayoutLibraryFileName=str(form);sheet.LayoutStyleNumber=style;sheet.Update()
+    apply_text_slots(d,{k:patch[k] for k in wanted})
+    require(set(wanted)<=there(),'В бланке '+form.name+' тоже нет графы «Код проекта»')
+    return True
+def same_fields200(actual,wanted,form):
+    """A cleared cell of the stamp leaves the list of КОМПАС. With another form it fills the cell of the file name (44) by itself."""
+    own=lambda fields:{k:v for k,v in fields.items() if (v or not k.startswith('stamp:')) and not (form and re.fullmatch(r'stamp:\d+:44',k))}
+    return own(actual)==own(wanted)
 def stamp_mass(d):
     try:return d.LayoutSheets.Item(0).Stamp.Text(5).Str or ''
     except Exception:return ''

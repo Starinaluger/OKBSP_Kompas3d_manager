@@ -5,18 +5,21 @@ function handRow200(s,row){
  const x=s.originRows?.get(row.id)
  return x?x.state==='own'||x.kind==='asm_manual'||x.kind==='asm_gone':!row.src?.length
 }
+// «Примечания» under the rows: КОМПАС keeps every line of them as an auxiliary line, not as one row. They are not written.
+const auxRow200=r=>!r.position&&!r.quantity&&!r.src?.length&&String(r.mark||'').includes('\n')
 const cells200=['format','zone','mark','name','quantity','note']
 // The sections as КОМПАС printed them, the new order of their rows and what else is written: added, moved, edited and deleted
 // rows. The server knows for sure which rows come from the assembly (18-spec-rows.py). Not written here: table — edits of
 // components that wait in «Структура», kept — cells that КОМПАС fills itself, wait — components it will add itself.
 function numberJobs200(s){
- const at=draftPlace200(s),gaps=gaps200(s),jobs=[],seen=new Set(),fresh=[],moves=new Map(),table=[],kept=[],written=[]
+ const at=draftPlace200(s),gaps=gaps200(s),jobs=[],seen=new Set(),fresh=[],moves=new Map(),table=[],kept=[],aux=[],written=[]
  const byId=new Map(s.draft.rows.map(r=>[r.id,r])),bySrc=new Map(s.draft.rows.flatMap(r=>(r.src||[]).map(uid=>[uid,r])))
  const place=r=>{const p=at(r);return p<0||seen.has(p)?-1:(seen.add(p),p)}
  const parts=sections150.map(([section])=>{
   const rows=s.layout.printed.filter(r=>r.section===section),places=rows.map(place),job={gone:[],away:[],edits:[]}
   rows.forEach((r,i)=>{
    const p=places[i],row=p>=0?s.draft.rows[p]:byId.get(r.id)||(r.src||[]).map(uid=>bySrc.get(uid)).find(Boolean)
+   if(auxRow200(r)){if(!row||p<0||cells200.some(k=>String(row[k]||'')!==String(r[k]||'')))aux.push(row||r);return}
    if(!row){job.gone.push(i);written.push({id:r.id,gone:true});return}
    if(p<0){
     if(!handRow200(s,row)){table.push(row);return}
@@ -34,7 +37,7 @@ function numberJobs200(s){
   const known=places.map((p,i)=>({p,i})).filter(x=>x.p>=0).sort((a,b)=>a.p-b.p).map(x=>x.i)
   const order=places.map((p,i)=>p<0?i:known.shift())
   // The rows typed on the sheet or moved here stand after the row above them. A row of a component comes from the assembly.
-  const typed=s.draft.rows.map((r,p)=>({r,p})).filter(({r,p})=>r.section===section&&!places.includes(p)&&(moves.has(r)||!r.src?.length)),list=rows.map(r=>({mark:r.mark,name:r.name}))
+  const typed=s.draft.rows.map((r,p)=>({r,p})).filter(({r,p})=>r.section===section&&!places.includes(p)&&!aux.includes(r)&&(moves.has(r)||!r.src?.length)),list=rows.map(r=>({mark:r.mark,name:r.name}))
   const placeOf=new Map(places.map((p,i)=>[i,p])),added=[],moved=[]
   for(const {r,p} of typed){
    const i=list.push(Object.fromEntries(cells200.map(k=>[k,String(r[k]||'')])))-1
@@ -53,7 +56,7 @@ function numberJobs200(s){
   const off=row.src.filter(uid=>data.find(r=>r.uid===uid)?.noSpec200)
   if(off.length)show.push(...off);else wait.push(row)
  }
- return {jobs,fresh,show,table,kept,wait,written}
+ return {jobs,fresh,show,table,kept,aux,wait,written}
 }
 // The cell of a component is an edit of «Структура» that is not written yet.
 function waits200(s,row,k){
@@ -72,7 +75,7 @@ function settleWritten200(s,written){
 async function askNumber200(){
  const s=session150,spw=s?.assembly.spw?.[0]
  if(!spw||!s.layout)return
- const plan=numberJobs200(s),{jobs,fresh,show,table,kept,wait}=plan,empty=fresh.find(r=>!flat200(r.mark)&&!flat200(r.name))
+ const plan=numberJobs200(s),{jobs,fresh,show,table,kept,aux,wait}=plan,empty=fresh.find(r=>!flat200(r.mark)&&!flat200(r.name))
  if(empty){
   noteStatus('Впишите обозначение или наименование добавленной строки')
   const el=root150().querySelector('[data-sprow150="'+empty.id+'"] [data-spfield150="name"]');el?.scrollIntoView({block:'center'});el?.focus();return
@@ -94,11 +97,13 @@ async function askNumber200(){
   '<p>'+(r.drawings.length?'Выноски обновятся в чертеже: '+esc(r.drawings.join(', ')):'Сборочный чертёж к СП не подключён, выноски не обновятся.')+'</p>'+
   part('Запишутся другой кнопкой',names(table),'Это правки деталей. Они ждут в «Структуре», записывает их кнопка «Применить изменения».')+
   part('Останутся только на листе',[...names(kept),...r.skipped],'Эти графы КОМПАС берёт из сборки: количество — по числу деталей, формат — из чертежа.')+
+  part('Примечания правьте в КОМПАСе',aux.map(x=>String(x.mark).split('\n')[0]),'Это вспомогательные строки СП, программа их не пишет. Правка останется только на листе.')+
+  part('Не найдены в СП',r.missed)+
   part('КОМПАС добавит сам',names(wait),'Эти детали есть в сборке, при сверке он внесёт их в СП.')+
   '<p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет СП и чертёж на несколько секунд, не переключайте в нём окна.</p>',()=>{setTimeout(()=>applyNumber200(s,spw,plan),0)},'Записать')
 }
 async function applyNumber200(s,spw,plan){
- const {jobs,show}=plan,plain=!plan.table.length&&!plan.kept.length&&!plan.wait.length
+ const {jobs,show}=plan,plain=!plan.table.length&&!plan.kept.length&&!plan.aux.length&&!plan.wait.length
  let r
  busy('Записываю в СП…')
  try{r=await request('/specNumber200',{spw,jobs,show,action:'write',stamp:snapshot.stamp})}

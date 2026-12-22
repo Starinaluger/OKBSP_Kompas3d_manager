@@ -29,6 +29,16 @@ function specs42(){
  boxes.forEach(b=>b.onchange=()=>{for(let x of boxes)if(x.value===b.value)x.checked=b.checked;sync()})
  sync()
 }
+// The new PDFs of an export (its answer) take their places in the open project.
+async function exported200(res){
+ const state=await request('/state')
+ if(state.stamp!==snapshot.stamp)return
+ snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf
+ for(const r of state.rows)if(initial[r.id]?.uid===r.uid){initial[r.id].pdf=r.pdf;data[r.id].pdf=r.pdf}
+ render()
+ if(drawShown200())$('dwBody').refresh42?.(res.links42)
+ freshPdf200(res.done)
+}
 // After an export the halves, the strip and the preview show the new sheets at once; the PDFs that were not exported keep
 // their pictures.
 function freshPdf200(done){
@@ -120,15 +130,7 @@ function export42(quick=false,wm=false,preview=null){
  }
  const go200=()=>setTimeout(()=>task('Экспорт…',async()=>{
  let res=await request('/export',payload)
- if(res.done.length&&!wm&&!s.outsideIds){
- let state=await request('/state')
- if(state.stamp===snapshot.stamp){
- snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf
- for(let r of state.rows)if(initial[r.id]?.uid===r.uid){initial[r.id].pdf=r.pdf;data[r.id].pdf=r.pdf}
- render()
- if(drawShown200())$('dwBody').refresh42?.(res.links42)
- freshPdf200(res.done)
- }}
+ if(res.done.length&&!wm&&!s.outsideIds)await exported200(res)
  $('msg').textContent='Экспортировано '+res.done.length+' · В архиве '+(res.archive?.length||0)
  // Every export ends in «Папка проекта» with the new files chosen, as STEP does.
  // «Просмотр» (F) stays where it is and tells the result over its list (43-view190.js).

@@ -763,11 +763,15 @@ onSheet150('change',e=>{
  if(spfield150){
   const id=e.target.closest('[data-sprow150]').dataset.sprow150,line=e.target.dataset.spline150
   if(line===undefined){mutate150(d=>{d.rows.find(row=>row.id===id)[spfield150]=e.target.value},false);return cellToTree200(session150,id,spfield150)}
-  // One line of a wrapped text: empty lines go away, the sheet is drawn again when the row changes its height.
+  // One line of a wrapped text. A line that has been emptied goes away, unless another column has a text beside it: then the
+  // lines below would leave their places. The sheet is drawn again when the row changes its height.
   const row=session150.draft.rows.find(x=>x.id===id),lines=String(row[spfield150]||'').split('\n')
   while(lines.length<=+line)lines.push('')
   lines[+line]=e.target.value.trim()
-  const value=lines.filter(Boolean).join('\n'),redraw=value.split('\n').length!==String(row[spfield150]||'').split('\n').length
+  const beside=[...multi150].some(k=>k!==spfield150&&String(row[k]||'').split('\n')[+line])
+  if(!lines[+line]&&!beside)lines.splice(+line,1)
+  while(lines.length&&!lines.at(-1))lines.pop()
+  const value=lines.join('\n'),redraw=value.split('\n').length!==String(row[spfield150]||'').split('\n').length
   mutate150(d=>{d.rows.find(x=>x.id===id)[spfield150]=value},redraw)
   cellToTree200(session150,id,spfield150)
  }

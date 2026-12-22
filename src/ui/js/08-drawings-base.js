@@ -48,6 +48,16 @@ function drawFlag(row,k){
  }
  return target&&v!==target?'Расхождение':''
 }
+// Virtual positions (wire, glue…) of the assembly of this drawing whose number is not on a leader typed by hand.
+// КОМПАС cannot link a leader to them (no geometry), so the number is compared as text (docs/VIRTUAL.md).
+// A drawing read before leaders130 existed has no data: nothing is said until it is read again.
+function posMiss130(r){
+ if(r.error||!r.leaders130||off130('dw:pos'))return []
+ const owners=new Set(r.owners71||[]),free=new Set(r.leaders130.free.map(String))
+ const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130)))
+ return [...new Map(own.map(x=>[x.pos130+'|'+x.name,x])).values()]
+}
+function posText130(x,free){return 'Поз. '+x.pos130+' · '+x.name+' · на чертеже нет выноски с этим номером'+(free.length?' · вписаны вручную: '+free.join(', '):'')}
 function drawPatch(row){
  return Object.fromEntries(Object.entries(row.draft).filter(([k,v])=>v!==row.original[k]))
 }

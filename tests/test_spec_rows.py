@@ -65,7 +65,7 @@ class SpecRows(unittest.TestCase):
         check = self.app['rows_check200']
         check([self.job(35, 'Клей', gone=[0], edits=[dict(i=0, patch=dict(name='а\nб'))])])
         for bad in (dict(gone=[1]), dict(gone=[True]), dict(edits=[dict(i=0, patch=dict(position='5'))]), dict(edits=[dict(i=0, patch=dict(name='a\x07'))]),
-                    dict(edits=[dict(i=0, patch={})]), dict(moved=[dict(i=0, section=20, **{'from': 0})])):
+                    dict(edits=[dict(i=0, patch={})]), dict(edits=[dict(i=0, patch=dict(mark='а\nб'))]), dict(moved=[dict(i=0, section=20, **{'from': 0})])):
             with self.assertRaises(ValueError):
                 check([self.job(35, 'Клей', **bad)])
 

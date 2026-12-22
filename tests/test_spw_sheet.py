@@ -32,6 +32,12 @@ class SheetTest(unittest.TestCase):
         self.assertEqual(len(row),1)
         self.assertEqual((row[0]['position'],row[0]['mark'],row[0]['name'],row[0]['quantity'],row[0]['slot']),('1','АШСД.741131.018','Балка\nдлинная','1',3))
         self.assertEqual((r['stamp']['mark'],r['stamp']['name']),('АШСД.203625.001','Резонатор'))
+    def test_empty_line_of_a_column(self):
+        # КОМПАС prints «Примечания» alone and the replacement beside the next line: the name begins with an empty line.
+        k=72/25.4;put=lambda x,y,text:self.doc[0].insert_text((x*k,y*k),text,fontsize=5.08*k,fontfile=str(FONT),fontname='G')
+        put(40.5,73.8,'Примечания');put(40.5,81.8,'* Замена');put(110.5,81.8,'на DIN933');put(40.5,89.8,'** Ещё');put(40.5,97.8,'*** Замена');put(110.5,97.8,'на DIN912')
+        row=self.ns['sheet_read200'](self.doc)['rows'][-1]
+        self.assertEqual((row['mark'],row['name'],row['lines']),('Примечания\n* Замена\n** Ещё\n*** Замена','\nна DIN933\n\nна DIN912',4))
     def test_project_code(self):
         texts=self.ns['sheet_read200'](self.doc)['pages'][0]['texts']
         self.assertEqual([(t[0],t[4],t[5]) for t in texts if 125<t[2]<147],[])

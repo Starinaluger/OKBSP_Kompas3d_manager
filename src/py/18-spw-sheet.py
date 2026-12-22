@@ -120,8 +120,11 @@ def sheet_read200(doc):
                     continue
                 follows=previous is not None and previous['slot']+previous['lines']==slot0+slot and not any(row.get(k) for k in ('position','quantity','format','zone')) and not (section==5 and row.get('mark'))
                 if follows:
+                    # A text stays on its own line: a column may be empty above it («Примечания» with nothing in the name beside).
                     for k in ('mark','name','note'):
-                        if row.get(k):previous[k]=(previous.get(k,'')+'\n'+row[k]).strip('\n')
+                        if row.get(k):
+                            above=previous.get(k,'').split('\n')
+                            previous[k]='\n'.join(above+['']*(previous['lines']-len(above))+[row[k]])
                     previous['lines']+=1
                     continue
                 previous=dict(row,slot=slot0+slot,lines=1,section=section or 20);rows.append(previous)

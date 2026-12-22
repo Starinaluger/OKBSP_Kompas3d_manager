@@ -75,7 +75,7 @@ function stripMount190(dock){
  dock.querySelector('.picture36').after(box)
  Object.assign(s,{dock,box,scroll:box.querySelector('.scroll190')})
  const scroll=s.scroll
- window.normMount200?.(box,scroll)
+ window.normMount200?.(box,scroll);window.zoneMount200?.(box,scroll)
  box.querySelector('.sbBar180').onclick=e=>{
   const z=e.target.closest('[data-zoom190]')?.dataset.zoom190
   if(z==='fit'){stripZoom190(1/s.zoom);stripGo190(s.current)}
@@ -124,6 +124,8 @@ function stripMount190(dock){
  scroll.addEventListener('click',e=>{
   if(e.button||!s.pages.length)return
   e.preventDefault();e.stopPropagation()
+  // A place of the title block or a remark (63-zones200.js).
+  if(window.zoneClick200?.(e))return
   const lead=stripLead190(e)
   if(lead){goLeader200(lead.b,lead.d,row=>{if(apart200())return showPart200(row);stripTree190({r:row});showBeside200(row)});return}
   const open=e.target.closest('[data-open190]')
@@ -143,6 +145,7 @@ function stripMount190(dock){
   const page=e.target.closest('[data-page190]')
   if(!page)return
   e.preventDefault();e.stopPropagation()
+  if(e.target.closest('.zone200:not([data-zone200=tt])'))return
   const lead=stripLead190(e)
   if(lead){goLeader200(lead.b,lead.d,card105);return}
   // Only a number opens a card: a double click on the sheet is two turns of the pages.
@@ -159,6 +162,7 @@ function stripPaint190(el){
  if(p.pdf)display36(b,p.key,0,previewUrl37(p.key)+'&hq=1'+(p.page?'&page='+p.page:''),1,true)
  else b.innerHTML='<span>Нет PDF · <u data-open190="'+esc(p.key)+'">открыть '+(p.spec?'спецификацию':'чертёж')+'</u></span>'
  if(stripSb190(p))stripLeaders190(el,p)
+ window.zonePage200?.(el)
 }
 function stripTitle200(p){return [code190(p.r,decimal200('strip')),p.r.name,p.spec&&'Спецификация'].filter(Boolean).join(' · ')+(p.count>1?' · лист '+(p.page+1)+' из '+p.count:'')}
 function stripBuild190(root){
@@ -202,6 +206,7 @@ function stripCurrent190(i){
  const label=s.dock.querySelector('b')
  if(p){text130(label,'Лента · '+(p.r.name||shortIndex(p.r)||''));label.title=s.root?.name||''}
  viewMark190(i)
+ window.zoneCurrent200?.()
  // The keys of the leaders are read for the sheet in place only (36-sb-drawing.js).
  const leaf=s.leaves?.get(i)
  if(leaf)keysFor200(leaf)
@@ -352,6 +357,7 @@ async function stripLeaders190(el,p){
  const d={data:result,sheet:result.sheets[p.page],assembly:p.r,dock:true,box:b,hl:null,selected:null,page:el}
  s.leaves.set(+el.dataset.page190,d)
  stripPlace190(d)
+ window.zonePage200?.(el)
  stripMark190(d,data[anchor])
  if(s.current===+el.dataset.page190)keysFor200(d)
 }

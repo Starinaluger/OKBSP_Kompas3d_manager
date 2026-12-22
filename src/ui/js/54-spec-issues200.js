@@ -55,12 +55,14 @@ function issueRows200(s,x){return x.rows||(s.links?.byUid.get(x.uid)||[]).filter
 function ownIssues200(s){
  return s.draft.rows.filter(r=>[15,20].includes(r.section)&&/[.\-]$/.test(plain150(r.mark))).map(r=>({uid:r.src?.[0]||'',level:'warn',field:'mark',title:'обозначение не закончено',pos:r.position,name:plain150(r.name),text:'В конце обозначения нет номера.',found:[],rows:[r]}))
 }
-// The state of each checked row: bad, warn or ok. Only assemblies and parts have a format and a designation to check.
+// The state of each checked row: bad, warn or ok. Assemblies and parts are checked by the format and the designation, the rows of
+// all sections by the comparison with the assembly: until it is done, fasteners and bought items have no state.
 function rowStates200(s){
  const out=new Map()
  if(!s?.issues||!s.assembly.spw?.length)return out
  for(const r of s.draft.rows)if([15,20].includes(r.section)&&r.position)out.set(r.id,'ok')
- for(const [id,x] of s.originRows||[])if(x.state==='own')out.set(id,'own')
+ const placed=new Set(s.draft.rows.filter(r=>r.position).map(r=>r.id))
+ for(const [id,x] of s.originRows||[])if(x.state==='own')out.set(id,'own');else if(x.state==='linked'&&placed.has(id))out.set(id,'ok')
  for(const x of s.shownIssues||[])for(const r of x.rows)if(out.get(r.id)!=='bad')out.set(r.id,x.level==='bad'?'bad':'warn')
  return out
 }

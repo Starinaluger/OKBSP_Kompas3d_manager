@@ -53,8 +53,8 @@ def form_file200(path):
     path=str(path or prefs_load().get('okbspLook',{}).get('templates200',{}).get('specForm') or '').strip().strip('"')
     if not path:return None
     form=Path(path)
-    require(form.is_absolute() and form.suffix.lower()=='.lyt','Бланк СП — файл .lyt: '+path)
-    require(form.is_file(),'Нет файла бланка СП: '+path)
+    require(form.is_absolute() and form.suffix.lower()=='.lyt','Бланк — файл .lyt: '+path)
+    require(form.is_file(),'Нет файла бланка: '+path)
     return form
 
 def form_apply200(d,form):

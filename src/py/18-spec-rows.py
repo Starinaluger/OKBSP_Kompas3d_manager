@@ -68,13 +68,19 @@ def rows_check200(jobs):
     def text(patch):
         require(isinstance(patch,dict) and patch and set(patch)<=set(ROW_FIELDS200),'Неизвестная графа')
         for v in patch.values():require(isinstance(v,str) and len(v)<=2000 and not re.search(r'[\x00-\x09\x0b-\x1f]',v),'Проверьте длину и символы в правке строки')
+    def one_line(mark,r):
+        # КОМПАС keeps the line breaks of a designation but prints it as one line (docs/SPEC-API.md).
+        require('\n' not in str(mark or ''),'КОМПАС печатает обозначение одной строкой. Уберите перенос строки: '+row_title200(r))
     for job in jobs:
         n=len(job['rows']);index=lambda i:type(i) is int and 0<=i<n
         for k in ('gone','away'):require(isinstance(job.get(k) or [],list) and all(map(index,job.get(k) or [])),'Неверный список строк')
-        for e in job.get('edits') or []:require(isinstance(e,dict) and index(e.get('i')),'Неверный список правок');text(e.get('patch'))
+        for e in job.get('edits') or []:require(isinstance(e,dict) and index(e.get('i')),'Неверный список правок');text(e.get('patch'));one_line(e['patch'].get('mark'),job['rows'][e['i']])
         for m in job.get('moved') or []:
             old=sections.get(m.get('section')) if isinstance(m,dict) else None
             require(old and index(m.get('i')) and m['i'] in (job.get('added') or []) and type(m.get('from')) is int and 0<=m['from']<len(old['rows']),'Неверный список перенесённых строк')
+        moved={m['i'] for m in job.get('moved') or []}
+        for i in job.get('added') or []:
+            if index(i) and i not in moved:one_line(job['rows'][i].get('mark'),job['rows'][i])
 
 def rows_touch200(jobs):return any(job.get(k) for job in jobs for k in ('gone','edits','moved'))
 

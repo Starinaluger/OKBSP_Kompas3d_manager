@@ -6,16 +6,6 @@
  function listed95(r){return r.error?[]:Object.keys(drawFields).filter(k=>drawFlag(r,k)||r.draft[k]!==r.original[k]&&drawFlag(before95(r),k))}
  function listedRough95(r){return roughIssue87(r)||(r.draft.ra!==r.original.ra?roughIssue87(before95(r)):'')}
  function lostLink88(r){return !r.error&&r.reason===lostText88&&!off130('dw:link')}
- // Virtual positions (wire, glue…) of the assembly of this drawing whose number is not on a leader typed by hand.
- // КОМПАС cannot link a leader to them (no geometry), so the number is compared as text (docs/VIRTUAL.md).
- // A drawing read before leaders130 existed has no data: nothing is said until it is read again.
- function posMiss130(r){
-  if(r.error||!r.leaders130||off130('dw:pos'))return []
-  const owners=new Set(r.owners71||[]),free=new Set(r.leaders130.free.map(String))
-  const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130)))
-  return [...new Map(own.map(x=>[x.pos130+'|'+x.name,x])).values()]
- }
- function posText130(x,free){return 'Поз. '+x.pos130+' · '+x.name+' · на чертеже нет выноски с этим номером'+(free.length?' · вписаны вручную: '+free.join(', '):'')}
  function flags(r,counted=true){
   if(r.error)return r.error
   let n=counted?badFields85(r).length:0

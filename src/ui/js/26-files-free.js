@@ -16,6 +16,7 @@ function openFree111(){
  // The search of the folder lives in the toolbar of the project: without a project it moves to the bar of the folder.
  const q=$('query111')
  if(!freeSearch111.parent){freeSearch111.parent=q.parentNode;freeSearch111.next=q.nextSibling}
+ hostPanels200()
  document.querySelector('main').classList.add('folderMode111');$('folderView111').hidden=false
  startFolder111()
  $('fCrumbs111').after(q)
@@ -29,7 +30,7 @@ function leaveFree111(){
  const q=$('query111')
  if(freeSearch111.parent){freeSearch111.parent.insertBefore(q,freeSearch111.next);freeSearch111.parent=null}
  q.value=''
- document.querySelector('main').classList.remove('folderMode111');$('folderView111').hidden=true
+ document.querySelector('main').classList.remove('folderMode111');$('folderView111').hidden=true;hostPanels200()
 }
 function closeFree111(){
  const shown=free111

@@ -47,10 +47,23 @@
   if(left!=null)snapCache.set(g.config,left)
   return left
  }
+ // The saved width of a block counts the buttons taken off the bars; in «Чертежи» the block has its own ones.
+ function lost200(config){
+  if(main.classList.contains('drawMode'))return 0
+  const gone={owner44:140,more:110,...(window.halves190?.split.offsetWidth?{preview55:34,clear:110}:{}),...(specMode?{}:{fold:90})}
+  return config.ids.reduce((sum,id)=>sum+(gone[id]||0),0)
+ }
  function position(){
   if(!bars[0].clientWidth)return
   // Commands unavailable in the current mode keep their place, so the bars do not shift.
   const shop=$('toolbar').classList.contains('shop')
+  // Taken off the bars at the request of the user; their commands are in the menu of a row (12-row-menu.js).
+  // «Спецификация» has no such menu and keeps «Свернуть всё».
+  for(const id of ['owner44','more'])nodes.get(id)?.classList.add('retired200')
+  $('fold').classList.toggle('retired200',!specMode)
+  // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
+  const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190
+  for(const id of ['preview55','search73','clear','dwClear'])nodes.get(id)?.classList.toggle('retired200',over200)
   for(const [id,n] of nodes){
    if(n.matches('.mode72'))continue
    const idle=n.firstElementChild.hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))
@@ -139,7 +152,7 @@
   const sized=groups.filter(g=>g.config.w)
   for(const g of groups){
    g.classList.toggle('sized75',!!g.config.w)
-   g.style.width=g.config.w?g.config.w+'px':''
+   g.style.width=g.config.w?Math.max(30,g.config.w-lost200(g.config))+'px':''
   }
   const widthOf=g=>g.getBoundingClientRect().width
   let over=groups.reduce((n,g)=>n+widthOf(g),0)+6*Math.max(0,groups.length-1)-(bar.clientWidth-12)

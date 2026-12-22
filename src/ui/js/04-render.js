@@ -25,17 +25,20 @@ check.textContent=onlyIssues?'Все строки · ×':!nameTypes.size?'Про
 check.title=(onlyIssues?'Вернуть предыдущий вид':'Показать расхождения по всему изделию')+' · Строк с расхождениями: '+issues.size
 if(!onlyIssues)check.title=nameTypes.size?check.title+' · '+[...nameTypes].map(k=>checkLabels[k]).join(', '):'Выбрать типы для проверки имён'
 makeHead();$('clear').hidden=!filter
-let baseMatch=r=>(!q||[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentLabel(r),notes[r.uid],modifiedLabel(r)].join(' ').toLowerCase().includes(q))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='chips182'?chipMatch182(r,s):k==='nameCheck'?pairs83.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k)))
+const area=treeArea200(),found200=r=>(!q||!!findIn200(r,q,drawn88))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='chips182'?chipMatch182(r,s):k==='nameCheck'?pairs83.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k)))
+const baseMatch=area?r=>area.ids.has(r.id)&&found200(r):found200
 matchForCount=baseMatch
-let match=r=>baseMatch(r)&&(!filters.quick||quickMatch(r,[...filters.quick][0]))
-const signature=JSON.stringify([snapshot.project,q,Object.entries(filters).map(([k,v])=>[k,[...v]])])
+const quick200=r=>!filters.quick||quickMatch(r,[...filters.quick][0])
+let match=r=>baseMatch(r)&&quick200(r)
+scope200.more=area&&filter?data.filter(r=>!area.ids.has(r.id)&&found200(r)&&quick200(r)).length:0
+const signature=JSON.stringify([snapshot.project,area?.id,q,Object.entries(filters).map(([k,v])=>[k,[...v]])])
 if(filterSig!==signature){filterSig=signature;filterClosed.clear();filterClosed.structure=false}
-foldSet=filter?filterClosed:closed
+foldSet=filter?filterClosed:area?area.folded:closed
 const tree=new Map(),matches=new Set(data.filter(match).map(r=>r.id)),keep=new Set(matches)
 $('rows').viewerModels=data.filter(r=>matches.has(r.id))
 if(!flat&&filter)for(let id of matches){
 let parent=data[id].parent
-while(parent!=null&&!keep.has(parent)){keep.add(parent);parent=data[parent].parent}
+while(parent!=null&&!keep.has(parent)&&(!area||area.ids.has(parent))){keep.add(parent);parent=data[parent].parent}
 }
 // Search and the chips fold the tree (38-tree-search.js): only the found rows and their assemblies stay, everything else is hidden; the assemblies get «М3 · 12 шт».
 const fold182=!flat&&!!(q||filters.chips182?.size),hits182=fold182?treeHits182(matches,q):new Map()
@@ -52,7 +55,7 @@ let visibleKids=flat||!foldSet.has(r.id)?children:foldSet.structure?children.fil
 visibleKids.forEach((x,i)=>visit(x,[...rails,i===visibleKids.length-1]))
 }
 if(flat)shown=data.filter(r=>matches.has(r.id)).map(r=>({r,rails:[]}))
-else visit(data[root.id])
+else visit(data[area?area.id:root.id])
 sortRows()
  if(out182)shown=outShown182()
 const parents60=new Set(data.map(row=>row.parent))
@@ -64,9 +67,11 @@ const lines=railMarkup64(rails)
 const secondLine=indexShowsName63()&&r.name
 const code=look.decimal60?r.mark||'—':filenameColumn(r)
 const issue77=issues.get(r.id),pair80=issue77?pairs80(r,issue77):{}
-let idx=(r.out182||r.outHead182)?'<div class="branch">'+lines+'<span class="indexText63"><span class="indexCode63">'+esc(r.idx||r.name||'—')+'</span>'+(r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>':'<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon('card105')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||esc(code))+'</span>'+(r.pos130&&(r.virtual46||look.marks98?.pos)?'<span class="pos130" title="Позиция в спецификации · номер из КОМПАСа">Поз. '+esc(r.pos130)+'</span>':'')+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span>'+(hits182.get(r.id)||'')+'</div>'
+let idx=(r.out182||r.outHead182)?'<div class="branch">'+lines+'<span class="indexText63"><span class="indexCode63">'+esc(r.idx||r.name||'—')+'</span>'+(r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>':'<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon('card105')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||shortCode200(esc(code)))+'</span>'+(r.pos130&&(r.virtual46||look.marks98?.pos)?'<span class="pos130" title="Позиция в спецификации · номер из КОМПАСа">Поз. '+esc(r.pos130)+'</span>':'')+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span>'+(context?'':where200(r,q))+(hits182.get(r.id)||sectionCount200(r))+'</div>'
 
 let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r):'',parentName:parentCell(r),comment:(r.out182||r.outHead182)?'':'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110()),section:sectionVisible?sectionSelect130(r):''}
+// A file outside the assembly has a name and a kind of file only.
+if(r.out182)Object.assign(cells,{type:r.outHead182||!r.filename?'':esc(r.idx.includes('.')?r.idx.split('.').pop().toUpperCase():'—'),docs:'',pdf:'',qty:'',total:'',parentName:'',section:''})
 return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([baseName77(r.filename),skipped71(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+(fold182&&matches.has(r.id)?'hit182 ':'')+rowSize111(r)+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(r.id===root.id?'root ':'')+(Object.keys(labels).some(k=>propertyChanged(r,initial[r.id],k))?'edited99 ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
 let note33=k==='idx'?tips33.get(r.id):'',issue=issues.get(r.id),warn=issue&&(k==='idx'||k==='fname'||issue.fields.includes(k))
 const indexTitle=k==='idx'?indexTooltip63(r,[note33,warn?issue.tip:'']):k==='fname'&&r.file?fullFileName(r)+(warn?'\n\n⚠ '+issue.tip:''):''
@@ -81,7 +86,8 @@ $('empty').hidden=!!displayed.length
 $('allRows43').textContent=shown.length<data.length?'Показать всё · '+shown.length+' из '+data.length:'Все позиции · '+data.length
 $('owner44').hidden=specMode||outside;$('allRows43').hidden=!!buy||specMode||outside
 updateOwnerCaption59()
-mainSpecs42(foldSet);tallyFiles();observeThumbs($('rows'))
+rails42=new Map(displayed.map(x=>[x.r.id,x.rails]));mainSpecs42(foldSet);tallyFiles();observeThumbs($('rows'))
+loadNotes200()
 $('titleidx').textContent=shortIndex(data[root.id])
 document.querySelector('h1').textContent=data[root.id].name
 $('undo').disabled=!historyList.length
@@ -91,6 +97,8 @@ $('fold').disabled=flat
 $('fold').textContent=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
 $('fold').title=$('fold').textContent+' · СКМ — сжать или развернуть строки'
 sync();tintCells76();syncSqueeze104();brackets111()
+// The rows are new, the current one keeps its frame.
+if(anchor!=null&&!cursorRow40?.isConnected){const spw=cursorRow40?.dataset.spw42,tr=spw&&$('rows').querySelector('tr[data-spw42="'+spw+'"]')||$('rows').querySelector('tr[data-id="'+anchor+'"]');if(tr)indicateRow40(tr)}
  rememberView180()
 }
 // The empty table speaks and offers the action that helps (docs/PROMPT-UI-NEXT.md, point 9).

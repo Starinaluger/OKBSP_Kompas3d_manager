@@ -20,6 +20,8 @@ function mountSearch65(){
  const inputs=[...label.querySelectorAll('input')]
  for(const input of inputs){
   input.type='search'
+  // The list of the words typed before (Edge) covered what stands under the field.
+  input.autocomplete='off'
   input.classList.remove('edit','drawingTool59')
   input.setAttribute('aria-label',input.placeholder)
  }

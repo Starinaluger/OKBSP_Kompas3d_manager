@@ -45,6 +45,7 @@ $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
 if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
 if(!tr||e.target.matches('input.note'))return
+if(out182&&+tr.dataset.id<-1)return outMenu200(e,+tr.dataset.id)
 let r=data[+tr.dataset.id]
  if(!r)return
 let corrections=nameActions(r,e.target.closest('td.nameMismatch'))
@@ -74,6 +75,7 @@ if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
 else if(r.a&&r.file&&inProject83(r))actions.push(['Создать спецификацию…',()=>newSpec130(r)])
 if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
+if(!drawingsOpen&&!specMode&&!flat)actions.push(null,[foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё',()=>$('fold').click()],['Отобрать по сборке…',()=>$('owner44').click()])
 actions.push(null)
 }
 else actions.push(['Копировать пути',()=>copyPaths90(rows.filter(x=>x.file).map(x=>x.filename)),!rows.some(x=>x.file)],null)

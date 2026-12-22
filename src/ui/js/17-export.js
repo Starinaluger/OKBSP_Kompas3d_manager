@@ -29,13 +29,30 @@ function specs42(){
  boxes.forEach(b=>b.onchange=()=>{for(let x of boxes)if(x.value===b.value)x.checked=b.checked;sync()})
  sync()
 }
+// After an export the halves, the strip and the preview show the new sheets at once; the PDFs that were not exported keep
+// their pictures.
+function freshPdf200(done){
+ const names=new Set(done.map(p=>p.split(/[\\/]/).pop().toLowerCase()).filter(n=>n.endsWith('.pdf')))
+ if(!names.size)return
+ for(const [key,file] of Object.entries(snapshot.files))if(names.has(String(file).split(/[\\/]/).pop().toLowerCase()))pdfFresh200.set(key,(pdfFresh200.get(key)||0)+1)
+ const strip=strip190
+ for(const el of strip.scroll?.querySelectorAll('[data-page190]')||[]){
+  const p=strip.pages[+el.dataset.page190]
+  if(!p||p.pdf&&!pdfFresh200.has(p.key))continue
+  el.painted190=false;strip.seen.unobserve(el);strip.seen.observe(el)
+ }
+ for(const dock of [...docks36.values(),halves190?.dock2])if(dock)dock.current36=null
+ if(look.dock36&&halves190?.main.offsetWidth)pairShow190()
+}
+// The lines of the tree at each row (04-render.js): the line of a specification stands among the components of its assembly.
+var rails42=new Map()
 function mainSpecs42(fold){
  if(!look.showSpecs42&&!filters.quick?.has(7))return
  const nodes=[...$('rows').querySelectorAll('tr[data-id]')]
  for(let [i,tr] of nodes.entries()){
  let r=data[+tr.dataset.id]
  if(!r?.spw?.length||(!flat&&fold.has(r.id))||tr.classList.contains('context'))continue
- let before=tr.nextElementSibling
+ let before=tr.nextElementSibling,last=true
  if(!flat){
  let j=i+1
  for(;j<nodes.length&&+nodes[j].dataset.depth>+tr.dataset.depth;j++){
@@ -43,15 +60,21 @@ function mainSpecs42(fold){
  if(c.parent===r.id&&groupOrder.indexOf(c.type)>groupOrder.indexOf('Спецификация'))break
  }
  before=nodes[j]||null
+ last=!(before&&data[+before.dataset.id].parent===r.id)
+ if(last){
+ const at=(rails42.get(r.id)||[]).length
+ for(let k=i+1;k<j;k++){const rail=nodes[k].querySelectorAll('.branch>.rail')[at];rail?.classList.remove('last');if(!rail?.matches('.joint'))rail?.classList.add('lineage')}
  }
- for(let key of r.spw){
+ }
+ const keys42=r.spw.filter(key=>snapshot.files[key])
+ for(let key of keys42){
  let el=document.createElement('tr'),file=snapshot.files[key]
  if(!file)continue
  el.dataset.spw42=key
  el.dataset.owner42=r.id
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
  // «Лист» opens the editable SPW sheet of the assembly in the preview panel (sheetButton150 in 33-spec-editor.js).
- let vals={idx:'<span style="padding-left:'+((+tr.dataset.depth+1)*16)+'px"><button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button>'+icon('doc')+esc(look.decimal60?r.mark||'—':shortIndex(r))+'</span>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name)}
+ let vals={idx:'<div class="branch">'+(flat?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button>'+icon('doc')+'<span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span></span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name)}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
  if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))openFile(key)}
@@ -100,11 +123,11 @@ function export42(quick=false,wm=false,preview=null){
  if(res.done.length&&!wm&&!s.outsideIds){
  let state=await request('/state')
  if(state.stamp===snapshot.stamp){
- pdfRevision132++
- snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf;for(let dock of docks36.values())dock.current36=null
+ snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf
  for(let r of state.rows)if(initial[r.id]?.uid===r.uid){initial[r.id].pdf=r.pdf;data[r.id].pdf=r.pdf}
  render()
- if(drawingsOpen)$('dwBody').refresh42?.(res.links42)
+ if(drawShown200())$('dwBody').refresh42?.(res.links42)
+ freshPdf200(res.done)
  }}
  $('msg').textContent='Экспортировано '+res.done.length+' · В архиве '+(res.archive?.length||0)
  // Every export ends in «Папка проекта» with the new files chosen, as STEP does.
@@ -117,11 +140,7 @@ function export42(quick=false,wm=false,preview=null){
 }
 $('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button><button id="step130" title="Выделенные детали и сборки в STEP — сразу, без окна. Потом папка STEP в «Папке проекта», новые файлы выделены">STEP</button><button id="formats42">Экспорт</button></nav>')
 $('settings').before($('move42'))
-$('move42').insertAdjacentHTML('beforeend','<button id="side46" title="Поменять местами предпросмотр и таблицу">⇄</button>')
-$('side46').onclick=()=>{
- look.panelSide42=panelSide42()==='right'?'left':'right'
- gridSide38(true);savePrefs();requestAnimationFrame(refresh36)
-}
+// The sides of the two halves are fixed (41-halves190.js): the button «⇄» that swapped them is gone.
 $('quick42').onclick=()=>export42(true)
 $('formats42').onclick=$('export').onclick=()=>export42()
 $('water42').onclick=()=>export42(true,true)
@@ -199,7 +218,8 @@ $('owner44').onclick=()=>{
  let n=(levels.get(x.parent)??-1)+1;levels.set(x.id,n)
  return '<label style="padding-left:'+(6+16*n)+'px"><input type="checkbox" value="'+esc(x.uid)+'" '+(prev?.has(x.uid)?'checked':'')+'><span>'+esc(x.name)+'<br><small class="muted">'+esc([shortIndex(x),x.mark].filter(Boolean).join(' · '))+'</small></span><b></b></label>'
  }).join('')+'</div><div class="line"><small>Без отметок видны все сборки</small><button class="primary" id="applyOwner73">Применить</button></div>'
- const rect=$('owner44').getBoundingClientRect()
+ // The button is off the toolbar: the list opens at the head of the column.
+ const rect=($('owner44').offsetWidth?$('owner44'):specMode&&document.querySelector('[data-spec-filter77]')||heads).getBoundingClientRect()
  panel.style.top=rect.bottom+4+'px';panel.style.maxHeight=Math.max(140,innerHeight-rect.bottom-12)+'px'
  panel.showPopover()
  panel.style.left=Math.max(5,Math.min(rect.left,innerWidth-panel.offsetWidth-6))+'px'
@@ -231,6 +251,7 @@ function specPdf43(key){
  return '<button class="plain pdf" data-pdf33="'+esc(key)+'" title="'+esc(baseName77(snapshot.files[key]))+'">'+icon('doc')+esc(label)+'</button>'
 }
 $('allRows43').onclick=()=>{
+ scope200.tree=null
  flat=false;filters={};$('query').value='';closed.clear();closed.structure=false;filterClosed.clear();filterClosed.structure=false
  clearSelection();render();table.parentNode.scrollTop=0
 }

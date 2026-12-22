@@ -127,7 +127,7 @@ function columnMenu106(e,kind,key,th){
   if(filter)actions.push(['Фильтр…',press(filter)])
   if(grip)actions.push(['Сбросить ширину',()=>header.cells[at]?.querySelector('.resize,.dwGrip')?.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))])
  }
- if(kind==='main')actions.push(null,['Скрыть столбец',()=>hideCol(key),visibleCols().length<=1],['Выбор столбцов…',()=>$('choose').click()])
+ if(kind==='main')actions.push(null,[(pinCols190().includes(key)?'✓  ':'')+'Не прокручивать',()=>togglePin190(key)],['Скрыть столбец',()=>hideCol(key),visibleCols().length<=1],['Выбор столбцов…',()=>$('choose').click()])
  if(kind==='draw')actions.push(null,['Скрыть столбец',()=>$('dwHead').column106.hide(key),drawKeys.length<=1],['Выбор столбцов…',()=>$('dwColumns').click()])
  if(kind==='spec')actions.push(null,['Скрыть столбец',()=>{
   if(+key===5)look.specPreview42=false

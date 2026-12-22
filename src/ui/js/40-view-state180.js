@@ -28,7 +28,7 @@ function applyView180(){
   for(const uid of saved.folded){const r=data.find(x=>x.uid===uid);if(r)target.add(r.id)}
   if(saved.foldAll)closed.structure=true
  }
- if(saved.chips?.length)filters.chips182=new Set(saved.chips.filter(c=>chipKinds182.some(([k])=>k===c)))
+ if(saved.chips?.length)filters.chips182=new Set(saved.chips.filter(c=>chipAll200().some(([k])=>k===c)))
  if(saved.query)$('query').value=saved.query
  if(saved.row){const r=data.find(x=>x.uid===saved.row);if(r){selected.add(r.id);anchor=r.id}}
  if(saved.scroll)queueMicrotask(()=>{table.parentNode.scrollTop=saved.scroll})

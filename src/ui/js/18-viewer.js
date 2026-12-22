@@ -392,7 +392,7 @@ function browse45(body,start){
  const nav=viewerNavigation(body,start,wrap,(tr,i,count)=>{
   wm.disabled=!tr
   const r=model36(tr),docs=dockDocuments134(r),position=dockPosition134(r)
-  const mode=dockPreference134(position,{...dockAvailable134(docs),sheet:false,interactive:false})
+  const mode=dockPreference134(position,{...dockAvailable134(docs),sheet:false,interactive:false,strip:false})
   pane.querySelector('b').textContent=image.label36=r?.name||''
   pane.querySelector('small').textContent=i<0?'':(i+1)+' / '+count
   image.token36=null;image.onclick=null;image.dataset.model35=r?.file||'';image.dataset.emb35=r?.emb||0

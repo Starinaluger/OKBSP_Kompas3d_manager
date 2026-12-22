@@ -123,7 +123,13 @@ function showSpecEditor150(on,assembly){
 }
 function commands150(s){
  $('spUndo150').disabled=!s.undo.length
- $('spUndo150').onclick=()=>{if(s.undo.length){s.draft=s.undo.pop();s.result='';persist150(s);remount150()}}
+ $('spUndo150').onclick=()=>{
+  if(!s.undo.length)return
+  // A move that has changed the section in the table is one step for both.
+  if(historyList.at(-1)?.sheet200?.draft===s.undo.at(-1))return $('undo').click()
+  const before=s.draft
+  s.draft=s.undo.pop();s.result='';persist150(s);remount150();sectionToTree200(s,before.rows)
+ }
  $('spNumber150').onclick=()=>mutate150(d=>{
   let pos=0
   for(const [section] of sections150)for(const r of d.rows)if(r.section===section)r.position=section===5?'':String(++pos)
@@ -192,7 +198,7 @@ function fit150(){
  const mm=Math.max(session150?.dock?1.6:2.9,Math.min(4.6,(box.clientWidth-(session150?.dock?18:30))/212))
  box.style.setProperty('--mm',mm.toFixed(3)+'px')
 }
-const resize150=new ResizeObserver(()=>{if(session150)fit150()})
+const resize150=new ResizeObserver(()=>{if(session150&&!wait200(fit150))fit150()})
 resize150.observe(editor150)
 // The layout of КОМПАС (read from its PDF sheets): an empty line, the heading, an empty line, the rows,
 // an empty line. A row takes as many lines as its longest wrapped text; position and quantity stay on the first.
@@ -215,13 +221,14 @@ function lines150(s){
 // Edits made in the table (data) against what КОМПАС has (initial): section, designation, name, position, exclusion.
 function pending150(s){
  const out=new Map(),byUid=new Map()
+ s.moved200=new Map()
  for(const id of s.sources){const r=data[id];if(r)byUid.set(r.uid,r)}
  for(const row of s.draft.rows)for(const uid of row.src||[]){
   const r=byUid.get(uid),was=r&&initial?.[r.id]
   if(!was)continue
   const p={row,fields:{},to:null,excluded:!!r.excluded&&!was.excluded,from:r}
   const section=sectionNo150(section130(r))
-  if(section130(r)!==section130(was)&&row.section!==section)p.to=section
+  if(section130(r)!==section130(was)){if(row.section!==section)p.to=section;else s.moved200.set(row.id,section130(was))}
   const now={mark:wrap150(r.mark),name:wrap150(r.name),position:String(r.pos130||'')}
   const before={mark:wrap150(was.mark),name:wrap150(was.name),position:String(was.pos130||'')}
   for(const k in now)if(now[k]!==before[k]&&String(row[k]||'')!==now[k])p.fields[k]={from:String(row[k]||''),to:now[k]}
@@ -230,6 +237,41 @@ function pending150(s){
   out.set(row.id,p);break
  }
  return out
+}
+// A line moved on the sheet to another section: its components take the section in the table, as an ordinary edit that
+// waits for «Применить изменения». The table and the sheet are taken back together.
+function sectionToTree200(s,before){
+ const was=new Map(before.map(row=>[row.id,row.section])),byUid=new Map([...s.sources].map(id=>[data[id]?.uid,data[id]]))
+ const steps=new Map();let shut=0
+ for(const row of s.draft.rows){
+  if(was.get(row.id)===row.section)continue
+  const name=sections150.find(([n])=>n===row.section)?.[1]
+  if(!SECTIONS130.includes(name))continue
+  for(const uid of row.src||[]){
+   const r=byUid.get(uid)
+   if(!r||section130(r)===name)continue
+   if(!canSection130(r)){shut++;continue}
+   if(!steps.has(name))steps.set(name,[])
+   steps.get(name).push(r)
+  }
+ }
+ for(const [name,rows] of steps)applyEdit60(rows,{section130:name})
+ if(steps.size)noteStatus('Раздел в «Структуре»: '+[...steps].map(([name,rows])=>rows.map(r=>r.name||r.mark).join(', ')+' → '+name).join(' · '))
+ else if(shut)noteStatus('Строка перенесена только на листе: сборка вне папки проекта, её раздел не меняется')
+ return steps.size
+}
+function moveSection200(fn){
+ const s=session150,before=s.draft.rows.slice()
+ mutate150(fn)
+ const from=s.undo.at(-1)
+ if(sectionToTree200(s,before)===1)historyList.at(-1).sheet200={key:s.key,draft:from}
+ if(session150===s)drawSheet150()
+}
+function undoSheet200(step){
+ const s=step?.sheet200&&projects150.get(step.sheet200.key)
+ if(!s||s.undo.at(-1)!==step.sheet200.draft)return
+ s.draft=s.undo.pop();s.result='';persist150(s)
+ if(session150===s)remount150()
 }
 function acceptPending150(ids){
  const s=session150,pend=s.pend||pending150(s)
@@ -331,7 +373,7 @@ function line150(item,index){
     ' aria-label="'+fields150.find(f=>f[0]===k)[1]+'"'+(will?' title="Станет: '+esc(will.to.replace(/\n/g,' ')||'—')+'"':'')+' value="'+esc(value)+'"'+at150(x,0,w,8)+'>'+
     (k==='mark'&&abbr?'<span class="spAt150 spText150 spAbbrText150"'+at150(x,0,w,8)+'>'+esc(suffix[2])+'</span>':'')
   }).join('')
-  return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+'" data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
+  return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+(s.moved200?.has(row.id)?' spMoved200':'')+'"'+(s.moved200?.has(row.id)?' title="Раздел изменён: был «'+esc(s.moved200.get(row.id))+'» · ждёт «Применить изменения»"':'')+' data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
    (p?' title="'+esc(pendingTitle150(p))+'"':'')+at150(20,y,185,8)+'>'+
    (part?'':'<span class="spGrip150" draggable="true" data-spdrag150="'+row.id+'" title="Перетащить строку" aria-label="Перетащить строку">⠿</span>')+cells+
    (part?'':p&&p.to==null?'<button class="spAccept150" type="button" data-spaccept150="'+row.id+'" title="Перенести правки таблицы в эту строку" aria-label="Принять правки">✓</button>':
@@ -403,6 +445,7 @@ function drawSheet150(){
  s.links=links150(s)
  if($('spSources150'))drawSources150()
  else{treeMarks150();paintHl150()}
+ if(s.dock&&window.find200&&(find200.text.sp||find200.chips.sp.size))paintFind200('sp')
 }
 function drawSources150(){
  const s=session150,q=s.query.trim().toLocaleLowerCase('ru'),visible=new Set(),hasKids=new Set()
@@ -441,12 +484,16 @@ function inBranch150(r,assembly){for(let x=r;x;x=data[x.parent])if(x===assembly)
 function dockSheet150(dock,tr,r,mode,force){
  let assembly=null
  const owner=tr?.dataset.spw42?data[+tr.dataset.owner42]:null
+ // A half of a pair of views (46-equal190.js) keeps its sheet by its own view, not by the choice of the whole window.
+ const on=dock.view190?dock.view190==='sheet':look.sheetDock150
  if(editor150.hidden){
   if(mode==='sheet')assembly=r
-  else if(owner&&look.sheetDock150)assembly=owner
-  else if(look.sheetDock150&&dock.sheet150!=null&&inBranch150(r,data[dock.sheet150]))assembly=data[dock.sheet150]
+  else if(owner&&on)assembly=owner
+  else if(on&&dock.sheet150!=null&&inBranch150(r,data[dock.sheet150]))assembly=data[dock.sheet150]
  }
- if(!assembly){closeDock150();return false}
+ if(!assembly){closeDock150(dock);return false}
+ // The sheet is one for the window: it moves to the half that shows it.
+ if(dockBox150.parentElement!==dock){closeDock150();dock.querySelector('.picture36').after(dockBox150)}
  dock.row45=tr;dock.current36='sheet150'
  if(mode!=='sheet')dockMode134(dock,assembly,dockDocuments134(assembly))
  const label=dock.querySelector('b');label.textContent=label.title='Лист СП · '+[plain150(assembly.mark),plain150(assembly.name)].filter(Boolean).join(' · ')
@@ -475,16 +522,20 @@ function componentHl150(r){
 }
 // The button «Лист» on a specification row of the table: shows the sheet of its assembly, a second press goes back to the PDF.
 function sheetButton150(tr){
- const dock=docks36.get($('rows')),on=!(look.sheetDock150&&!dockBox150.hidden&&dock.sheet150===+tr.dataset.owner42)
- look.sheetDock150=on
- if(!look.dock36)change36({dock36:true})
- savePrefs()
- dock.current36=null
+ const host=()=>halfDock190(halfViews190().other==='sp'?'other':'main'),on=!(!dockBox150.hidden&&host()?.sheet150===+tr.dataset.owner42)
+ // The sheet opens in the half that has «СП» already, or takes the place of the preview (46-equal190.js).
+ const v=halfViews190(),which=v.other==='sp'?'other':'main'
+ if(!on)chooseView190(which,'auto')
+ else if(!look.dock36||v[which]!=='sp')chooseView190(which,'sp')
+ halves190.main.row45=tr
  showDock36($('rows'),tr,true)
+ const dock=host()||halves190.main
  for(const b of $('rows').querySelectorAll('[data-sheet150]'))b.setAttribute('aria-pressed',String(on&&+b.closest('tr').dataset.owner42===dock.sheet150))
 }
-function closeDock150(){
- const dock=docks36.get($('rows'))
+// dock given: only when the sheet stands in that half (a pair of views may hold it in the other one).
+function closeDock150(only){
+ const dock=dockBox150.closest('.dock36')||docks36.get($('rows'))
+ if(only&&dock!==only)return
  if(session150?.dock&&!session150.drawing)session150=null
  if(dock.sheet150==null&&dockBox150.hidden)return
  dock.sheet150=null;dock.current36=null
@@ -534,8 +585,11 @@ function highlight150(rows,uids,scroll){
  const s=session150
  s.hl=s.pin={rows:new Set(rows),uids:new Set(uids)}
  paintHl150()
- if(scroll==='sources')(s.dock?$('rows').querySelector('tr.spHl150'):root150().querySelector('.spSource150.spHl150'))?.scrollIntoView({block:'nearest'})
- if(scroll==='sheet')root150().querySelector('.spLine150.spHl150')?.scrollIntoView({block:'nearest'})
+ if(scroll==='sources'){
+  if(s.dock)centerRow200($('rows').querySelector('tr.spHl150'))
+  else root150().querySelector('.spSource150.spHl150')?.scrollIntoView({block:'nearest'})
+ }
+ if(scroll==='sheet')root150().querySelector('.spLine150.spHl150')?.scrollIntoView({block:'center'})
 }
 // Only the highlight classes change here: it runs on every move of the mouse to another line.
 function paintHl150(){
@@ -585,6 +639,22 @@ onSheet150('focusin',e=>{
  if(!line||!s?.links)return
  const id=line.dataset.sprow150
  highlight150([id],[...(s.links.byRow.get(id)||[])],'sources')
+})
+// A click on a line of the sheet in a half chooses its component, as a click on a leader does (36-sb-drawing.js).
+onSheet150('click',e=>{
+ const line=e.target.closest('[data-sprow150]'),s=session150
+ if(!line||!s?.dock||!s.links||e.target.closest('button')||String(getSelection()))return
+ const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
+ if(row&&anchor!==row.id)showPart200(row)
+})
+// A double click on a line opens the card of its component. A cell with unfinished typing keeps the double click for its text.
+onSheet150('dblclick',e=>{
+ const line=e.target.closest('[data-sprow150]'),s=session150
+ if(!line||!s?.links||e.target.closest('button')||e.target.matches('input')&&e.target.value!==e.target.defaultValue)return
+ const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
+ if(!row)return noteStatus('Строка СП не связана с деталью: карточки нет')
+ e.preventDefault();getSelection()?.removeAllRanges()
+ card105(row)
 })
 onSheet150('click',e=>{
  const item=e.target.closest('.spSource150[data-spuid150]'),s=session150
@@ -687,7 +757,7 @@ onSheet150('drop',e=>{
  if(!target||!drag150)return
  e.preventDefault();clearDrop150()
  const section=+target.dataset.spgroup150,before=target.dataset.sprow150
- if(drag150.row&&drag150.row!==before)mutate150(d=>{
+ if(drag150.row&&drag150.row!==before)moveSection200(d=>{
   const index=d.rows.findIndex(row=>row.id===drag150.row)
   if(index<0)return
   const [row]=d.rows.splice(index,1)

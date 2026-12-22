@@ -23,26 +23,8 @@ function treeHits182(matches,q){
  for(const [id,n] of count)out.set(id,'<span class="hits182" title="Найдено в этой ветке с учётом количества вхождений">'+esc(what)+' · '+n+' шт</span>')
  return out
 }
-function drawChips182(){
- const box=$('chips182'),on=filters.chips182||new Set(),tag=$('chipTag182')
- tag.hidden=!on.size;tag.textContent=[...on].join(' + ')+' ×'
- box.innerHTML=chipShown182().map(([c,tip])=>'<button type="button" class="chip182" data-chip182="'+c+'" aria-pressed="'+on.has(c)+'" title="'+tip+' · складывает дерево до них · повторный клик снимает">'+c+'</button>').join('')+
-  '<button type="button" class="chip182" data-chip182="out" aria-pressed="'+!!out182+'" title="Файлы в папке сборки, которых нет в дереве · группой в конце дерева">Вне сборки</button>'
-}
-$('query').closest('label').insertAdjacentHTML('beforeend','<span id="chipTag182" class="chipTag182" hidden title="Фильтр по разделам · щелчок снимает"></span><span id="chips182" class="chips182"></span>')
-$('chipTag182').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();delete filters.chips182;clearSelection();render()})
-$('chips182').addEventListener('click',e=>{
- const b=e.target.closest('[data-chip182]')
- if(!b)return
- e.preventDefault();e.stopPropagation()
- const c=b.dataset.chip182
-  if(c==='out'){toggleOut182();return}
-  if(out182)toggleOut182(false)
- const set=filters.chips182||new Set()
- set.has(c)?set.delete(c):set.add(c)
- if(set.size)filters.chips182=set;else delete filters.chips182
- clearSelection();render()
-})
+// The chips stand in the bar of the half (49-find200.js).
+function drawChips182(){if(window.find200)syncFinds200()}
 $('query').addEventListener('keydown',e=>{
  if(e.key!=='Escape')return
  if($('query').value){$('query').value='';e.preventDefault();e.stopPropagation();clearSelection();render();return}
@@ -56,15 +38,51 @@ const outRow182=(id,idx,name,file,extra={})=>({r:Object.assign({id,parent:null,o
 function outShown182(){
  if(!outReport182)return []
  const q=String($('query').value||'').trim().toLowerCase()
+ // Only the files that lie in the folder of the assembly itself (the chosen one, else the main one), not in its subfolders.
+ const base=outBase200()
  const list=[outRow182(-1,'Не входят в сборку','','',{outHead182:true})]
  for(let i=0;i<(outReport182.rows||[]).length;i++){
   const x=outReport182.rows[i],rel=String(x.file||'')
-  if(rel.includes('\\')||rel.includes('/'))continue
-  if(q&&!((rel+' '+(x.status||'')).toLowerCase().includes(q)))continue
-  list.push(outRow182(-2-i,rel,x.status||'',outReport182.folder+'\\'+rel,{size182:x.size,duplicate182:x.duplicate}))
+  const cut=rel.replace(/\//g,'\\').lastIndexOf('\\'),name=rel.slice(cut+1)
+  if((cut<0?'':rel.slice(0,cut)).toLowerCase()!==base.toLowerCase()||name.startsWith('~$'))continue
+  if(q&&!((name+' '+(x.status||'')).toLowerCase().includes(q)))continue
+  list.push(outRow182(-2-i,name,x.status||'',outReport182.folder+'\\'+rel,{size182:x.size,duplicate182:x.duplicate}))
  }
- if(list.length===1)list.push(outRow182(-999,'Все модели входят в сборку','',''))
+ if(list.length===1)list.push(outRow182(-999,q?'Ничего не найдено':'В папке сборки лишних файлов нет','',''))
  return list
+}
+// The folder of the shown assembly inside the folder of the project, '' for the folder of the project itself.
+function outBase200(){
+ const top=String(outReport182.folder||'').toLowerCase(),a=scope200.area&&data[scope200.area.id],file=a?.file?String(a.filename):''
+ const dir=file.slice(0,file.lastIndexOf('\\'))
+ return dir.toLowerCase().startsWith(top+'\\')?dir.slice(top.length+1):''
+}
+// The right button on such a file. Trash is the folder of the project (07-remove-trash.py: it checks the links again and can
+// bring the file back), the recycle bin is that of Windows (recycle, 19-folder.py).
+function outMenu200(e,id){
+ const x=outReport182?.rows[-2-id]
+ if(!x)return
+ const path=outReport182.folder+'\\'+x.file,name=x.file.split('\\').pop(),kompas=/\.(m3d|a3d|cdw|spw)$/i.test(name),model=/\.(m3d|a3d)$/i.test(name)
+ const ask=(action,more={})=>request('/files111',{action,view:outReport182.folder,expectedFolder:outReport182.folder,paths:[x.file],...more})
+ const again=async()=>{outReport182=await request('/audit');clearSelection();render();drawChips182()}
+ const why=x.status||(outReport182.errors?.length?'проверены не все документы':'')
+ openMenu(e,name,[
+  [kompas?'Открыть в КОМПАСе':'Открыть',()=>task('Открываю…',()=>ask('open'))],
+  ['Показать в проводнике Windows',()=>task('Открываю папку…',()=>ask('show'))],
+  ['Показать в «Проводнике» программы',()=>task('Открываю папку…',()=>revealFile111(path))],
+  ['Копировать путь',()=>copyPaths90([path])],null,
+  ...(model?[[why?'В Trash проекта · нельзя: '+why:'В Trash проекта…',()=>modal('Перенести в Trash проекта?','<p><b>'+esc(name)+'</b></p><p>'+esc(outReport182.folder)+'\\Trash</p><p>Перед переносом связи проверятся ещё раз. Вернуть файл: правая кнопка в этом списке → «Вернуть последнее из Trash…».</p>',()=>{setTimeout(()=>task('Повторная проверка и перенос…',async()=>{await request('/trash',{ids:[x.id]});await again()}),0)},'В Trash'),!!why]]:[]),
+  ['Удалить в корзину Windows…',()=>task('Проверяю связи…',async()=>{
+   const info=await ask('check')
+   if(info.root)return modal('Удаление невозможно','<p>Это главная сборка проекта.</p>')
+   const bad=x.extra43?'':x.status
+   modal('Удалить в корзину Windows?','<p><b>'+esc(name)+'</b></p>'+(bad?'<p class="err"><b>'+esc(bad)+'</b></p><p class="err">После удаления эта связь нарушится.</p>':'')+(info.more?'<p class="err">Файл используется в проекте.</p>':'')+'<p class="muted">Вернуть можно из корзины Windows.</p>',()=>{
+    setTimeout(()=>task('Удаляю…',async()=>{await ask('delete',{used:info.more});await again()}),0)
+   },'Удалить в корзину')
+  }),false,'danger'],null,
+  ['Отметить несколько…',()=>$('otherTab').click()],
+  ['Вернуть последнее из Trash…',()=>modal('Вернуть последнее перемещение?','<p>Файлы из последней партии вернутся на свои места без перезаписи существующих файлов.</p>',()=>{setTimeout(()=>task('Возвращаю модели…',async()=>{await request('/restore');await again()}),0)},'Вернуть')]
+ ])
 }
 function toggleOut182(on){
  if(on===undefined)on=!out182
@@ -76,23 +94,3 @@ function toggleOut182(on){
   if(rep.errors?.length)modal('Проверка папки','<p>'+esc(rep.errors[0])+'</p>')
  })
 }
-// The strip of chips lives in <body> under the field: the groups of the toolbar clip and transform what is inside them.
-// It shows while the mouse is over the field or the strip, or the field has focus.
-document.body.append($('chips182'))
-let chipsHide182=0
-function chipsShow182(on){
- clearTimeout(chipsHide182)
- const c=$('chips182')
- if(!on){chipsHide182=setTimeout(()=>{if(!c.matches(':hover')&&!$('search73').matches(':hover')&&document.activeElement!==$('query'))c.classList.remove('open182')},180);return}
- const r=$('search73').getBoundingClientRect()
- if(!r.width)return
- c.style.left=r.left+'px';c.style.top=(r.bottom+2)+'px';c.classList.add('open182')
-}
-$('search73').addEventListener('pointerenter',()=>chipsShow182(true))
-$('query').addEventListener('focus',()=>chipsShow182(true))
-for(const el of [$('search73'),$('chips182')])el.addEventListener('pointerleave',()=>chipsShow182(false))
-$('chips182').addEventListener('pointerenter',()=>chipsShow182(true))
-$('query').addEventListener('blur',()=>chipsShow182(false))
-// The chips follow every redraw (filters change in many places: «Снять фильтры», tabs of projects, «Сбросить»).
-new MutationObserver(()=>drawChips182()).observe($('rows'),{childList:true})
-drawChips182()

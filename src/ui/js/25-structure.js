@@ -1,12 +1,28 @@
 // Rows of the structure: the mini mode, the brackets of the subassemblies, the composition by a double click.
 function keepsOpen111(r){return !!r&&!!r.a&&kind(r)==='Сборка'&&look.asmOpen111!==false}
+// «Разделами» (tick in «Слои»): the assemblies are headings with the number of their rows, without a fill; colour marks the
+// current row and the remarks only. On trial since 2026-12-22, look.sections200=false brings back the former look
+// (css/23-sections200.css).
+function sections200(){return look.sections200!==false}
+function sectionCount200(r){
+ if(!sections200()||!r.a)return ''
+ let subs=0,rest=0
+ for(const x of data)if(x.parent===r.id)x.a?subs++:rest++
+ const word=(n,a,b,c)=>n+' '+(n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c)
+ const text=[subs&&word(subs,'сборка','сборки','сборок'),rest&&word(rest,'строка','строки','строк')].filter(Boolean).join(', ')
+ return text?'<small class="count200">'+text+'</small>':''
+}
+// The number is always whole: without its letters («АШСД.») it looked lost to the user (2026-12-22). Only an empty one goes.
+function shortCode200(html){return sections200()&&html==='—'?'':html}
 function rowSize111(r){return isCompact80(r)?'compact77 ':look.rowsOpen80?'':'open111 '}
 // A bracket runs beside the check boxes from a subassembly to the last row of its branch.
 function brackets111(){
  const rows=[...$('rows').rows],off=look.brackets111===false||flat
  $('rows').classList.toggle('bracketed111',!off)
  if(off)return
- const level=rows.map(tr=>tr.dataset.id!=null?+tr.dataset.depth:modelDepth64(data[+tr.dataset.owner42])+1)
+ // An assembly shown alone (48-spec-notes200.js) starts the levels anew.
+ const area=treeArea200(),from=area?modelDepth64(data[area.id]):0
+ const level=rows.map(tr=>(tr.dataset.id!=null?+tr.dataset.depth:modelDepth64(data[+tr.dataset.owner42])+1)-from)
  rows.forEach((tr,i)=>{
   const next=level[i+1]??0,lines=[],depth=level[i]
   const line=(n,y,h)=>lines.push('linear-gradient(var(--bracket111),var(--bracket111)) '+n*4+'px '+y+'/2px '+h+' no-repeat')
@@ -20,7 +36,12 @@ function brackets111(){
   if(depth>=1&&depth<=3&&next>depth){
    line(depth-1,'100%','50%');tick(depth-1,'50%')
   }
-  tr.cells[0].style.background=lines.join(',')
+  // Only the image: the colour of the cell stays with the stylesheet, so the pinned column (22-halves.css) is not see-through.
+  const cell=tr.cells[0].style
+  cell.background='';cell.backgroundImage=lines.map(x=>x.replace(/ \S+ \S+\/\S+ \S+ no-repeat$/,'')).join(',')
+  cell.backgroundPosition=lines.map(x=>x.match(/ (\S+ \S+)\/\S+ \S+ no-repeat$/)?.[1]||'0 0').join(',')
+  cell.backgroundSize=lines.map(x=>x.match(/\/(\S+ \S+) no-repeat$/)?.[1]||'auto').join(',')
+  cell.backgroundRepeat=lines.length?'no-repeat':''
  })
 }
 // The whole row of a subassembly responds, only letters and controls keep their own double click.

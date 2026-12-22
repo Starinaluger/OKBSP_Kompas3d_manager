@@ -28,6 +28,8 @@ tabs.set(s.project,s)
 $('welcome').hidden=true
 $('workspace').hidden=false
 setOutside(false);loadSnapshot(s)
+// The border of the two halves is kept per project (41-halves190.js).
+panelWidth39()
 let v=views.get(s.project)
 if(v){
 ({data,selected,closed,flat,historyList,filters,picked,sortKey,direction,buy,buySearch,buySort,buyDir,specMode,specClosed,previousView}=v)

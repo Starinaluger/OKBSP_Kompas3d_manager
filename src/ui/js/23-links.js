@@ -5,7 +5,7 @@ function drawings88(){
  return new Map((view?.stamp===snapshot.stamp?view.items||[]:[]).map(x=>[x.key,x]))
 }
 function linkedTo88(item,r){return (item.links||[]).some(x=>x.toLowerCase()===r.filename.toLowerCase())}
-function lostDocs88(r,drawn=drawings88()){return r.file&&!unchecked113(r)&&!off130('link')?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
+function lostDocs88(r,drawn=drawings88()){return r.file&&!unchecked113(r)&&!off130('link')&&!ruleOff190(r,'link')?r.docs.filter(k=>{const item=drawn.get(k);return item&&!item.error&&!linkedTo88(item,r)}):[]}
 // All the rows of one model, one for each assembly that contains it.
 function places88(r){
  const rows=r.file?data.filter(x=>x.file===r.file):[r]
@@ -44,10 +44,12 @@ function showEdit103(field,was,old){
  if(layer.textContent!==field.value.trimEnd())layer.innerHTML=''
 }
 // The tick that takes the object out of all the checks: in the window of the red button and in the card.
-function skipBox113(r){return '<label class="option skip113" title="Замечания по этому объекту не показываются: имена, индекс, дубли, чертежи, шероховатость. Действует на этом компьютере"><input type="checkbox" data-skip113 '+(unchecked113(r)?'checked':'')+'> Не проверять этот объект</label>'}
+function skipBox113(r){return '<label class="option skip113" title="Замечания по этому объекту не показываются: имена, индекс, дубли, чертежи, шероховатость. Действует на этом компьютере"><input type="checkbox" data-skip113 '+(unchecked113(r)?'checked':'')+'> Не проверять этот объект</label>'+ruleBox190(r)}
 function bindSkip113(box,r,after){
  const tick=box.querySelector('[data-skip113]')
  if(tick)tick.onchange=()=>{setUnchecked113(r,tick.checked);after?.()}
+ // Single checks of the object (44-rules190.js).
+ bindRules190(box,r,after)
 }
 function problems88(r){
  const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r),own=inProject83(r)
@@ -197,17 +199,18 @@ function syncLayers98(){
  document.body.classList.toggle('noCheck98',!on.check)
  document.body.classList.toggle('noLinks98',!on.links)
  document.body.classList.toggle('noCount98',!on.count)
+ document.body.classList.toggle('sections200',sections200())
  return on
 }
 function mountLayers98(){
  const button=$('layers98'),panel=document.createElement('div')
  button.type='button';button.innerHTML=icon('layers')+'Слои';button.title='Показать или скрыть значки в строках'
  panel.id='layersMenu98';panel.popover='auto'
- const items=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['specs','Показывать спецификации в структуре','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией. У виртуальных позиций виден всегда']]
+ const items=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом в «Структуре» и «Чертежах»'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией. У виртуальных позиций виден всегда'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
  panel.innerHTML=items.map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')
  document.body.append(panel);button.popoverTargetElement=panel
- const draw=()=>{const on=syncLayers98();for(const x of panel.querySelectorAll('input')){x.checked=on[x.dataset.layer98];if(x.dataset.layer98==='count')x.disabled=!on.links}}
- panel.onchange=e=>{look.marks98={...syncLayers98(),[e.target.dataset.layer98]:e.target.checked};draw();savePrefs();if(['specs','pos'].includes(e.target.dataset.layer98))render()}
+ const draw=()=>{const on=syncLayers98();for(const x of panel.querySelectorAll('input')){x.checked=x.dataset.layer98==='rows42'?!!look.showSpecs42:x.dataset.layer98==='block200'?blockOn200():x.dataset.layer98==='bracket200'?bracketOn200():x.dataset.layer98==='sections200'?sections200():on[x.dataset.layer98];if(x.dataset.layer98==='count')x.disabled=!on.links}}
+ panel.onchange=e=>{if(e.target.dataset.layer98==='rows42'){look.showSpecs42=e.target.checked;savePrefs();render();return}if(['block200','bracket200'].includes(e.target.dataset.layer98)){look[e.target.dataset.layer98]=e.target.checked;savePrefs();paintBlocks200();return}if(e.target.dataset.layer98==='sections200'){look.sections200=e.target.checked;savePrefs();syncLayers98();render();return}look.marks98={...syncLayers98(),[e.target.dataset.layer98]:e.target.checked};draw();savePrefs();if(['specs','pos'].includes(e.target.dataset.layer98))render()}
  panel.addEventListener('toggle',e=>{
   if(e.newState!=='open')return
   draw()

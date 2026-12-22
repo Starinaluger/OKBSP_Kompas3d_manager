@@ -20,8 +20,16 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)',section130:'Раздел спецификации',virtualMass46:'Масса, г'}
 const SECTIONS130=['Сборочные единицы','Детали','Стандартные изделия','Прочие изделия','Материалы','Комплекты']
 // The filter chips of the tree (38-tree-search.js): the kinds of rows. The set shown is chosen in «Настройки» (look.chips182).
-const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты']]
-function chipShown182(){const own=look.chips182;return Array.isArray(own)?chipKinds182.filter(([c])=>own.includes(c)):chipKinds182}
+const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты'],['С комментарием','Есть комментарий'],['С замечаниями','Есть замечания программы'],['Вне сборки','Файлы в папке сборки, которых нет в дереве · группой в конце дерева']]
+// The ready chips and the user's own ones (look.ownChips200: a name and words, 49-find200.js). look.chips182 keeps the
+// chosen ones in their order; the chips that came later are added to an older choice once.
+function chipAll200(){return [...chipKinds182,...(look.ownChips200||[]).map(x=>[x.name,'Свой чипс: '+x.text])]}
+function chipShown182(){
+ if(!Array.isArray(look.chips182))return chipKinds182
+ if(!look.chipsNew200){look.chipsNew200=true;look.chips182=[...new Set([...look.chips182,'С комментарием','С замечаниями','Вне сборки'])]}
+ const all=new Map(chipAll200().map(x=>[x[0],x]))
+ return look.chips182.map(c=>all.get(c)).filter(Boolean)
+}
 function chipHit182(r,c){
  switch(c){
  case 'Сборки':return !!r.a
@@ -31,7 +39,11 @@ function chipHit182(r,c){
  case 'ПКИ':return kind(r)==='ПКИ'
  case 'Виртуальные':return !!r.virtual46||(!r.file&&/^>/i.test(String(r.filename||'')))
  case 'Исключённые':return !!r.excluded
+ case 'С комментарием':return !!notes[r.uid]
+ case 'С замечаниями':return !!remarkText200(r)
  }
+ const own=(look.ownChips200||[]).find(x=>x.name===c)
+ if(own){const text=ownText200(r)+' '+String(notes[r.uid]||'').toLowerCase();return own.text.toLowerCase().split(',').some(w=>w.trim()&&text.includes(w.trim()))}
  return false
 }
 function chipMatch182(r,set){
@@ -42,11 +54,13 @@ function chipMatch182(r,set){
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
 const factoryPrefs132=/*FACTORY_PREFS*/{}
 const factoryGrid132=factoryPrefs132.okbsp3||{},factoryLook132=factoryPrefs132.okbspLook||{}
-const defaultOrder132=()=>[...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k))
+// «Прим.» came later than the saved orders: it takes the place it has in a specification, after the quantity.
+const noteOrder200=(list,had)=>{if(had?.includes('note200'))return list;list=list.filter(k=>k!=='note200');list.splice(Math.max(list.indexOf('qty'),list.indexOf('total'))+1,0,'note200');return list}
+const defaultOrder132=()=>noteOrder200([...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k)),factoryGrid132.order)
 const defaults=()=>({...factoryGrid132.width})
 let order=defaultOrder132(),width=defaults(),filters={},picked=new Set,originCell=null,drag=null,paint={},trail=null
 const hiddenDefault=factoryGrid132.hidden||["total", "color", "preview"]
@@ -74,6 +88,7 @@ const aliases={mark:'idx',pdf:'docs'}
 order=[...new Set([...p.order.map(k=>aliases[k]||k),...modelKeys60()])].filter(k=>modelKeys60().includes(k))
 // A new column takes its place next to the designation.
 if(!p.order.includes('fname')){order=order.filter(k=>k!=='fname');order.splice(order.indexOf('idx')+1,0,'fname')}
+order=noteOrder200(order,p.order)
 width={...p.width};hidden=new Set(p.hidden||hiddenDefault)
 for(const [legacy,key] of Object.entries(aliases)){
  if(!p.order.includes(legacy))continue
@@ -305,7 +320,7 @@ if(!specs.length){$('error').textContent='Выберите спецификац�
 setTimeout(()=>task('Экспортирую спецификации…',async()=>{
 let res=await request('/export',{specs,stay130:true})
 if(res.done.length)await showNew130(res.folder,res.done)
-if(res.specPdf){snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf;Object.assign(snapshot.files,res.pdfPaths);renderSpecs()}
+if(res.specPdf){snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf;Object.assign(snapshot.files,res.pdfPaths);renderSpecs();freshPdf200(res.done)}
 modal('Создано PDF · '+res.done.length,'<p>'+esc(res.folder)+'</p><div class="review">'+res.done.map(x=>'<p>'+esc(x)+'</p>').join('')+res.skipped.map(x=>'<p class="err">'+esc(x)+'</p>').join('')+'</div>')
 }),0)
 },'Экспортировать')
@@ -439,6 +454,7 @@ for(let field of $('rows').querySelectorAll('input.note')){
 let r=data[+field.closest('tr').dataset.id]
 if(r?.noteKey===key&&field!==document.activeElement)field.value=text
 }
+paintDrawNotes200()
 }
 function saveDraft(session,key,item){
 localStorage.setItem('pending10.'+key,JSON.stringify({text:item.text,rev:item.rev}))

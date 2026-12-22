@@ -30,8 +30,39 @@ async function fillViewList39(){
   for(const name of names)if(!existing.has(name))select.add(new Option(viewTitle39(name),name),1)
  }catch(err){select.title=err.message}
 }
+// The width of the left half (the visual view) is kept per project in look.halves190; a project without its own width
+// takes the last one dragged (look.panelWidth39), the first one half of the screen.
+// The width stands on the boxes that use it, not on the page: a variable of the page makes every element recount its styles.
 function panelWidth39(){
- document.documentElement.style.setProperty('--dock39',look.panelWidth39?look.panelWidth39+'px':'23vw')
+ const own=look.halves190?.[snapshot?.project],width=own||look.panelWidth39,value=width?width+'px':'calc(50% - 21px)'
+ for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
+}
+// While a border is dragged only the widths change, once a frame. The rest (the scale of the sheets, the toolbars, the
+// heights of the fields) waits for the release.
+var dragging200=false,late200=null
+function wait200(fn){if(!dragging200)return false;(late200??=new Set()).add(fn);return true}
+function dragBorder200(el,e,start,room){
+ const x=e.clientX,sign=panelSide42()==='left'?1:-1
+ let frame=0,width=start
+ const apply=()=>{
+  frame=0;look.panelWidth39=width
+  if(snapshot?.project)(look.halves190??={})[snapshot.project]=width
+  panelWidth39()
+ }
+ el.setPointerCapture(e.pointerId)
+ el.onpointermove=v=>{
+  dragging200=true
+  width=Math.round(Math.max(160,Math.min(room*.85,start+sign*(v.clientX-x))))
+  frame||=requestAnimationFrame(apply)
+ }
+ el.onlostpointercapture=()=>{
+  el.onpointermove=null
+  if(!dragging200)return
+  cancelAnimationFrame(frame);apply();dragging200=false
+  const rest=[...late200||[]];late200=null
+  for(const fn of rest)fn()
+  savePrefs();scheduleTT()
+ }
 }
 panelWidth39()
 for(const [body,dock] of docks36){
@@ -42,15 +73,10 @@ for(const [body,dock] of docks36){
  grip.onpointerdown=e=>{
   if(e.button)return
   e.preventDefault()
-  const x=e.clientX,w=dock.offsetWidth,sign=panelSide42()==='left'?1:-1
-  grip.setPointerCapture(e.pointerId)
-  grip.onpointermove=v=>{
-   look.panelWidth39=Math.round(Math.max(160,Math.min(dock.parentElement.clientWidth*.68,w+sign*(v.clientX-x))))
-   panelWidth39()
-  }
-  grip.onlostpointercapture=()=>{grip.onpointermove=null;savePrefs();scheduleTT()}
+  dragBorder200(grip,e,dock.offsetWidth,dock.parentElement.clientWidth)
  }
- grip.ondblclick=()=>{delete look.panelWidth39;panelWidth39();savePrefs()}
+ // A double click on the border: both halves equal again.
+ grip.ondblclick=()=>{if(look.halves190)delete look.halves190[snapshot?.project];delete look.panelWidth39;panelWidth39();savePrefs()}
 }
 window.addEventListener('wheel',e=>{
  let target=e.target.closest('.picture36,#bigThumb,#hover33,.modelThumb')
@@ -71,7 +97,7 @@ window.addEventListener('wheel',e=>{
 let dockWheel130={sum:0,time:0}
 window.addEventListener('wheel',e=>{
  const pic=e.target.closest('.picture36')
- if(!pic||![...docks36.values()].some(d=>d.contains(pic))||e.shiftKey||e.ctrlKey||e.altKey||!e.deltaY)return
+ if(!pic||!pic.closest('.dock2190')&&![...docks36.values()].some(d=>d.contains(pic))||e.shiftKey||e.ctrlKey||e.altKey||!e.deltaY)return
  e.preventDefault()
  const w=dockWheel130,dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*800:e.deltaY
  if(e.timeStamp-w.time>400||Math.sign(dy)!==Math.sign(w.sum))w.sum=0
@@ -116,6 +142,7 @@ function indicateRow40(row){
  cursorRow40?.classList.remove('cursor40')
  cursorRow40=row
  row?.classList.add('cursor40')
+ window.paintBlocks200?.()
 }
 document.addEventListener('pointerdown',event=>{
  const row=event.target.closest('tbody tr')
@@ -140,8 +167,27 @@ document.addEventListener('keydown',event=>{
  const box=row.querySelector('input[type=checkbox]')
  if(!box)return
  event.preventDefault()
- if(!event.repeat&&!box.disabled)box.click()
+ // The row the selection came with is already marked: the first Space keeps it and starts collecting.
+ if(body===$('rows')&&!marks190&&selected.size===1&&selected.has(+row.dataset.id)){marks190=true;return}
+ if(!event.repeat&&!box.disabled){box.click();if(body===$('rows'))marks190=true}
 })
+// marks190: rows of the tree are collected with Space or their boxes, and the arrows keep them. A plain click on a row
+// gives a single selection again, which the arrows carry.
+let marks190=false
+// The row of a specification has no tick of its own: chosen, it takes the single one off the row before, or two rows
+// would look chosen. A set of several ticks stays.
+function specCurrent200(row){
+ if(selected.size>1||marks190&&selected.size)return
+ selected=new Set();picked.clear();anchor=+row.dataset.owner42;sync()
+}
+$('rows').addEventListener('click',e=>{
+ const row=e.target.closest('tr[data-spw42]')
+ if(row&&!e.target.closest('button,input,select')){marks190=false;specCurrent200(row);indicateRow40(row)}
+},true)
+$('rows').addEventListener('click',e=>{
+ if(!e.target.closest('tr[data-id]'))return
+ marks190=!!(e.target.matches('input[type=checkbox]')||e.ctrlKey||e.shiftKey||e.metaKey)
+},true)
 document.addEventListener('keydown',event=>{
  const horizontal=['ArrowLeft','ArrowRight'].includes(event.key)
  if(horizontal&&(!event.shiftKey||flat||outside||buy||drawingsOpen))return
@@ -169,19 +215,28 @@ document.addEventListener('keydown',event=>{
  if(body===$('rows')&&row.hasAttribute('data-id')){
   const id=+row.dataset.id
   const start=rows.findIndex(r=>+r.dataset.id===anchor)
-  // Plain arrows keep the marks, so that Space can collect several parts.
+  // Plain arrows (and the wheel over the preview) carry the selection with the frame: one row has both.
+  // Once rows are marked with Space or their boxes (marks190), the arrows keep the marks, so that Space can collect parts.
   if(!row.classList.contains('context')&&!horizontal&&event.shiftKey&&start>=0){
    selected=new Set(rows.slice(Math.min(start,next),Math.max(start,next)+1).map(r=>+r.dataset.id))
    picked.clear();sync()
-  }else if(!row.classList.contains('context'))anchor=id
- }else if(body===$('dwBody'))body.navigate40?.(row,event.shiftKey)
+  }else if(!row.classList.contains('context')){
+   anchor=id
+   if(!marks190||!selected.size){marks190=false;selected=new Set([id]);picked.clear();sync()}
+  }
+ }else if(row.dataset.spw42)specCurrent200(row)
+ else if(body===$('dwBody'))body.navigate40?.(row,event.shiftKey)
  if(docks36.has(body)&&!docks36.get(body).hidden)showDock36(body,row)
  followRow42(row)
  requestAnimationFrame(()=>{if(cursorRow40===row)followRow42(row)})
 })
 
+// The visual view is always on the left and the structure on the right (two halves, 41-halves190.js):
+// the user asked for no choice of sides.
+// Item 4 of the plan (user's choice 2026-12-22, «как в Total Commander»): the halves change places by ⇄ or Ctrl+U
+// (swap190, 41-halves190.js); look.swap190 keeps it. Without it the visual view stays on the left.
 function panelSide42(){
- return look.panelSide42 || 'left'
+ return look.swap190?'right':'left'
 }
 function resizeBoundary42(grip,x){
  const grid=grip.closest('.panel,.dwGrid')
@@ -204,6 +259,14 @@ function hidePreview42(){
  }else if(specMode){
   look.specPreview42=false;look.specCols=specCols33().filter(k=>k!==5);savePrefs();renderSpecs()
  }else hideCol('preview')
+}
+// A row chosen in another view: it goes to the middle, with its assembly in view as far as it fits.
+function centerRow200(row){
+ const panel=row?.closest('.panel,.dwGrid')
+ if(!panel||!row.isConnected||!panel.clientHeight)return
+ const top=panel.getBoundingClientRect().top+panel.clientTop+row.closest('table').tHead.getBoundingClientRect().height
+ const bottom=panel.getBoundingClientRect().top+panel.clientTop+panel.clientHeight,rect=row.getBoundingClientRect()
+ panel.scrollTop+=Math.round(fitBlock200(row,(rect.top+rect.bottom-top-bottom)/2,top,bottom))
 }
 function followRow42(row){
  const panel=row.closest('.panel,.dwGrid')

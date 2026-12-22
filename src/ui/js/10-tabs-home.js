@@ -41,7 +41,7 @@ function reading130(on){
  if(on)return
  read130.file='';read130.stage=''
  if(!document.body.classList.contains('busy'))$('progress').textContent=''
- if(drawingsOpen)updateDock36($('dwBody'),true)
+ if(drawShown200())updateDock36($('dwBody'),true)
 }
 function paintRead130(){
  if(!read130.on)return
@@ -54,7 +54,7 @@ window.showDrawingProgress130=(file,stage)=>{
  read130.file=file;read130.stage=stage;paintRead130()
 }
 async function confirmDrawings130(){
- const state=snapshot,turn=cdwTurn77,same=()=>snapshot===state&&drawingsOpen&&turn===cdwTurn77
+ const state=snapshot,turn=cdwTurn77,same=()=>snapshot===state&&drawShown200()&&turn===cdwTurn77
  const say=text=>{if(same())$('dwStatus').textContent=text}
  const note=' · серые строки — прежние данные, их пока нельзя править'
  read130.done=0;read130.total=$('dwBody').pending130?.()||0
@@ -76,7 +76,7 @@ async function confirmDrawings130(){
 }// The table is already on the screen. Files changed since the last visit replace their rows.
 async function refreshDrawings77(){
  const state=snapshot,turn=cdwTurn77
- const same=()=>snapshot===state&&drawingsOpen&&turn===cdwTurn77
+ const same=()=>snapshot===state&&drawShown200()&&turn===cdwTurn77
  try{
   const items=await readDrawings77(false,false)
   if(!same())return
@@ -90,7 +90,7 @@ async function refreshDrawings77(){
   await showDrawings(items)
  }catch(e){if(same())$('dwStatus').textContent='Показаны прежние данные · '+e.message}
 }
-$('drawingTab').onclick=()=>drawingsOpen?drawingMode(false):openDrawings()
+$('drawingTab').onclick=()=>hosted200(dwPanel)?wholePanel200('dw'):drawingsOpen?drawingMode(false):openDrawings()
 $('historyBtn').onclick=()=>task('Открываю историю проекта…',async()=>{
  let h=await request('/history')
  let list=h.items.map(x=>'<details><summary>'+esc(x.date+' · '+x.title+' · '+x.files.length+(x.undone?' · отменено':''))+'</summary>'+x.files.map(f=>'<div>'+esc(f.before+(f.before!==f.after?' → '+f.after:''))+'</div>').join('')+'<pre>'+esc(JSON.stringify(x.changes,null,2))+'</pre></details>').join('')

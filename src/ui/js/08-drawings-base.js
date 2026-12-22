@@ -131,7 +131,7 @@ let dwFrame
 function scheduleTT(){
  cancelAnimationFrame(dwFrame)
  dwFrame=requestAnimationFrame(()=>{
-  if(!drawingsOpen)return
+  if(!drawShown200())return
   let fields=[...$('dwBody').querySelectorAll('tr:not([hidden]) textarea')]
   fields.forEach(t=>{
    t.style.height='auto'
@@ -146,7 +146,7 @@ function scheduleTT(){
   paintDeltas77(fields)
  })
 }
-new ResizeObserver(scheduleTT).observe(dwGrid)
+new ResizeObserver(()=>wait200(scheduleTT)||scheduleTT()).observe(dwGrid)
 function dwChoose(commit){
  let keys=[...drawKeys,...Object.keys(drawTitles).filter(k=>k!=='mark'&&!drawKeys.includes(k))]
  modal('Столбцы чертежей','<p class="muted">Перетаскивайте заголовки таблицы для изменения порядка.</p><div id="dwChoices">'+keys.map(k=>'<label class="option"><input type="checkbox" value="'+k+'" '+(drawKeys.includes(k)?'checked':'')+'> '+drawTitles[k]+'</label>').join('')+'</div><button class="plain" id="dwOriginal" type="button">Исходный набор</button>',()=>{
@@ -236,8 +236,11 @@ function drawingMode(on){
  // The drawings may finish reading after another mode was opened.
  if(on&&inFolder111())folderMode111(false)
  if(!on&&drawingsOpen)$('dwBody').keepView77?.()
+ // The table stands in a half of the window (47-panels200.js): it stays there, only the keys and the toolbars change.
+ const hosted=hosted200(dwPanel)
+ if(on&&hosted){dwPanel.classList.remove('stale200');focus200();drawBadge();return}
 drawingsOpen=on
- dwPanel.hidden=!on
+ dwPanel.hidden=!on&&!hosted
  document.querySelector('main').classList.toggle('drawMode',on)
  $('drawingTab').classList.toggle('active',on)
  $('drawingTab').setAttribute('aria-pressed',String(on))
@@ -288,9 +291,10 @@ $('dwHead').onpointerdown=e=>{
 
 const fileModes70=[['internal','Внутренний индекс'],['decimal','Децимальный номер'],['full','Полное имя файла']]
 function reveal70(r){
- flat=false;sortKey='';direction=1
+ window.needTree190?.()
+ flat=false;sortKey='';direction=1;admit200(r)
  clearSelection()
- for(let p=data[r.parent];p;p=data[p.parent]){closed.delete(p.id);filterClosed.delete(p.id)}
+ for(let p=data[r.parent];p;p=data[p.parent]){foldSet.delete(p.id);closed.delete(p.id);filterClosed.delete(p.id)}
  drawingMode(false)
  const find=()=>$('rows').querySelector('tr[data-id="'+r.id+'"]')
  if(!find())$('clear').click()

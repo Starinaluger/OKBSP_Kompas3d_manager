@@ -71,7 +71,7 @@ $('fold').onclick=()=>{
  if(specMode)adjustView();else render()
 }
 $('query').oninput=()=>{clearSelection();render()}
-$('undo').onclick=()=>{let step=historyList.pop();data=step.data;paint=step.paint;persist();render()}
+$('undo').onclick=()=>{let step=historyList.pop();data=step.data;paint=step.paint;persist();render();undoSheet200(step)}
 $('reset').onclick=()=>modal('Сбросить правки?','<p>Сбросятся правки, заливка и фильтры. Комментарии сохранятся.</p>',()=>{data=structuredClone(initial);selected.clear();closed.clear();flat=false;anchor=null;historyList=[];filters={};$('query').value='';clearSelection();paint={};persist();render()},'Сбросить')
 const groupNames={'Спецификация':'Спецификации','Сборка':'Подсборки','Деталь':'Детали','ПКИ':'ПКИ','Крепёж':'Крепёж'}
 const standardGroups=[...Object.keys(groupNames).slice(1),'Спецификация']

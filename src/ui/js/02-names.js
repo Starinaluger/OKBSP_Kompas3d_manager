@@ -256,7 +256,7 @@ function railMarkup64(rails){
 }
 function parentCell(r){
 let number=parentNumber(r)
-return number?'<span class="ownerText">'+esc(number)+'</span>':'—'
+return number?'<span class="ownerText">'+shortCode200(esc(number))+'</span>':'—'
 }
 function parentLabel(r,full=false){
 if(!full)return parentNumber(r)||'—'
@@ -291,7 +291,7 @@ function sectionSelect130(r){
   choices.map(label=>'<option value="'+esc(label)+'"'+(label===section?' selected':'')+'>'+esc(label||'—')+'</option>').join('')+'</select>'
 }
 
-const value=(r,k)=>k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
+const value=(r,k)=>k==='note200'?specNote200(r)||'—':k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
 
 // «Настройки → Обозначения и имена → Чтение и выдача»: the separator in the names of files (sepClass77) and the names of the archive copies (archive42 in 08-export-pdf.py).
 function names77(){

@@ -32,7 +32,7 @@ def sb_leaders180(d):
                     refs=re.findall(r'\^\(#\d+~([^)]*)\)',text)
                     numbers=[(p.strip(),True) for p in refs] if refs else [(p,False) for p in re.split(r'[\s,;]+',text) if p]
                     for k,(pos,linked) in enumerate(numbers):
-                        out.append(dict(pos=pos,linked=linked,view=str(v.Name),x=round(x,2),y=round(y,2),line=n,order=k))
+                        out.append(dict(pos=pos,linked=linked,view=str(v.Name),lead=str(i)+':'+str(j),x=round(x,2),y=round(y,2),line=n,order=k))
         except Exception:complete=False
     return out,complete
 
@@ -53,6 +53,16 @@ def sb_place180(leaders,page):
             used.add(best[1]);w=best[2]
             l['box']=[round(w[0]/k,2),round(w[1]/k,2),round(w[2]/k,2),round(w[3]/k,2)]
         l['top']=round(top,2)
+
+def sb_pages200(leaders,doc):
+    """Spreads the leaders over the sheets: КОМПАС lays the sheets of a drawing side by side from left to right, each one
+    from the same bottom line (docs/SPEC-API.md, «Листы чертежа»). x becomes the place on its own sheet."""
+    k=72/25.4;left=0
+    for n,page in enumerate(doc):
+        right=left+page.rect.width/k;last=n==doc.page_count-1
+        mine=[l for l in leaders if 'page' not in l and (l['x']<right or last)]
+        for l in mine:l['page']=n;l['x']=round(l['x']-left,2)
+        sb_place180(mine,page);left=right
 
 def sb_drawing180(params):
     uid=str(params.get('uid') or '')
@@ -90,11 +100,12 @@ def sb_drawing180(params):
     finally:app.HideMessage=hide
     import fitz,base64
     with pdfLock,fitz.open(str(pdf)) as doc:
-        page=doc[0];k=72/25.4
-        sb_place180(leaders,page)
-        pic=page.get_pixmap(matrix=fitz.Matrix(2.4,2.4),alpha=False)
-        image='data:image/png;base64,'+base64.b64encode(pic.tobytes('png')).decode()
-        result=dict(file=str(p),name=p.name,width=round(page.rect.width/k,2),height=round(page.rect.height/k,2),
-            pages=doc.page_count,image=image,leaders=leaders,complete=complete)
+        k=72/25.4;sheets=[]
+        sb_pages200(leaders,doc)
+        for page in doc:
+            pic=page.get_pixmap(matrix=fitz.Matrix(2.4,2.4),alpha=False)
+            sheets.append(dict(width=round(page.rect.width/k,2),height=round(page.rect.height/k,2),
+                image='data:image/png;base64,'+base64.b64encode(pic.tobytes('png')).decode()))
+        result=dict(file=str(p),name=p.name,version=version,sheets=sheets,leaders=leaders,complete=complete)
     sb_cache180.clear();sb_cache180[key]=result
     return dict(result,choices=[str(f) for f in found])

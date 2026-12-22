@@ -158,7 +158,7 @@ def extras43(folder,rows,tree,state):
         dirs[:]=[x for x in dirs if x.casefold() not in ('trash','.git') and (d/x).resolve()==d/x]
         for name in sorted(files):
             p=d/name
-            if p in known or p in linked:continue
+            if p in known or p in linked or name.startswith('~$'):continue  # ~$: locks of KOMPAS and Office
             try:
                 if p.resolve()!=p or not p.is_file():continue
                 rows.append(dict(id=ident(str(p)),file=str(p.relative_to(folder)),status='Для обзора · связь не подтверждена',size=p.stat().st_size,extra43=True))

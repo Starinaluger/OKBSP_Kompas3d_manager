@@ -72,19 +72,16 @@ if(k==='parentName')return ownerFilter33()
 const list=[...new Set(k==='modified'?data.slice().sort((a,b)=>(modifiedTime(b)??-Infinity)-(modifiedTime(a)??-Infinity)).map(modifiedLabel):data.map(r=>filterValue(r,k)))]
 if(k!=='modified')list.sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
 modal('Фильтр · '+cols[k][0],'<button type="button" class="plain" id="hide">Скрыть столбец</button><input class="edit" id="find"  placeholder="Поиск значений"><div class="line" style="justify-content:space-between;margin:6px 0"><label class="option"><input type="checkbox" id="every">Все видимые</label><button type="button" class="plain" id="remove">Снять фильтр</button></div><div id="options">'+list.map((v,i)=>'<label><input type="checkbox" value="'+i+'" '+(!filters[k]||filters[k].has(v)?'checked':'')+'>'+(k==='color'?'<i class="swatch" style="background:'+v+'"></i>':'')+esc(v)+'</label>').join('')+'</div>',()=>{
-if(k==='type'){look.showSpecs42=$('spMode42').checked;savePrefs()}
 let s=new Set(visible().filter(x=>x.checked).map(x=>list[x.value]))
-if(k==='type'&&!s.size&&look.showSpecs42){$('dlg').close();$('specTab').click();return}
 if(!s.size){$('error').textContent='Выберите значение';return false}
 if(s.size===list.length)delete filters[k];else filters[k]=s
 clearSelection();render()
 })
-if(k==='type')$('options').insertAdjacentHTML('beforebegin','<label class="option"><input id="spMode42" type="checkbox" '+(look.showSpecs42?'checked':'')+'>Спецификация</label>')
-$('hide').onclick=()=>{$('dlg').close();hideCol(k)}
 let items=[...$('options').querySelectorAll('input')],visible=()=>items.filter(x=>!x.parentNode.hidden)
 function tally(){let li=visible(),n=li.filter(x=>x.checked).length;$('every').checked=n===li.length;$('every').indeterminate=n>0&&n<li.length}
 $('find').oninput=()=>{items.forEach(x=>{const value=list[x.value],query=$('find').value.toLowerCase();x.parentNode.hidden=!value.toLowerCase().includes(query)&&!(k==='mat'&&materialShort60(value).toLowerCase().includes(query))});tally()}
 $('options').onchange=tally;$('every').onchange=()=>{visible().forEach(x=>x.checked=$('every').checked);tally()};tally()
+$('hide').onclick=()=>{$('dlg').close();hideCol(k)}
 $('remove').onclick=()=>{delete filters[k];clearSelection();$('dlg').close();render()}
 }
 $('clear').onclick=()=>{filters={};$('query').value='';clearSelection();render()}

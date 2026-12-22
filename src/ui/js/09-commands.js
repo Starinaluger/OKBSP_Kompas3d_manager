@@ -134,4 +134,4 @@
   if(grouped)sort={key:'',dir:1}
   delete filters.path;delete filters.parent;savePrefs();build()
  }
- $('dwClear').onclick=()=>{pinned77.clear();chosen.clear();drawOwnerButton();filters={};$('dwQuery').value='';$('dwEditedOnly').checked=$('dwOnly').checked=false;folded.clear();build()}
+ $('dwClear').onclick=()=>{find200.chips.dw.clear();pinned77.clear();chosen.clear();drawOwnerButton();filters={};$('dwQuery').value='';$('dwEditedOnly').checked=$('dwOnly').checked=false;folded.clear();build()}

@@ -38,6 +38,11 @@ function chosen111(){return files111.items.filter(x=>files111.sel.has(x.path))}
 function folderMode111(on){
  const main=document.querySelector('main')
  if(on===inFolder111())return
+ // The explorer stands in a half of the window (47-panels200.js): it stays there with its folder.
+ if(hosted200($('folderView111'))){
+  if(on)activeHalf190(hostOf200('files'));else lightFolder200(false)
+  return
+ }
  if(on){
   if(drawingsOpen)drawingMode(false)
   buy='';specSwitch(false);setOutside(false);cancel33()
@@ -58,7 +63,7 @@ function startFolder111(){
  }else if(!free111&&(files111.view||files111.path)){drawFolder111();return home111()}
  drawFolder111();refreshFolder111(true)
 }
-$('folder111').onclick=()=>folderMode111(!inFolder111())
+$('folder111').onclick=()=>hosted200($('folderView111'))?wholePanel200('files'):folderMode111(!inFolder111())
 document.addEventListener('click',e=>{
  if(inFolder111()&&e.target.closest('#tree,#otherTab,#specTab,#drawingTab,#fast,#pki,#other33'))folderMode111(false)
 },true)

@@ -14,7 +14,7 @@
    if(k==='ra')return raCell35(r)
   if(k==='stampMass')return '<span class="dwCopy dwMass" title="Масса в штампе первого листа">'+esc(r.stampMass||'—')+'</span>'
   if(k==='preview')return thumbCell(r.previewModel,true,r.pdf33)
-  if(k==='state')return '<div class="dwProblem"></div>'
+  if(k==='state')return '<div class="dwProblem"></div>'+drawNote200(r)
   if(k==='parent')return '<input class="ownerCopy70" aria-label="Вхождение" type="text" readonly value="'+esc(valueAt(p,k))+'" title="'+esc(valueAt(p,k))+'" placeholder="—">'
   if(!Object.hasOwn(drawFields,k))return esc(valueAt(p,k)||'—')
   if(r.error)return '<span title="'+esc(r.error)+'">Ошибка чтения</span>'

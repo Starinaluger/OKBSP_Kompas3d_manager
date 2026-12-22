@@ -1,6 +1,6 @@
 // «Замечания»: one red button in the head of the window for all the checks of the project (user's decision 2026-12-21).
 // Structure data (names, index, duplicates, link of a drawing: the red marks of the rows, 23-links.js), the drawings
-// read in this session (08-drawings-base.js, 09-checks.js) and «СП ↔ СБ» of every specification (POST /specCheck160,
+// read in this session (08-drawings-base.js, 09-checks.js) and «СП ↔ СБ» of every specification (POST /sbCheck190 by keys,
 // 18-spec-check.py; it reads files through КОМПАС, so it runs only on a click and the answers are kept until a new snapshot).
 const specChecks181=new Map()
 let specStamp181=''
@@ -32,14 +32,17 @@ function specList181(){
  for(const r of data)for(const key of r.spw||[])if(snapshot.files[key]&&!out.has(key))out.set(key,r)
  return out
 }
-const specCount181=x=>x?.issues?x.issues.filter(i=>i.kind!=='twice').length:0
+// «СП ↔ СБ» by keys (18-sb-check.py): errors and risks count, «не проверено» and information are shown but not counted.
+const specLevels181={error:'Ошибка',warn:'Проверить',unchecked:'Не проверено',info:'Справка'}
+// An issue switched off for its object (44-rules190.js, sbOff190) is shown grey and not counted.
+const specCount181=(x,owner)=>x?.issues?x.issues.filter(i=>(i.level==='error'||i.level==='warn')&&!sbOff190(owner,i)).length:0
 function count181(){
  const b=$('remarks181')
  if(!snapshot.project||drawingsOpen&&!data.some(r=>r.parent==null)){b.hidden=!snapshot.project;return}
  let n=0
  try{n=structureRemarks181().length+drawingRemarks181().length}catch{return}
- specList181()
- for(const x of specChecks181.values())n+=specCount181(x)
+ const specs=specList181()
+ for(const [key,x] of specChecks181)n+=specCount181(x,specs.get(key))
  b.hidden=false
  b.textContent=n?'Замечания · '+n:'Замечаний нет'
  b.classList.toggle('hasRemarks181',n>0)
@@ -52,12 +55,12 @@ function showRemarks181(){
  const part2=draws.length?draws.map(({item,text})=>'<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[item.key]||item.file||''))+'<small>'+esc(text.join(' · '))+'</small></span></div>').join(''):
   '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Чертежи» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
  const part3=[...specs].map(([key,owner])=>{
-  const x=specChecks181.get(key),n=specCount181(x)
+  const x=specChecks181.get(key),n=specCount181(x,owner)
   const state=!x?'<span class="muted">не проверена</span>':x.error?'<span class="bad">'+esc(x.error)+'</span>':n?'<span class="bad">замечаний '+n+'</span>':'<span class="good181">без замечаний</span>'
-  const list=x?.issues?.filter(i=>i.kind!=='twice').map(i=>'<div class="muted sub181">'+esc((specKinds160[i.kind]||i.kind)+' · '+i.text)+'</div>').join('')||''
+  const list=x?.issues?.map(i=>sbOff190(owner,i)?'<div class="sub181 lv181-info off190" title="Проверка выключена у объекта: «Отдельные проверки» в карточке">'+esc('Выключено · '+i.text)+'</div>':'<div class="sub181 lv181-'+i.level+'">'+esc(specLevels181[i.level]+' · '+i.text)+'</div>').join('')||''
   return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+'</span><button type="button" data-spec181="'+esc(key)+'">'+(x?'Ещё раз':'Проверить')+'</button></div>'
  }).join('')
- const specTotal=[...specChecks181.values()].reduce((a,x)=>a+specCount181(x),0)
+ const specTotal=[...specChecks181].reduce((a,[key,x])=>a+specCount181(x,specs.get(key)),0)
  modal('Замечания',
   block('Данные структуры',rows.length,part1||'<p class="muted">Расхождений имён, индексов и связей нет.</p>')+
   block('Чертежи',drawingViews77.get(snapshot.project)?draws.length:null,part2,'не прочитаны')+
@@ -80,7 +83,7 @@ async function runSpec181(keys){
  for(const key of keys){
   const b=$('body').querySelector('[data-spec181="'+CSS.escape(key)+'"]')
   if(b)b.textContent='Читаю…'
-  try{specChecks181.set(key,await request('/specCheck160',{spw:key}))}
+  try{specChecks181.set(key,await request('/sbCheck190',{spw:key}))}
   catch(error){specChecks181.set(key,{error:error.message})}
  }
  count181()

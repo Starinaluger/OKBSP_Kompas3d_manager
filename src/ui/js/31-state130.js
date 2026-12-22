@@ -17,7 +17,7 @@ function state130(){
  const view=document.getElementById('folderView111')
  const set=(el,name,on)=>{if(el.classList.contains(name)!==on)el.classList.toggle(name,on)}
  set(body,'drawMode130',main.classList.contains('drawMode'))
- set(body,'look130',shown('workspace')&&main.classList.contains('folderMode111')&&!!view&&!view.hidden&&view.classList.contains('look111'))
+ set(body,'look130',shown('workspace')&&main.classList.contains('folderMode111')&&!!view&&!view.hidden&&!view.classList.contains('half200')&&view.classList.contains('look111'))
  set(main,'outside130',shown('outside'))
  set(main,'shop130',!!document.getElementById('toolbar')?.classList.contains('shop'))
  set(main,'spec130',shown('specPanel'))

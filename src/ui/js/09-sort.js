@@ -46,12 +46,18 @@
 
  function refresh(){
   let q=drawCompare($('dwQuery').value),words=searchWords(q),visible=new Set(),active=Object.keys(filters).length
+  const key200=narrow200(),more200=new Set(),find=q&&$('dwQuery').value.trim().toLowerCase(),models=find||find200.chips.dw.size?drawModels200():null
   let focused=document.activeElement?.closest('#dwBody tr')
-  let filtering=chosen.size||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
-  groups.forEach(g=>{g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
+  let filtering=chosen.size||find200.chips.dw.size||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
+  groups.forEach(g=>{g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size||narrow200()?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
   placements.forEach((p,j)=>{
    let r=rows[p.i],tr=lines[j]
-   let hit=tr===focused||(p.g?relevant(p.g):[...owners[p.i]].some(relevant))&&(pinned77.has(r.key)||(!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&matchesText(p,r,q,words)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
+   const own200=p.g?relevant(p.g):[...owners[p.i]].some(relevant)
+   const own=matchesText(p,r,q,words),place=find&&!own?drawWhere200(r,tr,models,find):''
+   if(place)tr.dataset.where200=place;else delete tr.dataset.where200
+   let hit=tr===focused||(own200||key200&&filtering)&&(pinned77.has(r.key)||(!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&(own||!!place)&&drawChip200(r,tr,models)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
+   if(hit&&!own200&&tr!==focused){more200.add(p.i);hit=false}
+   tr.style.setProperty('--level42',!chosen.size&&!key200&&p.g?p.g.chain.length:0)
    tr.dataset.viewerMatch=hit?'1':'0'
    tr.viewerOwners=(p.g?(p.g.sources||[p.g]):[...owners[p.i]].filter(relevant)).map(g=>g.chain.at(-1)?.id)
    if(hit){visible.add(p.i);if(p.g){p.g.count++;for(let a of [...p.g.anc42,p.g])a.total42.add(p.i)}}
@@ -69,7 +75,7 @@
   const endings=new Map()
   for(let j=placements.length-1;j>=0;j--){
    const tr=lines[j],group=placements[j].g
-   if(tr.hidden||!group||chosen.size){tr.style.removeProperty('--branches55');continue}
+   if(tr.hidden||!group||chosen.size||key200){tr.style.removeProperty('--branches55');continue}
    const rails=group.chain.map((owner,depth)=>{
     const end=!endings.has(owner.id)
     endings.set(owner.id,true)
@@ -77,6 +83,8 @@
    })
    tr.style.setProperty('--branches55',rails.join(','))
   }
+  for(const i of visible)more200.delete(i)
+  scope200.moreDraw=more200.size;syncHalves190()
   let toggle=$('dwFoldAll')
   toggle.hidden=false
   toggle.disabled=!visible.size

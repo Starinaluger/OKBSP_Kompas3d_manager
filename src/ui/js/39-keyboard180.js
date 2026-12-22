@@ -6,7 +6,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.closest('input,textarea,select,[contenteditable],button,a,summary,[role=button]'))return
  if(document.querySelector('dialog[open],:popover-open'))return
  if(document.getElementById('viewer45')||!editor150.hidden||specMode||outside||buy||drawingsOpen||inFolder111())return
- if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.code==='KeyF'){e.preventDefault();$('query').focus();$('query').select();chipsShow182(true);return}
+ if(e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.code==='KeyF'){e.preventDefault();$('query').focus();$('query').select();return}
  if(e.key==='Escape'){
   if($('query').value||filters.chips182?.size||out182){
    e.preventDefault();$('query').value='';delete filters.chips182
@@ -20,12 +20,9 @@ document.addEventListener('keydown',e=>{
  if(!rows.length)return
  const at=rows.findIndex(tr=>+tr.dataset.id===anchor),cur=at>=0?at:0,tr=rows[cur],r=data[+tr.dataset.id]
  if(!r)return
- if(e.key==='ArrowUp'||e.key==='ArrowDown'){
-  e.preventDefault()
-  const next=rows[Math.min(rows.length-1,Math.max(0,cur+(e.key==='ArrowDown'?1:-1)))],row=data[+next.dataset.id]
-  clearSelection();selected.add(row.id);anchor=row.id;sync()
-  next.scrollIntoView({block:'nearest'});return
- }
+ // Up, Down and Space are kept by 16-dock.js (one row, the frame and the fill together, marks190). Handled here too,
+ // they moved the selection a second row from the frame already moved: the frame and the fill stood on two rows.
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'||e.key===' ')return
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   if(!r.a)return
   if(!data.some(item=>item.parent===r.id))return
@@ -35,6 +32,4 @@ document.addEventListener('keydown',e=>{
   return
  }
  if(e.key==='Enter'){e.preventDefault();card105(r);return}
- e.preventDefault()
- selected.has(r.id)?selected.delete(r.id):selected.add(r.id);anchor=r.id;sync()
 })

@@ -89,6 +89,33 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
+        if self.path=='/sbCheck190':
+            # Diagnostics «СП ↔ СБ» by keys, read only (18-sb-check.py).
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=8192,'Слишком большой запрос')
+                result=sb_check190(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/sbKeys200':
+            # The rows of the leaders by the keys of КОМПАС, read only (18-sb-check.py).
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=8192,'Слишком большой запрос')
+                result=sb_keys200(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/specNotes200':
+            # «Примечание» of a specification for the column «Прим.», read only (18-sb-check.py).
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4096,'Слишком большой запрос')
+                result=spec_notes200(json.loads(self.rfile.read(size) or '{}'))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if self.path=='/sbDrawing180':
             # Interactive assembly drawing: the sheet and its position leaders, read only (18-sb-drawing.py).
             try:

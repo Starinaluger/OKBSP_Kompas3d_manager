@@ -120,5 +120,5 @@ function mountBars72(){
  // The popover must remain outside the hidden legacy wrappers.
  document.body.append($('dwOwnerMenu'))
  let moving=null,frame
- const observer=new ResizeObserver(schedule),dockObserver75=new ResizeObserver(schedule)
+ const observer=new ResizeObserver(()=>wait200(schedule)||schedule()),dockObserver75=new ResizeObserver(()=>wait200(schedule)||schedule())
  for(const dock of docks36.values())dockObserver75.observe(dock)

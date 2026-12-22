@@ -31,10 +31,10 @@
     const near=marks.filter(m=>Math.abs(m-at)<=10).sort((a,b)=>Math.abs(a-at)-Math.abs(b-at))[0]
     if(near!=null)line=at=near
    }
-   config.w=Math.max(30,Math.min(Math.max(max,own.width),edge==='right'?at-own.left:own.right-at))
+   config.w=Math.max(30,Math.min(Math.max(max,own.width),edge==='right'?at-own.left:own.right-at))+lost200(config)
    fit75(bar,groups)
    // The text sets the shortest length.
-   config.w=Math.round(g.getBoundingClientRect().width*10)/10
+   config.w=Math.round(g.getBoundingClientRect().width*10)/10+lost200(config)
    put();position()
    guide74.hidden=line==null
    if(line!=null){

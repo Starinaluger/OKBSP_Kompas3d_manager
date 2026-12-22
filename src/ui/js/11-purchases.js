@@ -132,6 +132,7 @@ if(Object.hasOwn(ownerFields,k))return owners[k]
 if(k==='type')return kind(r)
 if(k==='parentName')return r.parentName||parentLabel(r,true)
 if(k==='comment')return r.items?r.comment:notes[r.uid]||''
+if(k==='note200')return [...new Set((r.items||[r]).map(specNote200).filter(Boolean))].join(' | ')
 if(['docs','pdf','spw'].includes(k))return [...new Set((r.items||[r]).flatMap(x=>x[k]||[]).map(id=>snapshot.files[id]?.split('\\').pop()).filter(Boolean))].join(', ')
 if(k==='modified')return [...new Set((r.items||[r]).map(modifiedLabel).filter(v=>v!=='—'))].join(' | ')
 if(k==='filename')return [...new Set((r.items||[r]).map(x=>x.filename))].join(' | ')

@@ -1,7 +1,10 @@
 const views36=['Сверху','Спереди','Справа','Снизу','Сзади','Слева','Изометрия','Диметрия']
 const overrides36=new Map(),cache36=new Map(),waiting36=new Map()
 let pdfRevision132=0
-function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp+'|'+pdfRevision132}
+// The PDFs written by an export: only their pictures are read again (freshPdf200, 17-export.js).
+var pdfFresh200=new Map()
+function pdfVersion200(key){return pdfRevision132+(pdfFresh200.has(key)?'.'+pdfFresh200.get(key):'')}
+function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp+'|'+pdfVersion200(k)}
 function preview35(b,img,title){
  modal(title,'<div id="bigThumb"></div>')
  let box=$('bigThumb')
@@ -47,7 +50,7 @@ function embedded36(url,valid,paint){
  next()
 }
 function previewUrl37(key,version=snapshot.stamp){
- return '/preview/'+encodeURIComponent(snapshot.project)+'/'+encodeURIComponent(key)+'?v='+encodeURIComponent(version+'|'+pdfRevision132)
+ return '/preview/'+encodeURIComponent(snapshot.project)+'/'+encodeURIComponent(key)+'?v='+encodeURIComponent(version+'|'+pdfVersion200(key))
 }
 function previewSource37(b,key,emb,url,priority,pdf){
  if(look.hoverPdf&&pdf){
@@ -125,7 +128,7 @@ function sharpSpec111(b,key,valid,options={}){
   display36(b,key,0,previewUrl37(key,result.version)+'&hq=1',1,true)
  },done?0:350)
 }
-const dockSources134={auto:'Авто',thumbnail:'Миниатюра КОМПАС',drawing:'Лист чертежа',specification:'Лист спецификации',sheet:'Лист СП · редактор',interactive:'Интерактивный чертёж'}
+const dockSources134={auto:'Авто',thumbnail:'Миниатюра КОМПАС',drawing:'Лист чертежа',specification:'Лист спецификации',sheet:'Лист СП · редактор',interactive:'Интерактивный чертёж',strip:'Лента чертежей'}
 function dockPosition134(r){
  const identity=r?.drawKey||r?.file
  return identity?JSON.stringify([snapshot.project,identity,r?.emb||0]):''
@@ -142,9 +145,15 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
   if(!dock.position134)return
   const preferences=(look.previewSource134??={})
   // «Лист СП» (33-spec-editor.js) is one choice for every assembly of the structure, not a choice per position.
-  if(mode.value==='sheet')look.sheetDock150=true
+  // «Интерактивный чертёж» too (36-sb-drawing.js): chosen once, it stays while the wheel goes from assembly to assembly.
+  // «Лента чертежей» (42-strip190.js) too.
+  if(mode.value==='sheet'){look.sheetDock150=true;look.interactiveDock190=false;look.stripDock190=false}
+  else if(mode.value==='interactive'){look.interactiveDock190=true;look.sheetDock150=false;look.stripDock190=false}
+  else if(mode.value==='strip'){look.stripDock190=true;look.sheetDock150=false;look.interactiveDock190=false}
   else{
+   if(!mode.querySelector('option[value="strip"]').hidden)look.stripDock190=false
    if(!mode.querySelector('option[value="sheet"]').hidden)look.sheetDock150=false
+   if(!mode.querySelector('option[value="interactive"]').hidden)look.interactiveDock190=false
    if(mode.value==='auto')delete preferences[dock.position134]
    else preferences[dock.position134]=mode.value
   }
@@ -215,18 +224,23 @@ function dockDocuments134(r){
   specification:specFile||r?.spw?.find(key=>snapshot.files[key]),
   autoSource:look.hoverPdf&&(drawKey&&(pdf||saved)?drawKey:pdf&&specFile),
   sheet:!!(r?.a&&data[r.id]===r),
-  interactive:!!(local&&r?.a&&data[r.id]===r&&r.docs?.some(key=>assemblyDrawing150(snapshot.files[key])))
+  interactive:!!(local&&r?.a&&data[r.id]===r&&r.docs?.some(key=>assemblyDrawing150(snapshot.files[key]))),
+  strip:!!(r&&data[r.id]===r)
  }
 }
 function dockAvailable134(docs){
  return {
-  auto:true,thumbnail:!!docs.thumbnail,sheet:docs.sheet,interactive:docs.interactive,
+  auto:true,thumbnail:!!docs.thumbnail,sheet:docs.sheet,interactive:docs.interactive,strip:docs.strip,
   drawing:!!(docs.drawingPdf||(local&&docs.drawing)),
   specification:!!(docs.specification&&(local||snapshot.specPdf?.[docs.specification]))
  }
 }
-function dockPreference134(position,available){
- if(available.sheet&&look.sheetDock150)return 'sheet'
+// own: the half has its own view (46-equal190.js), so the choice of the whole window is not asked.
+function dockPreference134(position,available,own){
+ // «Просмотр» (43-view190.js) always shows the strip.
+ if(available.strip&&(!own&&look.stripDock190||document.body.dataset.view190))return 'strip'
+ if(!own&&available.sheet&&look.sheetDock150)return 'sheet'
+ if(!own&&available.interactive&&look.interactiveDock190)return 'interactive'
  let preference=look.previewSource134?.[position]
  if(preference==='pdf')preference=available.drawing?'drawing':'specification'
  return available[preference]===true?preference:'auto'
@@ -234,11 +248,16 @@ function dockPreference134(position,available){
 function dockMode134(dock,r,docs){
  const position=dock.position134=dockPosition134(r)
  const available=dockAvailable134(docs)
+ // The strip of drawings belongs to the structure only.
+ if(dock!==docks36.get($('rows'))&&!dock.pair190)available.strip=false
  const select=dock.querySelector('.dockSource134')
- for(const option of select.options)option.hidden=option.disabled=!available[option.value]
+ for(const option of select.options)option.hidden=option.disabled=!available[option.value]||!!dock.view190&&['sheet','interactive','strip'].includes(option.value)
  select.disabled=!position
- select.value=dockPreference134(position,available);select.dataset.lastMode134=select.value
- return select.value
+ // A half has its own view (dock.view190, 46-equal190.js); «Просмотр» (F) still takes the strip.
+ const own=document.body.dataset.view190?'':dock.view190
+ const mode=own&&own!=='auto'&&available[own]?own:dockPreference134(position,available,!!own)
+ select.value=select.dataset.lastMode134=mode
+ return mode
 }
 function dockPlan134(mode,docs){
  let pdf=look.hoverPdf&&docs.pdf,source=docs.autoSource
@@ -263,13 +282,23 @@ function paintDock134(pane,b,r,mode,docs,{pdf,source},empty){
    {drawing:mode==='drawing'||source===docs.drawKey,pdf,force:mode==='drawing'||mode==='specification'})
  }
 }
-function showDock36(body,tr,force=false){
- let dock=docks36.get(body),b=dock.querySelector('.picture36'),r=model36(tr)
+// dock: the preview of the table, or the second visual half of a pair of views (46-equal190.js, pairOther190).
+function showDock36(body,tr,force=false,dock=docks36.get(body)){
+ // The second half follows the same row (a pair like «СП + СБ»).
+ if(body.id==='rows'&&dock===docks36.get(body))window.pairFollow190?.(tr,force)
+ // A row of the drawings in a half leads the other half (47-panels200.js).
+ if(body.id==='dwBody'&&hosted200(dwPanel))return followDraw200(tr)
+ if(dock.view190==='panel')return
+ let b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
  const docs=dockDocuments134(r),mode=dockMode134(dock,r,docs)
  dock.row45=tr;dock.drawKey132=r?.drawKey
  b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
+ // The strip of drawings of the branch takes the place of the picture (42-strip190.js).
+ // A half given to one view by a pair keeps it while the rows of its assembly are passed (46-equal190.js).
+ if(body.id==='rows'&&window.pairDock190?.(dock,tr,r,force))return
+ if(body.id==='rows'&&dockStrip190(dock,tr,r,mode))return
  // The interactive drawing of the assembly takes the place of the picture (36-sb-drawing.js).
  if(body.id==='rows'&&dockDrawing180(dock,r,mode))return
  // The SPW sheet of the assembly takes the place of the picture (33-spec-editor.js).
@@ -327,7 +356,6 @@ function previewMenu41(event,key,emb,header){
    [(look.hover3?'✓  ':'')+'При наведении',()=>change36({hover3:!look.hover3})],
    [(look.hoverPdf?'✓  ':'')+'PDF, если есть',()=>change36({hoverPdf:!look.hoverPdf})],
    [(look.dock36?'Скрыть':'Показать')+' боковую панель',()=>change36({dock36:!look.dock36})],
-   ...['left','right'].map((side,i)=>[(panelSide42()===side?'✓  ':'')+'Панель '+(i?'справа':'слева'),()=>{change36({panelSide42:side,dock36:true});gridSide38(true)}]),
    ['Настройки предпросмотра…',settings36]
   ]
   if(header){const kind=drawingsOpen?'draw':specMode?'spec':'main',id=specMode&&!drawingsOpen?5:'preview';actions.push(null,[foldedColumn38(kind,id)?'Развернуть столбец':'Свернуть столбец',()=>toggleColumn38(kind,id)],['Скрыть столбец «Предпросмотр»',hidePreview42,drawingsOpen?drawKeys.length===1:!specMode&&visibleCols().length===1],['Выбор столбцов…',()=>$(drawingsOpen?'dwColumns':specMode?'specChoose':'choose').click()])}

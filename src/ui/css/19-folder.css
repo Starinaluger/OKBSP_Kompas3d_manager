@@ -1,7 +1,7 @@
 /* «Папка проекта». */
 #folderView111{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--ui-edge);border-radius:10px;overflow:hidden;background:var(--ui-surface);user-select:none}
 #folderView111[hidden]{display:none}
-main.folderMode111>:not(#folderView111,.rail72,#tools65){display:none!important}
+main.folderMode111>:not(#folderView111,.rail72,#tools65,.hosted200){display:none!important}
 /* The commands of the tables stay in place, dimmed. */
 main.folderMode111 .rail72 .item72:not([data-tool=folder111],[data-tool=tree],[data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33],[data-tool=search73],[data-tool=preview55],[data-tool=print112]){pointer-events:none}
 main.folderMode111 .rail72 .item72:not([data-tool=folder111],[data-tool=tree],[data-tool=specTab],[data-tool=drawingTab],[data-tool=fast],[data-tool=pki],[data-tool=otherTab],[data-tool=other33],[data-tool=search73],[data-tool=preview55],[data-tool=print112],.idle74)>*{opacity:.36}

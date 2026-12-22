@@ -154,7 +154,7 @@ function setUnchecked113(r,on){
  const key=key113(r),list=(look.unchecked113||[]).filter(x=>x!==key)
  if(on)list.push(key)
  look.unchecked113=list;savePrefs();render()
- if(drawingsOpen)rebuild33?.()
+ if(drawShown200())rebuild33?.()
 }
 function fileExcluded72(r){
  return unchecked113(r)||!!r?.layerName71&&!!look.layerRules71?.fileNames?.includes(r.layerName71.trim().toLowerCase())
@@ -172,7 +172,8 @@ function setDrawingChecks133(rows,key,off){
  savePrefs()
 }
 function excluded71(row,key){
- if(unchecked113(row)||drawingCheckOff133(row,key))return true
+ // ruleOff190: one check switched off for this object only (44-rules190.js).
+ if(unchecked113(row)||drawingCheckOff133(row,key)||ruleOff190(row,key))return true
  // A check switched off in «Настройки → Проверки» (32-checks130.js); a row of a drawing has owners71.
  if(off130((row?.owners71?'dw:':'')+key))return true
  const layers=look.layerRules71?.[key]
@@ -230,7 +231,7 @@ async function loadLayers71(s){
   }while(result.left)
   for(const r of data)r.layerName71=initial[r.id].layerName71=result.names[r.uid]||''
   render()
-  if(drawingsOpen)$('dwHead').refreshFile70?.()
+  if(drawShown200())$('dwHead').refreshFile70?.()
   if(result.unread)noteStatus('Слои недоступны для сборок · '+result.unread+'. Проверки для них оставлены включёнными.')
  }catch(e){if(snapshot===s)noteStatus('Не удалось прочитать слои · '+e.message)}
 }

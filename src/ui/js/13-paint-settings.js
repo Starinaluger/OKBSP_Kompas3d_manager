@@ -94,7 +94,6 @@ function advanced33(){
   switch74('hideOther38','Скрыть кнопку «Прочие»',look.hideOther38))+
  card74('Предпросмотр моделей',
   switch74('dock36','Панель предпросмотра',look.dock36)+
-  setting74('Сторона панели',select('panelSide42',opt({left:'Слева',right:'Справа'},panelSide42())))+
   setting74('Источник',select('geo36',opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')))+
   setting74('Вид по умолчанию',select('side36',opt(Object.fromEntries(['auto',sideChoice39(),...views36].map(v=>[v,viewTitle39(v)])),sideChoice39())),'Авто берёт первый пользовательский вид модели')+
   setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии'},look.thumbStyle||'normal')))+
@@ -128,7 +127,7 @@ function read33(){
  look.sbSep33=$('sbSep33').value
  look.drawFull70=$('file70').value==='full'
  look.drawDecimal69=$('file70').value==='decimal'
- if(drawingsOpen)requestAnimationFrame(()=>$('dwHead').refreshFile70?.())
+ if(drawShown200())requestAnimationFrame(()=>$('dwHead').refreshFile70?.())
  look.format46={}
  for(let el of document.querySelectorAll('[data-format46]')){
  let a=+el.querySelector('[data-cell60]').value,h=+el.querySelector('[data-head60]').value,wrap=el.querySelector('input').checked
@@ -143,7 +142,7 @@ function read33(){
  for(let id of ['pdfSheets','diffRa','hoverPdf','hover3','dock36','hidePki38','hideOther38'])look[id]=$(id).checked
  let moveTable=look.align38!==$('align38').value
  look.align38=$('align38').value
- look.panelSide42=$('panelSide42').value;cancel33()
+ cancel33()
  if((look.hidePki38&&buy==='ПКИ')||(look.hideOther38&&buy==='Прочие'))buy=''
  gridSide38()
  if(moveTable)setTimeout(()=>gridSide38(true),0)
@@ -156,7 +155,7 @@ function read33(){
  setTimeout(refresh36,0)
  look.ra=$('ra33').value.trim();delete look.glass;look.rowH=Number($('rowH').value||32)
  look.openH111=Math.min(200,Math.max(22,Number($('openH111').value||look.rowH)));look.asmOpen111=$('asmOpen111').checked;look.dwOpen111=!$('dwMini111').checked;look.brackets111=$('brackets111').checked;look.dwQuickOff111=!$('dwQuickOn111').checked;drawQuick111();look.sharpSpw111=$('sharpSpw111').checked
- pdf33Settings();height33();setTimeout(()=>{if(drawingsOpen)rebuild33?.()},0)
+ pdf33Settings();height33();setTimeout(()=>{if(drawShown200())rebuild33?.()},0)
 }
 let rebuild33=null,wheelSave33
 function height33(){

@@ -1,0 +1,169 @@
+// One assembly at a time (the user's list, points 7 and 8). An assembly chosen in the other half or in the list of a header
+// is the only one «Структура» and «Чертежи» show; the path above the table leads up and back to «Все». A click in the table
+// itself hides nothing there. The button ⊟ between the halves turns the hiding off (look.openAll200).
+// scope200.tree and .dw keep the uid of the assembly each table shows, null is «Все».
+var scope200={tree:null,dw:null,more:0,moreDraw:0,hold:false,area:null,last:null}
+var down200=false
+for(const type of ['pointerdown','pointerup','pointercancel'])addEventListener(type,()=>{down200=type==='pointerdown'},true)
+function treeArea200(){
+ const uid=scope200.tree,old=scope200.area
+ if(!uid||look.openAll200||!snapshot?.project)return null
+ if(old?.uid===uid&&old.data===data)return old
+ const a=data.find(r=>r.uid===uid&&r.a)
+ if(!a)return null
+ const ids=branchIds60(a.id)
+ // The subassemblies inside are folded; those opened by hand stay open after a new reading and an edit.
+ const open=old?.uid===uid?new Set(old.data.filter(r=>r.a&&old.ids.has(r.id)&&!old.folded.has(r.id)).map(r=>r.uid)):new Set([uid])
+ const folded=new Set(data.filter(r=>r.a&&ids.has(r.id)&&!open.has(r.uid)).map(r=>r.id))
+ folded.structure=false
+ return scope200.area={uid,id:a.id,ids,folded,data}
+}
+function drawArea200(){
+ return scope200.dw&&!look.openAll200&&hosted200(dwPanel)?initial.find(r=>r.uid===scope200.dw&&r.a)||null:null
+}
+function narrows200(){return !look.openAll200&&!!look.dock36&&!!snapshot?.project&&!scope200.hold&&!document.body.dataset.view190}
+// The assembly the other half stands at when it chooses the row r; null is «Все».
+function home200(r,which){
+ const view=halfView200(which)
+ if(view==='strip')return strip190.all200?null:r.a?r:data[r.parent]||r
+ if(view==='sp'||view==='sb'){
+  const a=assemblyOf190(which,view)
+  if(a&&data[a.id]===a&&branchIds60(a.id).has(r.id))return a
+ }
+ return r.a?r:data[r.parent]||r
+}
+function setTree200(a){
+ const uid=a?.uid||null
+ if(scope200.tree===uid)return
+ scope200.tree=uid
+ if(!look.openAll200&&!specMode&&!outside&&!buy)render()
+}
+function setDraw200(a){
+ const uid=a?.uid||null
+ if(scope200.dw===uid)return
+ scope200.dw=uid
+ if(hosted200(dwPanel)&&!look.openAll200)$('dwBody').narrow200?.()
+}
+// A row chosen outside the table (selectInTree180).
+function aimTree200(r){
+ if(narrows200()&&halfViews190().other==='tree')setTree200(home200(r,'main'))
+ else if(!scope200.hold)admit200(r)
+}
+// The row must be there: an assembly that does not hold it gives way.
+function admit200(r){const area=treeArea200();if(area&&!area.ids.has(r.id))setTree200(null)}
+// The drawings follow a new row only, not every repaint of the table.
+function aimDraw200(r){
+ const key=snapshot.project+'|'+r.uid,before=scope200.last
+ scope200.last=key
+ if(before===key||before?.split('|')[0]!==snapshot.project||!narrows200()||selected.size>1||$('dwBody').marked200?.()>1)return
+ setDraw200(home200(r,halfViews190().main==='dw'?'other':'main'))
+}
+// Chosen in a header or in the path: both tables.
+function chooseArea200(a){setTree200(a);setDraw200(a)}
+function chooseRoot200(id){
+ if(id!=='')return showAssembly190(data[+id])
+ chooseArea200(null)
+ strip190.all200=true
+ if(strip190.box&&!strip190.box.hidden)stripBuild190(data[root.id])
+ if(anchor!=null){
+  centerRow200($('rows').querySelector('tr[data-id="'+anchor+'"]'))
+  const tr=$('dwBody').querySelector('tr.at200')
+  if(tr&&!tr.hidden)centerRow200(tr)
+ }
+ syncHalves190()
+}
+function headerRoot200(which,view){
+ if(view==='strip'&&strip190.all200)return null
+ if(!look.openAll200&&view==='tree'){const area=treeArea200();return area&&data[area.id]}
+ if(!look.openAll200&&view==='dw'){const a=drawArea200();return a&&data.find(r=>r.uid===a.uid)}
+ return assemblyOf190(which,view)
+}
+function switchOnly200(){
+ if(look.openAll200)delete look.openAll200;else look.openAll200=true
+ savePrefs()
+ const row=anchor!=null?data[anchor]:null
+ if(!look.openAll200&&row){
+  scope200.tree=halfViews190().other==='tree'?home200(row,'main')?.uid||null:null
+  scope200.dw=halfViews190().main==='tree'||halfViews190().other==='tree'?home200(row,'other')?.uid||null:home200(row,'main')?.uid||null
+ }
+ render()
+ if(hosted200(dwPanel))$('dwBody').narrow200?.()
+ if(row)centerRow200($('rows').querySelector('tr[data-id="'+row.id+'"]'))
+ syncHalves190()
+}
+// The path above each table: «Все › … › the assembly» and what the search has found outside it.
+function syncPaths200(){
+ const h=halves190,views={other:halfView200('other'),main:look.dock36?halfViews190().main:''}
+ const button=h.mid.querySelector('.only200'),table=Object.values(views).some(v=>v==='tree'||v==='dw')
+ button.hidden=!look.dock36||!table
+ button.setAttribute('aria-pressed',String(!look.openAll200))
+ for(const cell of h.rows.children){
+  const which=cell.dataset.half190,view=views[which]
+  if(!which)continue
+  const area=view==='tree'?treeArea200():view==='dw'?drawArea200():null
+  const on=(view==='tree'||view==='dw')&&(area||look.dock36&&!look.openAll200),rows=view==='dw'?initial:data
+  if(which==='other')h.panel.classList.toggle('under200',!!on&&view==='tree')
+  if(view==='dw')dwPanel.classList.toggle('under200',!!on)
+  let html=''
+  if(on){
+   const chain=[]
+   for(let p=area&&rows[area.id];p;p=rows[p.parent])chain.unshift(p)
+   const more=view==='dw'?scope200.moreDraw:scope200.more
+   html=(chain.length?'<button type="button" class="plain" data-path200="">Все</button>':'<b>Все сборки</b>')+
+    chain.map((p,i)=>'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
+    (area&&more?'<button type="button" class="more200" data-path200="" title="Показать все сборки">Найдено ещё '+more+' в других сборках</button>':'')
+  }
+  if(cell.html200!==html){cell.html200=html;cell.innerHTML=html}
+ }
+}
+halves190.rows.addEventListener('click',e=>{
+ const b=e.target.closest('[data-path200]')
+ if(!b)return
+ const r=b.dataset.path200&&data.find(x=>x.uid===b.dataset.path200)
+ chooseRoot200(r?String(r.id):'')
+})
+// «Прим.»: the note of the row in the specification of its assembly (/specNotes200, 18-sb-check.py), read only.
+// КОМПАС reads one specification at a time, only while the column is shown.
+var notes200={key:'',map:new Map(),wait:new Set(),error:''}
+function specNote200(r){return notes200.map.get(r.uid)||''}
+function loadNotes200(){
+ if(!local||!snapshot?.project||hidden.has('note200'))return
+ const key=snapshot.project+'|'+snapshot.stamp
+ if(notes200.key===key)return
+ // The same project read again keeps its notes until the new ones come.
+ const same=notes200.key.split('|')[0]===snapshot.project
+ const job=notes200={key,map:same?notes200.map:new Map(),error:''}
+ const specs=[...new Set(data.filter(r=>r.a&&!r.excluded&&r.spw?.length).map(r=>r.spw[0]))]
+ const live=()=>notes200===job&&snapshot.project+'|'+snapshot.stamp===key
+ ;(async()=>{
+  let changed=false
+  for(const spw of specs){
+   while(live()&&(document.body.classList.contains('busy')||down200))await new Promise(done=>setTimeout(done,400))
+   if(!live())return
+   try{
+    const reply=await request('/specNotes200',{spw})
+    if(!live())return
+    for(const [uid,text] of Object.entries(reply.notes)){
+     if((job.map.get(uid)||'')===text)continue
+     changed=true
+     if(text)job.map.set(uid,text);else job.map.delete(uid)
+    }
+    paintNotes200()
+   }catch(error){
+    if(!live())return
+    job.error=error.message
+    if(/Запустите КОМПАС/.test(error.message))break
+   }
+   await new Promise(done=>setTimeout(done,150))
+  }
+  if(job.error)noteStatus('Столбец «Прим.»: '+job.error)
+  // The width of the column, a filter and the order by it come from the new text.
+  if(changed&&live()&&!down200&&!document.activeElement?.matches('#rows :is(input:not([type=checkbox]),select,textarea)'))render()
+ })()
+}
+function paintNotes200(){
+ for(const td of $('rows').querySelectorAll('td[data-key$="-note200"]')){
+  const r=data[parseInt(td.dataset.key)],text=r&&specNote200(r)||'—'
+  if(td.textContent!==text){td.textContent=text;td.title=text}
+ }
+}

@@ -6,7 +6,7 @@ function branchIds60(rootId){
 // Rows take one line. What was squeezed or opened by hand stays as it is.
 const manual77=new Map()
 let issues80=new Map(),pairs83=new Set(),notes88=new Map()
-function isCompact80(r){return r?manual77.get(r.uid)??(!look.rowsOpen80&&!keepsOpen111(r)):false}
+function isCompact80(r){return r?manual77.get(r.uid)??(sections200()&&!!r.a||!look.rowsOpen80&&!keepsOpen111(r)):false}
 function foldRow60(row){
  const id=row.a?row.id:row.parent
  if(flat||id==null||!data.some(item=>item.parent===id))return

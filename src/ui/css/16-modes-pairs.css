@@ -116,7 +116,7 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 #layersMenu98:popover-open{display:grid;gap:2px}
 #layersMenu98 label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}
 #layersMenu98 label:hover{background:color-mix(in srgb,var(--ui-accent) 14%,transparent)}
-#layersMenu98 label:nth-child(3){margin-left:18px}
+#layersMenu98 label:is(:nth-child(3),:nth-child(5)){margin-left:18px}
 #layersMenu98 label:has(:disabled){opacity:.5;cursor:default}
 #rows .good88>svg{display:none;width:13px!important;height:13px!important;color:inherit!important}
 .noCount98 #rows .good88>span{display:none}.noCount98 #rows .good88>svg{display:block}

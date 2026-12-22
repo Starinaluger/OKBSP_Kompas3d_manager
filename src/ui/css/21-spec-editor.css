@@ -82,9 +82,11 @@ body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c9
 .spMissing150 [data-spadd150]{color:#d0574f;font-weight:700}
 .spDeep150{opacity:.62}
 .spDeep150:hover{opacity:1}
+/* Moved to another section, not yet written to КОМПАС: the colour of an edit in the table. */
+.spLine150.spMoved200{background:color-mix(in srgb,#e5ae38 22%,transparent);box-shadow:inset 0 -2px #e5ae38}
 /* Cross highlight between the sheet and the tree */
 .spSource150.spHl150{background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 22%,transparent)!important;box-shadow:inset 3px 0 var(--mode-spec,#2f9e8f)}
-.spLine150.spHl150{background:var(--sp-drop);box-shadow:inset 0 0 0 1px var(--sp-accent)}
+.spLine150.spHl150{background:color-mix(in srgb,var(--sp-accent) 34%,transparent);box-shadow:inset 0 0 0 2px var(--sp-accent)}
 
 .specEditing150 :is(#tree,#specTab,#drawingTab,#folder111,#fast,#pki,#otherTab).active{background:none!important;box-shadow:none!important}
 
@@ -155,6 +157,10 @@ body.dark .sbPage180 img{filter:invert(.88) hue-rotate(180deg)}
 .sbPage180 .sbLead180.sbManual180{border-color:var(--status-warn);background:color-mix(in srgb,var(--status-warn) 16%,transparent)!important}
 .sbPage180 .sbLead180.sbGhost180{border-color:var(--status-error);background:color-mix(in srgb,var(--status-error) 16%,transparent)!important}
 .sbPage180 .sbLead180.sbHl180{border-color:var(--mode-spec,#2f9e8f);background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 32%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--mode-spec,#2f9e8f) 35%,transparent)}
+.sbPage180+.sbPage180{margin-top:12px}
+.sbCount200{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px}
+.sbCount200[hidden]{display:none}
+.sbPage180 .sbLead180.sbAt200{outline:2px solid var(--mode-spec,#2f9e8f);outline-offset:3px}
 .spRow150.sbNoLead180{box-shadow:inset 3px 0 var(--status-error)}
 .sbLeft180 .spPaperScroll150{flex:1;min-height:0}
 
@@ -196,3 +202,7 @@ body.dark .sbPage180 img{filter:invert(.88) hue-rotate(180deg)}
 #rows tr.hit182 .indexCode63{background:color-mix(in srgb,#e3a640 28%,transparent);border-radius:3px}
 .hits182{margin-left:8px;padding:0 7px;border-radius:9px;background:color-mix(in srgb,#e3a640 22%,transparent);color:inherit;font-size:11px;white-space:nowrap;flex:none}
 #rows tr.sbTreeHl180 td{box-shadow:inset 0 1px var(--ui-accent),inset 0 -1px var(--ui-accent)}
+/* «СП ↔ СБ» by keys in «Замечания»: the colour repeats the word in front (Ошибка, Проверить, Не проверено, Справка) */
+.sub181.lv181-error{color:#d0574f}
+.sub181.lv181-warn{color:#c7861d}
+.sub181.lv181-unchecked,.sub181.lv181-info{color:var(--ui-muted,#8a9696)}

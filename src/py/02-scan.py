@@ -33,6 +33,14 @@ def index(stem):
     # A drawing code right after the number (АШСД.09.00.00СБ) is not part of the number; schemes (Э4) stay apart.
     m=re.match(r'^(\S+?\.\d+\.\d+\.\d+(?:-\d{2})?)(?:СБ|ВО|ГЧ|МЧ|УЧ)?(?=[ -]|$)',stem)
     return m[1] if m else stem
+def kind200(a,name,mark,standard,other,own):
+    # A screw or a washer by its name is a fastener, but one designed here is a part: it has a designation of its own
+    # and its own model file. A standard number in «Обозначение» (ГОСТ, ISO, DIN) is not a designation.
+    if a:return 'Сборка'
+    if re.match(r'^(винт|гайка|шайба|болт|шпилька|шуруп)\b',name,re.I):
+        designed=own and not standard and not other and mark.strip() and not re.match(r'\s*(ГОСТ|ОСТ|ИСО|ISO|DIN)\b',mark,re.I)
+        return 'Деталь' if designed else 'Крепёж'
+    return 'ПКИ' if standard or other else 'Деталь'
 def show_scan_progress122(stage,path):
     if native is None:return
     try:
@@ -128,7 +136,7 @@ def scan(active,expected=None,later=False,show_progress=False):
         except Exception:excluded=False
         try:emb=CastTo(x,'IEmbodimentsManager').CurrentEmbodimentIndex
         except Exception:emb=None
-        kind='Сборка' if a else 'Крепёж' if re.match(r'^(винт|гайка|шайба|болт|шпилька|шуруп)\b',name,re.I) else 'ПКИ' if prop(x,'Standard',False) or '[ПРОЧИЕ]' in raw else 'Деталь'
+        kind=kind200(a,name,mark,prop(x,'Standard',False),'[ПРОЧИЕ]' in raw,bool(p) and not p.stem.lower().startswith('plib_'))
         file=register(p)
         layer=layerno(x) if depth else ''
         color=colorhex(x)

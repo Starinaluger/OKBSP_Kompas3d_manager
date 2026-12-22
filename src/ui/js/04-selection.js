@@ -46,9 +46,23 @@ function onSelect180(fn){viewHooks180.add(fn)}
 // The tree row for a click in another view: selected, highlighted and brought into view.
 function selectInTree180(r){
  if(!r||!data[r.id])return
- clearSelection();selected.add(r.id);anchor=r.id
+ aimTree200(r)
+ const line=()=>$('rows').querySelector('tr[data-id="'+r.id+'"]')
+ // A row inside a folded branch: the branches above it are opened. The filters stay.
+ if(!line()&&!flat){
+  let open=false
+  for(let p=data[r.parent];p;p=data[p.parent])if(foldSet.delete(p.id))open=true
+  if(open)render()
+ }
+ // One tick goes with the choice; several ticks are a set for the export and the printer, they stay.
+ if(selected.size<2){clearSelection();selected.add(r.id)}
+ anchor=r.id
  sync()
- $('rows').querySelector('tr[data-id="'+r.id+'"]')?.scrollIntoView({block:'nearest'})
+ const tr=line()
+ centerRow200(tr)
+ // The arrows go on from the row chosen in another view.
+ if(tr)indicateRow40(tr)
+ else if(look.dock36===false||!pairOther190?.())noteStatus('«'+(r.name||r.mark||'')+'» · строка скрыта отбором или поиском')
 }
 $('legend').onclick=()=>{
  const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'

@@ -22,7 +22,7 @@ body[data-palette] tr.asm[data-depth="2"],body[data-palette] tr.asm[data-depth="
 body[data-palette] tr.asm:not(.root) td{border-color:color-mix(in srgb,var(--ui-accent) 24%,var(--ui-edge))}
 body[data-palette] tr.root,body[data-palette] tr.root:hover td,body[data-palette] tr.root.sel td{background:var(--ui-root);color:#fff}
 body[data-palette] tr.root .branch :is(svg,.plain){color:#fff}
-body[data-palette] tr:not(.root):hover td:not(.painted):not(.changed){background:var(--ui-sel)}
+body[data-palette] tr:not(.root):not(.sel):hover td:not(.painted):not(.changed){background:color-mix(in srgb,var(--ui-sel) 35%,var(--ui-surface))}
 body[data-palette] .rail:before,body[data-palette] .rail:after{border-color:color-mix(in srgb,var(--ui-accent) 45%,var(--ui-edge))}
 body[data-palette] :is(.Сборка,.spwTag){background:var(--ui-root);color:#fff}
 body[data-palette] .root .Сборка{background:#ffffff24}
@@ -87,7 +87,7 @@ body #nameCheck[aria-pressed=true]{background:#a53449!important;color:white!impo
 .dark #rows td.nameMismatch:after,.dark #keyGuide .ex.nameMismatch:after{background:var(--status-error)}
 #heads .toggleFile{max-width:45%;overflow:hidden}
 main>.line{flex-wrap:wrap}
-main.drawMode>:not(#tools65):not(#modeBar55):not(#toolbar):not(#drawingPanel):not(.projectHeading59):not(.rail72){display:none!important}
+main.drawMode>:not(.hosted200):not(#tools65):not(#modeBar55):not(#toolbar):not(#drawingPanel):not(.projectHeading59):not(.rail72){display:none!important}
 
 #progress{max-width:min(42vw,560px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.busy #progress:not(:empty)::before{content:"";display:inline-block;width:.65em;height:.65em;margin-right:.5em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}

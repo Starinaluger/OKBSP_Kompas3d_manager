@@ -41,7 +41,7 @@ th.folded38::after{content:'›';position:absolute;inset:0;display:grid;place-it
 #drawingPanel #dwBody tr[data-copy] td{vertical-align:top}
 body[data-dw-height38] #drawingPanel #dwBody textarea{max-height:var(--dw-editMax38);overflow-y:auto}
 body[data-dw-height38] #drawingPanel #dwBody textarea:focus{max-height:none}
-.split36>.dock36{position:relative;flex:0 0 clamp(160px,var(--dock39),68%)}
+.split36>.dock36{position:relative;flex:0 0 clamp(160px,var(--dock39),85%)}
 .panelGrip39{position:absolute;inset:0 auto 0 0;width:8px;cursor:col-resize;touch-action:none;z-index:6}
 body[data-side42=left] .panelGrip39{left:auto;right:0}
 .panelGrip39:hover,.panelGrip39:active{background:var(--ui-accent)}

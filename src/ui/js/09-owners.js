@@ -74,8 +74,10 @@
    top:dwGrid.scrollTop,left:dwGrid.scrollLeft,stamp:snapshot.stamp,items:$('dwBody').items77()})
  }
  function relevant(g){
-  return !chosen.size||(nested?g.chain:[g.chain.at(-1)]).some(p=>chosen.has(identity(p)))
+  return (!narrow200()||identity(g.chain.at(-1))===narrow200())&&(!chosen.size||(nested?g.chain:[g.chain.at(-1)]).some(p=>chosen.has(identity(p))))
  }
+ // The assembly chosen in the other half: only its block (48-spec-notes200.js).
+ function narrow200(){const a=drawArea200();return a&&identity(a)}
  let modeOwner=['name','idx','mark'].includes(look.dwOwnerMode)?look.dwOwnerMode:'name'
  function ownerText(x){return (modeOwner==='idx'?shortIndex(x):x?.[modeOwner])||x?.name||'Без сборки'}
  function setOwnerMode(mode){

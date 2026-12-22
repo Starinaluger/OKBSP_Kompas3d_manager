@@ -1,0 +1,221 @@
+/* Two halves (41-halves190.js): the left half spread over the whole screen hides the table, the right one the preview. */
+body[data-max190=left] .split36>:is(.panel,.dwGrid){display:none}
+body[data-max190=left] .split36>.dock36{flex:1 1 auto}
+body[data-max190=left] .split36>.dock36>.panelGrip39{display:none}
+body[data-max190=right] .split36>.dock36:not(.dock2190),body[data-max190] .split36>.mid190{display:none}
+body[data-max190=left] .split36>.dock2190{display:none}
+.dockHeader134{cursor:default;user-select:none}
+/* The card and «Замечания» at the right half, by the data. */
+#dlg.right190[open]{margin-right:14px;margin-left:auto}
+/* «Лента чертежей» (42-strip190.js): one sheet fills the height of the strip; Ctrl+wheel enlarges it (--z190). */
+.dock36>.strip190{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1;min-height:0}
+.dock36>.strip190[hidden]{display:none}
+.strip190 .scroll190{flex:1;min-height:0;overflow:auto;--z190:1;overscroll-behavior:contain}
+.strip190 .page190{position:relative;height:calc(var(--h190,600px)*var(--z190));width:calc(var(--w190,100%)*var(--z190));margin-bottom:6px}
+.strip190 .sheet190{display:flex;height:100%;width:100%;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:var(--ui-muted);cursor:default}
+.strip190 .sheet190 img{height:100%;width:100%;max-width:none;object-fit:contain;display:block}
+.strip190 .label190{position:absolute;left:6px;top:4px;margin:0;float:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--ui-surface) 85%,transparent);color:var(--ui-muted);pointer-events:none}
+.strip190 .page190.current190 .label190{color:var(--ui-accent)}
+.strip190 .empty190{padding:20px;text-align:center}
+/* The leaders on the sheets of the assembly drawings in the strip: the paper stays white, as the PDF sheets around it. */
+.strip190 .leaf190{flex:none;margin:0 auto}
+.strip190 .leaf190 img{width:100%;height:100%;object-fit:fill}
+body.dark .strip190 .leaf190 img{filter:none}
+.strip190 .sbLead180{cursor:pointer}
+
+/* «Просмотр» (43-view190.js): the strip on the left, a narrow column with the assembly and the list of drawings on the right. */
+body[data-view190] #workspace main>:not(.split36:has(#rows)){display:none!important}
+body[data-view190] #remarks181{display:none!important}
+body[data-view190] .split36:has(#rows)>.panel{display:none!important}
+body[data-view190] .split36:has(#rows)>.dock36{flex:1 1 auto!important}
+body[data-view190] .split36:has(#rows)>.dock36>.panelGrip39{display:none}
+.look190{display:flex;flex-direction:column;gap:6px;flex:0 0 clamp(220px,25vw,440px);min-width:0;min-height:0;border:1px solid var(--ui-edge);border-radius:6px;padding:8px}
+.look190[hidden]{display:none!important}
+.lookBar190{display:flex;gap:6px}
+.lookBar190{flex-wrap:wrap}
+.lookBar190 select{flex:1 1 100%;min-width:0}
+.lookBar190 #lookWork190{margin-left:auto}
+#lookList190{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+#lookList190 button{display:flex;gap:8px;align-items:baseline;text-align:left;padding:5px 8px;border-radius:4px;min-height:0;width:100%}
+#lookList190 button span{flex:none;color:var(--ui-muted);font-size:12px}
+#lookList190 button b{flex:1;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lookList190 button.asm190 b{font-weight:600}
+#lookList190 button small{flex:none;color:var(--ui-muted)}
+#lookList190 button:hover{background:color-mix(in srgb,var(--ui-sel) 45%,transparent)}
+#lookList190 button.active190{background:var(--ui-sel);box-shadow:inset 3px 0 var(--ui-accent)}
+/* «Отдельные проверки» of one object (44-rules190.js): in the card and in the window of the red button. */
+.rules190{margin:4px 0 6px;font-size:13px}
+.rules190 summary{cursor:pointer;color:var(--ui-muted)}
+.rules190[open] summary{margin-bottom:4px}
+.rules190 .group190{margin:6px 0 2px;font-weight:600;font-size:12px;color:var(--ui-muted)}
+.rules190 .option{display:flex;gap:6px;align-items:center;padding:1px 0}
+.sub181.off190{text-decoration:line-through;opacity:.7}
+/* Внутр. / Децим. in «Просмотр». */
+.lookCode190{display:flex;flex:none}
+.lookCode190 button{padding:0 8px}
+.lookCode190 button:first-child{border-radius:6px 0 0 6px}
+.lookCode190 button:last-child{border-radius:0 6px 6px 0;margin-left:-1px}
+.look190 .lookCode190 button[aria-pressed=true]{background:var(--ui-sel)!important;color:var(--ui-accent)!important;box-shadow:inset 0 -2px var(--ui-accent)}
+
+/* «Структура»: the column of the ticks and the columns with the tick «Не прокручивать» stay at the left edge while the
+   table scrolls sideways. The rules of the columns themselves (their places and offsets) are written by 45-pins190.js.
+   The cells get the color of their row: a row without a color gets the surface. */
+:where(#rows) tr{background-color:var(--ui-surface)}
+body #rows tr>td:first-child{position:sticky;left:0;z-index:2;background-color:inherit}
+body #heads th:first-child{position:sticky;left:0;z-index:4}
+/* The tick in the header: always seen when it is set, otherwise only under the mouse or with the focus. */
+#heads .pin190{position:absolute;right:11px;bottom:2px;width:12px;height:12px;min-height:0;margin:0;padding:0;cursor:pointer;opacity:0;z-index:1}
+#heads .pin190:checked,#heads th:hover .pin190,#heads .pin190:focus-visible{opacity:1}
+#heads th.folded38 .pin190{display:none}
+/* Search of «Просмотр». */
+.look190 #lookFind190{width:100%;flex:none}
+#lookList190 [hidden]{display:none!important}
+
+/* ⇄: the halves changed places. The card and «Замечания» stay over the structure. */
+body[data-side42=right] #dlg.right190[open]{margin-left:14px;margin-right:auto}
+.dockHeader134 .swap190[aria-pressed=true]{color:var(--ui-accent)}
+
+/* Not inherited: the width of a half is dragged without a recount of everything inside. */
+@property --dock39{syntax:'*';inherits:false}
+/* Equal halves (46-equal190.js): the headers stand over the halves and take their widths from the same rule as the preview;
+   the column of ⇄ 🔗 ½ is between the halves. Without «Структура» (two190) the table keeps its place unseen. */
+.halves190{position:relative;padding-top:73px}
+.halfBar190{position:absolute;inset:0 0 auto 0;height:36px;display:flex;gap:7px}
+body[data-side42=left] .halfBar190{flex-direction:row-reverse}
+.halfBar190>i,.mid190{flex:0 0 28px}
+.halfHead190{display:flex;align-items:center;gap:4px;min-width:0;padding:3px 4px;border:1px solid var(--ui-edge);border-radius:6px;overflow:hidden;user-select:none}
+:is(.halfHead190,.cell200,.findCell200)[data-half190=other]{flex:1 1 0}
+/* The other half keeps at least 320px, however wide this one was dragged on a larger screen. */
+:is(.halfHead190,.cell200,.findCell200)[data-half190=main],.halves190>.dock36:not(.dock2190){flex:0 0 max(160px,min(var(--dock39),100% - 362px));box-sizing:border-box}
+.halfHead190.active190{box-shadow:inset 0 2px var(--ui-accent)}
+.halfHead190 :is(button,select){min-height:0;height:28px;flex:none}
+.halfHead190 button{padding:0 8px}
+.halfHead190 .halfView190{width:112px;font-weight:600;color:var(--ui-accent)}
+.halfHead190 .halfRoot190{flex:1 1 0;min-width:0}
+.mid190{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
+.mid190 button{width:28px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
+.mid190 .link190:disabled{opacity:1;color:var(--ui-accent);cursor:default}
+.split36>.dock2190{flex:1 1 0}
+.two190>.panel{position:absolute!important;inset:73px 0 0 0;visibility:hidden;pointer-events:none}
+.one190>.mid190>:not(.side200),.one190>.halfBar190>[data-half190=main]{display:none}
+.one190>.mid190{cursor:default}
+/* The list of sources belongs to «Просмотр» only: the other views are chosen in the header. */
+.halves190>.dock36:not([data-half190view=auto])>.dockHeader134>.dockSource134{display:none}
+body[data-max190=left] .halfBar190>:not([data-half190=main]),body[data-max190=right] .halfBar190>:not([data-half190=other]){display:none}
+body[data-max190=left] :is(.halfHead190,.cell200,.findCell200)[data-half190=main],body[data-max190=left] .halves190>.dock36:not(.dock2190){flex:1 1 0}
+/* «Просмотр» (F) has its own column instead of the headers. */
+body[data-view190] .halves190{padding-top:0}
+body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!important}
+
+/* «Чертежи» and «Проводник» in a half (47-panels200.js). */
+.halves190>.half200:is(#drawingPanel,#folderView111):not([hidden]){flex:1 1 0;min-width:0;min-height:0;padding:0;overflow:hidden}
+.halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]:not([hidden]){flex:0 0 max(160px,min(var(--dock39),100% - 362px))}
+.half200[data-half200=main]{order:0}
+#drawingPanel.half200 .split36{flex:1;min-height:0}
+#drawingPanel.half200 .split36>.dock36,#drawingPanel.half200>p.muted{display:none!important}
+#drawingPanel.half200 .split36>.dwGrid{display:block;flex:1 1 0}
+#drawingPanel.half200.stale200>*{display:none!important}
+#drawingPanel.half200.stale200::before{content:attr(data-wait200);padding:20px;text-align:center;color:var(--ui-muted)}
+/* The current row looks the same in «Структура» and in «Чертежи»: a fill and a frame over the whole width. */
+body #rows tr.cursor40>td,body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
+body #rows tr.cursor40>td:first-child,body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
+.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]:not([hidden]){flex:1 1 0}
+body[data-view190] .halves190>.half200{display:none!important}
+.mid190{cursor:col-resize}
+.halfHead190 .halfFiles200{padding:0 6px;display:flex;align-items:center}
+.halfHead190 .halfFiles200 svg{width:17px;height:17px}
+.halfHead190 .halfFiles200[aria-pressed=true]{background:var(--ui-sel);box-shadow:inset 0 -2px var(--ui-accent)}
+.halfHead190 [hidden]{display:none}
+/* A narrow half: the wheel over the view and its list replace ‹ ›, so the name of the assembly keeps its place. */
+.halfHead190{container-type:inline-size}
+@container (max-width:430px){.halfHead190 [data-step190]{display:none}.halfHead190 .halfView190{width:96px}.halfHead190 button{padding:0 6px}}
+/* The list of the views with their ticks. */
+#views200{position:fixed;inset:auto;margin:0;padding:5px;min-width:215px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 8px 28px #0005}
+#views200 .row200{display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:5px}
+#views200 .row200 input{margin:0;cursor:pointer;accent-color:var(--ui-accent)}
+#views200 .row200 button{flex:1;display:flex;justify-content:space-between;gap:14px;text-align:left;padding:6px 4px;min-height:0}
+#views200 .row200:hover{background:color-mix(in srgb,var(--ui-sel) 60%,transparent)}
+#views200 .now200 button{font-weight:600;color:var(--ui-accent)}
+#views200 small{color:var(--ui-muted);font-weight:400}
+#views200 p{margin:4px 8px 2px;font-size:11px}
+/* Off the toolbars: 20-position.js. */
+main .rail72 .retired200,main .retired200{display:none!important}
+.mid190 .only200[aria-pressed=true]{color:var(--ui-accent);border-color:var(--ui-accent)}
+.mid190 [hidden]{display:none}
+/* The path above the table (48-spec-notes200.js). */
+.halfBar190.rows200{top:71px;height:26px;pointer-events:none}
+.cell200{display:flex;align-items:center;gap:3px;min-width:0;padding:0 6px;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--ui-muted)}
+.cell200:not(:empty){pointer-events:auto}
+.cell200>*{flex:0 1 auto;min-width:1.6em;overflow:hidden;text-overflow:ellipsis}
+.cell200>i{flex:none;min-width:0;font-style:normal;opacity:.6}
+.cell200>b{flex:0 0 auto;max-width:70%;color:var(--ui-text);font-weight:600}
+.cell200>button{min-height:0;height:22px;padding:0 5px;font-size:12px;font-weight:400;display:block}
+.cell200>.more200{flex:none;margin-left:auto;border:1px solid var(--ui-accent);border-radius:11px;color:var(--ui-accent);background:transparent}
+.halves190>.panel.under200,.halves190>.half200#drawingPanel.under200{margin-top:25px}
+/* «Свернуть всё» is off the bar, its ÷ takes no more than its own width. */
+main .rail72.rail72 .group72.sized75>.item72:has(>.retired200){flex:none}
+#rows tr[data-spw42] .branch .indexText63{flex:0 1 auto;text-align:left}
+/* The headers are mirrored about the border: ⛶ сборка Внутр. 📁 ‹ вид › | ‹ вид › 📁 Внутр. сборка ⛶. The side decides, not the
+   view. Only the list of the assemblies stretches. */
+.halfHead190 .halfCode190{width:66px}
+.halfHead190 button:disabled{opacity:.4}
+body[data-side42=left] .halves190:not(.one190)>.halfBar190>[data-half190=main],body[data-side42=right] .halves190:not(.one190)>.halfBar190>[data-half190=other]{flex-direction:row-reverse}
+body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>*,body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>*{order:3}
+body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>[data-step190="1"],body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>[data-step190="1"]{order:0}
+body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>.halfView190,body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>.halfView190{order:1}
+body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>[data-step190="-1"],body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>[data-step190="-1"]{order:2}
+/* The words of the path keep their order, only the side is mirrored. */
+body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main],body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]{flex-direction:row;justify-content:flex-end}
+body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main]>.more200,body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]>.more200{order:-1;margin:0 auto 0 0}
+/* The second half goes away by the button on the border, not by a × of its own. */
+.halves190>.dock36>.dockHeader134>button:last-child{display:none}
+.mid190 .side200 svg{width:18px;height:18px}
+.mid190 .side200[aria-pressed=true]{color:var(--ui-accent)}
+body[data-side42=right] .mid190 .side200 svg{transform:scaleX(-1)}
+/* The search and the chips of a half (49-find200.js). */
+.halfBar190.find200{top:39px;height:29px}
+.findCell200{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
+.findField200{flex:1 1 0;min-width:110px;display:flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid var(--ui-edge);border-radius:6px;background:var(--ui-bg)}
+.findField200:focus-within{border-color:var(--ui-accent)}
+.findField200 svg{width:14px;height:14px;flex:none;color:var(--ui-muted)}
+.findField200 input{flex:1;min-width:0;width:0;height:24px;min-height:0;padding:0;border:0;outline:0;background:transparent;color:var(--ui-text)}
+.findCell200>button{flex:none;width:26px;height:26px;min-height:0;padding:0}
+.findCell200>button:disabled{opacity:.35}
+.findCount200{flex:none;font-size:12px;color:var(--ui-muted)}
+.findCount200:empty{display:none}
+.chipTags200{display:flex;gap:4px;flex:0 1 auto;min-width:0;overflow:hidden}
+.chipTags200:empty{display:none}
+.chipTags200 button{flex:none;height:20px;min-height:0;padding:0 7px;border:0;border-radius:10px;font-size:12px;font-weight:600;background:var(--ui-accent);color:var(--actionInk,#fff)}
+#chipPop200{position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:5px;padding:7px;box-sizing:border-box;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);box-shadow:0 8px 28px #0005}
+#chipPop200[hidden]{display:none}
+#chipPop200 button{height:26px;min-height:0;padding:0 10px;border-radius:13px;font-size:12px;font-weight:400;border:1px solid var(--ui-edge);background:transparent;color:var(--ui-text)}
+#chipPop200 .chip200[aria-pressed=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--actionInk,#fff);font-weight:600}
+#chipPop200 .chipSet200{border:0;padding:0 6px}
+body[data-view190] .halves190>.find200{display:none!important}
+#chips200{position:fixed;inset:auto;margin:0;padding:8px;width:290px;max-height:80vh;overflow:auto;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 8px 28px #0005}
+#chips200 .row200{display:flex;align-items:center;gap:2px}
+#chips200 .row200 label{flex:1;min-width:0;padding:4px 2px;cursor:pointer}
+#chips200 .row200 button{width:24px;height:24px;min-height:0;padding:0}
+#chips200 .row200 button:disabled{opacity:.25}
+#chips200 .newChip200{display:flex;flex-direction:column;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
+#chips200 .newChip200 span{display:flex;gap:6px;justify-content:space-between}
+/* Found on the sheet of the specification and on the drawing. */
+.spLine150.found200{background:color-mix(in srgb,#e3a640 30%,transparent)!important}
+.spLine150.foundAt200{box-shadow:inset 0 0 0 2px #e3a640}
+.sbLead180.found200{background:color-mix(in srgb,#e3a640 28%,transparent)!important;outline:2px solid #e3a640;outline-offset:2px}
+.sbLead180.foundAt200{outline-width:3px;outline-offset:5px}
+/* Found in a text the table does not show. */
+#rows .where200{flex:0 1 auto;min-width:60px;margin-left:8px;padding:0 6px;border-radius:4px;background:color-mix(in srgb,#e3a640 24%,transparent);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dwBody .dwNote200{width:100%;box-sizing:border-box;min-height:0;height:24px;margin-top:2px;padding:0 6px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ui-text);font-size:12px}
+#dwBody .dwNote200:is(:hover,:focus){border-color:var(--ui-edge);background:var(--ui-bg)}
+/* While the views move (moveViews200) nothing sticks out of the halves. */
+.halves190.moving200{overflow:clip}
+/* The frame round the block of the assembly in hand (50-block200.js): over the cells, under the headers of the columns. */
+.blockLayer200{position:sticky;left:0;height:0;z-index:3;pointer-events:none}
+.blockLayer200>i{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--ui-accent);border-radius:6px}
+.blockLayer200>i[hidden]{display:none}
+.blockLayer200>div{position:absolute}
+.blockLayer200 u{position:absolute;left:0;width:9px;box-sizing:border-box;border:solid var(--ui-accent);border-width:2px 0 0 2px;border-top-left-radius:5px}
+.blockLayer200 b{position:absolute;left:1px;width:8px;height:2px;background:var(--ui-accent)}

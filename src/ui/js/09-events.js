@@ -22,6 +22,18 @@
   if(!input||input.disabled)return
   lastLine34=row;toggleDraw([+row.dataset.copy],!checked.has(+row.dataset.copy))
  }
+  // The row chosen in the other half: its tick goes with it, a set of several ticks stays.
+  $('dwBody').marked200=()=>checked.size
+  $('dwBody').follow200=row=>{
+   const input=row?.querySelector('[data-pick]')
+   if(!input||input.disabled||checked.size>1)return
+   checked.clear();checked.add(+row.dataset.copy);lastLine34=row;paintChecks()
+  }
+  $('dwBody').narrow200=()=>{
+   const a=drawArea200()
+   if(a)for(const g of groups)if(identity(g.chain.at(-1))===identity(a)){folded.delete(g.id);structure42.delete(g.id)}
+   refresh();dwGrid.scrollTop=0
+  }
  $('dwBody').navigate40=(row,extend)=>{
   // Plain arrows keep the marks, so that Space can collect several drawings.
   if(!extend){lastLine34=row;return}

@@ -163,6 +163,8 @@ window.addEventListener('contextmenu',e=>{
  if(e.defaultPrevented||pop.contains(e.target))return
  // The search of «Папка проекта» has its own menu (26-files-menu.js).
  if(e.target.id==='query111'&&inFolder111())return
+ // A line of the sheet has its own menu (57-sheet-menu200.js).
+ if(e.target.closest?.('#spSheets150 [data-spgroup150]')&&!sheetText150(e.target))return
  const field=textField111(e.target)
  if(field){
   const some=field.selectionStart==null||field.selectionStart!==field.selectionEnd,locked=field.readOnly

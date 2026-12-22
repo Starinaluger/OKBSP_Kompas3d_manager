@@ -6,6 +6,9 @@
 MOVE_UP200=33903;MAKE_POSITIONS200=33891;SORT_SECTION200=33796;EMPTY_LINE200=33898
 SECTION_NAMES200={5:'Документация',10:'Комплексы',15:'Сборочные единицы',20:'Детали',25:'Стандартные изделия',30:'Прочие изделия',35:'Материалы',40:'Комплекты'}
 
+# Columns of КОМПАС for the fields of a row; the position is left to «Расставить позиции».
+ADDED_FIELDS200={1:'format',2:'zone',4:'mark',5:'name',6:'quantity',7:'note'}
+
 def bare_text200(s):return re.sub(r'[^0-9a-zа-яё]','',re.sub(r'@\d+~','',str(s or '')).casefold())
 
 def number_target200(objects,rows,order,matched=False):
@@ -67,21 +70,40 @@ def number_choose200(sd,o):
     sd.CurrentObject=o;ref=o.Reference
     settled200(lambda:getattr(sd.CurrentObject,'Reference',None),lambda now:now==ref,'КОМПАС не выбрал строку')
 
-def number_plan200(sd,jobs):
+def number_added200(sd,jobs,write=False):
+    """The rows typed on the sheet become rows of the SPW itself: КОМПАС keeps them, they do not come from the models."""
+    for job in jobs:
+        section=int(job['section']);have={(bare_text200(m),bare_text200(n)) for _,m,n in number_texts200(number_objects200(sd,section))}
+        for i in job.get('added') or []:
+            r=job['rows'][i];key=(bare_text200(r.get('mark')),bare_text200(r.get('name')))
+            require(any(key),'У добавленной строки нет ни обозначения, ни наименования · '+SECTION_NAMES200.get(section,str(section)))
+            require(key not in have,'Такая строка уже есть в разделе «'+SECTION_NAMES200.get(section,str(section))+'»: '+' '.join(str(r.get('name') or r.get('mark')).split()))
+            have.add(key)
+            if not write:continue
+            o=CastTo(sd.BaseObjects.Add(section,0),'ISpecificationObject')
+            for c in o.Columns or ():
+                field=ADDED_FIELDS200.get(int(c.ColumnType))
+                if field and r.get(field):c.Text.Str=r[field]
+            require(o.Update(),'КОМПАС не принял строку «'+' '.join(str(r.get('name') or r.get('mark')).split())+'»')
+
+def number_plan200(sd,jobs,added=False):
     """{section: wanted references} for the sections whose order changes, the names of those КОМПАС sorts itself, and
     {section: {reference: empty lines wanted above it}} for the sections whose order or empty lines change."""
     sort={int(x.Number):bool(x.SortObjects) for x in sd.SpecificationTuning.Sections};plan={};locked=[];spaces={}
     for job in jobs:
         section=int(job['section']);objects=number_texts200(number_objects200(sd,section))
         wanted,ids=number_target200(objects,job['rows'],job['order'],True)
-        lost=[job['rows'][i] for i in job.get('spaced') or [] if i not in ids]
+        # Before the writing the added rows are not in the SPW yet.
+        fresh=job.get('added') or []
+        lost=[job['rows'][i] for i in dict.fromkeys((job.get('spaced') or [])+fresh) if i not in ids and (added or i not in fresh)]
         require(not lost,'Строка не найдена в СП КОМПАСа: '+'; '.join(' '.join(str(r.get('mark') or r.get('name') or 'без названия').split()) for r in lost[:3])+'. Обновите СП и повторите.')
         moves=wanted!=[x[0] for x in objects]
-        if moves or job.get('spaced'):
+        if fresh and not added and sort.get(section):locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
+        if moves or fresh or job.get('spaced'):
             spaces[section]={ids[i]:n for i,n in zip(job['order'],job.get('blanks') or []) if i in ids and n is not None and ids[i]!=wanted[0]}
         if not moves:continue
         plan[section]=wanted
-        if sort.get(section):locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
+        if sort.get(section) and SECTION_NAMES200.get(section,'раздел '+str(section)) not in locked:locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
     return plan,locked,spaces
 
 def number_jobs200(params):
@@ -90,6 +112,13 @@ def number_jobs200(params):
     for job in jobs:
         rows,order=job.get('rows'),job.get('order')
         require(isinstance(rows,list) and isinstance(order,list) and len(rows)<=2000 and sorted(order)==list(range(len(rows))),'Неверный порядок строк')
+        added=job.get('added') or []
+        require(int(job.get('section') or 0) in SECTION_NAMES200,'Неизвестный раздел спецификации')
+        require(isinstance(added,list) and len(added)<=200 and all(i in order for i in added),'Неверный список добавленных строк')
+        for i in added:
+            for k in ADDED_FIELDS200.values():
+                v=rows[i].get(k) or ''
+                require(isinstance(v,str) and len(v)<=250 and not re.search(r'[\x00-\x09\x0b-\x1f]',v),'Проверьте длину и символы в добавленной строке')
         blanks=job.get('blanks') or [];spaced=job.get('spaced') or []
         require(isinstance(spaced,list) and all(i in order for i in spaced),'Неверное число пустых строк')
         require(isinstance(blanks,list) and len(blanks) in (0,len(rows)) and all(n is None or isinstance(n,int) and 0<=n<=60 for n in blanks),'Неверное число пустых строк')
@@ -145,7 +174,8 @@ def spec_number200(params):
         app.HideMessage=1
         try:
             with document(spw,docs) as d:
-                plan,locked,spaces=number_plan200(CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0),jobs)
+                sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0);number_added200(sd,jobs)
+                plan,locked,spaces=number_plan200(sd,jobs)
                 cdws=[p for p in linked200(d) if p.suffix.lower()=='.cdw']
         finally:app.HideMessage=hide
         return dict(moved=[SECTION_NAMES200.get(n,str(n)) for n in plan],sorted=locked,spaced=[SECTION_NAMES200.get(int(j['section']),str(j['section'])) for j in jobs if j.get('spaced')],
@@ -170,7 +200,7 @@ def spec_number200(params):
             if was:docs[p].Close(0)
             touched.extend(x for x in own_files if x not in touched)
             d=app.Documents.Open(str(p),True,False)
-            require(d and Path(d.PathName)==p,'Не открылся '+p.name)
+            if not d or Path(d.PathName)!=p:raise ValueError(not_open200(p))
             try:
                 require(not d.ReadOnly,'Только чтение: '+p.name)
                 d.Active=True;work(d);d.Save();require(not d.Changed,'Не удалось сохранить '+p.name)
@@ -190,7 +220,8 @@ def spec_number200(params):
                 app.ExecuteKompasCommand(n,False)
                 # A new line stays open for typing: the next command would only close it and do nothing.
                 if n==EMPTY_LINE200:app.StopCurrentProcess(True,d)
-            plan,_,spaces=number_plan200(sd,jobs)
+            number_added200(sd,jobs,True)
+            plan,_,spaces=number_plan200(sd,jobs,True)
             for section,wanted in plan.items():
                 number_unsort200(sd,section,command)
                 number_move200(sd,section,wanted,command)
@@ -217,7 +248,7 @@ def spec_number200(params):
     if not cdws:notices.append('К СП не подключён сборочный чертёж, выноски не обновлялись')
     was={x['key']:x['pos'] for x in before if x['key']}
     changed=[dict(name=x['name'],before=was[x['key']],after=x['pos']) for x in after if x['key'] in was and was[x['key']]!=x['pos']]
-    try:record_step('Позиции в СП',folder,backup,own_files,{},[dict(file=spw.name,field='position',before=x['before'],after=x['after']+' · '+x['name']) for x in changed] or [dict(file=spw.name,field='position',before='',after='Расставлены заново')],readaliases())
+    try:record_step('Позиции в СП',folder,backup,own_files,{},[dict(file=spw.name,field='position',before=x['before'],after=x['after']+' · '+x['name']) for x in changed]+[dict(file=spw.name,field='position',before='',after='Добавлена строка · '+' '.join(str(j['rows'][i].get('name') or j['rows'][i].get('mark')).split())) for j in jobs for i in j.get('added') or []] or [dict(file=spw.name,field='position',before='',after='Расставлены заново')],readaliases())
     except Exception as e:notices.append('История не записана. '+str(e))
     issues=[]
     if cdws:

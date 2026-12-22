@@ -37,7 +37,7 @@ def open_for_edit(p):
     app.Visible=True
     doc=opened().get(p)
     if doc is None:doc=app.Documents.Open(str(p),True,False)
-    if not doc or Path(doc.PathName)!=p:raise RuntimeError('Не открылся выбранный файл.')
+    if not doc or Path(doc.PathName)!=p:raise RuntimeError(not_open200(p))
     if not doc.Visible:doc.Visible=True
     doc.Active=True
     if doc.ReadOnly and os.access(p,os.W_OK):
@@ -59,11 +59,27 @@ def opened():
         name=d.PathName if d else None
         if name:found[Path(name)]=d
     return found
+def held200(p):
+    """Another program keeps the file: it cannot be opened for reading alone. Nothing is written."""
+    import ctypes
+    k=ctypes.WinDLL('kernel32',use_last_error=True);k.CreateFileW.restype=ctypes.c_void_p
+    h=k.CreateFileW(ctypes.c_wchar_p(str(p)),ctypes.c_uint32(0x80000000),0,None,3,0,None)
+    if h==ctypes.c_void_p(-1).value:return ctypes.get_last_error()==32
+    k.CloseHandle(ctypes.c_void_p(h));return False
+def not_open200(p):
+    """Why КОМПАС gave no document. It can keep a file whose document is an empty place in its list: only a restart frees it."""
+    text='Не открылся файл '+p.name
+    try:
+        ds=app.Documents
+        if held200(p) and any(ds.Item(i) is None for i in range(ds.Count)):
+            text+=' · КОМПАС держит его, но среди открытых документов не показывает. Сохраните свою работу в КОМПАСе, закройте его и запустите снова'
+    except Exception:pass
+    return text+'.'
 @contextmanager
 def document(p,docs):
     own=p not in docs
     d=app.Documents.Open(str(p),False,True) if own else docs[p]
-    if not d or Path(d.PathName)!=p:raise ValueError('Не открылся '+p.name)
+    if not d or Path(d.PathName)!=p:raise ValueError(not_open200(p))
     try:yield d
     finally:
         if own:d.Close(0)

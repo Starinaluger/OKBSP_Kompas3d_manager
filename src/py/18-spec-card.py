@@ -40,7 +40,7 @@ def spec_card170(params):
         saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(spw,saved);backup=str(saved)
         own=spw not in docs
         d=app.Documents.Open(str(spw),False,False) if own else docs[spw]
-        require(d and same_path170(d.PathName,spw),'Не открылась '+spw.name)
+        if not d or not same_path170(d.PathName,spw):raise ValueError(not_open200(spw))
         try:
             form=form_lost200(d,spw)
             if form:

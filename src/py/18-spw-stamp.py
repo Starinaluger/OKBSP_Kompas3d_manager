@@ -71,7 +71,7 @@ def form_put200(d,spw,own,form):
     if own:
         d.Close(0)
         d=app.Documents.Open(str(spw),True,False)
-        require(d,'Не открылась '+spw.name)
+        if not d:raise ValueError(not_open200(spw))
     try:
         require(not d.ReadOnly,'Только чтение: '+spw.name)
         form_apply200(d,form)
@@ -143,7 +143,7 @@ def spw_stamp200(params):
         require(spw not in docs or not docs[spw].Changed,'Сохраните в КОМПАСе '+spw.name+' · в ней есть несохранённые правки')
         own=spw not in docs
         d=app.Documents.Open(str(spw),False,False) if own else docs[spw]
-        require(d and os.path.normcase(d.PathName)==os.path.normcase(str(spw)),'Не открылась '+spw.name)
+        if not d or os.path.normcase(d.PathName)!=os.path.normcase(str(spw)):raise ValueError(not_open200(spw))
         backup='';hint=''
         try:
             require(not d.ReadOnly,'Только чтение: '+spw.name)

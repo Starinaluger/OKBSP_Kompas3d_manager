@@ -264,3 +264,45 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .spRow150:is(:hover,:focus-within) .spDot200{visibility:hidden}
 .bad200{--dot200:var(--status-error)}.warn200{--dot200:var(--status-warn)}.ok200{--dot200:var(--status-ok)}
 .sbLead180:is(.bad200,.warn200,.ok200)::after{content:'';position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--dot200);border:1px solid #fff}
+/* The line of the sheet that changes: the text on the left, the buttons that come and go on the right. */
+.spDockState200{display:flex;align-items:center;gap:4px;min-height:30px}
+.spDockState200 #spNote200{flex:1;min-width:0}
+.spDockState200 button{min-height:26px;padding:2px 8px;font-size:12px;flex:none}
+/* A row typed in the specification only: grey, with an empty ring instead of the dot. */
+:is(#specEditor150,.dock36) .spPaper150 .spOwn200 [data-spfield150]{opacity:.6}
+.spDot200.own200{background:none;box-shadow:inset 0 0 0 1.2px var(--ui-muted,#8a9696)}
+/* From a remark to its place (58-place200.js). The buttons stand at the left, so they do not move under a longer text. */
+#placeBar200{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 6px;padding:4px 8px;border:1px solid var(--ui-accent);border-radius:6px;font-size:13px}
+#placeBar200[hidden],body[data-view190] #placeBar200{display:none}
+#placeBar200 button{flex:none;min-height:28px;padding:2px 10px}
+#placeBar200>b{flex:none;min-width:62px;font-variant-numeric:tabular-nums}
+.placeText200{flex:1;min-width:0}
+.placeText200>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}
+.placeText200 small{display:block}
+.placeText200 small:empty{display:none}
+.placeText200 .lv181-error{color:var(--status-error)}
+.placeText200 .lv181-warn{color:var(--status-warn)}
+button.sub181,button.specCheck160{display:block;width:100%;min-height:0;margin:0;padding:3px 0 3px 10px;border:0;background:none;text-align:left;font-weight:400;white-space:normal;cursor:pointer}
+button.sub181.lv181-error{color:var(--status-error)}
+button.sub181.lv181-warn{color:var(--status-warn)}
+button.sub181:is(.lv181-unchecked,.lv181-info){color:var(--ui-muted)}
+.remark181 .name181{height:auto;white-space:normal}
+/* The green dots would cover the small numbers of the drawing while one place is shown. */
+#placeBar200:not([hidden])~.halves190 .sbLead180.ok200::after{display:none}
+button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
+.spot200{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid var(--status-warn);border-radius:50%;pointer-events:none;z-index:3;animation:spot200 .5s ease-out 3}
+.spot200.bad{border-color:var(--status-error)}
+@keyframes spot200{from{transform:scale(2.6);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.spot200{animation:none}}
+.spLine150.placeRow200{outline:2px solid var(--status-error);outline-offset:-1px}
+/* 🔗 off (59-link200.js): the sign is crossed out. */
+.mid190 .link190[aria-pressed=true]{color:var(--ui-accent)}
+.mid190 .link190[aria-pressed=false]{position:relative;color:var(--status-warn);border-color:var(--status-warn)}
+.mid190 .link190[aria-pressed=false]::after{content:'';position:absolute;left:5px;right:5px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
+/* «Нормоконтроль» (60-norm200.js): the mask lies on the sheet as it is fitted into its page. */
+.norm200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2}
+.norm200>i{position:absolute;box-sizing:border-box;background:color-mix(in srgb,#e0483e var(--alpha200),transparent)}
+.norm200>.stamp{background:color-mix(in srgb,#e39a2d var(--alpha200),transparent);outline:1px solid #e39a2d}
+.norm200>.tt{background:color-mix(in srgb,#3d8fe0 var(--alpha200),transparent);outline:1px dashed #3d8fe0}
+.normButton200[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
+.normLine200{display:grid;grid-template-columns:1fr 84px 90px;gap:10px;align-items:center;padding:3px 0}

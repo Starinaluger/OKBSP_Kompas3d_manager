@@ -108,7 +108,7 @@ def put_back200(touched,backup,folder,error):
             shutil.copy2(backup/p.relative_to(folder),p)
             if now:app.Documents.Open(str(p),True,False)
         except Exception:bad.append(p.name)
-    return ValueError(str(error)+(' · Не восстановлены: '+', '.join(bad)+'.' if bad else ' · Файлы возвращены.')+' Резервная копия: '+str(backup))
+    return ValueError(str(error)+(' · Не восстановлены: '+', '.join(bad)+'.' if bad else ' · Файлы возвращены.' if touched else ' · Файлы не менялись.')+(' Резервная копия: '+str(backup) if touched else ''))
 
 def format_attach200(params,files,owner,spw,parts):
     """jobs: [{uid, key}]: the drawing (specification) of the project for the rows of a component."""
@@ -140,7 +140,7 @@ def format_attach200(params,files,owner,spw,parts):
             with document(spw,docs) as d:before=format_rows200(d)
             own=asm not in docs
             d=app.Documents.Open(str(asm),False,False) if own else docs[asm]
-            require(d and Path(d.PathName)==asm,'Не открылась '+asm.name)
+            if not d or Path(d.PathName)!=asm:raise ValueError(not_open200(asm))
             touched.append(asm)
             try:
                 require(not d.ReadOnly,'Только чтение: '+asm.name)
@@ -170,7 +170,7 @@ def format_attach200(params,files,owner,spw,parts):
             docs=opened();was_open=spw in docs
             if was_open:docs[spw].Close(0)
             d=app.Documents.Open(str(spw),True,False)
-            require(d and Path(d.PathName)==spw,'Не открылась '+spw.name)
+            if not d or Path(d.PathName)!=spw:raise ValueError(not_open200(spw))
             touched+=[p for p in own_files if p not in touched]
             try:
                 require(not d.ReadOnly,'Только чтение: '+spw.name)

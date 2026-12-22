@@ -48,6 +48,15 @@ def spec_check160(params):
             main=spec_rows160(d)
             att=CastTo(d,'ISpecificationDocument').AttachedDocuments
             cdws=[Path(att.Item(i).Name) for i in range(att.Count)]
+        # The rows of the assembly are compared, the ones typed in the SPW are told apart (18-spec-origin.py).
+        own=[];ownpos=set()
+        try:
+            owner=next((r for r in snapshot.get('rows') or [] if key in (r.get('spw') or [])),None)
+            origin=origin_read200(spw,Path(owner['filename']),docs)
+            if origin.get('apart'):issue('apart','Со сборкой не сравнено: СП к ней не подключена')
+            for x in origin_issues200(origin,spw.name):issue('asm',x['text'],x['pos']);issues[-1]['evidence']=x['evidence']
+            mine=[x for x in origin['rows'] if x['state']=='own'];own=[' '.join(t for t in (x['mark'],x['name']) if t) for x in mine];ownpos={x['pos'] for x in mine if x['pos']}
+        except Exception as e:issue('apart','Со сборкой не сравнено: '+str(e))
         cdws=[p for p in cdws if p.suffix.lower()=='.cdw']
         if not cdws:issue('nodraw','К спецификации не подключён сборочный чертёж')
         numbered=[r for r in main if r['pos']]
@@ -64,7 +73,7 @@ def spec_check160(params):
             shown={}
             for l in leaders:shown.setdefault(l['pos'],[]).append(l)
             for r in numbered:
-                if r['pos'] not in shown:issue('nolead',p.name+': нет выноски · поз. '+r['pos']+' · '+r['name'],r['pos'])
+                if r['pos'] not in shown and r['pos'] not in ownpos:issue('nolead',p.name+': нет выноски · поз. '+r['pos']+' · '+r['name'],r['pos'])
             for pos,ls in shown.items():
                 free=[l for l in ls if not l['linked']]
                 if free:issue('free',p.name+': номер '+pos+' вписан на выноске вручную, связи со строкой нет ('+', '.join(sorted({l['view'] for l in free}))+')',pos)
@@ -81,6 +90,6 @@ def spec_check160(params):
                     if k not in theirs and m['pos']:issue('sheet',p.name+': строки нет на листе · поз. '+m['pos']+' · '+m['name'],m['pos'])
     finally:
         app.HideMessage=hide
-    order={'nodraw':0,'partial':1,'nolead':2,'ghost':3,'free':4,'sheet':5,'dup':6,'twice':7}
+    order={'asm':-1,'nodraw':0,'apart':1,'partial':1,'nolead':2,'ghost':3,'free':4,'sheet':5,'dup':6,'twice':7}
     issues.sort(key=lambda x:(order.get(x['kind'],9),int(x['pos']) if x['pos'].isdigit() else 10**6))
-    return dict(spw=spw.name,rows=len(main),numbered=len(numbered),drawings=drawings,issues=issues)
+    return dict(spw=spw.name,rows=len(main),numbered=len(numbered),drawings=drawings,issues=issues,own=own)

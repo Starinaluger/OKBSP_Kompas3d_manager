@@ -70,6 +70,27 @@ function fill150(assembly){
  parts.sort((a,b)=>a.section-b.section||pos(a)-pos(b)||a.mark.localeCompare(b.mark,'ru')||a.name.localeCompare(b.name,'ru'))
  return rows.concat(parts)
 }
+// «Взять из сборки»: the rows of the components are replaced, the rows typed by hand stay after the row above them.
+function fillKeep200(d,s){
+ const byRow=links150(s).byRow,next=fill150(s.assembly),byUid=new Map()
+ for(const r of next)for(const uid of r.src||[])byUid.set(uid,r)
+ // The comparison with the assembly (54-spec-issues200.js) knows better than the texts: a row that came from it is replaced.
+ const own=d.rows.filter(r=>{
+  const x=s.originRows?.get(r.id)
+  return x?x.state==='own'||x.kind==='asm_manual':!byRow.get(r.id)?.size
+ })
+ // The assembly drawing is a row of the SPW already.
+ const out=own.some(r=>r.section===5)?next.filter(r=>r.section!==5):next
+ let prev=null
+ for(const r of d.rows){
+  if(own.includes(r)){
+   let at=prev&&prev.section===r.section?out.indexOf(prev)+1:out.findIndex(x=>x.section>=r.section)
+   out.splice(at<0?out.length:at,0,r);prev=r
+  }else prev=[...(byRow.get(r.id)||[])].map(uid=>byUid.get(uid)).find(Boolean)||prev
+ }
+ d.rows=out
+ return own.length
+}
 function draft150(assembly){
  const base='specEditor150:'+snapshot.project
  const key=assembly.parent==null?base:base+':'+JSON.stringify([assembly.file||assembly.uid,assembly.emb||0])
@@ -135,7 +156,7 @@ function commands150(s){
   let pos=0
   for(const [section] of sections150)for(const r of d.rows)if(r.section===section)r.position=section===5?'':String(++pos)
  })
- $('spFill150').onclick=()=>mutate150(d=>{d.rows=fill150(s.assembly)})
+ $('spFill150').onclick=()=>{let kept=0;mutate150(d=>{kept=fillKeep200(d,s)});if(kept)noteStatus('Строки взяты из сборки. Вписанные вручную сохранены · '+kept)}
 }
 // Components of the assembly that have no line on the sheet go to their own section, as КОМПАС would place them.
 function addMissing150(){
@@ -146,7 +167,7 @@ function mountEditor150(){
  const s=session150
  editor150.innerHTML='<div class="spCommands150">'+
   '<button id="spUndo150" type="button">Отменить</button><button id="spNumber150" type="button">Перенумеровать</button>'+
-  '<button id="spFill150" type="button" title="Заменить строки составом сборки: разделы и позиции как в КОМПАСе. Отменяется кнопкой «Отменить».">Заполнить из сборки</button>'+
+  '<button id="spFill150" type="button" title="Обновить строки, которые пришли из сборки. Строки, вписанные вручную, остаются. Отменяется кнопкой «Отменить».">Заполнить из сборки</button>'+
   '<label class="spTarget150">Добавлять в <select id="spTarget150">'+sections150.map(([n,t])=>'<option value="'+n+'">'+t+'</option>').join('')+'</select></label>'+
   '<button id="spNew150" type="button">Добавить строку</button><button type="button" id="spPend150" class="spPendButton150" hidden></button><span class="grow"></span>'+
   '<button id="spTemplate150" type="button">Шаблон SPW…</button><button class="primary" id="spIssue150" type="button">Выпустить тестовый SPW</button>'+
@@ -332,7 +353,7 @@ function line150(item,index){
    const value=note?part?'':note.to:multi150.has(k)?String(row[k]||'').split('\n')[part]||'':row[k]||''
    return '<input class="spAt150 spFit150 spCell150-'+k+(will?' spWill150':'')+(k==='mark'&&abbr?' spAbbr150':'')+'" maxlength="250" data-spfield150="'+k+'"'+
     (multi150.has(k)?' data-spline150="'+part+'"':'')+(k==='mark'&&abbr?' data-spbase150="'+esc(suffix[1])+'"':'')+
-    ' aria-label="'+fields150.find(f=>f[0]===k)[1]+'"'+(will?' title="Станет: '+esc(will.to.replace(/\n/g,' ')||'—')+'"':'')+' value="'+esc(value)+'"'+at150(x,0,w,8)+'>'+
+    ' aria-label="'+fields150.find(f=>f[0]===k)[1]+'"'+(will?' title="Правка в «Структуре»: '+esc(will.to.replace(/\n/g,' ')||'пусто')+'\nНа листе: '+esc(String(row[k]||'').replace(/\n/g,' ')||'пусто')+'\nВ КОМПАС ещё не записана"':'')+' value="'+esc(value)+'"'+at150(x,0,w,8)+'>'+
     (k==='mark'&&abbr?'<span class="spAt150 spText150 spAbbrText150"'+at150(x,0,w,8)+'>'+esc(suffix[2])+'</span>':'')
   }).join('')
   return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+(s.moved200?.has(row.id)?' spMoved200':'')+'"'+(s.moved200?.has(row.id)?' title="Раздел изменён: был «'+esc(s.moved200.get(row.id))+'» · ждёт «Применить изменения»"':'')+' data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
@@ -414,6 +435,7 @@ function drawSheet150(){
  else{treeMarks150();paintHl150()}
  if(s.dock)paintIssues200()
  if(s.dock&&window.find200&&(find200.text.sp||find200.chips.sp.size))paintFind200('sp')
+ window.showOnSheet200?.()
 }
 function drawSources150(){
  const s=session150,q=s.query.trim().toLocaleLowerCase('ru'),visible=new Set(),hasKids=new Set()
@@ -475,7 +497,7 @@ function dockSheet150(dock,tr,r,mode,force){
  if(sig!==s.pendSig)drawSheet150()
  treeMarks150()
  const hl=componentHl150(r)
- highlight150(hl?.rows||[],hl?.uids||[],hl?'sheet':'')
+ highlight150(hl?.rows||[],hl?.uids||[],hl&&!window.apart200?.()?'sheet':'')
  return true
 }
 // The lines of a component of the shown assembly: for a part of a subassembly, the line of that subassembly.
@@ -498,7 +520,8 @@ function sheetButton150(tr){
  if(!on)chooseView190(which,'auto')
  else if(!look.dock36||v[which]!=='sp')chooseView190(which,'sp')
  halves190.main.row45=tr
- showDock36($('rows'),tr,true)
+ halves190.turn200=true
+ try{showDock36($('rows'),tr,true)}finally{halves190.turn200=null}
  const dock=host()||halves190.main
  for(const b of $('rows').querySelectorAll('[data-sheet150]'))b.setAttribute('aria-pressed',String(on&&+b.closest('tr').dataset.owner42===dock.sheet150))
 }
@@ -518,20 +541,24 @@ function mountDock150(assembly,box=dockBox150){
  const s=session150=draft150(assembly)
  s.root=box;s.dock=true;s.drawing=box!==dockBox150
  box.innerHTML='<div class="spDockBar150"><button type="button" id="spUndo150" class="undo200" title="Отменить последнюю правку листа · Ctrl+Z" aria-label="Отменить последнюю правку листа">'+icon('undo')+'</button>'+
+  '<button type="button" id="spRefresh200" class="undo200" title="Обновить лист: прочитать СП заново. Наши правки останутся" aria-label="Обновить лист">'+icon('refresh')+'</button>'+
   '<button type="button" id="spNumber150" title="Номера позиций по порядку строк, только на листе">Перенумеровать</button>'+
-  '<button type="button" id="spApplyNumber200" title="Записать порядок строк в СП. Номера расставит КОМПАС, выноски на СБ обновятся" hidden>Перенумеровать и применить…</button>'+
+  '<button type="button" id="spApplyNumber200" title="Записать в СП порядок строк, добавленные и пустые строки. Номера расставит КОМПАС, выноски на СБ обновятся" disabled>Перенумеровать и применить…</button>'+
   '<button type="button" id="spPdf200" title="Напечатать лист как он есть, с незаписанными правками. СП и сборка не меняются">PDF без связи</button>'+
-  '<button type="button" id="spFill150" title="Заменить строки составом сборки: разделы и позиции как в КОМПАСе">Из сборки</button>'+
-  '<button type="button" id="spKompas200" title="Вернуть строки, места и штамп, как их печатает КОМПАС" hidden>Как в КОМПАСе</button><span id="spNote200" class="muted"></span><button type="button" id="spStampWrite200" class="primary" hidden></button>'+
-  '<button type="button" id="spMissingAdd150" class="bad" hidden></button><button type="button" id="spPend150" class="spPendButton150" hidden></button><span class="grow"></span>'+
+  '<button type="button" id="spFill150" title="Обновить на листе строки, которые пришли из сборки: разделы, позиции, количество. Строки, вписанные вручную (документация, материалы), остаются. Вернуть прежнее можно стрелкой отмены">Взять из сборки</button>'+
+  '<button type="button" id="spKompas200" title="Вернуть строки, места и штамп, какие они в СП. Наши правки уйдут, вернуть их можно стрелкой отмены" disabled>Взять из СП</button><span class="grow"></span>'+
   ''+(box===dockBox150?'<button type="button" id="spExpand150" class="primary" title="Показать сборочный чертёж этой сборки в соседней половине">Чертёж рядом</button>':'')+'</div>'+
+  // What comes and goes has a line of its own, so the buttons above keep their places.
+  '<div class="spDockState200"><span id="spNote200" class="muted"></span><button type="button" id="spStampWrite200" class="primary" hidden></button>'+
+  '<button type="button" id="spMissingAdd150" class="bad" hidden></button><button type="button" id="spPend150" class="spPendButton150" hidden></button></div>'+
   '<div id="spIssues200" class="spIssues200" hidden></div>'+
   '<div class="spPaperScroll150 spDockScroll150" id="spSheets150" aria-label="Лист спецификации"></div>'
  commands150(s)
  $('spMissingAdd150').onclick=addMissing150
  $('spKompas200').onclick=takePrint200
+ $('spRefresh200').onclick=refreshSheet200
  $('spStampWrite200').onclick=askStamp200
- if($('spExpand150'))$('spExpand150').onclick=()=>chooseView190(dockBox150.closest('.dock36')===halves190.main?'other':'main','sb')
+ if($('spExpand150'))$('spExpand150').onclick=()=>{takeOwn200(assembly);chooseView190(dockBox150.closest('.dock36')===halves190.main?'other':'main','sb')}
  resize150.disconnect();resize150.observe(box);resize150.observe($('spSheets150'))
  fit150();drawSheet150();print200(s)
 }
@@ -556,6 +583,14 @@ function treeMarks150(){
  const missing=data.filter(r=>r.parent===s.assembly.id&&!r.excluded&&!byUid.has(r.uid)).length,button=$('spMissingAdd150')
  if(button){button.hidden=!missing;button.textContent='Добавить недостающие · '+missing;button.title='Компонентов сборки нет на листе: '+missing+'. Добавить в их разделы.'}
 }
+// A line pressed on the sheet is in sight already, so the choice that comes back from «Структура» must not move the sheet.
+// Any other action (a press elsewhere, a key, the wheel over another view) lets the sheet follow the choice again.
+let handOnSheet200=false
+// A cell of the sheet where a piece of text is chosen or typing is not finished.
+const sheetText150=el=>el.matches?.('[data-spfield150]')&&document.activeElement===el&&(el.selectionStart!==el.selectionEnd||el.value!==el.defaultValue)
+document.addEventListener('pointerdown',e=>{handOnSheet200=!!(e.target.closest('[data-sprow150]')&&root150()?.contains(e.target))},true)
+document.addEventListener('keydown',()=>{handOnSheet200=false},true)
+document.addEventListener('wheel',e=>{if(!root150()?.contains(e.target))handOnSheet200=false},{capture:true,passive:true})
 // Cross highlight: a sheet row ↔ the components it comes from.
 function highlight150(rows,uids,scroll){
  const s=session150
@@ -565,7 +600,7 @@ function highlight150(rows,uids,scroll){
   if(s.dock)centerRow200($('rows').querySelector('tr.spHl150'))
   else root150().querySelector('.spSource150.spHl150')?.scrollIntoView({block:'nearest'})
  }
- if(scroll==='sheet')root150().querySelector('.spLine150.spHl150')?.scrollIntoView({block:'center'})
+ if(scroll==='sheet'&&!handOnSheet200)root150().querySelector('.spLine150.spHl150')?.scrollIntoView({block:'center'})
 }
 // Only the highlight classes change here: it runs on every move of the mouse to another line.
 function paintHl150(){
@@ -581,7 +616,7 @@ function paintHl150(){
 // Hover: the line under the mouse and its components light up; leaving shows the clicked one again (s.pin).
 // The tree selection lights up the sheet of the assembly it belongs to (one selection for all views, point 4).
 onSelect180((hook,row)=>{
- if(hook!=='tree'||!session150||!row)return
+ if(hook!=='tree'||!session150||!row||window.apart200?.())return
  const hl=componentHl150(row)
  if(hl)highlight150(hl.rows,hl.uids,'sheet')
 })
@@ -621,9 +656,10 @@ onSheet150('click',e=>{
  const line=e.target.closest('[data-sprow150]'),s=session150
  if(!line||!s?.dock||!s.links||e.target.closest('button')||String(getSelection()))return
  const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
- if(row&&anchor!==row.id)showPart200(row)
+ if(row&&(apart200()||anchor!==row.id))showPart200(row)
  else if(!row&&s.draft.rows.find(x=>x.id===line.dataset.sprow150)?.section===5){
   // «Сборочный чертеж» and the other documents belong to the assembly itself: its row is chosen in «Структура».
+  if(apart200()&&!ctrl200)return highlight150([line.dataset.sprow150],[])
   if(anchor!==s.assembly.id)showPart200(s.assembly)
   showDocument200(s,line.dataset.sprow150)
   highlight150([line.dataset.sprow150],[],'sheet')
@@ -633,8 +669,10 @@ onSheet150('click',e=>{
 onSheet150('dblclick',e=>{
  const line=e.target.closest('[data-sprow150]'),s=session150
  if(!line||!s?.links||e.target.closest('button')||e.target.matches('input')&&e.target.value!==e.target.defaultValue)return
- const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
- if(!row)return noteStatus('Строка СП не связана с деталью: карточки нет')
+ const own=s.draft.rows.find(x=>x.id===line.dataset.sprow150)
+ // The documents (the assembly drawing, the schemes) belong to the assembly itself.
+ const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])||(own?.section===5?s.assembly:null)
+ if(!row)return noteStatus('У этой строки СП нет детали в сборке, карточку показать не для чего')
  e.preventDefault();getSelection()?.removeAllRanges()
  card105(row)
 })

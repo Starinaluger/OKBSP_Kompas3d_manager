@@ -75,6 +75,7 @@ function stripMount190(dock){
  dock.querySelector('.picture36').after(box)
  Object.assign(s,{dock,box,scroll:box.querySelector('.scroll190')})
  const scroll=s.scroll
+ window.normMount200?.(box,scroll)
  box.querySelector('.sbBar180').onclick=e=>{
   const z=e.target.closest('[data-zoom190]')?.dataset.zoom190
   if(z==='fit'){stripZoom190(1/s.zoom);stripGo190(s.current)}
@@ -124,7 +125,7 @@ function stripMount190(dock){
   if(e.button||!s.pages.length)return
   e.preventDefault();e.stopPropagation()
   const lead=stripLead190(e)
-  if(lead){goLeader200(lead.b,lead.d,row=>{stripTree190({r:row});showBeside200(row)});return}
+  if(lead){goLeader200(lead.b,lead.d,row=>{if(apart200())return showPart200(row);stripTree190({r:row});showBeside200(row)});return}
   const open=e.target.closest('[data-open190]')
   if(open){openFile(open.dataset.open190);return}
   const page=e.target.closest('[data-page190]')
@@ -221,6 +222,7 @@ function stripSettle190(){
 // The row of the specification in the table (mainSpecs42, 17-export.js), while it is shown.
 function specRow200(p){return p?.spec?$('rows').querySelector('tr[data-spw42="'+p.spw+'"]'):null}
 function stripRowFirst200(p){
+ if(window.apart200?.())return
  let r=p.r,tr=specRow200(p)
  for(;r&&!tr;r=data[r.parent])tr=$('rows').querySelector('tr[data-id="'+r.id+'"]')
  if(!tr)return
@@ -251,6 +253,7 @@ function stripTree190(p){
  if(!p)return
  const s=strip190
  clearTimeout(s.later200)
+ if(window.apart200?.()){if(s.dock)s.dock.own200={uid:p.r.uid,spw:''};return}
  s.quiet=true
  try{
   marks190=false
@@ -319,7 +322,7 @@ function dockStrip190(dock,tr,r,mode){
 // A row chosen in another view (the sheet, the leaders, the search) brings its sheet too.
 onSelect180((hook,row)=>{
  const s=strip190
- if(s.quiet||!row||!s.box||s.box.hidden)return
+ if(s.quiet||!row||!s.box||s.box.hidden||window.apart200?.())return
  clearTimeout(s.later200)
  const root=stripRoot190(row)
  if(root&&root!==s.root)stripBuild190(root)
@@ -386,4 +389,4 @@ function stripLead190(e){
  if(!d)return null
  return {b,d}
 }
-onSelect180((hook,row)=>{for(const d of strip190.leaves?.values()||[])stripMark190(d,row)})
+onSelect180((hook,row)=>{if(!window.apart200?.())for(const d of strip190.leaves?.values()||[])stripMark190(d,row)})

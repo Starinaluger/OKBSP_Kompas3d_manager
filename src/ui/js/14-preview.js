@@ -289,6 +289,8 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // A row of the drawings in a half leads the other half (47-panels200.js).
  if(body.id==='dwBody'&&hosted200(dwPanel))return followDraw200(tr)
  if(dock.view190==='panel')return
+ // An unlinked half keeps its own row (59-link200.js).
+ if(body.id==='rows'&&window.heldRow200){const own=heldRow200(dock,tr,force);if(own===false)return;if(own)tr=own}
  let b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return

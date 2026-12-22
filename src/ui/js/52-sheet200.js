@@ -86,7 +86,9 @@ function frame150(first,page,pages){
   (first?field('mark','Обозначение документа',stamp.mark,at150(85,252,120,15))+field('name','Наименование изделия',stamp.name,at150(85,267,70,25))+Object.keys(stampCells200).map(k=>stampField200(s,k)).join('')+
    '<datalist id="spFirst200">'+[...new Set(data.filter(r=>r.a&&r.id!==s.assembly.id&&r.mark).map(r=>r.mark))].map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>':'')
 }
-const rowsKey200=rows=>JSON.stringify(rows.map(r=>[r.section,r.format,r.zone,r.position,r.mark,r.name,r.quantity,r.note,...(r.gap==null?[]:['gap'+r.gap])].map(v=>v||'')))
+// «А4» is typed with a Russian or a Latin letter, both look the same: it is no edit of the format.
+const cell200=(k,v)=>k==='format'?flat200(v).toUpperCase().replace(/[АХ]/g,c=>c==='А'?'A':'X'):flat200(v)
+const rowsKey200=rows=>JSON.stringify(rows.map(r=>[r.section,cell200('format',r.format),r.zone,r.position,r.mark,r.name,r.quantity,r.note,...(r.gap==null?[]:['gap'+r.gap])].map(v=>v||'')))
 const bare200=v=>wrap150(v).replace(/@\d+~/g,'').toLocaleLowerCase('ru').replace(/[^0-9a-zа-яё]/g,'')
 // Rows of the print with the components they stand for: by the designation and the name, then by either of them alone.
 function spwRows200(s,print){
@@ -101,7 +103,9 @@ function spwRows200(s,print){
   rows.push({id:crypto.randomUUID(),section:p.section,format:p.format||'',zone:p.zone||'',position:p.position||'',mark,name:p.name||'',quantity:p.quantity||'',note:p.note||'',src:[]})
   slots.push(p.slot)
  }
- const same=[(r,x)=>bare200(r.mark)===bare200(x.mark)&&bare200(r.name)===bare200(x.name),(r,x)=>!!bare200(r.mark)&&bare200(r.mark)===bare200(x.mark),(r,x)=>!(bare200(r.mark)&&bare200(x.mark))&&bare200(r.name)===bare200(x.name)]
+ const same=[(r,x)=>bare200(r.mark)===bare200(x.mark)&&bare200(r.name)===bare200(x.name),(r,x)=>!!bare200(r.mark)&&bare200(r.mark)===bare200(x.mark),(r,x)=>!(bare200(r.mark)&&bare200(x.mark))&&bare200(r.name)===bare200(x.name),
+  // The maker is written under the name in the SPW only: «Силикон…», then «ф. Kremen».
+  (r,x)=>!bare200(r.mark)&&!bare200(x.mark)&&r.name.includes('\n')&&r.section===sectionNo150(section130(x))&&bare200(r.name.split('\n')[0])===bare200(x.name)]
  for(const fits of same)for(const row of rows){
   if(row.src.length||row.section===5)continue
   const found=[...free].filter(x=>fits(row,x)),near=found.filter(x=>String(x.pos130||'')===row.position)
@@ -216,11 +220,12 @@ function rebase200(d,next,stamp){
   const at=draftPlace200({draft:{rows:next}}),was=new Map(base.rows.map(r=>[r.id,r])),now=new Set(d.rows.map(r=>r.id))
   const made=new Map(),used=new Map(),gone=new Set(base.rows.filter(r=>!now.has(r.id)).map(at))
   for(const r of d.rows){
-   const b=was.get(r.id),i=b?at(b):-1
+   // A row that was typed here and has been written is the same row of the new print.
+   const b=was.get(r.id),i=at(b||r)
    if(i<0||used.has(i)){if(!b||key(r)!==key(b))made.set(r,{...r});continue}
    const n=structuredClone(next[i])
-   for(const k of fields)if(flat200(r[k])!==flat200(b[k]))n[k]=r[k]
-   if(r.gap!=null)n.gap=r.gap
+   if(b)for(const k of fields)if(cell200(k,r[k])!==cell200(k,b[k]))n[k]=r[k]
+   if(b&&r.gap!=null)n.gap=r.gap
    used.set(i,n);made.set(r,n)
   }
   const same=base.rows.filter(r=>now.has(r.id)).map(r=>r.id).join()===d.rows.filter(r=>was.has(r.id)).map(r=>r.id).join()
@@ -253,6 +258,7 @@ async function print200(s){
   }
  }
  s.printState=result.state;s.printText=result.text||''
+ window.showOnSheet200?.()
  if(data[s.assembly.id]!==s.assembly)return
  if(s.dock)setTimeout(()=>loadIssues200(s),0)
  if(result.state==='ready'&&s.form?.version!==result.version){
@@ -283,13 +289,13 @@ async function print200(s){
 }
 function noteSheet200(s){
  if(session150!==s||!$('spNote200'))return
- const same=!!s.form&&asPrinted200(s)&&sameStamp200(s),note={none:'Из дерева · у сборки нет SPW',wait:'Читаю печать КОМПАСа…',off:'Из дерева · КОМПАС закрыт',dirty:'Из дерева · SPW открыта с несохранёнными правками',error:'Из дерева · '+s.printText}
- text130($('spNote200'),s.form?same?'Как в КОМПАСе':'Лист изменён':note[s.printState]||'')
+ const same=!!s.form&&asPrinted200(s)&&sameStamp200(s),note={none:'Из сборки · у неё нет СП',wait:'Читаю печать КОМПАСа…',off:'Из сборки · КОМПАС закрыт',dirty:'Из сборки · СП не сохранена в КОМПАСе',error:'Из сборки · '+s.printText}
+ text130($('spNote200'),s.form?same?'Совпадает с СП':'Есть наши правки':note[s.printState]||'')
  const edits=paintChanges200(s)
- if(s.form&&!same&&edits.count)text130($('spNote200'),'Лист изменён · '+edits.count)
- $('spNote200').title=s.form?same?'Строки и места на листе взяты из печати SPW':'Не записано в СП: '+edits.count+(edits.gone?', из них удалено строк: '+edits.gone:'')+'. Изменения подсвечены на листе':'Лист собран из состава сборки, вид и порядок строк могут отличаться от КОМПАСа'
- $('spKompas200').hidden=!s.form||same
- if($('spApplyNumber200'))$('spApplyNumber200').hidden=!s.form||!local
+ if(s.form&&!same&&edits.count)text130($('spNote200'),'Наши правки · '+edits.count+' · в СП не записаны')
+ $('spNote200').title=s.form?same?'Наших правок на листе нет. Строки, места и штамп такие же, как в СП':'Наши правки есть только на этом листе: '+edits.count+(edits.gone?', из них удалено строк: '+edits.gone:'')+'. Они подсвечены, наведите мышь и увидите, что стоит в СП и в сборке':'Строки взяты из сборки. Что стоит в СП, программа ещё не прочитала'
+ $('spKompas200').disabled=!s.form||same
+ if($('spApplyNumber200'))$('spApplyNumber200').disabled=!s.form||!local
  const count=Object.keys(stampDiff200(s)).length,button=$('spStampWrite200')
  button.hidden=!count||!local
  button.textContent='Записать штамп в СП · '+count

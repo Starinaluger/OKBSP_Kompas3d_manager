@@ -50,6 +50,18 @@ class SbCheck(unittest.TestCase):
             lead('Вид 1', linked('1'), keys=['b2']), lead('Вид 2', linked('2'), keys=['b1'])])])
         self.assertEqual([i['kind'] for i in result['issues'] if i['level'] == 'error'].count('lead_pos'), 2)
 
+    def test_issue_names_its_place(self):
+        # The jump from a remark needs the line of the SPW and the leader itself (58-place200.js).
+        rows = [row('1', 'Крышка'), row('2', 'Рычаг')]
+        wrong = dict(lead('Вид 1', linked('1'), keys=['b2']), lead='1:0')
+        typed = dict(lead('Вид 2', '9'), lead='2:3')
+        result = self.match(dict(name='СП.spw', rows=rows), [self.sheet(rows, [wrong, typed])])
+        got = {i['kind']: i['evidence'] for i in result['issues']}
+        self.assertEqual(got['lead_pos']['leads'], ['1:0'])
+        self.assertEqual([x['name'] for x in got['lead_pos']['lines']], ['Рычаг'])
+        self.assertEqual((got['lead_manual']['leads'], got['lead_manual']['lines']), (['2:3'], []))
+        self.assertEqual([x['pos'] for x in got['lead_none']['lines']], ['1'])
+
     def test_manual_number_is_not_a_link_even_when_it_matches(self):
         rows = [row('1', 'Крышка'), row('7', 'Ввод')]
         result = self.match(dict(name='СП.spw', rows=rows), [self.sheet(rows, [

@@ -138,7 +138,7 @@ function syncHalves190(){
   if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
-  syncPaths200();syncFinds200()
+  syncPaths200();syncFinds200();window.paintLink200?.()
   const sign=[snapshot.project,snapshot.stamp,data.length].join('|')
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
@@ -163,7 +163,8 @@ function assemblyOf190(which,view){
  if(view==='sp'&&dock?.sheet150!=null)return data[dock.sheet150]
  if(view==='sb'&&dock?.sbDrawing180)return dock.sbDrawing180.assembly
  if(view==='strip'&&strip190.root)return strip190.root
- const r=anchor!=null&&data[anchor]||data[pairRow190()?.dataset.id]
+ const own=window.apart200?.()&&halfModes190[view]&&dock?.own200&&data.find(x=>x.uid===dock.own200.uid)
+ const r=own||anchor!=null&&data[anchor]||data[pairRow190()?.dataset.id]
  return r?.a?r:data[r?.parent]
 }
 // The view one half shows now.
@@ -247,7 +248,7 @@ function stepView190(which,dir){
 function showAssembly190(r){
  if(!r)return
  marks190=false
- strip190.lastStrip=null;strip190.all200=false
+ if(!window.apart200?.()){strip190.lastStrip=null;strip190.all200=false}
  chooseArea200(r)
  const hold=scope200.hold;scope200.hold=true
  try{selectInTree180(r)}finally{scope200.hold=hold}
@@ -302,12 +303,12 @@ function pairDock190(dock,tr,r,force){
  let item=r
  while(item&&item.parent!==a.id)item=data[item.parent]
  d.hl=d.selected=item?{rows:new Set(),uids:new Set([item.uid])}:null
- paintLeaders180(d);atLeader200(d)
+ paintLeaders180(d);if(!window.apart200?.())atLeader200(d)
  return true
 }
 function highlightRow190(r){
  const hl=componentHl150(r)
- highlight150(hl?.rows||[],hl?.uids||[],hl?'sheet':'')
+ highlight150(hl?.rows||[],hl?.uids||[],hl&&!window.apart200?.()?'sheet':'')
 }
 onSelect180(()=>syncHalves190())
 // Tab changes the active half, Ctrl+← and Ctrl+→ change its view. Fields, dialogs and a button reached by the keyboard

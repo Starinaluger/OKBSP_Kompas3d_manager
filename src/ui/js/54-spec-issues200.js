@@ -1,5 +1,39 @@
 // «Замечания» of the sheet «СП»: the rows with something wrong are coloured, a strip above the sheet walks through them and
 // offers the repair. The first check is the column «Формат» (POST /specFormats200, 18-spec-format.py).
+// The sheet against the assembly (POST /specOrigin200, 18-spec-origin.py): what is wrong with the rows that come from it and which
+// rows are typed in the specification only. An assembly that is closed in КОМПАС is opened by the button or by «Обновить лист».
+async function loadOrigin200(s,quick=true){
+ const spw=s.assembly.spw?.[0],stamp=s.issueKey
+ if(!spw||!local)return
+ let r
+ try{r=await request('/specOrigin200',{spw,quick})}catch(error){r={error:error.message}}
+ if(s.issueKey!==stamp)return
+ s.origin=r
+ if(session150===s&&$('spSheets150'))paintIssues200()
+}
+// {row id: its row of the comparison}. The rows are known by their texts in the SPW, not by what has been typed over them.
+function originRows200(s){
+ const out=new Map(),list=[...(s.origin?.rows||[])],free=new Set(s.draft.rows.map(r=>r.id)),rows=(s.draft.base?.rows||[]).filter(r=>free.has(r.id))
+ const eq=(a,b)=>!!bare200(a)&&bare200(a)===bare200(b),pos=(r,x)=>!!x.pos&&r.position===x.pos
+ for(const fits of [(r,x)=>pos(r,x)&&eq(r.name,x.name),(r,x)=>eq(r.mark,x.mark)&&eq(r.name,x.name),(r,x)=>eq(r.mark,x.mark),(r,x)=>pos(r,x)||!bare200(r.mark)&&!bare200(x.mark)&&eq(r.name,x.name)])for(const r of rows){
+  if(out.has(r.id))continue
+  const i=list.findIndex(x=>x.section===r.section&&fits(r,x))
+  if(i>=0)out.set(r.id,list.splice(i,1)[0])
+ }
+ return out
+}
+const originTitles200={asm_data:'данные не как в сборке',asm_qty:'количество не как в сборке',asm_gone:'нет в сборке',asm_manual:'вписана вручную',asm_missing:'нет в СП'}
+function originIssues200(s){
+ const byId=new Map(s.draft.rows.map(r=>[r.id,r])),issue=(x,rows,uid)=>({uid:uid||'',level:x.kind==='asm_manual'||x.kind==='asm_gone'?'warn':'bad',field:x.kind==='asm_qty'?'quantity':'name',title:originTitles200[x.kind],pos:x.pos,name:x.name,text:x.text,found:[],rows})
+ const out=[]
+ for(const [id,x] of s.originRows)if(x.kind)out.push(issue(x,[byId.get(id)],byId.get(id).src?.[0]))
+ for(const x of s.origin?.missing||[]){
+  const part=data.find(r=>r.parent===s.assembly.id&&bare200(r.mark)===bare200(x.mark)&&bare200(r.name)===bare200(x.name))
+  // A row added on the sheet for it already is an answer.
+  if(!part||!s.links?.byUid.has(part.uid))out.push({...issue(x,[],part?.uid),whole:true,text:(x.mark+' '+x.name).trim()+'. '+x.text})
+ }
+ return out
+}
 async function loadIssues200(s,again=0){
  const spw=s.assembly.spw?.[0],key=spw&&snapshot.stamp+'|'+spw+'|'+(s.form?.version||'')
  if(!spw||!local||s.issueKey===key&&!again)return
@@ -12,6 +46,7 @@ async function loadIssues200(s,again=0){
  if(s.issueKey!==key)return
  if(r.wait){s.issueKey='';if(again<20)setTimeout(()=>{if(session150===s)loadIssues200(s,again+1)},3000);return}
  s.issueError='';s.issues=r.issues
+ loadOrigin200(s,!s.readAsm200);s.readAsm200=false
  if(session150===s&&$('spSheets150'))paintIssues200()
 }
 // The rows of the sheet an issue stands for. A format typed on the draft by hand answers it only on this sheet.
@@ -25,14 +60,16 @@ function rowStates200(s){
  const out=new Map()
  if(!s?.issues||!s.assembly.spw?.length)return out
  for(const r of s.draft.rows)if([15,20].includes(r.section)&&r.position)out.set(r.id,'ok')
+ for(const [id,x] of s.originRows||[])if(x.state==='own')out.set(id,'own')
  for(const x of s.shownIssues||[])for(const r of x.rows)if(out.get(r.id)!=='bad')out.set(r.id,x.level==='bad'?'bad':'warn')
  return out
 }
-const stateNames200={bad:'неверно',warn:'проверить',ok:'замечаний нет'}
+const stateNames200={bad:'неверно',warn:'проверить',ok:'замечаний нет',own:'только в СП: строка вписана вручную, в сборке её нет. Это нормально'}
 function paintDots200(s){
  const states=rowStates200(s)
  for(const line of root150().querySelectorAll('.spRow150:not(.spMore150)')){
   const state=states.get(line.dataset.sprow150)
+  line.classList.toggle('spOwn200',state==='own')
   let dot=line.querySelector('.spDot200')
   if(!state){dot?.remove();continue}
   if(!dot){dot=document.createElement('i');line.append(dot)}
@@ -47,18 +84,21 @@ function paintIssues200(){
  const s=session150,bar=$('spIssues200')
  if(!s||!$('spSheets150'))return
  for(const el of root150().querySelectorAll('.spBad200,.spWarn200')){el.classList.remove('spBad200','spWarn200');el.removeAttribute('title')}
- const list=s.shownIssues=[...(s.issues||[]),...ownIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length)
+ s.originRows=originRows200(s)
+ const list=s.shownIssues=[...(s.issues||[]),...ownIssues200(s),...originIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length||x.whole)
  for(const x of list)for(const row of x.rows){
   const cell=root150().querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="'+(x.field||'format')+'"]')
   if(cell){cell.classList.add(x.level==='bad'?'spBad200':'spWarn200');cell.title=x.text}
  }
- const states=[...paintDots200(s).values()]
+ const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
+ const o=s.origin,apart=!o?'':(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':'')+
+  (o.wait?'<button type="button" id="originRead200" title="КОМПАС откроет сборку только для чтения">Сравнить со сборкой</button>':o.error?'<span class="muted">Со сборкой не сравнено: '+esc(o.error)+'</span>':o.apart?'<span class="muted">Со сборкой не сравнено: СП к ней не подключена</span>':'')
  if(!bar)return
- bar.hidden=!list.length&&!s.issueError
- if(!list.length){bar.innerHTML=s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':'';return}
+ bar.hidden=!list.length&&!s.issueError&&!apart
+ if(!list.length){bar.innerHTML=s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':s.origin?.rows&&!s.origin.apart?'<span class="muted">Замечаний нет</span>':'';bar.innerHTML+=apart;return}
  const i=s.issueAt=Math.min(s.issueAt||0,list.length-1),x=list[i]
  bar.innerHTML='<b>Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+
-  (states.length?'<span class="muted">без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'</span>':'')+
+  (states.length?'<span class="muted">без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'</span>':'')+apart+
   '<span class="issueText200 '+(x.level==='bad'?'bad':'')+'"><b>Поз. '+esc(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата'))+'</b> '+esc(x.text)+'</span>'+
   (x.found.length?'<button type="button" class="primary" id="issueFix200">'+(/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…')+'</button>':'')
 }
@@ -113,4 +153,5 @@ onSheet150('click',e=>{
  const step=e.target.closest('[data-issue200]')
  if(step)goIssue200(session150.issueAt+Number(step.dataset.issue200))
  else if(e.target.closest('#issueFix200'))askAttach200()
+ else if(e.target.closest('#originRead200')){e.target.closest('button').disabled=true;noteStatus('Читаю сборку в КОМПАСе…');loadOrigin200(session150,false).then(()=>noteStatus('СП сверена со сборкой'))}
 })

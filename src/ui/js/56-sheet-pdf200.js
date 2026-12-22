@@ -64,11 +64,11 @@ function changes200(s){
   }
   for(const [i,row] of rows.entries()){
    const old=from.get(i)?.p
-   if(!old){fresh.set(row.id,'Новая строка');continue}
-   if(old.section!==row.section)fresh.set(row.id,'Перенесена из раздела «'+sections150.find(([n])=>n===old.section)?.[1]+'»')
-   for(const k of ['format','zone','position','mark','name','quantity','note'])if(flat200(old[k])!==flat200(row[k]))cells.set(row.id+'|'+k,String(old[k]||'').replace(/\n/g,' '))
+   if(!old){fresh.set(row.id,'');continue}
+   if(old.section!==row.section)fresh.set(row.id,sections150.find(([n])=>n===old.section)?.[1]||'')
+   for(const k of ['format','zone','position','mark','name','quantity','note'])if(cell200(k,old[k])!==cell200(k,row[k]))cells.set(row.id+'|'+k,String(old[k]||''))
   }
-  for(const [id,g] of gaps200(s))if(g&&g.now!==g.spw)spaced.set(id,'Пустых строк выше: было '+g.spw+', стало '+g.now)
+  for(const [id,g] of gaps200(s))if(g&&g.now!==g.spw)spaced.set(id,g)
   // The fewest rows that explain the new order: all but the longest run that kept it.
   for(const [section] of sections150){
    const list=rows.map((r,i)=>({r,n:from.get(i)?.n,s:from.get(i)?.p.section})).filter(x=>x.r.section===section&&x.s===section),best=[]
@@ -81,18 +81,40 @@ function changes200(s){
  const stamp=stampDiff200(s)
  return {cells,fresh,moved,spaced,gone,stamp,count:spaced.size+cells.size+fresh.size+moved.size+gone+Object.keys(stamp).length}
 }
+// The hints of the highlighted cells say what stands where, always in the same words. undefined: that place does not keep it.
+const factText200=v=>String(v||'').replace(/\s*\n\s*/g,' ').trim()||'пусто'
+function facts200(title,ours,spw,assembly,place='В сборке'){
+ return [title,'Наша правка: '+factText200(ours),'В СП: '+factText200(spw),...(assembly===undefined?[]:[place+': '+factText200(assembly)]),'Правка только на этом листе, в СП не записана'].join('\n')
+}
+// What the assembly gives for the rows of the sheet, by their components.
+function assemblyFacts200(s){
+ const byUid=new Map(),links=links150(s).byRow
+ for(const r of fill150(s.assembly))for(const uid of r.src||[])byUid.set(uid,r)
+ return id=>[...(links.get(id)||[])].map(uid=>byUid.get(uid)).find(Boolean)
+}
+function rowFacts200(s,c,row,own){
+ const section=n=>sections150.find(([x])=>x===n)?.[1]||'',g=c.spaced.get(row.id)
+ if(c.fresh.has(row.id)){
+  const from=c.fresh.get(row.id)
+  if(from)return facts200('Раздел',section(row.section),from,own&&section(own.section))
+  return ['Строка добавлена на листе','Наша правка: есть','В СП: нет','В сборке: '+(own?'есть':'нет'),'Правка только на этом листе, в СП не записана'].join('\n')
+ }
+ if(c.moved.has(row.id))return ['Место строки','Наша правка: строка переставлена','В СП: на прежнем месте','Правка только на этом листе, в СП не записана'].join('\n')
+ return g?facts200('Пустых строк выше',String(g.now),String(g.spw)):''
+}
 function paintChanges200(s){
  const box=$('spSheets150'),c=changes200(s)
  if(!box)return c
  for(const el of box.querySelectorAll('.spEdit200')){el.classList.remove('spEdit200');if(el.dataset.was200){el.removeAttribute('title');delete el.dataset.was200}}
  const mark=(el,title)=>{if(!el)return;el.classList.add('spEdit200');if(!el.title||el.dataset.spstamp150){el.dataset.was200='1';el.title=title}}
- for(const [k,v] of Object.entries(c.stamp))mark(box.querySelector('[data-spstamp150="'+k+'"]'),'Изменено, в СП ещё не записано · было: '+(v.from||'—'))
+ for(const [k,v] of Object.entries(c.stamp))mark(box.querySelector('[data-spstamp150="'+k+'"]'),facts200(k==='1'?'Наименование':k==='2'?'Обозначение':stampCells200[k][0],v.to,v.from,k==='1'?s.assembly.name||'':k==='2'?s.assembly.mark||'':undefined))
+ const own=c.count?assemblyFacts200(s):()=>null,byId=new Map(s.draft.rows.map(r=>[r.id,r]))
  for(const line of box.querySelectorAll('[data-sprow150]')){
-  const id=line.dataset.sprow150,why=c.fresh.get(id)||(c.moved.has(id)?'Строка переставлена':c.spaced.get(id)||'')
+  const id=line.dataset.sprow150,row=byId.get(id)||{},from=c.fresh.has(id)||c.moved.has(id)||c.spaced.has(id)||[...c.cells.keys()].some(k=>k.startsWith(id+'|'))?own(id):null,why=rowFacts200(s,c,row,from)
   for(const el of line.querySelectorAll('[data-spfield150]')){
-   const was=c.cells.get(id+'|'+el.dataset.spfield150)
-   if(was!==undefined)mark(el,'Изменено, в СП ещё не записано · было: '+(was||'—'))
-   else if(why&&(c.fresh.has(id)||el.dataset.spfield150==='position'))mark(el,why+', в СП ещё не записано')
+   const k=el.dataset.spfield150,was=c.cells.get(id+'|'+k)
+   if(was!==undefined)mark(el,facts200(fields150.find(f=>f[0]===k)[1],row[k],was,k==='zone'||k==='note'?undefined:from?from[k]:'нет такой строки',k==='format'?'В PDF чертежа':'В сборке'))
+   else if(why&&(c.fresh.has(id)||el.dataset.spfield150==='position'))mark(el,why)
   }
  }
  return c

@@ -19,7 +19,7 @@ const menuSigns200=[
  [/^Открыть/,'mOpen200'],[/Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·/,'mEye200'],[/^Скрыть/,'mHide200'],
  [/^Переименовать|^Дать |^Взять|^Изменить|^Исправить/,'edit'],[/^Развернуть|^Свернуть|^Сжать/,'fold'],[/^Фильтр|^Отобрать|^Исключить|^Искать/,'mFilter200'],[/^По (возрастанию|убыванию)/,'mSort200'],
  [/толбц|^Настройки|^Снимки|^Высота|^Указать/,'sliders'],[/^Не прокручивать/,'mPin200'],[/длина|разделитель|ряд$/,'mWidth200'],[/^Преобразовать|^Забрать/,'mCube200'],[/^Заменить/,'mSwap200'],
- [/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200']]
+ [/^Убрать пустую/,'mTrash200'],[/^(Поднять|Опустить)/,'mSort200'],[/^Перенести/,'mSwap200'],[/^Записать/,'edit'],[/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200']]
 function menuIcon200(name){const k=menuSigns200.find(([re])=>re.test(name))?.[1];return k&&paths[k]?icon(k):''}
 function dismiss(){pop.hidden=true;pop.replaceChildren()}
 function openMenu(e,title,actions){
@@ -69,6 +69,28 @@ function exportMenu(fmt){
 $('export').click()
 for(let i=0;i<4;i++)$('format42'+i).checked=fmt==='pdf'?i===0:i>=2
 }
+// The right button on an icon of «Документы»: the menu of that very file, the model, the drawing, the PDF or the specification.
+function fileMenu200(e,keys,row){
+ const list=[...new Set(keys)].filter(k=>snapshot.files[k]),name=k=>baseName77(snapshot.files[k]),tail=k=>list.length>1?' · '+name(k):''
+ if(!list.length)return false
+ e.stopImmediatePropagation()
+ const inside=k=>inProject83({file:k,filename:snapshot.files[k]}),each=(text,fn,off)=>list.map(k=>[text+tail(k),()=>fn(k),off?.(k)])
+ openMenu(e,list.length>1?'Файлов · '+list.length:name(list[0]),[
+  ...each('Показать в папке проекта',k=>task('Ищу файл в папке проекта…',()=>revealFile111(snapshot.files[k])),k=>!inside(k)),
+  ...each('Показать в проводнике Windows',k=>task('Открываю папку…',()=>request('/folder43',{key:k,select:true}))),null,
+  ...each('Открыть',openFile),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
+  ...(row?[null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))]]:[])])
+ return true
+}
+document.addEventListener('contextmenu',e=>{
+ const badge=e.target.closest?.(':is(#rows,#rows2,#dwBody,#specRows) :is([data-open],[data-doc],[data-pdf],[data-spw110],[data-pdf33],tr[data-spw42] button)'),tr=badge?.closest('tr')
+ if(!badge||badge.matches('[data-sheet150],[data-first200]'))return
+ const r=data[+tr.dataset.id],spw=tr.dataset.spw42
+ // The CDW of «Чертежи» is known to its own menu only (09-commands.js).
+ if(badge.dataset.pdf33)fileMenu200(e,[badge.dataset.pdf33],tr)
+ else if(spw)fileMenu200(e,[spw],tr)
+ else if(r&&tr.dataset.id)fileMenu200(e,badge.matches('[data-open]')?[r.file]:badge.matches('[data-doc]')?r.docs:badge.matches('[data-pdf]')?r.pdf:r.spw||[],tr)
+},true)
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
 if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])

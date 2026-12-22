@@ -142,6 +142,8 @@ function followDraw200(tr){
  const same=data.filter(r=>r.file===file&&(r.emb||0)===emb)
  const r=same.find(x=>x.id===anchor)||same.find(x=>!x.excluded)||same[0]
  if(!r)return
+ // Unlinked: the table beside keeps its row.
+ if(window.apart200?.()&&halfViews190().other==='tree')return markDraw200(tr)
  if(anchor!==r.id){
   quiet200=true
   marks190=false
@@ -157,7 +159,7 @@ function markDraw200(tr){
 }
 onSelect180((hook,row)=>{
  loadPanels200()
- if(quiet200||hook!=='tree'||!row||!hosted200(dwPanel))return
+ if(quiet200||hook!=='tree'||!row||!hosted200(dwPanel)||window.apart200?.())return
  aimDraw200(row)
  const tr=[...$('dwBody').querySelectorAll('tr[data-side36]')].find(x=>!x.hidden&&x.dataset.side36===row.file&&(+x.dataset.emb35||0)===(row.emb||0))
  if(tr?.classList.contains('at200'))return
@@ -238,7 +240,8 @@ function showDoc200(r,k){
   const dock=halfViews190().main===view?halves190.main:pairOther190()
   if(!dock)return
   dock.asked200=k==='spw'?null:{uid:r.uid,pdf,draw}
-  showDock36($('rows'),tr||{dataset:{id:String(r.id)}},true,dock)
+  halves190.turn200=dock
+  try{showDock36($('rows'),tr||{dataset:{id:String(r.id)}},true,dock)}finally{halves190.turn200=null}
  }
  const list=r[k]||[]
  if(list.length<2||k==='spw')return list.length&&show(list[0])

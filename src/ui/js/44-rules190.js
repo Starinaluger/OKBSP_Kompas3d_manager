@@ -8,9 +8,9 @@ const rules190={
  part:[['docs','Нет чертежа']],
  asm:[['docs','Нет сборочного чертежа'],['spw','Нет спецификации']],
  // As a component: the line of its position in the specification of the parent assembly.
- pos:[['sb:lead_none','Нет выноски'],['sb:lead_manual','Номер выноски вписан вручную'],['sb:lead_pos','Номер выноски не совпадает с позицией'],['sb:sheet_missing','Нет строки в СП на листе СБ'],['sb:sheet_pos','Другая позиция в СП на листе СБ']],
+ pos:[['sb:lead_none','Нет выноски'],['sb:lead_manual','Номер выноски вписан вручную'],['sb:lead_pos','Номер выноски не совпадает с позицией'],['sb:sheet_missing','Нет строки в СП на листе СБ'],['sb:sheet_pos','Другая позиция в СП на листе СБ'],['sb:asm_manual','Строка СП без связи с моделью'],['sb:asm_gone','Строка СП, которой нет в сборке'],['sb:asm_qty','Количество в СП и в сборке'],['sb:asm_data','Данные в СП и в сборке']],
  // As an assembly: its own specification and assembly drawing.
- spec:[['sb:nodraw','СБ не подключена к СП'],['sb:dup','Одна позиция у нескольких строк'],['sb:sheet_extra','Лишняя строка в СП на листе'],['sb:lead_orphan','Выноска связана с чужой строкой'],['sb:lead_mixed','Ручной номер рядом со связанными'],['sb:partial','Часть видов не прочиталась'],['sb:nokey','Строки без ключа']]
+ spec:[['sb:nodraw','СБ не подключена к СП'],['sb:dup','Одна позиция у нескольких строк'],['sb:sheet_extra','Лишняя строка в СП на листе'],['sb:lead_orphan','Выноска связана с чужой строкой'],['sb:lead_mixed','Ручной номер рядом со связанными'],['sb:partial','Часть видов не прочиталась'],['sb:nokey','Строки без ключа'],['sb:asm_missing','Компонента сборки нет в СП']]
 }
 function rulesOf190(r){
  if(!r)return []

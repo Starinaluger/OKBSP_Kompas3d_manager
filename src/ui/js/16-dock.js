@@ -123,7 +123,7 @@ window.addEventListener('wheel',e=>{
  let steps
  if(Math.abs(dy)>=50)steps=Math.sign(dy)
  else{w.sum+=dy;steps=Math.trunc(w.sum/100);w.sum-=steps*100}
- if(steps)wheelRows200(steps)
+ if(steps&&!window.ownWheel200?.(pic.closest('.dock36'),steps))wheelRows200(steps)
 },{passive:false})
 function openPdf39(img){
  const file=img.dataset.pdf39

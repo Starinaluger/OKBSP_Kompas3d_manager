@@ -44,6 +44,7 @@
    e.preventDefault()
    const i=+tr.dataset.copy
    const invoke=id=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};$(id).onclick()}
+   if(e.target.closest('[data-open]')&&fileMenu200(e,[rows[i].key],tr))return
    const problem=e.target.closest('[data-problems87],.dwProblem')
    if(problem&&(problem.hasAttribute('data-problems87')||problem.textContent.trim())){
     openMenu(e,'Замечания к чертежу',[

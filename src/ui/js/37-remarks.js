@@ -57,8 +57,8 @@ function showRemarks181(){
  const part3=[...specs].map(([key,owner])=>{
   const x=specChecks181.get(key),n=specCount181(x,owner)
   const state=!x?'<span class="muted">не проверена</span>':x.error?'<span class="bad">'+esc(x.error)+'</span>':n?'<span class="bad">замечаний '+n+'</span>':'<span class="good181">без замечаний</span>'
-  const list=x?.issues?.map(i=>sbOff190(owner,i)?'<div class="sub181 lv181-info off190" title="Проверка выключена у объекта: «Отдельные проверки» в карточке">'+esc('Выключено · '+i.text)+'</div>':'<div class="sub181 lv181-'+i.level+'">'+esc(specLevels181[i.level]+' · '+i.text)+'</div>').join('')||''
-  return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+'</span><button type="button" data-spec181="'+esc(key)+'">'+(x?'Ещё раз':'Проверить')+'</button></div>'
+  const list=x?.issues?.map((i,n)=>sbOff190(owner,i)?'<div class="sub181 lv181-info off190" title="Проверка выключена у объекта: «Отдельные проверки» в карточке">'+esc('Выключено · '+i.text)+'</div>':'<button type="button" class="plain sub181 lv181-'+i.level+'" data-place181="'+esc(key)+'" data-at181="'+n+'" title="Показать это место на листе СП и на чертеже">'+esc(specLevels181[i.level]+' · '+i.text)+'</button>').join('')||''
+  return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+ownList200(x?.own)+'</span><button type="button" data-spec181="'+esc(key)+'">'+(x?'Ещё раз':'Проверить')+'</button></div>'
  }).join('')
  const specTotal=[...specChecks181].reduce((a,[key,x])=>a+specCount181(x,specs.get(key)),0)
  modal('Замечания',
@@ -74,6 +74,8 @@ function showRemarks181(){
    if(go.dataset.fix181!=null)problems88(r)
    return
   }
+  const place=e.target.closest('[data-place181]')
+  if(place)return goRemark200(place.dataset.place181,+place.dataset.at181)
   if(spec)return runSpec181([spec.dataset.spec181])
   if(e.target.id==='specAll181')return runSpec181([...specs.keys()])
  }

@@ -39,6 +39,14 @@ class SpecNumber(unittest.TestCase):
         items = [(1, 1, line('A')), (2, 2, line('')), (3, 2, line(' ')), (4, 1, line('B')), (5, 2, line('')), (6, 2, line('Примечание')), (7, 1, line('C'))]
         self.assertEqual(self.app['number_gaps200'](items), {4: [2, 3], 7: []})
 
+    def test_added_rows_are_checked(self):
+        jobs = self.app['number_jobs200']
+        job = dict(section=20, rows=[dict(mark='', name='Гайка'), dict(mark='', name='Новая', quantity='2')], order=[1, 0], added=[1])
+        self.assertEqual(jobs(dict(jobs=[job])), [job])
+        for bad in (dict(added=[5]), dict(section=99), dict(rows=[dict(name='Гайка'), dict(name='x' * 300)])):
+            with self.assertRaises(ValueError):
+                jobs(dict(jobs=[dict(job, **bad)]))
+
     def test_leader_without_its_row(self):
         lead = lambda *pos: [dict(pos=p, view='Вид 1', linked=True) for p in pos]
         lost = self.app['lost_leads200']('СБ', lead('5', '5', '8'), lead('8', '5', '5'), {'5': '8', '8': '5'})

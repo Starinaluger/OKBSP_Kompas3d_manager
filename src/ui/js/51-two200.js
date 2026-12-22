@@ -147,6 +147,7 @@ function followSide200(r){
 }
 // The assembly chosen in the header of a half or in the path above it.
 function chooseHalf200(which,id){
+ if(chooseOwn200(which,halfView200(which),id))return
  if(halfView200(which)!=='tree2')return chooseRoot200(id)
  inSide200(2,()=>chooseRoot200(id))
 }

@@ -66,6 +66,7 @@ function draw180(d=drawing180){
  choice.innerHTML=r.choices.map(p=>'<option value="'+esc(p)+'"'+(p===r.file?' selected':'')+'>'+esc(baseName77(p))+'</option>').join('')}
  box.innerHTML=r.sheets.map((_,n)=>sheetHtml200(r,n)).join('')+(r.complete?'':'<p class="sbError180">Часть видов не прочиталась, выноски могут быть не все.</p>')
  layout180(d);paintLeaders180(d);atLeader200(d)
+ window.placeDrawn200?.(d)
 }
 // One sheet of the drawing with the numbers of its leaders. The sheets of a drawing stand one under another.
 function sheetHtml200(r,n,css=''){
@@ -195,6 +196,7 @@ async function goLeader200(b,d,action=showPart200){
 // A component chosen on the drawing or on the sheet: its row and the picture of the other half, while the half with the
 // sheet stays where it is even when the component is an assembly with sheets of its own.
 function showPart200(row){
+ if(apart200())return ctrl200?leadOnce200(row):lightOwn200(row)
  selectInTree180(row)
  showBeside200(row)
 }
@@ -270,6 +272,7 @@ function hideDockDrawing180(dock=docks36.get($('rows'))){
 // brought into view and shown in the preview.
 function stepAssembly190(dock,steps){
  const d=dock.sbDrawing180
+ if(ownWheel200(dock,steps,r=>r.a&&dockDocuments134(r).interactive))return
  const rows=[...$('rows').querySelectorAll('tr[data-id]')].filter(tr=>!tr.hidden&&tr.offsetParent&&!tr.matches('.context')&&
   dockDocuments134(data[+tr.dataset.id]).interactive)
  if(!rows.length)return
@@ -362,7 +365,7 @@ function dockDrawing180(dock,r,mode){
 }
 // Both halves: a pair of views may show the drawing in the second one (46-equal190.js).
 onSelect180((hook,row)=>{
- if(hook!=='tree'||!row)return
+ if(hook!=='tree'||!row||window.apart200?.())return
  for(const dock of [docks36.get($('rows')),window.pairOther190?.()]){
   const d=dock?.sbDrawing180
   if(!d)continue

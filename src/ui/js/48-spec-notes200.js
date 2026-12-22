@@ -21,7 +21,7 @@ function treeArea200(){
 function drawArea200(){
  return scope200.dw&&!look.openAll200&&hosted200(dwPanel)?initial.find(r=>r.uid===scope200.dw&&r.a)||null:null
 }
-function narrows200(){return !look.openAll200&&!!look.dock36&&!!snapshot?.project&&!scope200.hold&&!document.body.dataset.view190}
+function narrows200(){return !window.apart200?.()&&!look.openAll200&&!!look.dock36&&!!snapshot?.project&&!scope200.hold&&!document.body.dataset.view190}
 // The assembly the other half stands at when it chooses the row r; null is «Все».
 function home200(r,which){
  const view=halfView200(which)
@@ -60,12 +60,12 @@ function aimDraw200(r){
  setDraw200(home200(r,halfViews190().main==='dw'?'other':'main'))
 }
 // Chosen in a header or in the path: both tables.
-function chooseArea200(a){setTree200(a);setDraw200(a)}
+function chooseArea200(a){setTree200(a);if(!window.apart200?.())setDraw200(a)}
 function chooseRoot200(id){
  if(id!=='')return showAssembly190(data[+id])
  chooseArea200(null)
- strip190.all200=true
- if(strip190.box&&!strip190.box.hidden)stripBuild190(data[root.id])
+ if(!window.apart200?.())strip190.all200=true
+ if(strip190.box&&!strip190.box.hidden&&!window.apart200?.())stripBuild190(data[root.id])
  if(anchor!=null){
   centerRow200($('rows').querySelector('tr[data-id="'+anchor+'"]'))
   const tr=$('dwBody').querySelector('tr.at200')

@@ -1,6 +1,6 @@
 // The position under the mouse is lit in all the views at once: a number of a leader, a row of a printed specification, a line
-// of the sheet «СП», a row of a table. Only the light: nothing is chosen, scrolled or read from КОМПАС, and it goes with the
-// mouse. Halves that are not linked (59-link200.js) do not light each other.
+// of the sheet «СП», a row of a table. Nothing is chosen; a table or a sheet «СП» whose lit row is out of sight brings it to the
+// middle when the mouse stays for a moment, a row in sight moves nothing. Halves that are not linked (59-link200.js) do not light each other.
 const hoverAll200={key:'',wait:0,x:0,y:0,target:null}
 function hoverDrawings200(){
  return [...strip190.leaves?.values()||[],...[halves190.main,pairOther190()].map(d=>d?.sbDrawing180),drawing180].filter(d=>d?.data&&d.box?.isConnected)
@@ -11,20 +11,9 @@ function hoverPlaces200(e){
  return e.places.list
 }
 // The components of what is under the mouse: a list of uid, or null.
-function hoverUids200(target,y){
+function hoverUids200(target){
  const lead=target.closest('.sbLead180')
  if(lead){const d=hoverDrawings200().find(d=>d.box.contains(lead));return d?leaderHl180(lead,d).uids:null}
- const page=target.closest('[data-page190]')
- if(page){
-  const p=strip190.pages[+page.dataset.page190],e=specEntry200(p),sheet=e&&normSheet200(page)
-  if(!sheet)return null
-  if(!e.state)specLoad200(e)
-  if(e.state!=='ready')return null
-  // The sheet is fitted into its page, so its height is found from the proportions.
-  const box=page.querySelector('.sheet190').getBoundingClientRect(),high=Math.min(box.height,box.width*sheet.h/sheet.w),mm=(y-box.top-(box.height-high)/2)/high*sheet.h
-  const hit=hoverPlaces200(e).find(x=>x.at.page===p.page&&mm>=x.at.y&&mm<x.at.y+8*x.lines)
-  return hit?[...links150(e.s).byRow.get(hit.row.id)||[]]:null
- }
  const line=target.closest('[data-sprow150]')
  if(line&&session150?.links)return [...session150.links.byRow.get(line.dataset.sprow150)||[]]
  const tr=target.closest('tr[data-id]')
@@ -43,7 +32,7 @@ function hoverPaint200(uids){
  const s=session150,box=s&&root150()
  if(s?.links&&box)for(const uid of set)for(const row of s.links.byUid.get(uid)||[])for(const el of box.querySelectorAll('.spLine150[data-sprow150="'+row.id+'"]'))el.classList.add('hover200')
  for(const page of strip190.scroll?.querySelectorAll('[data-page190]')||[]){
-  const p=page.painted190&&strip190.pages[+page.dataset.page190],e=p&&specEntry200(p),sheet=e?.state==='ready'&&normSheet200(page)
+  const p=page.painted190&&strip190.pages[+page.dataset.page190],e=p&&specEntry200(p),sheet=specReady200(e)&&normSheet200(page)
   if(!sheet)continue
   const {byRow}=links150(e.s),hits=hoverPlaces200(e).filter(x=>x.at.page===p.page&&[...byRow.get(x.row.id)||[]].some(uid=>set.has(uid)))
   if(!hits.length)continue
@@ -53,16 +42,37 @@ function hoverPaint200(uids){
   page.append(over)
  }
 }
+function hoverScroll200(){
+ const from=hoverAll200.target
+ for(const id of ['rows','rows2','dwBody']){
+  const body=$(id),tr=body?.querySelector('tr.hover200'),panel=tr?.closest('.panel,.dwGrid')
+  if(!panel?.clientHeight||!tr.offsetWidth||panel.contains(from))continue
+  const top=panel.getBoundingClientRect().top+panel.clientTop,rect=tr.getBoundingClientRect()
+  if(rect.top<top+tr.closest('table').tHead.getBoundingClientRect().height-1||rect.bottom>top+panel.clientHeight+1)centerRow200(tr)
+ }
+ const line=document.querySelector('.spLine150.hover200')
+ let box=line?.parentElement
+ while(box&&!(box.scrollHeight>box.clientHeight+4&&/auto|scroll/.test(getComputedStyle(box).overflowY)))box=box.parentElement
+ if(!box||box===document.documentElement||box===document.body||box.contains(from))return
+ const a=box.getBoundingClientRect(),b=line.getBoundingClientRect()
+ if(b.height&&(b.top<a.top||b.bottom>a.bottom))box.scrollTop+=Math.round((b.top+b.bottom-a.top-a.bottom)/2)
+}
 function hoverNow200(){
  hoverAll200.wait=0
  if(!snapshot?.project)return
- const t=hoverAll200.target,uids=t?.isConnected&&!apart200()?hoverUids200(t,hoverAll200.y)||[]:[],key=uids.join('|')
- if(key===hoverAll200.key)return
- hoverAll200.key=key;hoverPaint200(uids)
+ const {target:t,x,y}=hoverAll200,place=t?.isConnected?placeAt200(t,x,y):null
+ placeShow200(place)
+ const uids=t?.isConnected&&!apart200()?place?.uids||hoverUids200(t)||[]:[],key=uids.join('|')
+ // A table drawn anew has lost the light.
+ const lit=()=>!!document.querySelector('.hover200,.hoverRows200')
+ if(key===hoverAll200.key&&(!hoverAll200.lit||lit()))return
+ hoverAll200.key=key;hoverPaint200(uids);hoverAll200.lit=lit()
+ clearTimeout(hoverAll200.later)
+ if(uids.length)hoverAll200.later=setTimeout(hoverScroll200,150)
 }
 document.addEventListener('pointermove',e=>{
  if(e.pointerType==='touch'||e.buttons)return
- Object.assign(hoverAll200,{target:e.target.closest?e.target:null,y:e.clientY})
+ Object.assign(hoverAll200,{target:e.target.closest?e.target:null,x:e.clientX,y:e.clientY})
  hoverAll200.wait||=requestAnimationFrame(hoverNow200)
 },{passive:true})
 document.documentElement.addEventListener('pointerleave',()=>{hoverAll200.target=null;hoverAll200.wait||=requestAnimationFrame(hoverNow200)})

@@ -194,18 +194,18 @@ function zoneBar200(){
  const s=strip190,b=s.box?.querySelector('.zoneBar200')
  if(!b)return
  const on=zonesOn200(),wrong=on?zoneWrong200():[],n=zonePending200().length,unread=on?[...zones200.rows.values()].filter(r=>r.unread200).length+specsUnread200().length:0
- const now=s.pages[s.current],spec=on?specEntry200(now):null,row=spec?null:zoneRow200(now),at=wrong.findIndex(i=>spec?s.pages[i].key===spec.key:!!row&&zoneRow200(s.pages[i])===row)
- b.innerHTML='<button type="button" data-zoneact200="on" aria-pressed="'+on+'" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, зелёное — в порядке, синее — ваша правка">Контроль ошибок</button>'+
-  (on?'<button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>‹</button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей и СП с замечаниями в этой ленте">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>›</button>':'')+
-  (unread?'<button type="button" data-zoneact200="read" title="Эти чертежи и СП ещё не прочитаны, замечаний по ним нет. Нужен запущенный КОМПАС">Прочитать · '+unread+'</button>':'')+
-  (now&&drawingOf200(now)?'<button type="button" data-zoneact200="cdw" title="Показать сам чертёж CDW, а не его PDF: крупно, с тем, что лежит за листом">CDW</button>':'')+
+ const now=s.bare200?undefined:s.pages[s.current],spec=on&&now?specEntry200(now):null,row=spec||!now?null:zoneRow200(now),at=wrong.findIndex(i=>spec?s.pages[i].key===spec.key:!!row&&zoneRow200(s.pages[i])===row)
+ // Every button of this row keeps its place: what does not apply is off or unseen, not taken away.
+ b.innerHTML='<button type="button" class="chip200" data-zoneact200="on" aria-pressed="'+on+'" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, синее — ваша правка">Контроль ошибок</button>'+
+  '<span class="zoneNav200'+(on?'':' off200')+'"><button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>‹</button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей и СП с замечаниями в этом списке">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>›</button></span>'
+ // What comes and goes stands at the end of the second row.
+ s.box.querySelector('.zoneActs200').innerHTML=(unread?'<button type="button" data-zoneact200="read" title="Эти чертежи и СП ещё не прочитаны, замечаний по ним нет. Нужен запущенный КОМПАС">Прочитать · '+unread+'</button>':'')+
   (n?'<button type="button" class="primary" data-zoneact200="save" title="Показать список правок и записать их в чертежи">Записать · '+n+'</button>':'')+
   (zones200.stale.size?'<button type="button" data-zoneact200="pdf" title="Чертежи записаны, а их PDF прежние. Выпустить заново">PDF · '+zones200.stale.size+'</button>':'')+
   (zones200.step&&!n?'<button type="button" data-zoneact200="undo" title="Вернуть чертежи и их PDF, какими они были до последней записи">↶ Отменить запись</button>':'')
  // The remarks of the sheet in place: one line that is always there, so that the sheets do not jump and nothing covers them.
  const say=s.box.querySelector('.zoneSay200'),list=spec?specIssues200(now):zoneIssues200(row)
- say.hidden=!on
- say.innerHTML=spec?specSay200(spec,list):!row?'':(row.unread200?'<button type="button" class="plain" data-zoneread200>Чертёж ещё не прочитан · прочитать</button>':list.map((x,i)=>'<button type="button" data-say200="'+i+'" class="plain '+x.level+'"'+(x.k?' data-zone200="'+esc(x.k)+'"':'')+' title="'+esc(x.text)+'">'+esc((x.k?zoneNames200[x.k]+' · ':'')+x.text)+'</button>').join('')||'<span class="muted">Замечаний нет</span>')+
+ say.innerHTML=s.bare200?'<span class="muted">Чертежа нет, показана модель</span>':!on?'':spec?specSay200(spec,list):!row?'':(row.unread200?'<button type="button" class="plain" data-zoneread200>Чертёж ещё не прочитан · прочитать</button>':list.map((x,i)=>'<button type="button" data-say200="'+i+'" class="plain '+x.level+'"'+(x.k?' data-zone200="'+esc(x.k)+'"':'')+' title="'+esc(x.text)+'">'+esc((x.k?zoneNames200[x.k]+' · ':'')+x.text)+'</button>').join('')||'<span class="muted">Замечаний нет</span>')+
   (row.lock?'<span class="muted">'+esc(row.lock)+'</span>':'')+(row.said200?'<span class="muted">'+esc(row.said200)+'</span>':'')
  if(zones200.said){noteStatus(zones200.said);zones200.said=''}
 }
@@ -403,20 +403,21 @@ function zoneSwitch200(on){
 function zoneMount200(box,scroll){
  const b=document.createElement('span')
  b.className='zoneBar200'
- box.querySelector('.sbBar180 .grow').after(b)
- b.onclick=e=>{
+ box.querySelector('.sbBar180 .grow').before(b)
+ const acts=document.createElement('span'),line=document.createElement('div')
+ acts.className='zoneActs200';line.className='zoneLine200'
+ b.onclick=acts.onclick=e=>{
   const act=e.target.closest('[data-zoneact200]')?.dataset.zoneact200
   if(act==='on')zoneSwitch200(!zonesOn200())
   else if(act==='next'||act==='back')zoneJump200(act==='next'?1:-1)
   else if(act==='read')zoneReadAll200()
   else if(act==='save')zoneSave200()
   else if(act==='pdf')zonePdf200()
-  else if(act==='cdw')drawingWindow200(drawingOf200(strip190.pages[strip190.current]),strip190.pages[strip190.current].page)
   else if(act==='undo')zoneUndo200()
  }
  const say=document.createElement('div')
- say.className='zoneSay200';say.hidden=true
- box.querySelector('.sbBar180').after(say)
+ say.className='zoneSay200';line.append(say,acts)
+ box.querySelector('.sbBar180').after(line)
  say.addEventListener('wheel',e=>{if(!e.ctrlKey&&say.scrollWidth>say.clientWidth){e.preventDefault();say.scrollLeft+=e.deltaY||e.deltaX}},{passive:false})
  say.onclick=e=>{
   const now=strip190.pages[strip190.current],spec=specEntry200(now),row=zoneRow200(now),x=e.target.closest('[data-zone200]')

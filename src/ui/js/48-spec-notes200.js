@@ -25,7 +25,10 @@ function narrows200(){return !window.apart200?.()&&!look.openAll200&&!!look.dock
 // The assembly the other half stands at when it chooses the row r; null is «Все».
 function home200(r,which){
  const view=halfView200(which)
- if(view==='strip')return strip190.all200?null:r.a?r:data[r.parent]||r
+ if(view==='strip'&&strip190.all200)return null
+ // Chosen on a sheet (68-places200.js): the table stays at the assembly of that sheet, or its other rows would be gone.
+ if(scope200.sheet&&data[scope200.sheet.id]===scope200.sheet&&branchIds60(scope200.sheet.id).has(r.id))return scope200.sheet
+ if(view==='strip')return r.a?r:data[r.parent]||r
  if(view==='sp'||view==='sb'){
   const a=assemblyOf190(which,view)
   if(a&&data[a.id]===a&&branchIds60(a.id).has(r.id))return a

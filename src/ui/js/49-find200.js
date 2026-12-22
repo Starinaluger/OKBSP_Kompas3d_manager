@@ -1,10 +1,10 @@
 // The search and the chips of each half (docs/MAP-PANELS.md, section 7: 5, 12, 13). A view is in one half only, so its text
 // and its chips belong to the view and move with it. «Структура», «Чертежи» and «Проводник» keep their own fields
 // (#query, #dwQuery, #query111: the filters, the tabs and the saved views read them), the field of the half writes there.
-// «СП» and «СБ» light what is found, Enter goes to the next one; «Лента» keeps the sheets of the rows found.
+// «СП» and «СБ» light what is found, Enter goes to the next one; «Просмотр» keeps the sheets of the rows found.
 var find200={text:{sp:'',sb:'',strip:''},chips:{dw:new Set(),sp:new Set(),sb:new Set(),strip:new Set()},at:{sp:-1,sb:-1}}
 const findSource200={tree:'query',dw:'dwQuery',files:'query111'}
-const findHint200={tree:'Поиск по таблице',tree2:'Поиск по таблице',dw:'Поиск по чертежам и ТТ',files:'Поиск в папке проекта',sp:'Найти на листе СП · Enter — дальше',sb:'Найти на чертеже · Enter — дальше',strip:'Поиск по чертежам ленты',auto:'В «Просмотре» одна строка, искать нечего'}
+const findHint200={tree:'Поиск по таблице',tree2:'Поиск по таблице',dw:'Поиск по чертежам и ТТ',files:'Поиск в папке проекта',sp:'Найти на листе СП · Enter — дальше',sb:'Найти на чертеже · Enter — дальше',strip:'Поиск по чертежам'}
 const findText200=view=>view==='tree2'?inSide200(2,()=>$('query').value):findSource200[view]?$(findSource200[view]).value:find200.text[view]||''
 const findChips200=view=>view==='tree2'?inSide200(2,()=>filters.chips182||new Set()):view==='tree'?filters.chips182||new Set():find200.chips[view]||new Set()
 const chipsWork200=view=>['tree','tree2','dw','sp','sb','strip'].includes(view)
@@ -227,7 +227,7 @@ function syncFinds200(){
  for(const el of h.find.querySelectorAll('[data-half190]')){
   const view=halfView200(el.dataset.half190),input=el.querySelector('input'),text=findText200(view),on=findChips200(view)
   if(input.value!==text)input.value=text
-  input.placeholder=findHint200[view];input.title=findHint200[view];input.disabled=view==='auto'
+  input.placeholder=findHint200[view];input.title=findHint200[view]
   const more=view==='tree2'?inSide200(2,()=>Object.keys(filters).length):view==='tree'?Object.keys(filters).length||out182:view==='dw'?!$('dwClear').hidden:on.size
   el.querySelector('.findClear200').disabled=!text&&!more
   const n=!text&&!more?null:view==='strip'?new Set(strip190.pages.map(p=>p.key)).size:view==='sp'||view==='sb'?find200['n_'+view]||0:view==='tree'&&!out182?shown.length:view==='tree2'?inSide200(2,()=>shown.length):null

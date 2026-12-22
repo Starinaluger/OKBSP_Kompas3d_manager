@@ -9,6 +9,7 @@ function pages42(dock,b,key){
  dock.append(p)
  function update(){
   p.firstChild.disabled=n===0;p.lastChild.disabled=n===count-1
+  p.dataset.page=n
   p.children[1].textContent=(n+1)+' / '+count
  }
  p.turn=(d,wrap=false)=>{

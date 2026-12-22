@@ -47,5 +47,5 @@ window.addEventListener('contextmenu',e=>{
  if(!items.length)return
  const first=spec?['Исправить на листе СП',()=>specGo200(spec,list[0])]:k?['Изменить…',()=>zoneEdit200(row,k,b.isConnected?b:strip190.scroll.querySelector('.current190 [data-zone200="'+CSS.escape(k)+'"]')||strip190.scroll),!!(row.lock||row.error)]:null
  e.stopImmediatePropagation();zoneClose200();cancel33()
- openMenu(e,spec?list[0].title:k?zoneNames200[k]:'Замечание',[...(first?[first,null]:[]),...items])
+ openMenu(e,spec?list[0].title:k?zoneNames200[k]:'Замечание',[...(first?[first,null]:[]),...items,...(p?.r?[null,['Связанные файлы  ›',()=>linkedMenu200(e,p.r,p.key)]]:[])])
 },true)

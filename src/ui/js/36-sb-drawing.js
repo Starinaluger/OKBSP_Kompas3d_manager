@@ -138,14 +138,16 @@ const text200=v=>plain150(v).replace(/[\s&]/g,'').toLocaleLowerCase('ru')
 function ties200(d=drawing180){
  const map=positions180(d),s=d.dock?draft150(d.assembly):session150,byUid=(d.dock?links150(s):s.links)?.byUid
  const keys=d.data.keys
- const kids=keys?data.filter(r=>r.parent===d.assembly.id&&!r.excluded).map(r=>({uid:r.uid,pos:String(r.pos130||''),mark:text200(r.mark),name:text200(r.name)})):[]
+ const kids=keys?data.filter(r=>r.parent===d.assembly.id).map(r=>({uid:r.uid,out:!!r.excluded,pos:String(r.pos130||''),mark:text200(r.mark),name:text200(r.name)})):[]
  return d.data.leaders.map(l=>{
   const x=keys?.leads[l.lead]?.[l.pos]
   if(!x){const p=map.get(l.pos);return {uids:p?.uids||new Set(),rows:p?.rows||new Set(),key:false,now:l.pos,gone:!p?.rows.size,name:''}}
   const mark=text200(x.mark),name=text200(x.full)
-  let hit=kids.filter(r=>r.mark===mark&&r.name===name)
+  let hit=kids.filter(r=>!r.out&&r.mark===mark&&r.name===name)
   // The SPW may hold a longer or a shorter name than the model: then the position must be the same too.
-  if(!hit.length&&x.known)hit=kids.filter(r=>r.pos===x.pos&&r.name&&name&&(name.startsWith(r.name)||r.name.startsWith(name)))
+  if(!hit.length&&x.known)hit=kids.filter(r=>!r.out&&r.pos===x.pos&&r.name&&name&&(name.startsWith(r.name)||r.name.startsWith(name)))
+  // A leader may still lead to a component taken out of the specification: it stands in the model all the same.
+  if(!hit.length)hit=kids.filter(r=>r.out&&r.mark===mark&&r.name===name)
   const uids=new Set(hit.map(r=>r.uid)),rows=new Set(hit.flatMap(r=>(byUid?.get(r.uid)||[]).map(row=>row.id)))
   if(!rows.size)for(const row of s.draft.rows)if(text200(row.mark)===mark&&text200(row.name)===name)rows.add(row.id)
   return {uids,rows,key:true,now:x.known?x.pos:l.pos,gone:keys.spw?!x.known:!rows.size,name:x.full}
@@ -189,7 +191,10 @@ async function goLeader200(b,d,action=showPart200){
   if(!d.dock)highlight150([...p.rows],[],'sheet')
   return noteStatus('Поз. '+l.pos+(p.name?' «'+p.name+'»':'')+' · такой детали нет в составе сборки')
  }
- if(p.key&&p.now!==l.pos)noteStatus('На чертеже поз. '+l.pos+', в СП это поз. '+(p.now||'—')+' · '+(row.name||''))
+ if(p.key&&p.gone){
+  const other=data.find(r=>r.parent===d.assembly.id&&!r.excluded&&String(r.pos130||'')===l.pos)
+  noteStatus('Эта выноска «'+l.pos+'» ведёт к «'+plain150(row.name||row.mark)+'», такой строки в СП нет'+(other&&other!==row?'. Поз. '+l.pos+' в СП — «'+plain150(other.name||other.mark)+'»':''))
+ }else if(p.key&&p.now!==l.pos)noteStatus('На чертеже поз. '+l.pos+', в СП это поз. '+(p.now||'—')+' · '+(row.name||''))
  action(row)
  atLeader200(d)
 }
@@ -198,14 +203,6 @@ async function goLeader200(b,d,action=showPart200){
 function showPart200(row){
  if(apart200())return ctrl200?leadOnce200(row):lightOwn200(row)
  selectInTree180(row)
- showBeside200(row)
-}
-function showBeside200(row){
- if(!halves190||!look.dock36||!editor150.hidden)return
- const tr=$('rows').querySelector('tr[data-id="'+row.id+'"]')||{dataset:{id:String(row.id)}}
- halves190.still200=true
- try{for(const dock of [halves190.main,pairOther190()])if(dock?.view190==='auto')showDock36($('rows'),tr,true,dock)}
- finally{halves190.still200=false}
 }
 // «Выноска 1 из 2»: the leaders of the chosen component, ‹ › go round them.
 function litLeaders200(d){

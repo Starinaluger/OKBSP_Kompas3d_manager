@@ -368,3 +368,31 @@ body[data-palette] .mid190 button[aria-pressed=false]{background:transparent!imp
 .hoverRows200>i{position:absolute;box-sizing:border-box;border:2px solid #e39a2d;background:color-mix(in srgb,#e39a2d 20%,transparent);mix-blend-mode:multiply}
 /* The place around a sheet does not light up under the mouse: it is large and it flashes. */
 body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[data-palette] .dock36 button.picture36.picture36:hover:not(:disabled){background:transparent!important}
+/* A place of the sheet that can be clicked (68-places200.js). The strip has no magnifier: Ctrl+wheel enlarges it. */
+.strip190 .paper33{cursor:inherit!important}
+.pick200,.pick200 :is(.sheet190,.paper33){cursor:pointer!important}
+.pickBox200{position:absolute;box-sizing:content-box;margin:-3px;padding:1px;border:2px solid #e39a2d;border-radius:3px;background:color-mix(in srgb,#e39a2d 20%,transparent);mix-blend-mode:multiply;pointer-events:none}
+/* Under the picture: why the model is shown instead of the drawing (sourceNote200, 14-preview.js). */
+.srcNote200{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0;font-size:12px;color:var(--ui-muted)}
+.srcNote200[hidden],.halves190>.dock36:not([data-half190view=auto])>.srcNote200{display:none}
+/* The bar of «Просмотр»: round chips switch, square buttons act. Nothing in it moves when a chip is pressed. */
+.lookChips200{display:inline-flex;gap:4px}
+body[data-view190] .lookChips200 :is([data-look200=all],[data-look200=model]){display:none}
+body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){border:1px solid var(--ui-edge);border-radius:13px;padding:2px 11px}
+body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
+.zoneNav200{display:inline-flex;align-items:center;gap:2px}
+.zoneNav200>span{min-width:64px;text-align:center;white-space:nowrap}
+.zoneNav200.off200{visibility:hidden}
+.zoneLine200{flex:none;display:flex;gap:6px;align-items:center;height:28px}
+.zoneLine200>.zoneSay200{flex:1;min-width:0}
+.zoneActs200{flex:none;display:inline-flex;gap:4px}
+.zoneActs200 button{min-height:26px;height:26px;padding:0 9px;white-space:nowrap}
+.strip190.model200{flex:none!important}
+.strip190.model200 .scroll190,.strip190.model200 .sbBar180 [data-zoom190],.strip190.model200 .count190{visibility:hidden}
+.strip190.model200 .scroll190{display:none}
+.dock36:has(>.strip190.model200:not([hidden]))>.picture36{order:1}
+.strip190 .page190:not(.many200) .sheet190{cursor:zoom-in}
+.strip190 .zoomed200 .page190:not(.many200) .sheet190{cursor:zoom-out}
+/* «Чёрный» beside «CDW»: the sheet as «СБ» draws it in the dark theme. Marks that darken paper lighten it here. */
+body.cdwDark200 .strip190 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
+body.cdwDark200 .strip190 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}

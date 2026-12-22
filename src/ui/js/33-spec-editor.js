@@ -542,7 +542,7 @@ function sheetButton150(tr){
  const host=()=>halfDock190(halfViews190().other==='sp'?'other':'main'),on=!(!dockBox150.hidden&&host()?.sheet150===+tr.dataset.owner42)
  // The sheet opens in the half that has «СП» already, or takes the place of the preview (46-equal190.js).
  const v=halfViews190(),which=v.other==='sp'?'other':'main'
- if(!on)chooseView190(which,'auto')
+ if(!on)chooseView190(which,'strip')
  else if(!look.dock36||v[which]!=='sp')chooseView190(which,'sp')
  halves190.main.row45=tr
  halves190.turn200=true

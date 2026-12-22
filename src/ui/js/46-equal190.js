@@ -1,21 +1,28 @@
 // Two equal halves (docs/MAP-PANELS.md, stage 1; the user's sample docs/drafts/образец-двух-панелей.webp).
 // Each half has the same header: ‹ [view] › [assembly] Внутр./Децим. ⛶. Any view stands in any half: Структура, СП, СБ,
-// Просмотр (the picture, the drawing or the PDF of the row), Лента, Чертежи and Проводник (the last two: 47-panels200.js). A view is in one half only: chosen where the other half
+// Просмотр (the sheets of the drawings or the model, 42-strip190.js), Чертежи and Проводник (the last two: 47-panels200.js). A view is in one half only: chosen where the other half
 // already has it, the two change places. Between the halves stand ⇄ (swap190), 🔗 (stage 5, off for now) and ½.
 // «main» is the preview of the table (docks36), «other» is the table itself or, without «Структура», the second preview
 // (dock2). Which of them is on the left is told by look.swap190 (panelSide42, 16-dock.js), as before.
 // look.halfViews190 = {main,other}. One selection leads both halves (onSelect180); the tree stays drawn under dock2, only
 // unseen, so the arrows, the wheel and the search work without it on the screen.
-const halfNames190={tree:'Структура',tree2:'Структура',dw:'Чертежи',sp:'СП',sb:'СБ',auto:'Просмотр',strip:'Лента',files:'Проводник'}
-const halfTips190={tree:'таблица состава',tree2:'таблица состава',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',auto:'модель, чертёж или PDF выбранной строки',strip:'все чертежи сборки подряд',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
-const halfModes190={sp:'sheet',sb:'interactive',auto:'auto',strip:'strip'}
+const halfNames190={tree:'Структура',tree2:'Структура',dw:'Чертежи',sp:'СП',sb:'СБ',strip:'Просмотр',files:'Проводник'}
+const halfTips190={tree:'таблица состава',tree2:'таблица состава',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',strip:'чертежи, СП и модель: подряд или только выбранная строка, контроль ошибок',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
+const halfModes190={sp:'sheet',sb:'interactive',strip:'strip'}
 // var: showDock36 may ask for it while the script is still being loaded.
 var halves190=null
 function halfViews190(){
- const saved=look.halfViews190
+ let saved=look.halfViews190
+ // «Просмотр» (auto) and «Лента» (strip) of the former versions are one view now.
+ if(saved&&(saved.main==='auto'||saved.other==='auto')){
+  saved={main:saved.main.replace('auto','strip'),other:saved.other.replace('auto','strip')}
+  if(saved.main===saved.other)saved.other='tree'
+  look.halfViews190=saved
+  if(look.viewsOff200)look.viewsOff200=look.viewsOff200.filter(k=>k!=='auto'&&(k!=='strip'||look.viewsOff200.includes('auto')))
+ }
  if(saved&&halfNames190[saved.main]&&halfNames190[saved.other]&&pairFits190(saved))return saved
  // The choice made before the headers: one list for the whole window.
- return look.halfViews190={main:look.stripDock190?'strip':look.sheetDock150?'sp':look.interactiveDock190?'sb':'auto',other:'tree'}
+ return look.halfViews190={main:look.stripDock190?'strip':look.sheetDock150?'sp':look.interactiveDock190?'sb':'strip',other:'tree'}
 }
 // The table is always «other». Чертежи and Проводник take the place of the table next to a visual view, so the border
 // and the preview work as they do for the table; next to the table or to each other they stand in «main».
@@ -27,7 +34,7 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  split.classList.add('halves190')
  const dock2=document.createElement('aside')
  dock2.className='dock36 dock2190';dock2.hidden=true;dock2.pair190=true
- dock2.innerHTML='<div class="dockHeader134" title="Двойной щелчок — на весь экран и обратно"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра для этой позиции · Колесо переключает варианты" aria-label="Что показывать для этой позиции"></select><button type="button" class="dockSettings134" title="Настройки предпросмотра">⚙</button><button type="button" title="Вернуть «Структуру» в эту половину">×</button></div><button class="plain picture36"></button><small class="muted">Строку выбирают в другой половине</small>'
+ dock2.innerHTML='<div class="dockHeader134" title="Двойной щелчок — на весь экран и обратно"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра. Выбор запоминается для этой позиции" aria-label="Что показывать для этой позиции"></select><button type="button" class="dockSettings134" title="Настройки предпросмотра">⚙</button><button type="button" title="Вернуть «Структуру» в эту половину">×</button></div><button class="plain picture36"></button><small class="muted">Строку выбирают в другой половине</small>'
  const mid=document.createElement('div')
  mid.className='mid190'
  mid.innerHTML='<button type="button" class="side200" aria-label="Вторая половина"></button><button type="button" class="swap190" title="Поменять половины местами · Ctrl+U" aria-label="Поменять половины местами">⇄</button>'+
@@ -216,6 +223,11 @@ function chooseView190(which,view,dir){
   look.dock36=true
   now={main:view,other:'tree'}
  }else if(v[which]===view)return
+ else if(v[rest]===view&&(view==='sb'||v[which]==='sb')){
+  // The halves with «СБ» keep their places (the user's wish of 2026-12-22): ⇄ is there to exchange them.
+  activeHalf190(rest)
+  return noteStatus('«'+halfNames190[view]+'» уже открыт в соседней половине · поменять местами — ⇄ между половинами')
+ }
  else{
   now={[which]:view,[rest]:v[rest]===view?v[which]:v[rest]}
   if(v.main==='tree2'&&view!=='tree2'){
@@ -267,6 +279,11 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#tree')&&!specMode&&!drawingsOpen&&!outside&&!buy&&!inFolder111())needTree190()
 },true)
 function pairRow190(){
+ // The chosen row leads: the row a half remembers may be an older one, chosen before a sheet or a number led the way.
+ if(anchor!=null&&data[anchor]&&!window.apart200?.()){
+  if(cursorRow40?.isConnected&&(cursorRow40.dataset.spw42||+cursorRow40.dataset.id===anchor))return cursorRow40
+  return $('rows').querySelector('tr[data-id="'+anchor+'"]')||{dataset:{id:String(anchor)}}
+ }
  const row=halves190.main.row45
  return row?.isConnected?row:$('rows').querySelector('tr.cursor40:is([data-id],[data-spw42])')||$('rows').querySelector('tr.sel[data-id]')||$('rows').querySelector('tr[data-id]')
 }

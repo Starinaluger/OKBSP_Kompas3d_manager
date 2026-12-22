@@ -138,11 +138,12 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
  const panel=body.closest('.panel,.dwGrid'),wrap=document.createElement('div'),dock=document.createElement('aside')
  wrap.className='split36';panel.before(wrap);wrap.append(panel,dock)
  dock.className='dock36';dock.hidden=true
- dock.innerHTML='<div class="dockHeader134"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра для этой позиции · Колесо переключает варианты" aria-label="Что показывать по умолчанию для этой позиции"></select><button class="dockSettings134" title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
+ dock.innerHTML='<div class="dockHeader134"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра. Выбор из списка запоминается для этой позиции, колесо меняет его только до следующей строки" aria-label="Что показывать по умолчанию для этой позиции"></select><button class="dockSettings134" title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
  const mode=dock.querySelector('.dockSource134')
  for(const [value,label] of Object.entries(dockSources134))mode.add(new Option(label,value))
  mode.onchange=()=>{
   if(!dock.position134)return
+  dock.brief200=null
   const preferences=(look.previewSource134??={})
   // «Лист СП» (33-spec-editor.js) is one choice for every assembly of the structure, not a choice per position.
   // «Интерактивный чертёж» too (36-sb-drawing.js): chosen once, it stays while the wheel goes from assembly to assembly.
@@ -167,8 +168,10 @@ for(let body of [$('rows'),$('dwBody'),$('specRows')]){
   const index=options.findIndex(option=>option.value===mode.value)
   const next=options[index+Math.sign(e.deltaY)]
   if(!next)return
-  mode.value=next.value
-  mode.onchange()
+  // A turn of the wheel is easily accidental: it lasts until another row and is not remembered for the position.
+  if(['sheet','interactive','strip'].includes(next.value)){mode.value=next.value;return mode.onchange()}
+  dock.brief200={position:dock.position134,value:next.value};dock.asked200=null
+  showDock36(body,dock.row45,true)
  },{passive:false})
  dock.querySelector('.dockSettings134').onclick=e=>{let b=dock.querySelector('.picture36');previewMenu41(e,b.dataset.model35,+b.dataset.emb35,false)}
  dock.querySelector('div button:last-child').onclick=()=>change36({dock36:false})
@@ -255,7 +258,9 @@ function dockMode134(dock,r,docs){
  select.disabled=!position
  // A half has its own view (dock.view190, 46-equal190.js); «Просмотр» (F) still takes the strip.
  const own=document.body.dataset.view190?'':dock.view190
- const mode=own&&own!=='auto'&&available[own]?own:dockPreference134(position,available,!!own)
+ let mode=own&&own!=='auto'&&available[own]?own:dockPreference134(position,available,!!own)
+ if(dock.brief200?.position!==position)dock.brief200=null
+ else if(available[dock.brief200.value]&&!['sheet','interactive','strip'].includes(mode))mode=dock.brief200.value
  select.value=select.dataset.lastMode134=mode
  return mode
 }
@@ -282,6 +287,20 @@ function paintDock134(pane,b,r,mode,docs,{pdf,source},empty){
    {drawing:mode==='drawing'||source===docs.drawKey,pdf,force:mode==='drawing'||mode==='specification'})
  }
 }
+// «Миниатюра» remembered for this position hides its drawing: the reason and the way back stand under the picture.
+function sourceNote200(dock,mode,available){
+ let note=dock.querySelector(':scope>.srcNote200')
+ const show=mode==='thumbnail'&&!dock.brief200&&(available.drawing||available.specification)
+ if(!note){
+  if(!show)return
+  note=document.createElement('p');note.className='srcNote200'
+  note.innerHTML='<span>Для этой позиции выбрана «Миниатюра КОМПАС»</span><button type="button"></button>'
+  note.querySelector('button').onclick=()=>{const select=dock.querySelector('.dockSource134');select.value='auto';select.onchange()}
+  dock.querySelector('.picture36').after(note)
+ }
+ note.hidden=!show
+ if(show)note.querySelector('button').textContent=available.drawing?'Показать чертёж':'Показать спецификацию'
+}
 // dock: the preview of the table, or the second visual half of a pair of views (46-equal190.js, pairOther190).
 function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // The second half follows the same row (a pair like «СП + СБ»).
@@ -289,6 +308,8 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // A row of the drawings in a half leads the other half (47-panels200.js).
  if(body.id==='dwBody'&&hosted200(dwPanel))return followDraw200(tr)
  if(dock.view190==='panel')return
+ // A position was clicked on the sheet of this half (68-places200.js): it keeps the sheet.
+ if(dock.hold200)return
  // An unlinked half keeps its own row (59-link200.js).
  if(body.id==='rows'&&window.heldRow200){const own=heldRow200(dock,tr,force);if(own===false)return;if(own)tr=own}
  let b=dock.querySelector('.picture36'),r=model36(tr)
@@ -299,6 +320,7 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // A badge of «Документы» asked for this drawing or PDF (showDoc200, 47-panels200.js): until another row is chosen.
  if(dock.asked200&&r&&dock.asked200.uid===r.uid){docs.drawingPdf=dock.asked200.pdf;docs.drawKey=docs.drawing=dock.asked200.draw;mode='drawing'}
  else if(r)dock.asked200=null
+ sourceNote200(dock,mode,dockAvailable134(docs))
  dock.row45=tr;dock.drawKey132=r?.drawKey
  b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
  // The strip of drawings of the branch takes the place of the picture (42-strip190.js).
@@ -331,7 +353,9 @@ function updateDock36(body,force=false){
  if(dock.hidden||!dock.offsetWidth)return
  let rows=[...body.querySelectorAll('tr[data-copy],tr[data-id],tr[data-owner42],tr[data-spw42]')].filter(tr=>!tr.hidden)
  let prev=dock.querySelector('.picture36').dataset.model35
- showDock36(body,rows.find(tr=>dock.position134&&dockPosition134(model36(tr))===dock.position134)||
+ // The halves stand at the current row, whichever of them has chosen it.
+ const now=body.id==='rows'&&halves190&&anchor!=null?rows.includes(cursorRow40)?cursorRow40:rows.find(tr=>+tr.dataset.id===anchor):null
+ showDock36(body,now||rows.find(tr=>dock.position134&&dockPosition134(model36(tr))===dock.position134)||
   rows.find(tr=>dock.drawKey132&&model36(tr)?.drawKey===dock.drawKey132)||
   rows.find(tr=>prev&&model36(tr)?.file===prev)||rows.find(tr=>model36(tr)?.file&&!model36(tr).a)||rows[0],force)
 }
@@ -352,17 +376,62 @@ function previewOptions41(key){
   lines:!!look.geo36,style:look.thumbStyle||'normal',view:sideChoice39(),pair:look.pair41!==false,second:look.second42||'auto'
  }
 }
-function previewMenu41(event,key,emb,header){
+// The component a picture, a sheet or a cell of the table stands for.
+function rowAt200(e){
+ const target=e.target,dock=target.closest('.dock36'),page=target.closest('.strip190 [data-page190]')
+ if(page)return strip190.pages[+page.dataset.page190]?.r
+ if(target.closest('#sbScroll180'))return drawing180?.assembly
+ if(!dock){const r=model36(target.closest('tr'));return r&&(data[r.id]===r?r:data.find(x=>x.file&&x.file===r.file))}
+ if(target.closest('.sbDockDraw180')&&dock.sbDrawing180)return dock.sbDrawing180.assembly
+ if(strip190.dock===dock&&strip190.box&&!strip190.box.hidden&&!strip190.model)return strip190.pages[strip190.current]?.r
+ if(dock.view190==='sheet'&&dock.sheet150!=null)return data[dock.sheet150]
+ const r=model36(dock.row45)
+ return r&&(data[r.id]===r?r:data.find(x=>x.file&&x.file===r.file))
+}
+// The right button on a drawing: every file tied to the component opens from here, the settings of the preview are one item.
+function linkedMenu200(e,r,shown=''){
+ const spwPdf=(r.spw||[]).map(k=>snapshot.specPdf?.[k]),name=k=>baseName77(snapshot.files[k])
+ const groups=[[r.a?'сборку':'модель',[r.file]],['чертёж',r.docs||[]],['PDF',[...(r.pdf||[]),shown&&/\.pdf$/i.test(snapshot.files[shown]||'')&&!spwPdf.includes(shown)?shown:'']],['СП',r.spw||[]],['PDF спецификации',spwPdf]],seen=new Set(),items=[]
+ for(const [what,keys] of groups)for(const k of keys){
+  if(!k||!snapshot.files[k]||seen.has(k)||what==='PDF'&&spwPdf.includes(k))continue
+  seen.add(k);items.push(['Открыть '+what+' · '+name(k),()=>openFile(k)])
+ }
+ const keys=[...seen]
+ openMenu(e,[r.mark,plain150(r.name||'')].filter(Boolean).join(' · ')||name(r.file),[
+  ...(items.length?items:[['Связанных файлов нет',()=>{},true]]),null,
+  ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
+  ...keys.filter(isDrawing200).map((k,i,all)=>['Просмотр чертежа'+(all.length>1?' · '+name(k):''),()=>drawingWindow200(k)]),
+  ['Карточка объекта…',()=>card105(r)],null,
+  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown))]])
+}
+// A number of a leader or a line of the printed table speaks for its own component, the rest of the sheet for its owner.
+function sheetMenu200(e,row){
+ const page=e.target.closest('.strip190 [data-page190]'),p=page&&strip190.pages[+page.dataset.page190]
+ linkedMenu200(e,row,p?.key)
+ const heading=pop.firstChild,own=r=>{if(!pop.hidden&&pop.firstChild===heading)linkedMenu200(e,r)}
+ const b=e.target.closest('.sbLead180'),lead=page?stripLead190(e):b&&{b,d:e.target.closest('.dock36')?.sbDrawing180||drawing180}
+ if(lead?.d)goLeader200(lead.b,lead.d,own)
+ else placeAt200(e.target,e.clientX,e.clientY)?.pick(own)
+}
+function previewMenu41(event,key,emb,header,back){
  const ref=viewKey35(key)
+ // What the side preview shows for this position: the same choice as in the list over the picture.
+ const pane=event.target?.closest?.('.dock36'),select=pane?.querySelector('.dockSource134')
+ const own=!!select?.offsetWidth&&!select.disabled
+ const choose=value=>{select.value=value;select.onchange()}
  function root(){
+  const sources=own?[...select.options].filter(o=>!o.disabled&&!['sheet','interactive','strip'].includes(o.value))
+   .map(o=>[(o.value===select.value?'✓  ':'')+(o.value==='auto'?'Авто · чертёж, если он есть':o.value==='thumbnail'?'Только модель':o.text),()=>choose(o.value)]):[]
+  if(pane?.dataset.half190view==='strip'&&!document.body.dataset.view190)sources.push([(look.stripModel200?'✓  ':'')+'Модель вместо чертежа',()=>lookChip200('model')])
   const actions=[
-   ['Для всех  ›',()=>options(false)],
-   ['Для этой модели  ›',()=>options(true),!key],
+   ...(back?[['‹  Назад',back],null]:[]),...sources,null,
+   ['Вид модели · для всех  ›',()=>options(false)],
+   ['Вид модели · только эта  ›',()=>options(true),!key],
    null,
    [(look.hover3?'✓  ':'')+'При наведении',()=>change36({hover3:!look.hover3})],
    [(look.hoverPdf?'✓  ':'')+'PDF, если есть',()=>change36({hoverPdf:!look.hoverPdf})],
    [(look.dock36?'Скрыть':'Показать')+' боковую панель',()=>change36({dock36:!look.dock36})],
-   ['Настройки предпросмотра…',settings36]
+   ['Все настройки…',settings36]
   ]
   if(header){const kind=drawingsOpen?'draw':specMode?'spec':'main',id=specMode&&!drawingsOpen?5:'preview';actions.push(null,[foldedColumn38(kind,id)?'Развернуть столбец':'Свернуть столбец',()=>toggleColumn38(kind,id)],['Скрыть столбец «Предпросмотр»',hidePreview42,drawingsOpen?drawKeys.length===1:!specMode&&visibleCols().length===1],['Выбор столбцов…',()=>$(drawingsOpen?'dwColumns':specMode?'specChoose':'choose').click()])}
   openMenu(event,'Предпросмотр',actions)
@@ -388,7 +457,7 @@ function previewMenu41(event,key,emb,header){
     [mark('Линии · эксперимент',cfg.lines),()=>apply({lines:true}),single&&!!emb],
     [mark('Вторая проекция',cfg.pair),()=>apply({lines:true,pair:!cfg.pair}),single&&!!emb]
    ]
-   if(single)actions.push(['Как у всех',()=>{overrides36.delete(ref);refresh36()},!overrides36.has(ref)])
+   if(single)actions.push(['Как у всех',()=>{overrides36.delete(ref);if(own&&select.value!=='auto')choose('auto');refresh36()},!overrides36.has(ref)&&!(own&&select.value!=='auto')])
    if(!single||!emb){
     function chooseView(second){
      const current=second?cfg.second:cfg.view
@@ -404,7 +473,7 @@ function previewMenu41(event,key,emb,header){
     actions.push(null,['Первая · '+viewTitle39(cfg.view)+'  ›',()=>chooseView(false)],
      ['Вторая · '+(cfg.second==='auto'?'Авто':viewTitle39(cfg.second))+'  ›',()=>chooseView(true)])
    }
-   openMenu(event,single?'Для этой модели':'Для всех',actions)
+   openMenu(event,single?'Вид модели · только эта':'Вид модели · для всех',actions)
   }
   show([])
   const heading=pop.firstChild
@@ -419,7 +488,7 @@ let hover33=document.createElement('img'),timer33,hoverCell33,away36
 hover33.id='hover33';hover33.hidden=true;document.body.append(hover33)
 function cancel33(){clearTimeout(timer33);clearTimeout(away36);hoverCell33=null;hover33.token36=null;hover33.hidden=true}
 document.addEventListener('contextmenu',e=>{
- let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],:is(#rows,#rows2) td[data-key$="-preview"]')
+ let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#sbScroll180,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],:is(#rows,#rows2) td[data-key$="-preview"]')
  if(!target)target=e.target.closest('#specRows td[data-font-col38=preview]')
  if(!target&&e.target.closest('#dwBody td')&&$('dwHead').cells[e.target.closest('td').cellIndex]?.dataset.col==='preview')target=e.target.closest('td')
  if(!target)return
@@ -427,6 +496,8 @@ document.addEventListener('contextmenu',e=>{
  let b=target.querySelector('.picture36,.modelThumb')||target,key=b.dataset.model35,emb=+b.dataset.emb35
  if(target.id==='bigThumb')$('dlg').close()
  cancel33()
+ const row=target.matches('th,#bigThumb,#hover33')?null:rowAt200(e)
+ if(row)return sheetMenu200(e,row)
  previewMenu41(e,key||currentKey39(),emb,target.matches('th')||!!target.closest('td[data-font-col38=preview]'))
 },true)
 function enter36(td,x,y){

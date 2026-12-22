@@ -103,7 +103,7 @@ function toggleFiles200(which){
  if(view!=='files'){look.beforeFiles200=view;return chooseView190(which,'files')}
  const other=look.dock36?halfView200(which==='main'?'other':'main'):''
  const back=look.beforeFiles200
- chooseView190(which,back&&back!=='files'&&back!==other&&halfNames190[back]?back:other==='tree'?'auto':'tree')
+ chooseView190(which,back&&back!=='files'&&back!==other&&halfNames190[back]?back:other==='tree'?'strip':'tree')
 }
 // Внутр. / Децим. of each view by itself. «Структура» and «Чертежи» keep the switch of their own column.
 function decimal200(view){
@@ -228,7 +228,7 @@ function showDoc200(r,k){
  if(!r||!halves190||document.body.dataset.view190)return showLinked(r,k)
  const stem=key=>baseName77(snapshot.files[key]).replace(/\.[^.]+$/,'').toLowerCase()
  const show=key=>{
-  const which=look.dock36&&halfViews190().main==='tree2'&&side200===2?'other':'main',view=k==='spw'?'sp':'auto'
+  const which=look.dock36&&halfViews190().main==='tree2'&&side200===2?'other':'main',view=k==='spw'?'sp':'strip'
   const pdf=k==='pdf'?key:(r.pdf||[]).find(p=>stem(p)===stem(key)),draw=k==='docs'?key:(r.docs||[]).find(d=>stem(d)===stem(key))
   setSide200(1)
   if(anchor!==r.id)selectInTree180(r)
@@ -239,9 +239,13 @@ function showDoc200(r,k){
   // chooseView190 may exchange the halves: the dock is asked for after it.
   const dock=halfViews190().main===view?halves190.main:pairOther190()
   if(!dock)return
-  dock.asked200=k==='spw'?null:{uid:r.uid,pdf,draw}
+  // A drawing is asked for: the chip «Модель» gives way.
+  if(view==='strip'&&look.stripModel200){delete look.stripModel200;savePrefs()}
   halves190.turn200=dock
   try{showDock36($('rows'),tr||{dataset:{id:String(r.id)}},true,dock)}finally{halves190.turn200=null}
+  if(view!=='strip')return
+  const at=[pdf,draw].map(x=>x?strip190.pages.findIndex(p=>p.key===x):-1).find(i=>i>=0)
+  if(at!=null)stripGo190(at);else if(k==='docs')drawingWindow200(key);else openFile(key)
  }
  const list=r[k]||[]
  if(list.length<2||k==='spw')return list.length&&show(list[0])

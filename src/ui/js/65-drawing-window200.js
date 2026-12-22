@@ -128,3 +128,23 @@ function drawingZoom200(factor,e){
  stage.scrollLeft+=b.left+fx*b.width-x;stage.scrollTop+=b.top+fy*b.height-y
  if(zoom>1.4)drawingFine200()
 }
+// «CDW» over the strip held down: the window stays while the button is held and goes with it. A short click is the chip itself (lookChip200, 42-strip190.js).
+const drawingHold200={wait:0,on:false}
+window.addEventListener('pointerdown',e=>{
+ const h=drawingHold200
+ if(e.button||!e.target.closest?.('[data-look200=cdw]'))return
+ const p=strip190.pages[strip190.current],key=p&&drawingOf200(p)
+ clearTimeout(h.wait);h.on=false
+ if(key)h.wait=setTimeout(()=>{h.on=true;drawingWindow200(key,p.page)},250)
+},true)
+function drawingRelease200(){
+ const h=drawingHold200,w=drawingWin200
+ clearTimeout(h.wait)
+ if(!h.on)return
+ w.turn++
+ if(w.el.matches(':popover-open'))w.el.hidePopover()
+ // The click that ends the hold must not open it again.
+ setTimeout(()=>{h.on=false},0)
+}
+for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,drawingRelease200,true)
+window.addEventListener('click',e=>{if(drawingHold200.on){e.preventDefault();e.stopImmediatePropagation()}},true)

@@ -22,7 +22,7 @@ async function specLoad200(e){
  if(!e||e.state||!local)return
  e.state='wait';zoneBar200()
  try{
-  const sheet=await request('/spwSheet200',{key:e.spw,pdf:e.key})
+  const sheet=await request('/spwSheet200',e.key===e.spw?{key:e.spw}:{key:e.spw,pdf:e.key})
   if(sheet.state!=='ready')throw Error('PDF не прочитан')
   e.sheet=sheet
   const s=e.s=draft150(e.r)

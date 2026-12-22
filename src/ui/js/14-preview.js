@@ -292,7 +292,11 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  let b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
- const docs=dockDocuments134(r),mode=dockMode134(dock,r,docs)
+ const docs=dockDocuments134(r)
+ let mode=dockMode134(dock,r,docs)
+ // A badge of «Документы» asked for this drawing or PDF (showDoc200, 47-panels200.js): until another row is chosen.
+ if(dock.asked200&&r&&dock.asked200.uid===r.uid){docs.drawingPdf=dock.asked200.pdf;docs.drawKey=docs.drawing=dock.asked200.draw;mode='drawing'}
+ else if(r)dock.asked200=null
  dock.row45=tr;dock.drawKey132=r?.drawKey
  b.dataset.model35=r?.file||'';b.dataset.emb35=r?.emb||0
  // The strip of drawings of the branch takes the place of the picture (42-strip190.js).
@@ -413,7 +417,7 @@ let hover33=document.createElement('img'),timer33,hoverCell33,away36
 hover33.id='hover33';hover33.hidden=true;document.body.append(hover33)
 function cancel33(){clearTimeout(timer33);clearTimeout(away36);hoverCell33=null;hover33.token36=null;hover33.hidden=true}
 document.addEventListener('contextmenu',e=>{
- let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],#rows td[data-key$="-preview"]')
+ let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],:is(#rows,#rows2) td[data-key$="-preview"]')
  if(!target)target=e.target.closest('#specRows td[data-font-col38=preview]')
  if(!target&&e.target.closest('#dwBody td')&&$('dwHead').cells[e.target.closest('td').cellIndex]?.dataset.col==='preview')target=e.target.closest('td')
  if(!target)return
@@ -451,7 +455,7 @@ function enter36(td,x,y){
  },340)
 }
 document.addEventListener('mouseover',e=>{
- let td=e.target.closest('#rows td,#dwBody td,#specRows td,#buyRows td,#candidates td')
+ let td=e.target.closest(':is(#rows,#rows2) td,#dwBody td,#specRows td,#buyRows td,#candidates td')
  clearTimeout(away36)
  if(e.target===hover33||td&&td===hoverCell33)return
  let next=()=>{cancel33();enter36(td,e.clientX,e.clientY)}
@@ -503,7 +507,7 @@ for(let grid of document.querySelectorAll('.panel,.dwGrid')){
  handle.ondblclick=()=>{grid.style.removeProperty('--offset39');shift(0)}
  grid.addEventListener('scroll',()=>{if(!grid.scrollLeft&&grid.classList.contains('shift36'))shift(0)})
 }
-for(let [head,key,resize] of [[heads,'mainGap36',size],[$('dwHead'),'dwGap36',drawWidths],[$('specHeaders'),'specGap42',specWidths36]]){
+for(let [head,key,resize] of [[heads,'mainGap36',size],[$('heads2'),'mainGap36',size],[$('dwHead'),'dwGap36',drawWidths],[$('specHeaders'),'specGap42',specWidths36]]){
  function addGrip(){
   let th=head.cells[0]
   if(!th||th.querySelector('.gap36'))return

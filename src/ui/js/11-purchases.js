@@ -87,9 +87,8 @@ table.parentNode.hidden=true
 for(let id of buy==='ПКИ'?['choose','export']:['choose','export','reset','undo','review'])$(id).hidden=true
 document.querySelector('footer .hint').hidden=true
 showBuy()
-const changes=diffs().length
-$('undo').disabled=!historyList.length;$('review').disabled=!changes
-$('review').textContent='Применить изменения · '+changes
+$('undo').disabled=!historyList.length
+reviewCount200()
 }
 }
 
@@ -132,12 +131,13 @@ if(Object.hasOwn(ownerFields,k))return owners[k]
 if(k==='type')return kind(r)
 if(k==='parentName')return r.parentName||parentLabel(r,true)
 if(k==='comment')return r.items?r.comment:notes[r.uid]||''
-if(k==='note200')return [...new Set((r.items||[r]).map(specNote200).filter(Boolean))].join(' | ')
+if(k==='first200')return [...new Set((r.items||[r]).map(first200).filter(Boolean))].join(' | ')
+ if(k==='note200')return [...new Set((r.items||[r]).map(specNote200).filter(Boolean))].join(' | ')
 if(['docs','pdf','spw'].includes(k))return [...new Set((r.items||[r]).flatMap(x=>x[k]||[]).map(id=>snapshot.files[id]?.split('\\').pop()).filter(Boolean))].join(', ')
 if(k==='modified')return [...new Set((r.items||[r]).map(modifiedLabel).filter(v=>v!=='—'))].join(' | ')
 if(k==='filename')return [...new Set((r.items||[r]).map(x=>x.filename))].join(' | ')
 if(k==='name'&&tree&&r.excluded)return '⊘ '+r.name
-if(k==='mass')return r.mass==null?'':Math.round(r.mass*1000)/1000
+if(k==='mass')return r.mass==null?'':r.mass>0&&r.mass<.05?.1:Math.round(r.mass*10)/10
 return r[k]??''
 }
 return {title:(tree?'Дерево':'Сводный список')+' · '+types.join(', '),tree,indent:keys.includes('name')?keys.indexOf('name'):keys.includes('idx')?keys.indexOf('idx'):keys.indexOf('mark'),headers:keys.map(k=>k==='qty'&&!tree?'Количество, шт.':xTitles[k]),rows:arr.map(({r,level})=>{let owners=ownerValues(r);return {level,asm:kind(r)==='Сборка',cells:keys.map(k=>val(r,k,owners))}})}

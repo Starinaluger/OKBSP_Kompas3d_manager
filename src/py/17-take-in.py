@@ -111,6 +111,8 @@ def new_spec130(params):
         require(target.is_file(),'КОМПАС не сохранил '+target.name)
         links=CastTo(d,'ISpecificationDocument').AttachedDocuments
         require(links.Add(str(p),True) and links.Count,'КОМПАС не связал спецификацию со сборкой')
+        chosen=form_file200('')
+        if chosen:form_apply200(d,chosen)
         d.Save()
         require(not d.Changed,'Не удалось сохранить '+target.name)
         # An assembly open in KOMPAS gets the link in its window: it is saved, as a closed one is saved by KOMPAS itself.

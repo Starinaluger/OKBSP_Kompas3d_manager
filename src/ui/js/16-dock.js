@@ -30,12 +30,12 @@ async function fillViewList39(){
   for(const name of names)if(!existing.has(name))select.add(new Option(viewTitle39(name),name),1)
  }catch(err){select.title=err.message}
 }
-// The width of the left half (the visual view) is kept per project in look.halves190; a project without its own width
-// takes the last one dragged (look.panelWidth39), the first one half of the screen.
+// The width of the visual half is kept per project in look.halves190 as a share of the window, so a window of another size
+// opens as it was closed. A project whose border was never dragged opens 50/50. Widths in pixels saved before are not used.
 // The width stands on the boxes that use it, not on the page: a variable of the page makes every element recount its styles.
 function panelWidth39(){
- const own=look.halves190?.[snapshot?.project],width=own||look.panelWidth39,value=width?width+'px':'calc(50% - 21px)'
- for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
+ const own=look.halves190?.[snapshot?.project],value=own>0&&own<1?'max(160px,'+own*100+'%)':'calc(50% - 21px)'
+ for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),$('tree2Panel200'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
 }
 // While a border is dragged only the widths change, once a frame. The rest (the scale of the sheets, the toolbars, the
 // heights of the fields) waits for the release.
@@ -45,8 +45,8 @@ function dragBorder200(el,e,start,room){
  const x=e.clientX,sign=panelSide42()==='left'?1:-1
  let frame=0,width=start
  const apply=()=>{
-  frame=0;look.panelWidth39=width
-  if(snapshot?.project)(look.halves190??={})[snapshot.project]=width
+  frame=0
+  if(snapshot?.project)(look.halves190??={})[snapshot.project]=+(width/room).toFixed(4)
   panelWidth39()
  }
  el.setPointerCapture(e.pointerId)
@@ -92,9 +92,27 @@ window.addEventListener('wheel',e=>{
 },{passive:false,capture:true})
 // The wheel over the picture of the side preview goes to the next or the previous row, as the arrows do.
 // Shift+wheel above still zooms the picture.
-// Every notch of the wheel is one row, however fast it turns: no notch is dropped.
+// Every notch of the wheel is one row, however fast it turns: no notch is dropped. The notches of one frame make one jump
+// (jumpRows200), or a fast turn would queue up and the table would go on after the hand has stopped.
 // A touchpad sends many small steps: they are summed up to one row for every 100 px.
-let dockWheel130={sum:0,time:0}
+let dockWheel130={sum:0,time:0},jumpRows200=1
+function wheelRows200(steps){
+ const w=dockWheel130
+ w.rows=(w.rows||0)+steps
+ if(w.wait)return
+ w.wait=true
+ const go=()=>{
+  if(!w.wait)return
+  const n=w.rows
+  w.wait=false;w.rows=0
+  if(!n)return
+  jumpRows200=Math.abs(n)
+  // On the body, not on the document: the handler of the arrows reads event.target.closest.
+  try{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:n>0?'ArrowDown':'ArrowUp',bubbles:true,cancelable:true}))}finally{jumpRows200=1}
+ }
+ // The timer is for a hidden window, where the frames stand still.
+ requestAnimationFrame(go);setTimeout(go,60)
+}
 window.addEventListener('wheel',e=>{
  const pic=e.target.closest('.picture36')
  if(!pic||!pic.closest('.dock2190')&&![...docks36.values()].some(d=>d.contains(pic))||e.shiftKey||e.ctrlKey||e.altKey||!e.deltaY)return
@@ -105,8 +123,7 @@ window.addEventListener('wheel',e=>{
  let steps
  if(Math.abs(dy)>=50)steps=Math.sign(dy)
  else{w.sum+=dy;steps=Math.trunc(w.sum/100);w.sum-=steps*100}
- // On the body, not on the document: the handler of the arrows reads event.target.closest.
- for(let i=0;i<Math.abs(steps);i++)document.body.dispatchEvent(new KeyboardEvent('keydown',{key:steps>0?'ArrowDown':'ArrowUp',bubbles:true,cancelable:true}))
+ if(steps)wheelRows200(steps)
 },{passive:false})
 function openPdf39(img){
  const file=img.dataset.pdf39
@@ -202,7 +219,7 @@ document.addEventListener('keydown',event=>{
  let index=rows.indexOf(cursorRow40)
  if(index<0&&body===$('rows')&&anchor!=null)index=rows.findIndex(row=>+row.dataset.id===anchor)
  if(index<0)index=rows.findIndex(row=>row.matches('.sel,.dwMarked')||row.querySelector('input:checked'))
- const step=event.key==='ArrowDown'?1:-1
+ const step=(event.key==='ArrowDown'?1:-1)*jumpRows200
  const next=index<0?(step>0?0:rows.length-1):Math.max(0,Math.min(rows.length-1,index+step))
  let row=rows[next]
  if(horizontal){

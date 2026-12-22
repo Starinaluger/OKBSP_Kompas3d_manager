@@ -1,0 +1,191 @@
+# The stamp of a specification: read and written in the SPW itself (docs/SPEC-API.md, «Штамп SPW»).
+# Checked on copies in КОМПАС-3D v23: the cells stay after the file is opened again, also next to its assembly.
+# The rows of the specification are not written here: КОМПАС takes them back from the models.
+SPW_STAMP200={'1':'Наименование','2':'Обозначение','25':'Перв. примен.','1500':'Код проекта',
+    '110':'Разраб.','111':'Пров.','114':'Н.контр.','115':'Утв.',
+    '130':'Дата · Разраб.','131':'Дата · Пров.','134':'Дата · Н.контр.','135':'Дата · Утв.',
+    '140':'Изм.','150':'Изм. · Лист','160':'Изм. · № докум.','180':'Изм. · Дата'}
+
+def stamp_plain200(s):return re.sub(r'\s+','',re.sub(r'@\d+~','*',str(s or '')))
+
+def stamp_cells200(d):
+    text=d.LayoutSheets.Item(0).Stamp.Text
+    return {k:' '.join(str(text(int(k)).Str or '').split()) for k in SPW_STAMP200}
+
+def stamp_patch200(patch,now):
+    """The cells to write. The page sends the text it has shown («from»): what was changed in КОМПАС since then stays."""
+    require(isinstance(patch,dict) and patch and set(patch)<=set(SPW_STAMP200),'Нет изменений штампа')
+    out={}
+    for k,v in patch.items():
+        title=SPW_STAMP200[k]
+        require(isinstance(v,dict) and isinstance(v.get('to'),str) and isinstance(v.get('from'),str),'Проверьте графу «'+title+'»')
+        lines=[' '.join(x.split()) for x in v['to'].replace('\r','').split('\n')]
+        to='\n'.join(x for x in lines if x)
+        require(len(to)<=250 and not re.search(r'[\x00-\x09\x0b-\x1f]',to) and (k=='1' or '\n' not in to),'Проверьте длину и символы в графе «'+title+'»')
+        require(to or k not in ('1','2'),'Графа «'+title+'» не может быть пустой')
+        if stamp_plain200(to)==stamp_plain200(now[k]):continue
+        require(stamp_plain200(v['from'])==stamp_plain200(now[k]),
+                'В SPW уже другое значение графы «'+title+'»: '+(now[k] or 'пусто')+'. Обновите лист и повторите.')
+        out[k]=to
+    return out
+
+def stamp_form200(spw):
+    """The user's own form (.lyt) this SPW was saved with, or ''. КОМПАС itself does not tell when it is not found:
+    it takes its standard form and, once the file is saved, forgets the other one."""
+    import zipfile
+    try:
+        with zipfile.ZipFile(spw) as z:raw=z.read('MetaInfo')
+    except (OSError,KeyError,zipfile.BadZipFile):return ''
+    for shift in (0,1):
+        for m in re.finditer(r'[A-Za-z]:\\[^\x00-\x1f"<>|:*?]{1,240}?\.lyt',raw[shift:].decode('utf-16-le','ignore'),re.I):
+            if r'\kompas-3d' not in m.group().lower():return m.group()
+    return ''
+
+def form_lost200(d,spw):
+    """The user's form when the open SPW has fallen back to the standard one: saving it now would lose the link."""
+    if r'\kompas-3d' not in str(d.LayoutSheets.Item(0).LayoutLibraryFileName or '').lower():return None
+    form=stamp_form200(spw)
+    return Path(form) if form else None
+def form_place200(form,folder):return folder.parent.parent/form.parent.name/form.name
+
+def form_file200(path):
+    """The form of specifications to use: a path from the page or the one in the settings («Шаблоны»), None when not set."""
+    path=str(path or prefs_load().get('okbspLook',{}).get('templates200',{}).get('specForm') or '').strip().strip('"')
+    if not path:return None
+    form=Path(path)
+    require(form.is_absolute() and form.suffix.lower()=='.lyt','Бланк СП — файл .lyt: '+path)
+    require(form.is_file(),'Нет файла бланка СП: '+path)
+    return form
+
+def form_apply200(d,form):
+    """The form goes into an open SPW. The document must be visible: a hidden one lays its rows out anew (docs/SPEC-API.md).
+    Update() answers False here though the form is taken, so the result is read back."""
+    x=CastTo(d,'ISpecificationDocument').SpecificationDescriptions.Active
+    rows=x.BaseObjects.Count;cells=stamp_cells200(d);style=x.StyleID
+    x.LayoutName=str(form);x.StyleID=style;x.Update()
+    require(os.path.normcase(str(d.LayoutSheets.Item(0).LayoutLibraryFileName or ''))==os.path.normcase(str(form)),'КОМПАС не принял бланк '+form.name+'. Файл не сохранён.')
+    require(x.BaseObjects.Count==rows and stamp_cells200(d)==cells,'С бланком '+form.name+' изменились строки или штамп СП. Файл не сохранён.')
+
+def form_put200(d,spw,own,form):
+    """form_apply200 for a document opened hidden by us: it is opened again in a window. Returns the document to go on with."""
+    if own:
+        d.Close(0)
+        d=app.Documents.Open(str(spw),True,False)
+        require(d,'Не открылась '+spw.name)
+    try:
+        require(not d.ReadOnly,'Только чтение: '+spw.name)
+        form_apply200(d,form)
+    except Exception:
+        if own:d.Close(0)
+        raise
+    return d
+
+# «Шаблоны» in the settings: the paths are kept in look.templates200 on this computer.
+TEMPLATES200={'specForm':('Бланк СП','lyt'),'drawForm':('Бланк чертежа','lyt'),'drawing':('Чертёж','cdt;*.cdw'),'asmDrawing':('Сборочный чертёж','cdt;*.cdw'),
+    'spec':('Спецификация','spt;*.spw'),'notice':('Извещение','cdw;*.cdt'),'assembly':('Сборка','a3t;*.a3d'),'part':('Деталь','m3t;*.m3d')}
+def templates_action200(params):
+    action=params.get('action')
+    if action in ('pick','folder'):
+        import webview
+        require(native is not None,'Выбор файла доступен в окне программы.')
+        near=str(params.get('near') or '');near=near if near and Path(near).is_dir() else ''
+        if action=='pick':
+            title,ext=TEMPLATES200[params['kind']]
+            chosen=native.create_file_dialog(webview.OPEN_DIALOG,directory=near,allow_multiple=False,file_types=(title+' (*.'+ext+')',))
+        else:chosen=native.create_file_dialog(webview.FOLDER_DIALOG,directory=near)
+        if not chosen:return {}
+        path=chosen if isinstance(chosen,str) else chosen[0]
+        return dict(path=str(Path(path))) if action=='pick' else dict(paths=templates_find200(Path(path)))
+    paths=params.get('paths') or {}
+    require(isinstance(paths,dict),'Проверьте пути')
+    found=''
+    for key,name in (snapshot.get('files') or {}).items():
+        if not str(name).lower().endswith('.spw'):continue
+        form=stamp_form200(name)
+        if form and Path(form).is_file():found=form;break
+    return dict(missing=[k for k,p in paths.items() if k in TEMPLATES200 and p and not Path(str(p)).is_file()],found=found)
+
+def templates_find200(folder):
+    """The templates of a folder by their names."""
+    rules=(('specForm',r'^graphic\.lyt$'),('asmDrawing',r'сборочн.*\.cdt$'),('drawing',r'черт[её]ж.*\.cdt$'),('spec',r'специф.*\.spt$'),
+        ('notice',r'извещ.*\.(cdw|cdt)$'),('assembly',r'сбор.*\.a3t$'),('part',r'детал.*\.m3t$'))
+    out={}
+    for p in sorted(folder.iterdir()):
+        kind=next((k for k,rule in rules if re.search(rule,p.name,re.I)),None) if p.is_file() else None
+        if kind:out.setdefault(kind,str(p))
+    return out
+
+def spw_stamp200(params):
+    files=snapshot.get('files') or {}
+    key=str(params.get('spw') or '')
+    require(any(key in (r.get('spw') or []) for r in snapshot.get('rows') or []) and key in files,'Спецификация не найдена в таблице. Перечитайте проект.')
+    spw=Path(files[key])
+    require(spw.suffix.lower()=='.spw' and spw.is_file(),'Нет файла '+spw.name)
+    reform=params.get('action')=='form';write=reform or params.get('action')=='write'
+    chosen=form_file200(params.get('form')) if write else None
+    require(chosen or not reform,'Укажите бланк СП')
+    if not write:
+        cells=stamp_saved200(spw)
+        if cells is not None:return dict(cells=cells)
+    try:connect()
+    except ValueError:raise ValueError('Запустите КОМПАС-3D: штамп спецификации читается через него.')
+    hide=app.HideMessage;app.HideMessage=1;front=app.ActiveDocument
+    try:
+        docs=opened()
+        if not write:
+            version=pathstat(spw);live=spw in docs and docs[spw].Changed
+            with document(spw,docs) as d:cells=stamp_cells200(d)
+            if not live and pathstat(spw)==version:stamp_keep200(spw,cells)
+            return dict(cells=cells)
+        require(params.get('stamp')==snapshot.get('stamp'),'Проект изменился. Перечитайте проект.')
+        folder=project_base(rootfile())
+        require(spw.is_relative_to(folder),'Спецификация вне папки проекта')
+        require(spw not in docs or not docs[spw].Changed,'Сохраните в КОМПАСе '+spw.name+' · в ней есть несохранённые правки')
+        own=spw not in docs
+        d=app.Documents.Open(str(spw),False,False) if own else docs[spw]
+        require(d and os.path.normcase(d.PathName)==os.path.normcase(str(spw)),'Не открылась '+spw.name)
+        backup='';hint=''
+        try:
+            require(not d.ReadOnly,'Только чтение: '+spw.name)
+            patch={} if reform else stamp_patch200(params.get('patch'),stamp_cells200(d))
+            if patch or reform:
+                form=None if params.get('plain') or reform else form_lost200(d,spw)
+                if form and not chosen:
+                    raise ValueError('Шаблон СП не найден: '+form.name+'. Если сохранить СП сейчас, она потеряет ваш бланк. Файл не изменён. Положите шаблон сюда и повторите: '+str(form_place200(form,folder)))
+                saved=newfolder(storage,'Резервные копии')/spw.relative_to(folder)
+                saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(spw,saved);backup=str(saved)
+                if reform or form:
+                    was,d=d,None
+                    d=form_put200(was,spw,own,chosen)
+                sheet=d.LayoutSheets.Item(0);stamp=sheet.Stamp
+                # The form of КОМПАС itself has no place for the code: it is kept in the file but not printed.
+                if patch.get('1500') and r'\kompas-3d' in str(sheet.LayoutLibraryFileName or '').lower():
+                    hint='В этой СП стандартное оформление КОМПАСа: код проекта записан, но на листе его не видно. Нужен ваш шаблон GRAPHIC.LYT.'
+                for k,v in patch.items():stamp.Text(int(k)).Str=v
+                if patch:stamp.Update()
+                now=stamp_cells200(d)
+                require(all(stamp_plain200(now[k])==stamp_plain200(v) for k,v in patch.items()),'КОМПАС не принял штамп. Файл не сохранён.')
+                d.Save()
+                require(not d.Changed,'Не удалось сохранить '+spw.name)
+        finally:
+            if own and d is not None:
+                d.Close(0)
+                if front is not None and app.ActiveDocument is not None:front.Active=True
+        with document(spw,opened()) as d:cells=stamp_cells200(d)
+        require(not reform or os.path.normcase(stamp_form200(spw))==os.path.normcase(str(chosen)),'После сохранения бланк не подтвердился. Резервная копия · '+backup)
+        require(all(stamp_plain200(cells[k])==stamp_plain200(v) for k,v in patch.items()),'После сохранения штамп не подтвердился. Резервная копия · '+backup)
+        stamp_keep200(spw,cells)
+        return dict(cells=cells,written=len(patch),backup=backup,hint=hint)
+    finally:app.HideMessage=hide
+
+# The cells of a file by its version, so that КОМПАС opens each specification once.
+def stamp_file200(spw):return SB_SHEETS180/(ident(('stamp200',str(spw).casefold(),pathstat(spw)))+'.json')
+def stamp_saved200(spw):
+    try:cells=json.loads(stamp_file200(spw).read_text('utf8'))
+    except (OSError,ValueError):return None
+    return cells if isinstance(cells,dict) and set(cells)==set(SPW_STAMP200) else None
+def stamp_keep200(spw,cells):
+    try:
+        SB_SHEETS180.mkdir(parents=True,exist_ok=True)
+        stamp_file200(spw).write_text(json.dumps(cells,ensure_ascii=False),'utf8')
+    except OSError:pass

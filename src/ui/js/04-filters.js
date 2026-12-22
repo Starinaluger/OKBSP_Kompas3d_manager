@@ -21,7 +21,7 @@ function massFilter34(){
  const pos=n=>!limit?0:Math.round(steps*(useLog?Math.log1p(n)/Math.log1p(limit):n/limit))
  const val=n=>mass34(useLog?Math.expm1(n/steps*Math.log1p(limit)):n/steps*limit)
  let print=n=>String(n).replace('.',',')
- let label=n=>n.toLocaleString('ru',{maximumFractionDigits:3})+' г'
+ let label=n=>n.toLocaleString('ru',{maximumFractionDigits:1})+' г'
  modal('Фильтр · Масса, г','<div id="mass34"><div class="mInputs"><label>От, г<input id="mLo" class="edit" inputmode="decimal"></label><span>—</span><label>До, г<input id="mHi" class="edit" inputmode="decimal"></label></div><div class="mTrack" id="mTrack"><i></i><input aria-label="Минимальная масса" type="range" min="0" max="'+steps+'" id="mA"><input aria-label="Максимальная масса" type="range" min="0" max="'+steps+'" id="mB"></div><div class="mLabels"><span>0 г</span><span>'+label(limit)+'</span></div><p class="muted">'+(useLog?'Шкала растянута для лёгких деталей. ':'')+'Границы включены. Точность до 0,001 г.</p><label class="option"><input id="mBlank" type="checkbox" '+(old?.blank?'checked':'')+'> Включить позиции без массы ('+(data.length-values.length)+')</label><b id="mCount"></b><div class="line"><button type="button" class="plain" id="hide">Скрыть столбец</button><button type="button" class="plain" id="remove">Снять фильтр</button></div></div>',()=>{
   if(!read())return false
   let blank=$('mBlank').checked
@@ -84,6 +84,6 @@ $('options').onchange=tally;$('every').onchange=()=>{visible().forEach(x=>x.chec
 $('hide').onclick=()=>{$('dlg').close();hideCol(k)}
 $('remove').onclick=()=>{delete filters[k];clearSelection();$('dlg').close();render()}
 }
-$('clear').onclick=()=>{filters={};$('query').value='';clearSelection();render()}
+$('clear').onclick=()=>{filters={};$('query').value='';clearSelection();renderOwn200()}
 $('layout').onclick=()=>{order=defaultOrder132();width=defaults();persist();render()}
 let filterClosed=new Set(),filterSig='',foldSet=closed

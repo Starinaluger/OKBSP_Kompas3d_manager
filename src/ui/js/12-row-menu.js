@@ -1,4 +1,26 @@
 const pop=$('rowMenu')
+// The signs of the menus, by the words of the item: every menu goes through openMenu, so all of them have the same ones.
+Object.assign(paths,{
+ mCheck200:'M5 12.5l4.5 4.5L19 7',mCopy200:'M9 9h11v11H9zM15 9V4H4v11h5',mCut200:'M6 6l12 12M18 6L6 18M4 4.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 19.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ mPaste200:'M8 4H5v17h14V4h-3M8 2.5h8v4H8z',mTrash200:'M4 6h16M9 6V3.5h6V6M6 6l1 15h10l1-15M10 10v7M14 10v7',mOpen200:'M10 4H4v16h16v-6M14 4h6v6M20 4l-9 9',
+ mOut200:'M12 15V3M7.5 7.5 12 3l4.5 4.5M4 14v7h16v-7',mColor200:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',mLayers200:'M12 3 2.5 8 12 13l9.5-5zM2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5',
+ mPlus200:'M12 4v16M4 12h16',mEye200:'M2 12c3-5 6.5-7.5 10-7.5S19 7 22 12c-3 5-6.5 7.5-10 7.5S5 17 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',mHide200:'M4 4l16 16M9 5.2C13.500 3.500 18 6 22 12c-1 1.700-2 3-3.200 4.200M6 7.500C4.500 8.700 3.200 10.200 2 12c4 6.500 9 8.800 14 6.500',
+ mFilter200:'M3 5h18l-7 8v6l-4 2v-8z',mPrint200:'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',mZip200:'M4 4h16v5H4zM5.500 9v11h13V9M10 13h4',mPin200:'M9 3h6l-1 7 3.500 3h-11L10 10zM12 13v8',
+ mWidth200:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',mSort200:'M7 4v16M3.500 16.500 7 20l3.500-3.500M17 20V4M13.500 7.500 17 4l3.500 3.500',mText200:'M5 5h14M12 5v15M9 20h6',mWarn200:'M12 3 2 20.500h20zM12 10v5M12 17.500v.500',
+ mSwap200:'M4 8h15M15.500 4.500 19 8l-3.500 3.500M20 16H5M8.500 12.500 5 16l3.500 3.500',mStop200:'M6 6h12v12H6z',mCube200:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10'
+})
+const menuSigns200=[
+ [/^‹/,'back105'],[/^Удалить|в корзину|Trash/,'mTrash200'],[/^Убрать из избранного|^В избранное/,'star'],[/^Вернуть|^Сбросить ширину|^Как (у всех|по умолчанию)|^Восстановить|^Снять/,'undo'],
+ [/замечани|Проверить|проверк|проверять/i,'mWarn200'],[/^Карточка/,'card105'],[/шаблон СП/,'doc'],[/Копировать/,'mCopy200'],[/^Вырезать/,'mCut200'],[/^Вставить/,'mPaste200'],
+ [/^Цвет сборки|^Заливка/,'mColor200'],[/слой/,'mLayers200'],[/[Вв]одян/,'mColor200'],[/^Печать|Напечатать/,'mPrint200'],[/^Экспорт|^Папки экспорта|этот документ|весь список/,'mOut200'],
+ [/ZIP|[Аа]рхив|Распаковать|Комплектовщик/,'mZip200'],[/^Остановить/,'mStop200'],[/^Новая папка/,'mPlus200'],
+ [/^(Открыть|Показать) (папку|в папке|в [«]?Проводник|в проводник)|Папка проекта|^Выбрать в окне|домашн/i,'folder'],[/спецификаци|^Открыть (чертёж|PDF)|^Штамп|^Перв/i,'doc'],
+ [/^Добавить пункт ТТ|^Заменить текст|наименования из/,'mText200'],[/связи/i,'link'],[/^(Показать в структуре|Перейти к модели|Меню строки)|^Дерево|ветку$/,'tree'],
+ [/^Открыть/,'mOpen200'],[/Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·/,'mEye200'],[/^Скрыть/,'mHide200'],
+ [/^Переименовать|^Дать |^Взять|^Изменить|^Исправить/,'edit'],[/^Развернуть|^Свернуть|^Сжать/,'fold'],[/^Фильтр|^Отобрать|^Исключить|^Искать/,'mFilter200'],[/^По (возрастанию|убыванию)/,'mSort200'],
+ [/толбц|^Настройки|^Снимки|^Высота|^Указать/,'sliders'],[/^Не прокручивать/,'mPin200'],[/длина|разделитель|ряд$/,'mWidth200'],[/^Преобразовать|^Забрать/,'mCube200'],[/^Заменить/,'mSwap200'],
+ [/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200']]
+function menuIcon200(name){const k=menuSigns200.find(([re])=>re.test(name))?.[1];return k&&paths[k]?icon(k):''}
 function dismiss(){pop.hidden=true;pop.replaceChildren()}
 function openMenu(e,title,actions){
 e.preventDefault();dismiss()
@@ -6,12 +28,18 @@ e.preventDefault();dismiss()
 ;(e.target?.closest?.(':popover-open,dialog[open]')||document.body).append(pop)
 let heading=document.createElement('strong');heading.textContent=title;pop.append(heading)
 for(let action of actions){
-if(!action){pop.append(document.createElement('hr'));continue}
+// Never two lines in a row, nor one at an end.
+if(!action){if(pop.lastChild!==heading&&pop.lastChild.tagName!=='HR')pop.append(document.createElement('hr'));continue}
 let [name,fn,disabled,cls]=action
-let b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!!disabled;b.className='plain '+(cls||'')
+let b=document.createElement('button'),ticked=/^✓\s*/.test(name),text=document.createElement('span')
+b.type='button';b.disabled=!!disabled;b.className='plain '+(cls||'')
+text.textContent=name.replace(/^(✓|‹)\s*/,'')
+b.innerHTML='<i class="menuIcon200" aria-hidden="true">'+(ticked?icon('mCheck200'):menuIcon200(name))+'</i>';b.append(text)
+if(ticked)b.setAttribute('aria-label',text.textContent+', включено')
 b.onclick=()=>{dismiss();fn()}
 pop.append(b)
 }
+if(pop.lastChild.tagName==='HR')pop.lastChild.remove()
 pop.hidden=false
 pop.style.left=Math.max(6,Math.min(e.clientX,innerWidth-pop.offsetWidth-7))+'px'
 pop.style.top=Math.max(6,Math.min(e.clientY,innerHeight-pop.offsetHeight-7))+'px'
@@ -43,7 +71,7 @@ for(let i=0;i<4;i++)$('format42'+i).checked=fmt==='pdf'?i===0:i>=2
 }
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
-if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
 if(!tr||e.target.matches('input.note'))return
 if(out182&&+tr.dataset.id<-1)return outMenu200(e,+tr.dataset.id)
 let r=data[+tr.dataset.id]
@@ -65,22 +93,30 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
 // Several rows: one layer for all of them (the same window as «Цвет и слой»), written by «Применить изменения».
 if(!single&&!drawingsOpen&&!specMode)actions.push(['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
 if(single){
-actions.push(['Карточка объекта…',()=>card105(r)],[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
-if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])],['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
- if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
- else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
-actions.push(...dupActions33(r))
-if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')],['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
+// By sense: the object · its documents · the file · the view of the table · export · the look.
+actions.push(null,['Карточка объекта…',()=>card105(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
+if(r.file)actions.push(['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
+actions.push(null)
+if(r.docs.length)actions.push(['Открыть чертёж',()=>showLinked(r,'docs')])
 if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
 else if(r.a&&r.file&&inProject83(r))actions.push(['Создать спецификацию…',()=>newSpec130(r)])
+actions.push(null)
+if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])])
+if(r.docs.length)actions.push(['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
+if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
+else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
+actions.push(...dupActions33(r),null,[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)])
+if(!drawingsOpen&&!specMode&&!flat)actions.push([foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё',()=>$('fold').click()])
 if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
-if(!drawingsOpen&&!specMode&&!flat)actions.push(null,[foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё',()=>$('fold').click()],['Отобрать по сборке…',()=>$('owner44').click()])
+if(!drawingsOpen&&!specMode&&!flat)actions.push(['Отобрать по сборке…',()=>$('owner44').click()])
 actions.push(null)
 }
 else actions.push(['Копировать пути',()=>copyPaths90(rows.filter(x=>x.file).map(x=>x.filename)),!rows.some(x=>x.file)],null)
-actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null,
-['Заливка ячеек…',()=>$('fill').click()],['Цвет и слой модели…',()=>$('more').click()])
+actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null)
+if(rows.some(x=>x.spw?.length&&inProject83(x)))actions.push(['Применить шаблон СП…',()=>askForm200(rows.filter(x=>x.spw?.length&&inProject83(x)).map(x=>x.spw[0]))],null)
+if(rows.some(x=>x.a))actions.push(['Цвет сборки…',()=>askAsmColor200(rows)])
+actions.push(['Заливка ячеек…',()=>$('fill').click()],['Цвет и слой модели…',()=>$('more').click()])
 rowTrashActions(actions,rows)
 openMenu(e,single&&corrections.length?'Исправить · '+r.name:single?r.name:'Выбрано строк · '+rows.length,actions)
 }

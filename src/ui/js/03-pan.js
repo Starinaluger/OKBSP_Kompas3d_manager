@@ -1,4 +1,4 @@
-const table=document.querySelector('table'),heads=$('heads')
+let table=$('rows').closest('table'),heads=$('heads')
 const panDefaults={right:{mode:'auto',invert:true,speed:100},middle:{mode:'drag',invert:false,speed:100}}
 function panOptions(key){
  let o=look.pan?.[key],d=panDefaults[key]
@@ -10,7 +10,7 @@ function foldButton107(){return Object.hasOwn(foldButtons107,look.fold107||'')?l
 function foldTarget107(target){
  const col=headerColumn38(target)
  if(col)return ()=>toggleColumn38(col[0],col[1])
- const row=target.closest('#rows tr[data-id]'),card=target.closest('#dwBody tr[data-copy]')
+ const row=target.closest(':is(#rows,#rows2) tr[data-id]'),card=target.closest('#dwBody tr[data-copy]')
  return row?()=>toggleRow77(data[+row.dataset.id]):card?()=>$('dwBody').fold107(+card.dataset.copy):null
 }
 const panHints107={classic:'Как было раньше: нажмите и ведите мышь в сторону прокрутки. Без метки и без смены указателя, колёсиком — только по свободному месту.',auto:'Нажмите и отведите мышь: таблица едет в ту сторону, чем дальше, тем быстрее.',drag:'Таблица движется вместе с мышью, как лист под рукой.',off:'Эта кнопка таблицу не двигает.'}
@@ -119,7 +119,7 @@ function installRightPan(){
   if(e.button===1&&grid(e))e.preventDefault()
  },true)
  // One press does one thing. After any movement or scrolling its release does not fold.
- const spot=t=>headerColumn38(t)?.join()||t.closest?.('#rows tr[data-id],#dwBody tr[data-copy]')||null
+ const spot=t=>headerColumn38(t)?.join()||t.closest?.(':is(#rows,#rows2) tr[data-id],#dwBody tr[data-copy]')||null
  window.addEventListener('mousedown',e=>{
   const chord=(e.buttons&(e.buttons-1))!==0
   press={button:e.button,x:e.clientX,y:e.clientY,spot:spot(e.target),time:performance.now(),used:chord}
@@ -151,7 +151,7 @@ function installRightPan(){
   const preview=box.matches('.peek111')
   if(preview&&e.button!==2)return
   let o=panOptions(e.button===2?'right':'middle')
-  if(o.mode==='off'||o.mode==='classic'&&e.button===1&&e.target.closest('#rows tr[data-id],#dwBody tr[data-copy]'))return
+  if(o.mode==='off'||o.mode==='classic'&&e.button===1&&e.target.closest(':is(#rows,#rows2) tr[data-id],#dwBody tr[data-copy]'))return
   let rect=box.getBoundingClientRect(),scale=rect.width/box.offsetWidth||1
   if(e.clientX-rect.left>=(box.clientWidth+box.clientLeft)*scale||e.clientY-rect.top>=(box.clientHeight+box.clientTop)*scale)return
   pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:e.button===2?2:4,mode:preview?'drag':o.mode,preview,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}

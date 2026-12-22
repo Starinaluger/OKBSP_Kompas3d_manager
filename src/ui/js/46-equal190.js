@@ -6,8 +6,8 @@
 // (dock2). Which of them is on the left is told by look.swap190 (panelSide42, 16-dock.js), as before.
 // look.halfViews190 = {main,other}. One selection leads both halves (onSelect180); the tree stays drawn under dock2, only
 // unseen, so the arrows, the wheel and the search work without it on the screen.
-const halfNames190={tree:'Структура',dw:'Чертежи',sp:'СП',sb:'СБ',auto:'Просмотр',strip:'Лента',files:'Проводник'}
-const halfTips190={tree:'таблица состава',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',auto:'модель, чертёж или PDF выбранной строки',strip:'все чертежи сборки подряд',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
+const halfNames190={tree:'Структура',tree2:'Структура',dw:'Чертежи',sp:'СП',sb:'СБ',auto:'Просмотр',strip:'Лента',files:'Проводник'}
+const halfTips190={tree:'таблица состава',tree2:'таблица состава',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',auto:'модель, чертёж или PDF выбранной строки',strip:'все чертежи сборки подряд',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
 const halfModes190={sp:'sheet',sb:'interactive',auto:'auto',strip:'strip'}
 // var: showDock36 may ask for it while the script is still being loaded.
 var halves190=null
@@ -19,7 +19,7 @@ function halfViews190(){
 }
 // The table is always «other». Чертежи and Проводник take the place of the table next to a visual view, so the border
 // and the preview work as they do for the table; next to the table or to each other they stand in «main».
-function pairFits190(v){return v.main!==v.other&&v.main!=='tree'&&(!!halfModes190[v.main]||!halfModes190[v.other])}
+function pairFits190(v){return v.main!==v.other&&v.other!=='tree2'&&(v.main!=='tree2'||v.other==='tree')&&v.main!=='tree'&&(!!halfModes190[v.main]||!halfModes190[v.other])}
 function pairOther190(){return halves190&&!halves190.dock2.hidden?halves190.dock2:null}
 function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
 {
@@ -85,7 +85,7 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  })
  bar.addEventListener('dblclick',e=>{if(which(e)&&!e.target.closest('button,select'))maximize190(which(e)==='main'?'left':'right')})
  bar.addEventListener('change',e=>{
-  if(e.target.matches('.halfRoot190'))chooseRoot200(e.target.value)
+  if(e.target.matches('.halfRoot190'))chooseHalf200(which(e),e.target.value)
  })
  // One notch is one step; the tail of a fast turn is dropped, or the views would run past.
  let last=0
@@ -97,7 +97,7 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
   last=e.timeStamp
   if(!list)return stepView190(w,Math.sign(e.deltaY))
   const next=list.selectedIndex+Math.sign(e.deltaY)
-  if(next>=0&&next<list.options.length){list.selectedIndex=next;chooseRoot200(list.value)}
+  if(next>=0&&next<list.options.length){list.selectedIndex=next;chooseHalf200(w,list.value)}
  },{passive:false})
  split.addEventListener('pointerdown',e=>{
   const w=which(e)||e.target.closest('.half200')?.dataset.half200||(main.contains(e.target)?'main':panel.contains(e.target)||dock2.contains(e.target)?'other':'')
@@ -107,9 +107,11 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  new MutationObserver(layoutHalves190).observe(main,{attributes:true,attributeFilter:['hidden']})
 }
 function activeHalf190(which){
+ const old=halves190.active
  halves190.active=which
  for(const el of halves190.bar.querySelectorAll('[data-half190]'))el.classList.toggle('active190',el.dataset.half190===which)
  focus200()
+ if(old!==which&&window.two200?.ready)treeTools200()
 }
 // Puts the parts of the window in their places for look.halfViews190.
 function layoutHalves190(){
@@ -132,7 +134,8 @@ function syncHalves190(){
  const h=halves190
  if(!h||h.wait)return
  h.wait=true
- requestAnimationFrame(()=>{
+ const go=()=>{
+  if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
   syncPaths200();syncFinds200()
@@ -144,14 +147,15 @@ function syncHalves190(){
   }
   for(const el of h.bar.querySelectorAll('[data-half190]')){
    const w=el.dataset.half190,view=halfView200(w),r=headerRoot200(w,view),decimal=decimal200(view)
-   fill(el.querySelector('.halfRoot190'),decimal,['tree','dw','strip'].includes(view))
-   text130(el.querySelector('.halfView190'),halfNames190[view]+' ▾')
+   fill(el.querySelector('.halfRoot190'),decimal,['tree','tree2','dw','strip'].includes(view))
+   text130(el.querySelector('.halfView190'),halfNames190[view]+(view==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?' ●':'')+' ▾')
    el.querySelector('.halfRoot190').value=r?String(r.id):''
    el.querySelector('.halfCode190').textContent=decimal?'Децим.':'Внутр.'
    el.querySelector('.halfCode190').disabled=view==='files'
    el.querySelector('.halfFiles200').setAttribute('aria-pressed',String(view==='files'))
   }
- })
+ }
+ requestAnimationFrame(go)
 }
 // The assembly a half shows; for the table and the picture, the assembly the current row is or belongs to.
 function assemblyOf190(which,view){
@@ -197,6 +201,11 @@ function moveViews200(old,dir=1){
 function chooseView190(which,view,dir){
  const v=halfViews190(),rest=which==='main'?'other':'main'
  if(!halfNames190[view])return
+ // «Структура» for a half next to «Структура» is the second table (51-two200.js).
+ if(view==='tree'||view==='tree2'){
+  if(look.dock36&&/^tree/.test(v[which]))return
+  view=look.dock36&&which==='main'&&v.other==='tree'?'tree2':'tree'
+ }
  const keys=Object.keys(halfNames190),old=shownViews200()
  dir=dir||(keys.indexOf(view)<keys.indexOf(halfView200(which))?-1:1)
  let now
@@ -208,6 +217,10 @@ function chooseView190(which,view,dir){
  }else if(v[which]===view)return
  else{
   now={[which]:view,[rest]:v[rest]===view?v[which]:v[rest]}
+  if(v.main==='tree2'&&view!=='tree2'){
+   // One of the two tables goes away. The one that stays is «Структура», with what it shows.
+   if(which==='other'){alone200();now.main='tree'}
+  }
   if(!pairFits190(now)){
    now={main:now.other,other:now.main}
    if(look.swap190)delete look.swap190;else look.swap190=true
@@ -219,13 +232,14 @@ function chooseView190(which,view,dir){
  layoutHalves190()
  activeHalf190(now.main===view?'main':'other')
  moveViews200(old,dir)
+ if(v.main==='tree2'&&now.main!=='tree2')render()
  requestAnimationFrame(()=>{pairShow190();scheduleTT?.()})
 }
 // ‹ › and the wheel pass over the view of the other half, so a turn never throws the halves about.
 function stepView190(which,dir){
- const keys=Object.keys(halfNames190),taken=look.dock36?halfView200(which==='main'?'other':'main'):''
- let i=keys.indexOf(halfView200(which))
- do i=(i+dir+keys.length)%keys.length;while(keys[i]!==halfView200(which)&&(keys[i]===taken||viewOff200(keys[i])))
+ const keys=Object.keys(halfNames190).filter(k=>k!=='tree2'),taken=look.dock36?halfView200(which==='main'?'other':'main'):'',now=halfView200(which).replace('tree2','tree')
+ let i=keys.indexOf(now)
+ do i=(i+dir+keys.length)%keys.length;while(keys[i]!==now&&(keys[i]===taken&&taken!=='tree'||viewOff200(keys[i])))
  chooseView190(which,keys[i],dir)
 }
 // An assembly chosen in a header: its row is selected, a folded branch above it is opened. The filters stay: a row they

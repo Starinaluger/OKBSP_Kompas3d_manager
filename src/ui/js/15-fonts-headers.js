@@ -45,7 +45,8 @@ function gridSide38(scroll=false){
 }
 function updateHeaders38(){
  const sections=[
-  [heads,$('rows'),'main',td=>td.dataset.col],
+  [document.getElementById('heads'),document.getElementById('rows'),'main',td=>td.dataset.col],
+  [$('heads2'),$('rows2'),'main',td=>td.dataset.col],
   [$('dwHead'),$('dwBody'),'draw',td=>td.dataset.col],
   [$('specHeaders'),$('specRows'),'spec',td=>td.dataset.specCol],
   [$('buyHeader'),$('buyRows'),'buy',(td,i)=>i],
@@ -88,12 +89,12 @@ function updateHeaders38(){
  }
 }
 const headerObserver38=new MutationObserver(updateHeaders38)
-for(let id of ['heads','rows','dwHead','dwBody','specHeaders','specRows','buyHeader','buyRows','candidates'])
+for(let id of ['heads','rows','heads2','rows2','dwHead','dwBody','specHeaders','specRows','buyHeader','buyRows','candidates'])
  headerObserver38.observe($(id),{childList:true})
 function headerColumn38(target){
  const th=target.closest('th')
  if(!th)return
- if(th.closest('#heads')&&th.dataset.col)return ['main',th.dataset.col,th]
+ if(th.closest('#heads,#heads2')&&th.dataset.col)return ['main',th.dataset.col,th]
  if(th.closest('#dwHead')&&th.dataset.col)return ['draw',th.dataset.col,th]
  if(th.closest('#specHeaders'))return ['spec',th.dataset.specCol,th]
  if(th.closest('#buyHeader'))return ['buy',th.cellIndex,th]

@@ -2,7 +2,7 @@
 function card105(r){
  const old=initial[r.id]||r,inside=data.filter(x=>x.parent===r.id),key=typeKey64(r)
  const same=(r.file?data.filter(x=>x.file===r.file):[r]).filter(x=>!x.excluded),count=same.reduce((n,x)=>n+x.total,0)
- const grams=n=>n>=1000?(n/1000).toLocaleString('ru',{maximumFractionDigits:3})+' кг':n.toLocaleString('ru',{maximumFractionDigits:3})+' г'
+ const grams=n=>massText200(n)+' г'
  const line=(name,html)=>'<dt>'+name+'</dt><dd>'+(html||'—')+'</dd>'
  const writable=local&&inProject83(r),parent=r.parent==null?null:data[r.parent]
  const virtual=!!r.virtual46,editPosition=virtual&&canSection130(r)

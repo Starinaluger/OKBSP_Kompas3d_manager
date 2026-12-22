@@ -8,11 +8,12 @@ function drawCompact80(){
  for(const tr of $('rows').querySelectorAll('tr[data-spw42]'))tr.classList.toggle('compactSpec130',!look.rowsOpen80)
  syncSqueeze104()
 }
+function drawCompacts200(){for(const n of sides200())inSide200(n,drawCompact80)}
 function toggleRow77(r){
  const next=!isCompact80(r)
  manual77.delete(r.uid)
  if(isCompact80(r)!==next)manual77.set(r.uid,next)
- drawCompact80()
+ drawCompacts200()
 }
 $('fold').addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})
 $('fold').addEventListener('auxclick',e=>{if(e.button===1){e.preventDefault();squeezeRows104()}})
@@ -21,7 +22,7 @@ function squeezeRows104(){
  const rows=[...$('rows').querySelectorAll('tr[data-id]')].map(tr=>data[+tr.dataset.id])
  const rest=rows.filter(r=>!keepsOpen111(r))
  look.rowsOpen80=rest.length?rest.every(isCompact80):!look.rowsOpen80
- manual77.clear();savePrefs();drawCompact80()
+ manual77.clear();savePrefs();drawCompacts200()
 }
 // The icon on «Свернуть всё» does the same as the middle button and shows whether the rows are squeezed.
 function showSqueeze104(id,on,ready=true){
@@ -38,8 +39,18 @@ function syncSqueeze104(){
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
+const badge200=e.target.closest('[data-doc],[data-pdf],[data-spw110]')
+if(badge200)return showLinked(data[+badge200.closest('tr').dataset.id],badge200.matches('[data-doc]')?'docs':badge200.matches('[data-pdf]')?'pdf':'spw')
 if(e.target.closest('button,input,select'))return
-if(!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
+const own200=e.target.closest('td'),column200=own200?.dataset.key?.replace(/^\d+-/,'')
+if(column200==='first200'){
+ const r=data[+own200.closest('tr').dataset.id]
+ if(canInline60(own200,'first200'))return inlineEdit60(own200,'first200')
+ return noteStatus(r.a?'У сборки нет СП: записывать некуда':'«Перв. примен.» детали правится в «Чертежах»')
+}
+if(column200==='note200'&&!canInline60(own200,'note200'))return noteStatus('У главной сборки нет строки в СП: примечание писать некуда')
+// The own fields of an assembly are edited by a double click anywhere in the cell, as those of a part.
+if(!(own200?.dataset.k&&column200!=='idx')&&!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
 if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
 if(e.target.closest('.ownerText'))return
 const td=e.target.closest('[data-k]')
@@ -47,7 +58,7 @@ if(!td)return
 const id=+td.parentNode.dataset.id
 const field=e.target.closest('[data-index-name63]')?'name':td.dataset.k
 if(canInline60(td,field))inlineEdit60(td,field)
-  else if(!['idx','mark','mat','name','layer','section130'].includes(td.dataset.k))edit([id],[td.dataset.k])
+  else if(!['idx','mark','mat','name','layer','section130','note200'].includes(td.dataset.k))edit([id],[td.dataset.k])
 }
 $('batch').onclick=()=>edit([...selected],['mat'])
 $('more').onclick=()=>edit([...selected],['color','layer'])
@@ -59,7 +70,7 @@ function syncView74(){
  button.disabled=outside||!!buy||inFolder111()
 }
 $('tree').onclick=()=>{buy='';specSwitch(false);setOutside(false);render()}
-$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}render()}
+$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}renderOwn200()}
 $('fold').onclick=()=>{
  clearSelection()
  let state=specMode?specClosed:foldSet
@@ -68,9 +79,9 @@ $('fold').onclick=()=>{
   state.clear();state.structure=true
   for(let r of data)if(specMode?r.a&&r.spw?.length:!r.a&&r.parent!=null)state.add(specMode?r.id:r.parent)
  }
- if(specMode)adjustView();else render()
+ if(specMode)adjustView();else renderOwn200()
 }
-$('query').oninput=()=>{clearSelection();render()}
+$('query').oninput=()=>{clearSelection();renderOwn200()}
 $('undo').onclick=()=>{let step=historyList.pop();data=step.data;paint=step.paint;persist();render();undoSheet200(step)}
 $('reset').onclick=()=>modal('Сбросить правки?','<p>Сбросятся правки, заливка и фильтры. Комментарии сохранятся.</p>',()=>{data=structuredClone(initial);selected.clear();closed.clear();flat=false;anchor=null;historyList=[];filters={};$('query').value='';clearSelection();paint={};persist();render()},'Сбросить')
 const groupNames={'Спецификация':'Спецификации','Сборка':'Подсборки','Деталь':'Детали','ПКИ':'ПКИ','Крепёж':'Крепёж'}

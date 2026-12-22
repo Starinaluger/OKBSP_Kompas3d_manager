@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""The reader of a printed specification (18-spw-sheet.py): rows, sections and the texts on the margins."""
+import re
+import unittest
+from pathlib import Path
+
+try:import fitz
+except ImportError:fitz=None
+
+ROOT=Path(__file__).resolve().parent.parent
+FONT=Path(r'C:\Windows\Fonts\GOST_A.TTF')
+
+
+@unittest.skipUnless(fitz and FONT.is_file(),'PyMuPDF or the font is missing')
+class SheetTest(unittest.TestCase):
+    def setUp(self):
+        self.ns={'Path':Path,'re':re}
+        exec(compile((ROOT/'src'/'py'/'18-spw-sheet.py').read_text(encoding='utf-8'),'sheet','exec'),self.ns)
+        k=72/25.4;self.doc=fitz.open();page=self.doc.new_page(width=210*k,height=297*k)
+        def put(x,y,text,h=5.08,turn=0):page.insert_text((x*k,y*k),text,fontsize=h*k,fontfile=str(FONT),fontname='G',rotate=turn)
+        put(60,15,'Обозначение');put(125,15,'Наименование')
+        put(134,33.8,'Детали')
+        put(35,49.8,'1');put(40.5,49.8,'АШСД.741131.018');put(110.5,49.8,'Балка');put(176.6,49.8,'1')
+        put(110.5,57.8,'длинная')
+        put(114,263,'АШСД.203625.001',10.29);put(105,282,'Резонатор',7.31)
+        # The code of the project stands between «Справ. №» and «Подп. и дата».
+        put(14.4,145.7,'Л10-30',7.31,90)
+    def test_sheet(self):
+        r=self.ns['sheet_read200'](self.doc)
+        self.assertEqual([x['title'] for x in r['rows'] if 'title' in x],['Детали'])
+        row=[x for x in r['rows'] if 'title' not in x]
+        self.assertEqual(len(row),1)
+        self.assertEqual((row[0]['position'],row[0]['mark'],row[0]['name'],row[0]['quantity'],row[0]['slot']),('1','АШСД.741131.018','Балка\nдлинная','1',3))
+        self.assertEqual((r['stamp']['mark'],r['stamp']['name']),('АШСД.203625.001','Резонатор'))
+    def test_project_code(self):
+        texts=self.ns['sheet_read200'](self.doc)['pages'][0]['texts']
+        self.assertEqual([(t[0],t[4],t[5]) for t in texts if 125<t[2]<147],[])
+        f=self.ns['sheet_read200'](self.doc)['stamp']['fields']['1500'];self.assertEqual((f['h'],f['text']),(7.31,'Л10-30'))
+
+
+class StampTest(unittest.TestCase):
+    """18-spw-stamp.py: what the page may write into the stamp of a SPW."""
+    def setUp(self):
+        def require(ok,text):
+            if not ok:raise ValueError(text)
+        self.ns={'Path':Path,'re':re,'require':require}
+        exec(compile((ROOT/'src'/'py'/'18-spw-stamp.py').read_text(encoding='utf-8'),'stamp','exec'),self.ns)
+        self.now=dict.fromkeys(self.ns['SPW_STAMP200'],'');self.now.update({'1':'Блок питания','2':'АШСД.1','25':'АШСД.0'})
+    def patch(self,**cells):return self.ns['stamp_patch200']({k[1:]:v for k,v in cells.items()},self.now)
+    def test_written(self):
+        self.assertEqual(self.patch(c25={'from':'АШСД.0','to':' АШСД.7 '},c1500={'from':'','to':'Л10-30'}),{'25':'АШСД.7','1500':'Л10-30'})
+        # The name may take two lines; the same name divided otherwise is not a change.
+        self.assertEqual(self.patch(c1={'from':'Блок питания','to':'Блок\nпитания'}),{})
+        self.assertEqual(self.patch(c1={'from':'Блок питания','to':'Блок\nсвязи'}),{'1':'Блок\nсвязи'})
+        self.assertEqual(self.patch(c25={'from':'АШСД.0','to':''}),{'25':''})
+    def test_refused(self):
+        for bad in (dict(c25={'from':'старое','to':'новое'}),dict(c2={'from':'АШСД.1','to':''}),dict(c7={'from':'','to':'1'}),
+                    dict(c25={'from':'АШСД.0','to':'а\nб'}),dict(c25={'from':'АШСД.0','to':'а'*251}),dict(c25={'from':'АШСД.0'}),{}):
+            with self.assertRaises(ValueError):self.patch(**bad)
+
+
+if __name__=='__main__':unittest.main()

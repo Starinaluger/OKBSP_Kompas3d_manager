@@ -1,0 +1,116 @@
+// «Замечания» of the sheet «СП»: the rows with something wrong are coloured, a strip above the sheet walks through them and
+// offers the repair. The first check is the column «Формат» (POST /specFormats200, 18-spec-format.py).
+async function loadIssues200(s,again=0){
+ const spw=s.assembly.spw?.[0],key=spw&&snapshot.stamp+'|'+spw+'|'+(s.form?.version||'')
+ if(!spw||!local||s.issueKey===key&&!again)return
+ s.issueKey=key
+ while(document.body.classList.contains('busy'))await new Promise(r=>setTimeout(r,200))
+ if(session150!==s||s.issueKey!==key){if(s.issueKey===key)s.issueKey='';return}
+ let r
+ try{r=await request('/specFormats200',{spw})}
+ catch(error){if(s.issueKey===key){s.issueKey='';s.issueError=error.message;if(session150===s)paintIssues200()}return}
+ if(s.issueKey!==key)return
+ if(r.wait){s.issueKey='';if(again<20)setTimeout(()=>{if(session150===s)loadIssues200(s,again+1)},3000);return}
+ s.issueError='';s.issues=r.issues
+ if(session150===s&&$('spSheets150'))paintIssues200()
+}
+// The rows of the sheet an issue stands for. A format typed on the draft by hand answers it only on this sheet.
+function issueRows200(s,x){return x.rows||(s.links?.byUid.get(x.uid)||[]).filter(row=>x.format||!String(row.format||'').trim())}
+// Checks that need no КОМПАС: a designation without its last number.
+function ownIssues200(s){
+ return s.draft.rows.filter(r=>[15,20].includes(r.section)&&/[.\-]$/.test(plain150(r.mark))).map(r=>({uid:r.src?.[0]||'',level:'warn',field:'mark',title:'обозначение не закончено',pos:r.position,name:plain150(r.name),text:'В конце обозначения нет номера.',found:[],rows:[r]}))
+}
+// The state of each checked row: bad, warn or ok. Only assemblies and parts have a format and a designation to check.
+function rowStates200(s){
+ const out=new Map()
+ if(!s?.issues||!s.assembly.spw?.length)return out
+ for(const r of s.draft.rows)if([15,20].includes(r.section)&&r.position)out.set(r.id,'ok')
+ for(const x of s.shownIssues||[])for(const r of x.rows)if(out.get(r.id)!=='bad')out.set(r.id,x.level==='bad'?'bad':'warn')
+ return out
+}
+const stateNames200={bad:'неверно',warn:'проверить',ok:'замечаний нет'}
+function paintDots200(s){
+ const states=rowStates200(s)
+ for(const line of root150().querySelectorAll('.spRow150:not(.spMore150)')){
+  const state=states.get(line.dataset.sprow150)
+  let dot=line.querySelector('.spDot200')
+  if(!state){dot?.remove();continue}
+  if(!dot){dot=document.createElement('i');line.append(dot)}
+  dot.className='spDot200 '+state+'200';dot.title=stateNames200[state]
+ }
+ // The leaders of the drawing beside the sheet take the colours of their rows.
+ for(const h of [halves190?.main,halves190?.dock2])if(h?.sbDrawing180?.data)paintLeaders180(h.sbDrawing180)
+ if(s.drawing)paintLeaders180()
+ return states
+}
+function paintIssues200(){
+ const s=session150,bar=$('spIssues200')
+ if(!s||!$('spSheets150'))return
+ for(const el of root150().querySelectorAll('.spBad200,.spWarn200')){el.classList.remove('spBad200','spWarn200');el.removeAttribute('title')}
+ const list=s.shownIssues=[...(s.issues||[]),...ownIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length)
+ for(const x of list)for(const row of x.rows){
+  const cell=root150().querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="'+(x.field||'format')+'"]')
+  if(cell){cell.classList.add(x.level==='bad'?'spBad200':'spWarn200');cell.title=x.text}
+ }
+ const states=[...paintDots200(s).values()]
+ if(!bar)return
+ bar.hidden=!list.length&&!s.issueError
+ if(!list.length){bar.innerHTML=s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':'';return}
+ const i=s.issueAt=Math.min(s.issueAt||0,list.length-1),x=list[i]
+ bar.innerHTML='<b>Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+
+  (states.length?'<span class="muted">без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'</span>':'')+
+  '<span class="issueText200 '+(x.level==='bad'?'bad':'')+'"><b>Поз. '+esc(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата'))+'</b> '+esc(x.text)+'</span>'+
+  (x.found.length?'<button type="button" class="primary" id="issueFix200">'+(/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…')+'</button>':'')
+}
+function goIssue200(i){
+ const s=session150,list=s?.shownIssues||[]
+ if(!list.length)return
+ s.issueAt=(i+list.length)%list.length
+ paintIssues200()
+ const x=list[s.issueAt],row=data.find(r=>r.uid===x.uid)
+ if(row)showPart200(row)
+ highlight150(x.rows.map(r=>r.id),[x.uid],'sheet')
+}
+// Several rows go in one write: КОМПАС opens the assembly and the specification once.
+function askAttach200(){
+ const s=session150,list=(s.shownIssues||[]).filter(x=>x.found.length),now=s.shownIssues[s.issueAt]
+ modal('Подключить документы к строкам СП','<p>'+esc(baseName77(snapshot.files[s.assembly.spw[0]]))+'</p><table class="stampDiff200"><tr><th></th><th>Поз.</th><th>Наименование</th><th>Подключить</th></tr>'+list.map((x,i)=>
+  '<tr><td><input type="checkbox" data-attach200="'+i+'"'+(x===now?' checked':'')+' aria-label="Поз. '+esc(x.pos)+'"></td><td>'+esc(x.pos||'—')+'</td><td>'+esc(x.name)+'</td><td>'+
+  (x.found.length>1?'<select data-attachfile200="'+i+'" aria-label="Документ для поз. '+esc(x.pos)+'">'+x.found.map(f=>'<option value="'+esc(f.key)+'">'+esc(f.name)+'</option>').join('')+'</select>':esc(x.found[0].name))+'</td></tr>').join('')+'</table>'+
+  '<p>Формат запишется из документа. Связь хранится в сборке, поэтому изменятся сборка «'+esc(baseName77(s.assembly.filename))+'» и её СП.</p><p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет СП на несколько секунд и сверит её со сборкой: если СП отставала, могут обновиться позиции и другие строки.</p>',()=>{
+   const jobs=[...document.querySelectorAll('[data-attach200]:checked')].map(e=>{const x=list[+e.dataset.attach200];return {uid:x.uid,key:document.querySelector('[data-attachfile200="'+e.dataset.attach200+'"]')?.value||x.found[0].key}})
+   if(!jobs.length){$('error').textContent='Отметьте строки';return false}
+   setTimeout(()=>attachDrawings200(s,jobs),0)
+  },'Подключить')
+}
+// A file with unsaved edits stops a write. The button closes it in КОМПАС, which asks «Сохранить?» itself, then the write goes on.
+function unsaved200(title,error,again){
+ const name=error.message.match(/Сохраните в КОМПАСе (.+?\.(?:a3d|m3d|spw|cdw))/i)?.[1],text='<p class="bad">'+esc(error.message)+'</p>'
+ if(!name)return modal(title,text)
+ modal(title,text+'<p>Программа закроет файл, КОМПАС выйдет вперёд и спросит о сохранении. После ответа запись продолжится.</p>',()=>{setTimeout(()=>closeDoc200(title,name,again),0)},'Закрыть в КОМПАСе')
+}
+async function closeDoc200(title,name,again){
+ let r
+ busy('Ответьте на вопрос в КОМПАСе…')
+ try{r=await request('/closeDoc200',{name})}
+ catch(e){return modal(title,'<p class="bad">'+esc(e.message)+'</p>')}
+ finally{busy('')}
+ if(!r.closed)return noteStatus('Файл остался открытым в КОМПАСе, ничего не записано · '+name)
+ again()
+}
+async function attachDrawings200(s,jobs){
+ const spw=s.assembly.spw[0]
+ busy('Подключаю к строкам СП…')
+ let r
+ try{r=await request('/specFormats200',{spw,action:'attach',jobs,stamp:snapshot.stamp})}
+ catch(e){return unsaved200('Документ не подключён',e,()=>attachDrawings200(s,jobs))}
+ finally{busy('')}
+ staleSpec200(spw);s.issueKey=''
+ noteStatus('Подключено к строкам СП · '+r.count+(r.moved?' · СП обновилась по сборке, строк: '+r.moved:'')+(r.note?' · '+r.note:'')+'. Резервная копия · '+r.backup)
+ if(session150===s){await print200(s);loadIssues200(s)}
+}
+onSheet150('click',e=>{
+ const step=e.target.closest('[data-issue200]')
+ if(step)goIssue200(session150.issueAt+Number(step.dataset.issue200))
+ else if(e.target.closest('#issueFix200'))askAttach200()
+})

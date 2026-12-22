@@ -93,6 +93,7 @@ async function auditNow(){
 report=await request('/audit')
 drawReport();setOutside(true)
 }
+$('outBack200').onclick=()=>$('tree').click()
 $('otherTab').onclick=()=>task('Проверяю связи A3D, M3D, CDW и SPW…',auditNow)
 $('move').onclick=()=>{
 let items=eligible().filter(x=>x.checked).map(x=>x.value)
@@ -193,7 +194,7 @@ function skipped71(row){
 const rest112=ms=>new Promise(r=>setTimeout(r,ms))
 async function idle112(s){
  await rest112(120)
- while(snapshot===s&&(document.body.classList.contains('busy')||document.querySelector('dialog[open]')||document.activeElement?.matches('#rows input:not([type=checkbox]),#rows textarea')))await rest112(250)
+ while(snapshot===s&&(document.body.classList.contains('busy')||document.querySelector('dialog[open]')||document.activeElement?.matches(':is(#rows,#rows2) :is(input:not([type=checkbox]),textarea)')))await rest112(250)
  return snapshot===s
 }
 async function settle112(s){

@@ -91,5 +91,20 @@ function typeLabel60(row){
 function assemblyAppearance64(row,depth){
  if(!row.a)return ''
  const category=depth===0?'root':depth===1?'sub':'deep'
- return ' data-assembly-level64="'+category+'"'
+ const color=asmColor200(row)
+ return ' data-assembly-level64="'+category+'"'+(color?' data-asmcolor200 style="--assembly-bg64:'+color+';--assembly-ink64:'+ink(color)+';--rootInk:'+ink(color)+'"':'')
+}
+// «Цвет сборки…» in the menu of a row: the row of this assembly wherever it stands. Only in the table and only on this
+// computer (look.asmColors200, by the file); the colour of the model in КОМПАС is «Цвет и слой модели…».
+function asmColor200(row){const c=look.asmColors200?.[row.file||row.uid];return /^#[\da-f]{6}$/i.test(c||'')?c:''}
+function askAsmColor200(rows){
+ const list=rows.filter(r=>r.a),swatches=swatches64[dark?'dark':'light'],now=asmColor200(list[0])||swatches[0]
+ const set=c=>{
+  const map=look.asmColors200??={}
+  for(const r of list){const k=r.file||r.uid;if(c)map[k]=c;else delete map[k]}
+  savePrefs();render()
+ }
+ modal('Цвет сборки · '+(list.length>1?list.length:list[0].name),'<div class="swatches64 asmSwatches200">'+swatches.map(c=>'<button type="button" class="swatch64" data-asmset200="'+c+'" style="--swatch64:'+c+';--swatch-ink:'+ink(c)+'" title="'+c+'" aria-label="'+c+'"></button>').join('')+'<input type="color" id="asmColor200" value="'+now+'" aria-label="Свой цвет" title="Свой цвет"></div><p><button type="button" id="asmClear200">Снять цвет</button></p><p class="muted">Красится строка сборки в таблице, на этом компьютере. Файл модели не меняется.</p>',()=>set($('asmColor200').value),'Покрасить')
+ $('body').querySelector('.asmSwatches200').onclick=e=>{const b=e.target.closest('[data-asmset200]');if(b)$('asmColor200').value=b.dataset.asmset200}
+ $('asmClear200').onclick=()=>{set('');$('dlg').close()}
 }

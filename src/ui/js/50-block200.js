@@ -32,7 +32,7 @@ function drawBlock200(at){
 // whole when it fits, and fills the table when it does not; the row of a long assembly itself goes to the top.
 // want is the shift that centres the row, top and bottom are the edges of the visible rows.
 function fitBlock200(row,want,top,bottom){
- const list=(row.closest('#rows')?treeBlock200(row):row.closest('#dwBody')?drawBlock200(row):[]).filter(tr=>tr.offsetHeight)
+ const list=(row.closest('#rows')?inSide200(1,()=>treeBlock200(row)):row.closest('#rows2')?inSide200(2,()=>treeBlock200(row)):row.closest('#dwBody')?drawBlock200(row):[]).filter(tr=>tr.offsetHeight)
  if(list.length<2)return want
  // 4 px for the frame.
  const up=list[0].getBoundingClientRect().top-4-top,down=list.at(-1).getBoundingClientRect().bottom+4-bottom
@@ -66,14 +66,14 @@ function paintBlocks200(){
   if(!blockWait200)return
   blockWait200=false
   if(!snapshot)return
-  frameBlock200($('rows').closest('.panel'),treeBlock200,bracketOn200())
+  for(const n of sides200())inSide200(n,()=>frameBlock200($('rows').closest('.panel'),treeBlock200,bracketOn200()))
   frameBlock200($('dwBody').closest('.dwGrid'),drawBlock200,false)
  }
  requestAnimationFrame(go);setTimeout(go,90)
 }
 {
  const seen=new MutationObserver(paintBlocks200),size=new ResizeObserver(()=>{if(!wait200(paintBlocks200))paintBlocks200()})
- for(const body of [$('rows'),$('dwBody')]){
+ for(const body of [$('rows'),$('rows2'),$('dwBody')]){
   seen.observe(body,{childList:true,subtree:body===$('dwBody'),attributes:true,attributeFilter:['class','hidden']})
   size.observe(body.closest('table'))
  }

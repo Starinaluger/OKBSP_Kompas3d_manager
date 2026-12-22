@@ -142,7 +142,7 @@ return [...actions,null]
 }
 function validateEdit60(first,k,value,multi){
 let v=value.trim()
- if(!v&&(!['mark','mat','section130'].includes(k)||multi))throw Error('Введите значение')
+ if(!v&&(!['mark','mat','section130','note200'].includes(k)||multi))throw Error('Введите значение')
 if(k==='idx'){
 v=v.replace(/[.](a3d|m3d)$/i,match=>match.toLowerCase()===first.filename.slice(-4).toLowerCase()?'':match)
 if(!v||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(v))throw Error('Проверьте имя файла')
@@ -157,13 +157,18 @@ if(!v||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(v))throw Error('П�
 
  return v
 }
+// The note belongs to the component of its assembly: an assembly used twice has it in both branches.
+function sameNote200(a,b){
+ const p=data[a.parent],q=data[b.parent]
+ return !!(p&&q&&q.file&&p.file===q.file&&p.emb===q.emb&&a.file===b.file&&a.filename===b.filename&&a.emb===b.emb&&a.name===b.name&&a.mark===b.mark&&a.excluded===b.excluded)
+}
 function applyEdit60(targets,changes){
 if(targets.some(r=>Object.keys(changes).some(k=>r[k]!==changes[k]))){
 saveStep()
 for(let r of targets)for(let [k,v] of Object.entries(changes)){
 if(k==='layer'&&r.parent===null)continue
 for(let item of data){
-if(item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&!['layer','section130'].includes(k)))))item[k]=v
+if(k==='note200'?item.id===r.id||sameNote200(item,r):item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&!['layer','section130'].includes(k)))))item[k]=v
 }}
 render()
 }

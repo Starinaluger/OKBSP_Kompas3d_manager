@@ -95,15 +95,18 @@ function paintLeaders180(d=drawing180){
  if(!d?.data||(!d.dock&&!s?.drawing))return
  const ties=ties200(d),hl=d.dock?d.hl:s.hl,shown=new Set(ties.map(p=>p.now))
  let manual=0,ghost=0,old=0
+ const own=d.dock?draft150(d.assembly):s,states=rowStates200(own)
  for(const b of d.box.querySelectorAll('.sbLead180')){
   const l=d.data.leaders[+b.dataset.sblead180],p=ties[+b.dataset.sblead180],stale=!p.gone&&p.now!==l.pos
   b.classList.toggle('sbHl180',litBy200(p,hl))
   b.classList.toggle('sbManual180',!l.linked||stale)
   b.classList.toggle('sbGhost180',p.gone)
+  const worst=[...p.rows].map(id=>states.get(id)),state=!own.issues?'':p.gone||worst.includes('bad')?'bad':!l.linked||stale||worst.includes('warn')?'warn':worst.includes('ok')?'ok':''
+  for(const k of ['bad','warn','ok'])b.classList.toggle(k+'200',state===k)
   if(!l.linked)manual++
   if(p.gone)ghost++
   if(stale)old++
-  b.title='Поз. '+l.pos+(p.name?' · '+p.name:'')+' · '+l.view+(l.linked?'':' · номер вписан вручную, связи со строкой СП нет')+(stale?' · номер устарел, в СП поз. '+(p.now||'—'):'')+(p.gone?p.key?' · такой строки в СП больше нет':' · на листе СП нет строки с этой позицией':'')+(l.linked&&!p.key?' · пока найдено по номеру':'')+'\nКлик — деталь и строка СП · двойной клик — карточка'
+  b.title='Поз. '+l.pos+(p.name?' · '+p.name:'')+' · '+l.view+(l.linked?'':' · номер вписан вручную, связи со строкой СП нет')+(stale?' · номер устарел, в СП поз. '+(p.now||'—'):'')+(p.gone?p.key?' · такой строки в СП больше нет':' · на листе СП нет строки с этой позицией':'')+(l.linked&&!p.key?' · пока найдено по номеру':'')+'\nКлик — деталь и строка СП · двойной клик — карточка'+(state?'\nПроверка: '+stateNames200[state]:'')
  }
  let missing=0
  if(!d.dock)for(const el of s.root.querySelectorAll('.spRow150:not(.spMore150)')){

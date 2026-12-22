@@ -66,25 +66,25 @@
 
 | Действие | Обработчик JS | Связанная функция JS | Запрос | Python |
 | --- | --- | --- | --- | --- |
-| Структура | 05-view.js:61 | render · 04-render.js:1 | — | — |
-| Дерево / список | 05-view.js:62 | syncView74 · 05-view.js:54 | — | — |
-| Спецификация | 01-core.js:430 | specSwitch · 01-core.js:287 | — | — |
+| Структура | 05-view.js:72 | render · 51-two200.js:69 | — | — |
+| Дерево / список | 05-view.js:73 | syncView74 · 05-view.js:65 | — | — |
+| Спецификация | 01-core.js:446 | specSwitch · 01-core.js:303 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
 | Чертежи | 10-tabs-home.js:93 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:90 |
 | Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:51 | /cdw | cdw_action · `14-drawings.py`:90 |
 | Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:90 |
 | Заменить текст | 09-replace.js:107 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:90 |
-| Применить изменения | 10-apply.js:64 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
-| PDF | 17-export.js:144 | export42 · 17-export.js:100 | /export | export · `08-export-pdf.py`:133 |
-| Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:5 |
-| Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:5 |
+| Применить изменения | 10-apply.js:74 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
+| PDF | 17-export.js:149 | export42 · 17-export.js:100 | /export | export · `08-export-pdf.py`:133 |
+| Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:33 |
+| Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:33 |
 | Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:156 |
-| Проверить свойства | 10-apply.js:20 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:135 |
-| Папка проекта | 26-folder.js:66 | folderMode111 · 26-folder.js:38 | /files111 | files_action · `19-storage.py`:1 |
+| Проверить свойства | 10-apply.js:28 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:135 |
+| Папка проекта | 26-folder.js:72 | folderMode111 · 26-folder.js:38 | /files111 | files_action · `19-storage.py`:1 |
 | Вставить / переместить | 26-files-actions.js:143 | paste111 · 26-files-actions.js:137 | /files111 | files_action · `19-storage.py`:1 |
 | STEP в деталь | 26-step.js:18 | stepToPart111 · 26-step.js:2 | /files111 | step_action · `19-step.py`:23 |
-| Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:112 | /files111 | files_folder · `19-folder.py`:44 |
+| Вверх / В проект | 26-files-menu.js:22 | up111 · 26-folder.js:118 | /files111 | files_folder · `19-folder.py`:44 |
 | PDF + знак в папке проекта | 26-files-menu.js:26 | water111 · 26-files-actions.js:44 | /files111 | watermark42 · `08-export-pdf.py`:1 |
 | Страницы PDF в папке проекта | 26-files-look.js:85 | pager111 · 26-files-view.js:155 | /files111 | files_action · `19-storage.py`:1 |
 | Открыть проект из проводника | 10-projects.js:200 | pickAssembly113 · 10-browse.js:22 | /home56 | browse_action · `26-browse.py`:14 |
@@ -101,6 +101,13 @@
 | `/clipboard` | `clipboard_text` | `19-thumbs.py`:29 | 25-structure.js |
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js, 38-tree-search.js |
 | `/specPreview` | `spec_preview` | `18-spec-preview.py`:11 | 14-preview.js |
+| `/spwSheet200` | `spw_sheet200` | `18-spw-sheet.py`:141 | 52-sheet200.js |
+| `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:118 | 52-sheet200.js, 53-templates200.js |
+| `/sheetPdf200` | `sheet_pdf200` | `18-sheet-pdf.py`:47 | 56-sheet-pdf200.js |
+| `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
+| `/specNumber200` | `spec_number200` | `18-spec-number.py`:141 | 55-number200.js |
+| `/specFormats200` | `spec_formats200` | `18-spec-format.py`:66 | 54-spec-issues200.js |
+| `/templates200` | `templates_action200` | `18-spw-stamp.py`:86 | 53-templates200.js |
 | `/project79` | `project_action` | `25-archive.py`:61 | 10-projects.js |
 | `/change46` | `change46` | `17-replace-component.py`:156 | 19-component-dialogs.js |
 | `/repair45` | `repair45` | `16-repair.py`:5 | 23-links.js |
@@ -120,7 +127,7 @@
 | `/excel` | `excel_export` | `12-excel-history.py`:8 | 11-purchases.js |
 | `/pin` | `pin_window` | `04-notes-prefs.py`:3 | 01-core.js |
 | `/apply` | `apply_changes` | `11-apply-changes.py`:4 | 09-rename.js, 10-apply.js, 26-files-actions.js |
-| `/update` | `update` | `03-kompas.py`:43 | 10-apply.js, 10-tabs-home.js |
+| `/update` | `update` | `03-kompas.py`:71 | 10-apply.js, 10-tabs-home.js |
 | `/audit` | `audit` | `06-specs-audit.py`:70 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
 | `/remove` | `remove_component` | `07-remove-trash.py`:1 | 12-row-menu.js |
 | `/trash` | `trash` | `07-remove-trash.py`:130 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
@@ -150,7 +157,7 @@
 ### 03-kompas.py
 Связь с КОМПАС (`connect`, `app`), открытие документов, `snapshot` и `update`, индекс зависимостей
 
-`open_for_edit`:5, `connect`:21, `opened`:26, `document`:35, `rootfile`:42, `update`:43, `projectfiles`:53, `refcachefile`:60, `filehash`:62, `dependency_index`:67
+`kompas_front200`:5, `close_doc200`:17, `open_for_edit`:33, `connect`:49, `opened`:54, `document`:63, `rootfile`:70, `update`:71, `projectfiles`:81, `refcachefile`:88, `filehash`:90, `dependency_index`:95
 
 Меняет общие переменные: `app`, `snapshot`
 
@@ -247,12 +254,17 @@
 ### 18-sb-check.py
 Диагностика «СП ↔ СБ» по ключам, только чтение: таблица соответствий SPW, СП на листе CDW и выносок; связь выноски со строкой — у КОМПАСа (`sb_check190`, `match190`, POST /sbCheck190); примечания СП для столбца «Прим.» (`spec_notes200`, POST /specNotes200)
 
-`spw_pairs190`:11, `match190`:21, `spec_columns190`:94, `spw_base200`:103, `spw_read190`:112, `cdw_read190`:123, `sb_check190`:149, `lead_rows200`:184, `sb_keys200`:201, `note_text200`:254, `note_key200`:258, `match_notes200`:260, `spw_notes200`:278, `spec_notes200`:293
+`spw_pairs190`:11, `match190`:21, `spec_columns190`:94, `spw_base200`:103, `spw_read190`:112, `cdw_read190`:123, `sb_check190`:149, `lead_rows200`:184, `sb_keys200`:201, `note_text200`:254, `note_key200`:258, `match_notes200`:260, `spw_notes200`:278, `note_write200`:292, `sync_notes200`:307, `spec_notes200`:342
 
 ### 18-sb-drawing.py
 Интерактивный чертёж: лист СБ сборки картинкой и позиционные выноски с местом на листе, только чтение (`sb_drawing180`, POST /sbDrawing180)
 
 `sb_files180`:8, `sb_leaders180`:15, `sb_place180`:39, `sb_pages200`:57, `sb_drawing180`:67
+
+### 18-sheet-pdf.py
+«PDF без связи»: лист СП с незаписанными правками в PDF, без КОМПАСа (`sheet_pdf200`, POST /sheetPdf200)
+
+`sheet_fonts200`:5, `sheet_pages200`:14, `sheet_draw200`:24, `sheet_pdf200`:47
 
 ### 18-spec-card.py
 Карточка спецификации: подключённые документы SPW, привязка и отвязка СБ сборки (`spec_card170`, POST /specCard170)
@@ -269,10 +281,30 @@
 
 `standalone_template150`:8, `spec_editor150`:18
 
+### 18-spec-format.py
+Графа «Формат» в СП: почему пуста, подключение чертежа к строке через сборку (`spec_formats200`, POST /specFormats200)
+
+`format_rows200`:6, `format_issues200`:22, `format_owner200`:58, `spec_formats200`:66, `linked200`:85, `new_versions200`:90, `to_front200`:96, `put_back200`:101, `format_attach200`:113
+
+### 18-spec-number.py
+«Перенумеровать и применить»: порядок строк и номера в SPW командами КОМПАСа, выноски СБ (`spec_number200`, POST /specNumber200)
+
+`bare_text200`:9, `number_target200`:11, `number_objects200`:28, `number_texts200`:32, `number_blank200`:43, `number_gaps200`:45, `settled200`:56, `number_choose200`:65, `number_plan200`:70, `number_jobs200`:87, `number_move200`:98, `number_unsort200`:111, `number_space200`:119, `number_leads200`:132, `lost_leads200`:135, `spec_number200`:141
+
 ### 18-spec-preview.py
 Предпросмотр листов спецификации SPW
 
 `spec_sheet`:7, `drawing_sheet132`:8, `spec_preview`:11
+
+### 18-spw-sheet.py
+Лист СП из печати КОМПАСа: форма, штамп и строки PDF спецификации (`spw_sheet200`, `sheet_read200`, POST /spwSheet200)
+
+`sheet_cell200`:17, `sheet_height200`:20, `sheet_lines200`:22, `sheet_spans200`:45, `sheet_read200`:64, `spw_sheet200`:141
+
+### 18-spw-stamp.py
+Штамп SPW: чтение и запись граф, резервная копия (`spw_stamp200`, POST /spwStamp200)
+
+`stamp_plain200`:9, `stamp_cells200`:11, `stamp_patch200`:15, `stamp_form200`:32, `form_lost200`:44, `form_place200`:49, `form_file200`:51, `form_apply200`:60, `form_put200`:69, `templates_action200`:86, `templates_find200`:108, `spw_stamp200`:118, `stamp_file200`:182, `stamp_saved200`:183, `stamp_keep200`:187
 
 ### 19-folder.py
 Пути проекта, обход, проверка связей и корзина
@@ -374,12 +406,12 @@ files_action — навигация, открытие, переименован�
 ### 01-core.js
 Иконки, общее состояние, настройки, тема, спецификации, заметки
 
-`icon`:7, `esc`:19, `chipAll200`:26, `chipShown182`:27, `chipHit182`:33, `chipMatch182`:49, `diffs`:56, `modelKeys60`:58, `noteOrder200`:62, `defaultOrder132`:63, `defaults`:64, `savePrefs`:72, `indexShowsName63`:82, `visibleCols`:83, `propertyChanged`:84, `persist`:100, `restore`:105, `mergeKeys`:153, `ink`:164, `rowType`:174, `applyRowFonts`:178, `setting74`:193, `switch74`:194, `card74`:195, `syncAll74`:196, `rowFontPanel`:200, `readRowFonts`:207, `rowExamples`:215, `fillRowFonts`:226, `theme`:236, `changePin`:274, `specSwitch`:287, `adjustView`:294, `specOwnerMode77`:332, `specOwner77`:333, `specHead77`:334, `renderSpecs`:339, `selectedAssembly`:342, `label`:364, `has`:365, `entry`:366, `visit`:380, `sortSpecs110`:420, `hideCol`:433, `noteStatus`:449, `setNote`:450, `saveDraft`:459, `sendNote`:463, `compareNotes`:491, `pullNotes`:498, `startNotes`:538, `flushNotes`:545
+`icon`:21, `esc`:33, `chipAll200`:40, `chipShown182`:41, `chipHit182`:47, `chipMatch182`:63, `diffs`:70, `modelKeys60`:72, `noteOrder200`:76, `noteOnly200`:77, `defaultOrder132`:78, `defaults`:79, `savePrefs`:87, `indexShowsName63`:98, `visibleCols`:99, `propertyChanged`:100, `persist`:116, `restore`:121, `mergeKeys`:169, `ink`:180, `rowType`:190, `applyRowFonts`:194, `setting74`:209, `switch74`:210, `card74`:211, `syncAll74`:212, `rowFontPanel`:216, `readRowFonts`:223, `rowExamples`:231, `fillRowFonts`:242, `theme`:252, `changePin`:290, `specSwitch`:303, `adjustView`:310, `specOwnerMode77`:348, `specOwner77`:349, `specHead77`:350, `renderSpecs`:355, `selectedAssembly`:358, `label`:380, `has`:381, `entry`:382, `visit`:396, `sortSpecs110`:436, `hideCol`:449, `noteStatus`:465, `setNote`:466, `saveDraft`:475, `sendNote`:479, `compareNotes`:507, `pullNotes`:514, `startNotes`:554, `flushNotes`:561
 
 ### 02-names.js
 Имена файлов, обозначения, вхождение, дата изменения
 
-`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:40, `saveStep`:47, `changeParentMode`:48, `indexExample122`:64, `standardIndex122`:69, `shortIndex`:87, `setFileMode`:91, `fullFileName`:102, `prepare43`:104, `filenameColumn`:121, `baseName77`:122, `indexTooltip63`:123, `nameDiff77`:129, `tidy`:130, `cut`:139, `pairText80`:146, `words`:147, `flush`:152, `edited103`:179, `inProject83`:183, `listed83`:189, `pairs80`:193, `label86`:199, `sepClass77`:204, `sepStrip77`:205, `fileTitle77`:206, `compareNames`:210, `clean`:216, `parentNumber`:244, `modelDepth64`:249, `railMarkup64`:254, `parentCell`:257, `parentLabel`:261, `modifiedTime`:271, `modifiedLabel`:279, `section130`:284, `canSection130`:285, `sectionSelect130`:286, `value`:294, `names77`:297, `opt`:299, `readNames77`:308, `bindNames77`:309, `draw`:310
+`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:41, `saveStep`:48, `changeParentMode`:49, `indexExample122`:65, `standardIndex122`:70, `shortIndex`:88, `setFileMode`:92, `fullFileName`:103, `prepare43`:105, `filenameColumn`:122, `baseName77`:123, `indexTooltip63`:124, `nameDiff77`:130, `tidy`:131, `cut`:140, `pairText80`:147, `words`:148, `flush`:153, `edited103`:180, `inProject83`:184, `listed83`:190, `pairs80`:194, `label86`:200, `sepClass77`:205, `sepStrip77`:206, `fileTitle77`:207, `compareNames`:211, `clean`:217, `parentNumber`:245, `modelDepth64`:250, `railMarkup64`:255, `parentCell`:258, `parentLabel`:262, `modifiedTime`:272, `modifiedLabel`:280, `section130`:285, `canSection130`:286, `sectionSelect130`:287, `massText200`:296, `value`:297, `names77`:300, `opt`:302, `readNames77`:311, `bindNames77`:312, `draw`:313
 
 ### 03-pan.js
 Прокрутка правой и средней кнопкой мыши
@@ -389,7 +421,7 @@ files_action — навигация, открытие, переименован�
 ### 04-grid.js
 Документы, ширина и шапка основной таблицы
 
-`measureCells`:2, `docOrder110`:14, `showsSpecs110`:18, `modelLinks`:19, `absent`:23, `active`:24, `longer60`:41, `fitModels`:42, `widthKey`:61, `colWidth`:62, `setColWidth`:63, `size`:66, `modes80`:72, `pickMode80`:75, `makeHead`:80, `toggleIndex60`:92, `toggleFile77`:93
+`measureCells`:2, `docOrder110`:14, `showsSpecs110`:18, `modelLinks`:19, `absent`:23, `active`:24, `longer60`:41, `fitModels`:42, `widthKey`:61, `colWidth`:62, `setColWidth`:63, `sizeSide200`:66, `modes80`:72, `pickMode80`:75, `makeHead`:80, `toggleIndex60`:93, `toggleFile77`:94
 
 ### 04-filters.js
 Фильтры значений и диапазона массы
@@ -399,27 +431,27 @@ files_action — навигация, открытие, переименован�
 ### 04-render.js
 Отрисовка строк и иерархии
 
-`render`:1, `quick200`:31, `match`:32, `visit`:50, `emptyText180`:105, `btn`:106
+`renderSide200`:2, `quick200`:32, `match`:33, `visit`:51, `emptyText180`:105, `btn`:106
 
 ### 04-selection.js
 Выделение и фон ячеек
 
-`fillAlpha76`:2, `tintCells76`:3, `part`:9, `sync`:13, `selectObject180`:44, `onSelect180`:45, `selectInTree180`:47, `line`:50, `line`:68, `tone`:69
+`fillAlpha76`:2, `tintCells76`:3, `part`:9, `syncSide200`:14, `selectObject180`:45, `onSelect180`:46, `selectInTree180`:48, `line`:51, `line`:69, `tone`:70
 
 ### 05-edit.js
 Диалоги, сверка имён и подготовка правок
 
-`modal`:1, `moveDialog134`:20, `placeDialog130`:50, `batchNames`:84, `dir`:86, `path`:87, `key`:88, `nameActions`:129, `validateEdit60`:143, `applyEdit60`:160, `materialShort60`:171
+`modal`:1, `moveDialog134`:20, `placeDialog130`:50, `batchNames`:84, `dir`:86, `path`:87, `key`:88, `nameActions`:129, `validateEdit60`:143, `sameNote200`:161, `applyEdit60`:165, `materialShort60`:176
 
 ### 05-appearance.js
 Цвета сборок, подписи типов и их предпросмотр
 
-`typeKey64`:13, `defaultTypeColor64`:19, `safeColor64`:23, `badge64`:24, `appearancePanels64`:30, `picker`:32, `bindAppearance64`:37, `tab`:38, `fillTypes`:54, `refreshBadgePreview64`:67, `treePreview64`:73, `saveTypes64`:81, `typeLabel60`:87, `assemblyAppearance64`:91
+`typeKey64`:13, `defaultTypeColor64`:19, `safeColor64`:23, `badge64`:24, `appearancePanels64`:30, `picker`:32, `bindAppearance64`:37, `tab`:38, `fillTypes`:54, `refreshBadgePreview64`:67, `treePreview64`:73, `saveTypes64`:81, `typeLabel60`:87, `assemblyAppearance64`:91, `asmColor200`:99, `askAsmColor200`:100, `set`:102
 
 ### 05-inline.js
 Ветки, компактные строки, редактор ячеек
 
-`branchIds60`:1, `isCompact80`:9, `foldRow60`:10, `canInline60`:17, `inlineEdit60`:24, `hideTip`:46, `lost`:48, `cancel`:49, `edit`:96
+`branchIds60`:1, `isCompact80`:9, `foldRow60`:10, `canInline60`:17, `inlineEdit60`:26, `hideTip`:48, `lost`:50, `cancel`:51, `edit`:104
 
 ### 05-ranges.js
 Выделение диапазонов и заливка
@@ -434,7 +466,7 @@ files_action — навигация, открытие, переименован�
 ### 05-view.js
 Плотность строк и переключение представления
 
-`drawCompact80`:2, `toggleRow77`:11, `squeezeRows104`:19, `showSqueeze104`:27, `syncSqueeze104`:34, `syncView74`:54
+`drawCompact80`:2, `drawCompacts200`:11, `toggleRow77`:12, `squeezeRows104`:20, `showSqueeze104`:28, `syncSqueeze104`:35, `syncView74`:65
 
 ### 05-designations.js
 Импорт децимальных номеров и ручное распределение
@@ -444,17 +476,17 @@ files_action — навигация, открытие, переименован�
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
 
-`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:109, `draw`:112, `draw`:139, `move`:154, `up`:161, `sortRows`:179, `compareTable60`:185, `get`:187, `convert`:198, `sortMain110`:205, `cycleModelSort63`:210
+`branchOrder`:1, `readColors`:35, `preview`:36, `fillLook`:51, `syncFontCols74`:61, `listLayers72`:111, `draw`:114, `draw`:141, `move`:156, `up`:163, `sortRows`:181, `compareTable60`:187, `get`:189, `convert`:200, `sortMain110`:207, `cycleModelSort63`:212
 
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
 
-`paintProgress122`:2, `busy`:13, `request`:28, `chooseLibrary130`:37, `task`:61, `setOutside`:65, `drawReport`:76, `eligible`:84, `outCount`:85, `auditNow`:92, `quickMatch`:108, `tallyFiles`:119, `unique`:121, `matchForCount`:130, `selectBranch`:131, `drawCompare`:140, `parseLayers71`:141, `key113`:145, `unchecked113`:146, `off`:149, `setUnchecked113`:153, `fileExcluded72`:159, `drawingCheckOff133`:162, `setDrawingChecks133`:165, `excluded71`:174, `skip`:181, `skipped71`:185, `rest112`:193, `idle112`:194, `settle112`:199, `loadLayers71`:223, `track71`:239, `compactLine71`:246
+`paintProgress122`:2, `busy`:13, `request`:28, `chooseLibrary130`:37, `task`:61, `setOutside`:65, `drawReport`:76, `eligible`:84, `outCount`:85, `auditNow`:92, `quickMatch`:109, `tallyFiles`:120, `unique`:122, `matchForCount`:131, `selectBranch`:132, `drawCompare`:141, `parseLayers71`:142, `key113`:146, `unchecked113`:147, `off`:150, `setUnchecked113`:154, `fileExcluded72`:160, `drawingCheckOff133`:163, `setDrawingChecks133`:166, `excluded71`:175, `skip`:182, `skipped71`:186, `rest112`:194, `idle112`:195, `settle112`:200, `loadLayers71`:224, `track71`:240, `compactLine71`:247
 
 ### 08-drawings-base.js
 Данные чертежей, ширины, миниатюры, масштаб
 
-`drawingRows`:2, `stem`:18, `a4`:22, `asmDraw33`:31, `sbMark33`:32, `sbName33`:33, `drawTarget`:34, `drawFlag`:41, `drawPatch`:51, `readDrawings77`:60, `paintDeltas77`:73, `fitDrawings`:103, `drawWidths`:117, `scheduleTT`:131, `dwChoose`:150, `dwFilter`:159, `update`:182, `thumbCell`:196, `loadThumb`:202, `observeThumbs`:215, `drawBadge`:230, `drawingMode`:235, `zoomDraw`:256, `reveal70`:293, `find`:299, `rowToTop42`:307, `loadMappedSnapshot`:313
+`drawingRows`:2, `stem`:18, `a4`:22, `asmDraw33`:31, `sbMark33`:32, `sbName33`:33, `drawTarget`:34, `drawFlag`:41, `drawPatch`:51, `readDrawings77`:60, `paintDeltas77`:73, `fitDrawings`:103, `drawWidths`:117, `scheduleTT`:131, `dwChoose`:150, `dwFilter`:159, `update`:182, `thumbCell`:196, `loadThumb`:202, `observeThumbs`:215, `drawBadge`:230, `drawingMode`:236, `zoomDraw`:259, `reveal70`:296, `find`:302, `rowToTop42`:310, `loadMappedSnapshot`:316
 
 ### 09-drawings-panel.js
 showDrawings — состояние панели и выбор строк
@@ -514,7 +546,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-commands.js
 Контекстное меню, заголовки и группировка
 
-`toggle71`:2, `drawingCheckActions133`:8, `action`:13, `fill`:31, `invoke`:46, `list`:69, `openFilter`:100, `clearDrop`:110
+`toggle71`:2, `drawingCheckActions133`:8, `action`:13, `fill`:31, `invoke`:46, `list`:62, `openFilter`:104, `clearDrop`:114
 
 ### 09-events.js
 Правки полей, выбор строк и сворачивание
@@ -534,7 +566,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-apply.js
 Проверка и применение правок, обновление проекта
 
-`submitReview`:5, `pack`:18, `tally`:47, `act`:66
+`submitReview`:5, `pack`:26, `tally`:57, `act`:76
 
 ### 10-projects.js
 Вкладки, архив и домашняя страница
@@ -549,12 +581,12 @@ showDrawings — состояние панели и выбор строк
 ### 11-purchases.js
 Закупка и выгрузка в Excel
 
-`kind`:2, `inScope`:6, `norm`:13, `normName`:14, `sourceName`:19, `grouped`:20, `unique`:29, `purchaseMode`:48, `showBuy`:59, `get`:64, `buyView`:76, `buildSheet`:98, `walk`:105, `ownerValues`:118, `val`:130, `group`:152, `checked`:157, `info`:170, `excelStyle122`:178, `excelFields122`:180, `color`:182, `readExcel122`:191, `bindExcel122`:192, `excelStyleDialog122`:193
+`kind`:2, `inScope`:6, `norm`:13, `normName`:14, `sourceName`:19, `grouped`:20, `unique`:29, `purchaseMode`:48, `showBuy`:59, `get`:64, `buyView`:76, `buildSheet`:97, `walk`:104, `ownerValues`:117, `val`:129, `group`:152, `checked`:157, `info`:170, `excelStyle122`:178, `excelFields122`:180, `color`:182, `readExcel122`:191, `bindExcel122`:192, `excelStyleDialog122`:193
 
 ### 12-row-menu.js
 Меню строки, удаление компонентов, резервные копии
 
-`dismiss`:2, `openMenu`:3, `exportMenu`:40, `dupActions33`:102, `trashDup33`:111, `rowTrashActions`:132, `removeRow`:143, `backup`:158
+`menuIcon200`:23, `dismiss`:24, `openMenu`:25, `exportMenu`:68, `dupActions33`:138, `trashDup33`:147, `rowTrashActions`:168, `removeRow`:179, `backup`:194
 
 ### 13-paint-settings.js
 Покраска, палитра, расширенные настройки, колонки спецификации
@@ -564,22 +596,22 @@ showDrawings — состояние панели и выбор строк
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`pdfVersion200`:6, `viewKey35`:7, `preview35`:8, `pump36`:18, `active`:26, `embedded36`:39, `next`:41, `previewUrl37`:52, `previewSource37`:55, `display36`:60, `valid`:64, `paint`:66, `sharpSpec111`:103, `dockPosition134`:132, `select`:176, `model36`:190, `text130`:202, `dockDocuments134`:207, `dockAvailable134`:231, `dockPreference134`:239, `dockMode134`:248, `dockPlan134`:262, `paintDock134`:272, `showDock36`:286, `load`:316, `updateDock36`:322, `refresh36`:332, `settings36`:338, `change36`:339, `previewOptions41`:344, `previewMenu41`:349, `root`:351, `options`:364, `apply`:366, `mark`:377, `show`:378, `chooseView`:387, `cancel33`:414, `enter36`:426, `next`:457, `drawFill33`:464, `apply`:468, `shift`:482, `addGrip`:507
+`pdfVersion200`:6, `viewKey35`:7, `preview35`:8, `pump36`:18, `active`:26, `embedded36`:39, `next`:41, `previewUrl37`:52, `previewSource37`:55, `display36`:60, `valid`:64, `paint`:66, `sharpSpec111`:103, `dockPosition134`:132, `select`:176, `model36`:190, `text130`:202, `dockDocuments134`:207, `dockAvailable134`:231, `dockPreference134`:239, `dockMode134`:248, `dockPlan134`:262, `paintDock134`:272, `showDock36`:286, `load`:320, `updateDock36`:326, `refresh36`:336, `settings36`:342, `change36`:343, `previewOptions41`:348, `previewMenu41`:353, `root`:355, `options`:368, `apply`:370, `mark`:381, `show`:382, `chooseView`:391, `cancel33`:418, `enter36`:430, `next`:461, `drawFill33`:468, `apply`:472, `shift`:486, `addGrip`:511
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов
 
-`fontColumn38`:6, `fontScope38`:7, `fontChooser38`:11, `appearance38`:16, `foldedColumn38`:25, `toggleColumn38`:26, `gridSide38`:36, `updateHeaders38`:46, `headerColumn38`:93, `columnMenu106`:103
+`fontColumn38`:6, `fontScope38`:7, `fontChooser38`:11, `appearance38`:16, `foldedColumn38`:25, `toggleColumn38`:26, `gridSide38`:36, `updateHeaders38`:46, `headerColumn38`:94, `columnMenu106`:104
 
 ### 16-dock.js
 Боковая панель предпросмотра, открытие PDF
 
-`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:36, `wait200`:43, `dragBorder200`:44, `apply`:47, `openPdf39`:111, `horizontalRow41`:119, `depth`:124, `isChild`:125, `indicateRow40`:141, `cursorBody76`:152, `specCurrent200`:179, `panelSide42`:238, `resizeBoundary42`:241, `hidePreview42`:256, `centerRow200`:264, `followRow42`:271, `specPreview42`:282
+`sideChoice39`:3, `viewTitle39`:6, `currentKey39`:11, `loadViewNames39`:17, `fillViewList39`:23, `panelWidth39`:36, `wait200`:43, `dragBorder200`:44, `apply`:47, `wheelRows200`:99, `go`:104, `openPdf39`:128, `horizontalRow41`:136, `depth`:141, `isChild`:142, `indicateRow40`:158, `cursorBody76`:169, `specCurrent200`:196, `panelSide42`:255, `resizeBoundary42`:258, `hidePreview42`:273, `centerRow200`:281, `followRow42`:288, `specPreview42`:299
 
 ### 17-export.js
 Листы PDF, экспорт, водяной знак, фильтр по сборке
 
-`pages42`:1, `update`:10, `specs42`:20, `sync`:24, `freshPdf200`:34, `mainSpecs42`:49, `scope42`:85, `keys`:88, `export42`:100, `run`:109, `step130`:150, `showNew130`:162, `watermark43`:171, `folder43`:192, `external44`:193, `ownerMatch44`:197, `updateOwnerCaption59`:204, `tally`:234, `specPdf43`:247, `paths43`:259, `exportSettings43`:260
+`pages42`:1, `update`:10, `specs42`:20, `sync`:24, `freshPdf200`:34, `mainSpecs42`:49, `scope42`:85, `keys`:88, `export42`:100, `run`:109, `go200`:121, `step130`:155, `showNew130`:167, `watermark43`:176, `folder43`:197, `external44`:198, `ownerMatch44`:202, `updateOwnerCaption59`:209, `tally`:239, `specPdf43`:252, `paths43`:264, `exportSettings43`:265
 
 ### 18-viewer.js
 Полноэкранный просмотр
@@ -604,7 +636,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 20-position.js
 Расчёт положения блоков и привязки
 
-`schedule`:1, `blockLeft`:4, `tableEdges75`:7, `groups75`:20, `arrange75`:22, `snapLeft`:29, `lost200`:51, `position`:56, `place75`:93, `sizeOf`:95, `fit75`:151, `widthOf`:157
+`schedule`:1, `blockLeft`:4, `tableEdges75`:7, `groups75`:20, `arrange75`:22, `snapLeft`:29, `lost200`:51, `position`:56, `place75`:95, `sizeOf`:97, `fit75`:153, `widthOf`:159
 
 ### 20-size.js
 Размеры панелей и разделители
@@ -649,7 +681,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 26-folder.js
 Состояние, навигация и загрузка папок
 
-`inFolder111`:13, `files111Look`:14, `shownCols111`:20, `colWidth111`:21, `fileKind111`:22, `fileIcon111`:23, `fileSize111`:28, `fileTime111`:29, `ctx111`:31, `ask111`:32, `starred111`:33, `upper111`:34, `fileUrl111`:35, `chosen111`:36, `folderMode111`:38, `startFolder111`:58, `refreshFolder111`:71, `goFolder111`:95, `above111`:107, `up111`:112, `home111`:121, `back111`:127, `folderNote111`:138, `doFolder111`:139
+`inFolder111`:13, `files111Look`:14, `shownCols111`:20, `colWidth111`:21, `fileKind111`:22, `fileIcon111`:23, `fileSize111`:28, `fileTime111`:29, `ctx111`:31, `ask111`:32, `starred111`:33, `upper111`:34, `fileUrl111`:35, `chosen111`:36, `folderMode111`:38, `startFolder111`:64, `refreshFolder111`:77, `goFolder111`:101, `above111`:113, `up111`:118, `home111`:127, `back111`:133, `folderNote111`:144, `doFolder111`:145
 
 ### 26-files-view.js
 Дерево папок, список, сортировка и предпросмотр
@@ -724,7 +756,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 33-spec-editor.js
 —
 
-`selectedAssembly150`:8, `format150`:19, `assemblyDrawing150`:22, `plain150`:24, `wrap150`:26, `sectionNo150`:27, `parts150`:30, `match150`:31, `links150`:33, `kind150`:43, `fill150`:51, `draft150`:73, `persist150`:90, `mutate150`:93, `root150`:103, `remount150`:104, `showSpecEditor150`:105, `commands150`:124, `addMissing150`:140, `mountEditor150`:144, `status150`:184, `at150`:194, `fit150`:195, `lines150`:206, `push`:208, `pending150`:222, `sectionToTree200`:243, `moveSection200`:263, `undoSheet200`:270, `acceptPending150`:276, `grid150`:295, `line`:297, `text150`:321, `frame150`:324, `line150`:345, `pendingTitle150`:384, `name`:385, `fitCell150`:394, `fitSheet150`:413, `run`:418, `drawSheet150`:421, `drawSources150`:450, `onSheet150`:482, `inBranch150`:483, `dockSheet150`:484, `componentHl150`:514, `sheetButton150`:524, `host`:525, `closeDock150`:536, `mountDock150`:547, `clearTree150`:563, `treeMarks150`:567, `highlight150`:584, `paintHl150`:595, `hover150`:613, `insert150`:667, `clearDrop150`:745
+`selectedAssembly150`:8, `format150`:19, `assemblyDrawing150`:22, `plain150`:24, `wrap150`:26, `sectionNo150`:27, `parts150`:30, `match150`:31, `links150`:33, `kind150`:43, `fill150`:51, `draft150`:73, `persist150`:91, `mutate150`:94, `root150`:104, `remount150`:105, `showSpecEditor150`:106, `commands150`:125, `addMissing150`:141, `mountEditor150`:145, `status150`:185, `at150`:195, `fit150`:196, `lines150`:207, `push`:210, `pending150`:230, `sectionToTree200`:253, `moveSection200`:273, `undoSheet200`:280, `acceptPending150`:286, `settle150`:290, `line150`:306, `pendingTitle150`:346, `name`:347, `fitCell150`:356, `fitSheet150`:373, `run`:379, `sheets150`:383, `drawSheet150`:400, `drawSources150`:418, `onSheet150`:450, `inBranch150`:451, `dockSheet150`:452, `componentHl150`:482, `sheetButton150`:494, `host`:495, `closeDock150`:506, `mountDock150`:517, `clearTree150`:539, `treeMarks150`:543, `highlight150`:560, `paintHl150`:571, `hover150`:589, `insert150`:649, `clearDrop150`:742, `emptyPlace200`:747, `real`:750, `row`:754
 
 ### 34-spec-check.js
 —
@@ -734,12 +766,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 35-spec-card.js
 —
 
-`specCardBody170`:4, `kind`:5, `specCard170`:16, `mine`:18, `bindCard170`:31
+`specCardBody170`:4, `kind`:5, `specCard170`:19, `mine`:21, `bindCard170`:34, `bindStamp200`:40, `patch`:43, `check`:44
 
 ### 36-sb-drawing.js
 —
 
-`showDrawing180`:7, `load180`:34, `current`:37, `positions180`:53, `at`:55, `draw180`:61, `sheetHtml200`:71, `layout180`:76, `fitDrawing180`:83, `most`:84, `zoom180`:87, `paintLeaders180`:93, `leaderHl180`:124, `text200`:133, `ties200`:134, `litBy200`:150, `loadKeys200`:152, `keysFor200`:165, `componentOf200`:172, `goLeader200`:174, `showPart200`:194, `showBeside200`:198, `litLeaders200`:206, `count200`:210, `atLeader200`:221, `hideDockDrawing180`:257, `stepAssembly190`:268, `dockDrawing180`:288, `state`:299, `resized`:321, `leader`:324
+`showDrawing180`:7, `load180`:34, `current`:37, `positions180`:53, `at`:55, `draw180`:61, `sheetHtml200`:71, `layout180`:76, `fitDrawing180`:83, `most`:84, `zoom180`:87, `paintLeaders180`:93, `leaderHl180`:127, `text200`:136, `ties200`:137, `litBy200`:153, `loadKeys200`:155, `keysFor200`:168, `componentOf200`:175, `goLeader200`:177, `showPart200`:197, `showBeside200`:201, `litLeaders200`:209, `count200`:213, `atLeader200`:224, `hideDockDrawing180`:260, `stepAssembly190`:271, `dockDrawing180`:291, `state`:302, `resized`:324, `leader`:327
 
 ### 37-remarks.js
 —
@@ -759,7 +791,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 40-view-state180.js
 —
 
-`viewState180`:3, `ids`:4, `rememberView180`:15, `applyView180`:21
+`viewState180`:3, `ids`:4, `rememberView180`:15, `applyView180`:22
 
 ### 41-halves190.js
 —
@@ -774,7 +806,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 43-view190.js
 —
 
-`viewMount190`:7, `viewRoots190`:56, `branchHasDrawings190`:63, `code190`:68, `viewList190`:70, `seek190`:84, `viewFilter190`:85, `viewMark190`:100, `view190Toggle`:110
+`viewMount190`:7, `lookListed200`:69, `lookExport200`:72, `stem`:74, `lookDone200`:91, `same`:98, `showLookPdf200`:103, `viewRoots190`:110, `branchHasDrawings190`:117, `code190`:122, `viewList190`:124, `seek190`:138, `viewFilter190`:139, `viewMark190`:154, `view190Toggle`:164
 
 ### 44-rules190.js
 —
@@ -784,32 +816,62 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 45-pins190.js
 —
 
-`pinCols190`:6, `togglePin190`:15, `placePins190`:20, `watchPins190`:51
+`pinCols190`:6, `togglePin190`:15, `placePins190`:20, `sidePins200`:24, `watchPins190`:55
 
 ### 46-equal190.js
 —
 
-`halfViews190`:14, `pairFits190`:22, `pairOther190`:23, `halfDock190`:24, `head`:42, `which`:76, `activeHalf190`:109, `layoutHalves190`:115, `syncHalves190`:131, `fill`:140, `assemblyOf190`:157, `halfView200`:166, `shownViews200`:171, `moveViews200`:179, `chooseView190`:197, `stepView190`:225, `showAssembly190`:233, `needTree190`:245, `pairRow190`:254, `pairShow190`:258, `pairFollow190`:263, `pairDock190`:270, `highlightRow190`:294
+`halfViews190`:14, `pairFits190`:22, `pairOther190`:23, `halfDock190`:24, `head`:42, `which`:76, `activeHalf190`:109, `layoutHalves190`:117, `syncHalves190`:133, `go`:137, `fill`:143, `assemblyOf190`:161, `halfView200`:170, `shownViews200`:175, `moveViews200`:183, `chooseView190`:201, `stepView190`:239, `showAssembly190`:247, `needTree190`:259, `pairRow190`:268, `pairShow190`:272, `pairFollow190`:277, `pairDock190`:284, `highlightRow190`:308
 
 ### 47-panels200.js
 —
 
-`hosted200`:5, `hostOf200`:6, `drawShown200`:12, `hostPanels200`:15, `lightDraw200`:41, `lightFolder200`:46, `focus200`:52, `top`:60, `loadPanels200`:72, `wholePanel200`:94, `toggleFiles200`:100, `decimal200`:108, `toggleDecimal200`:113, `followDraw200`:133, `markDraw200`:148, `viewOff200`:171, `openViews200`:175
+`hosted200`:5, `hostOf200`:6, `drawShown200`:12, `hostPanels200`:15, `lightDraw200`:42, `lightFolder200`:47, `focus200`:53, `top`:61, `loadPanels200`:73, `wholePanel200`:95, `toggleFiles200`:101, `decimal200`:109, `toggleDecimal200`:115, `followDraw200`:139, `markDraw200`:154, `viewOff200`:188, `openViews200`:192, `showDoc200`:225, `stem`:227, `show`:228
 
 ### 48-spec-notes200.js
 —
 
-`treeArea200`:8, `drawArea200`:21, `narrows200`:24, `home200`:26, `setTree200`:35, `setDraw200`:41, `aimTree200`:48, `admit200`:53, `aimDraw200`:55, `chooseArea200`:62, `chooseRoot200`:63, `headerRoot200`:75, `switchOnly200`:81, `syncPaths200`:95, `specNote200`:128, `loadNotes200`:129, `live`:137, `paintNotes200`:164
+`treeArea200`:8, `drawArea200`:21, `narrows200`:24, `home200`:26, `setTree200`:35, `setDraw200`:41, `aimTree200`:48, `admit200`:54, `aimDraw200`:56, `chooseArea200`:63, `chooseRoot200`:64, `headerRoot200`:76, `switchOnly200`:83, `syncPaths200`:97, `specNote200`:133, `noteEdit200`:134, `loadNotes200`:135, `live`:143, `paintNotes200`:170
 
 ### 49-find200.js
 —
 
-`findText200`:8, `findChips200`:9, `chipsWork200`:10, `remarkText200`:12, `ownText200`:16, `findIn200`:18, `where200`:24, `rowHit200`:28, `stripHit200`:30, `drawModels200`:35, `drawChip200`:40, `drawWhere200`:47, `half`:62, `showChips200`:96, `drawChipPop200`:107, `setFind200`:115, `applyFind200`:122, `pickChip200`:127, `clearFind200`:142, `stripAgain200`:149, `findDock200`:158, `foundEls200`:159, `paintFind200`:187, `nextFind200`:196, `syncFinds200`:217, `drawChipSet200`:241, `openChips200`:249, `saveChips200`:257, `move`:269, `dropChip200`:277, `say`:284, `drawModel200`:306, `drawNote200`:310, `noteRow200`:314, `paintDrawNotes200`:326
+`findText200`:8, `findChips200`:9, `chipsWork200`:10, `remarkText200`:12, `ownText200`:16, `findIn200`:18, `where200`:24, `rowHit200`:28, `stripHit200`:30, `drawModels200`:35, `drawChip200`:40, `drawWhere200`:47, `half`:62, `showChips200`:98, `drawChipPop200`:109, `setFind200`:117, `applyFind200`:125, `pickChip200`:130, `clearFind200`:146, `stripAgain200`:154, `findDock200`:163, `foundEls200`:164, `paintFind200`:192, `nextFind200`:201, `syncFinds200`:223, `drawChipSet200`:252, `openChips200`:260, `saveChips200`:268, `move`:280, `dropChip200`:288, `say`:295, `drawModel200`:317, `drawNote200`:321, `noteRow200`:325, `paintDrawNotes200`:337
 
 ### 50-block200.js
 —
 
 `blockOn200`:8, `bracketOn200`:9, `treeBlock200`:10, `inside`:16, `drawBlock200`:19, `depth`:22, `fitBlock200`:34, `frameBlock200`:41, `paintBlocks200`:62, `go`:65
+
+### 51-two200.js
+—
+
+`panel200`:15, `twoPanel200`:16, `twoOn200`:17, `sides200`:18, `toolSide200`:19, `openAll200`:21, `takeState200`:25, `putState200`:28, `setSide200`:33, `inSide200`:38, `adopt200`:46, `twoState200`:64, `render`:69, `renderOwn200`:78, `repaint200`:84, `laterSide200`:94, `go`:98, `sync`:106, `size`:111, `standIn200`:118, `treeTools200`:119, `followSide200`:132, `line`:137, `chooseHalf200`:149, `alone200`:154, `enter200`:162, `twin`:184, `look2`:191, `keep`:202
+
+### 52-sheet200.js
+—
+
+`natural200`:12, `svgText200`:14, `svgForm200`:23, `line`:24, `formPage200`:28, `stampPrint200`:37, `stampValue200`:38, `flat200`:39, `stampDiff200`:41, `stampInk200`:49, `stampField200`:57, `stampName200`:66, `wrapName200`:72, `frame150`:80, `place`:82, `field`:83, `rowsKey200`:89, `bare200`:90, `spwRows200`:92, `asPrinted200`:114, `shape200`:116, `sameStamp200`:117, `printGaps200`:120, `draftPlace200`:144, `keptGaps200`:155, `printedLines200`:172, `gaps200`:187, `placeRow200`:197, `base200`:208, `rebase200`:210, `print200`:241, `noteSheet200`:284, `takePrint200`:298, `sheetText200`:305, `drop`:308, `askStamp200`:312, `stampDrafts200`:314, `reviewCount200`:326, `askStamps200`:331, `title`:333, `writeStamps200`:346, `writeStamp200`:365, `staleSpec200`:375, `firstDrawing200`:382, `first200`:388, `loadFirst200`:389, `paintFirst200`:406, `askFirst200`:414, `write`:416, `documents200`:425, `drawKey200`:435, `documentHl200`:436, `showDocument200`:443
+
+### 53-templates200.js
+—
+
+`dir200`:5, `templatesPanel200`:6, `row`:7, `templateFields200`:12, `checkTemplates200`:13, `bindTemplates200`:27, `near`:28, `saveTemplates200`:43, `formDialog200`:47, `askForm200`:60, `applyForm200`:64, `noForm200`:77
+
+### 54-spec-issues200.js
+—
+
+`loadIssues200`:3, `issueRows200`:18, `ownIssues200`:20, `rowStates200`:24, `paintDots200`:32, `paintIssues200`:46, `goIssue200`:65, `askAttach200`:75, `unsaved200`:87, `closeDoc200`:92, `attachDrawings200`:101
+
+### 55-number200.js
+—
+
+`numberJobs200`:5, `onlyOrder200`:19, `bare`:20, `askNumber200`:23, `applyNumber200`:39, `list`:51
+
+### 56-sheet-pdf200.js
+—
+
+`sheetGeometry200`:3, `sheetPdf200`:41, `changes200`:56, `paintChanges200`:84, `mark`:88
 
 ## CSS: `src/ui/css`
 

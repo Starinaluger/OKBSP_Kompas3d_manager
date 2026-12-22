@@ -43,6 +43,12 @@ function folderMode111(on){
   if(on)activeHalf190(hostOf200('files'));else lightFolder200(false)
   return
  }
+ // From a row to its file: the explorer opens in a half, next to the table when the table is on the screen.
+ if(on&&!free111&&halves190){
+  if(outside||specMode||buy)$('tree').click()
+  chooseView190(!look.dock36||/^tree/.test(halfViews190().other)?'main':halves190.active,'files')
+  return
+ }
  if(on){
   if(drawingsOpen)drawingMode(false)
   buy='';specSwitch(false);setOutside(false);cancel33()

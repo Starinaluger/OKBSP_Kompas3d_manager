@@ -42,7 +42,7 @@
 <button id="clear" hidden>Снять фильтры</button><button id="layout" title="Восстановить ширину и порядок столбцов" data-i="sliders"></button><span class="grow"></span><span id="status"></span><button id="open" data-i="box">Открыть</button><button id="fill" data-i="fill">Заливка</button><button id="batch" data-i="edit">Материал</button><button id="paintModels" title="По палитре материалов">Покрасить</button><button id="more" data-i="sliders" title="Групповая правка цвета и слоя">Цвет и слой</button></div>
 <div class="panel"><table><colgroup id="columns"></colgroup><thead><tr id="heads"></tr></thead><tbody id="rows"></tbody></table><div id="empty" hidden>Ничего не найдено. Измените запрос или фильтры.</div></div>
 <section id="buyPanel" hidden><div class="purchaseHeader"><b id="buyTitle"></b><span class="grow"></span><span class="muted">△ Материал указан не везде</span><input id="buySearch" type="search" placeholder="Поиск по закупке"></div><div class="panel"><table><colgroup><col style="width:39%"><col style="width:17%"><col style="width:23%"><col style="width:9%"><col style="width:12%"></colgroup><thead><tr id="buyHeader"></tr></thead><tbody id="buyRows"></tbody></table></div></section><section id="specPanel" class="panel" hidden><table><colgroup><col style="width:44%"><col style="width:14%"><col style="width:19%"><col style="width:23%"></colgroup><thead><tr id="specHeaders"></tr></thead><tbody id="specRows"></tbody></table></section><section id="outside"  hidden>
-<div class="line"><h2>Модели вне дерева</h2><span class="grow"></span><button id="restore">Вернуть из Trash</button><button id="move" disabled>В Trash</button></div>
+<div class="line"><button type="button" id="outBack200" title="Закрыть список и вернуться к таблице">← К структуре</button><h2>Модели вне дерева</h2><span class="grow"></span><button id="restore">Вернуть из Trash</button><button id="move" disabled>В Trash</button></div>
 <div class="muted" id="location"></div><div class="line" id="outFilter65"><label>Папка <select id="outDir65"></select></label><label>Тип <select id="outType65"><option value="">Все</option><option value="a3d">Сборки A3D</option><option value="m3d">Детали M3D</option></select></label></div><b id="stats"></b><div class="err" id="issue"></div>
 <div class="panel"><table><thead><tr><th class="center" style="width:38px"><input id="allOut" type="checkbox" title="Все доступные"></th><th data-sort65="file">Файл</th><th style="width:75px" data-sort65="type">Тип</th><th style="width:110px" data-sort65="size">Размер, КБ</th><th data-sort65="status">Связи в проекте</th></tr></thead><tbody id="candidates"></tbody></table></div>
 <div class="muted">Проверяются файлы в папке сборки и подпапках, кроме Trash и экспорта менеджера. Связанные и открытые модели защищены от перемещения.</div></section><section id="folderView111" hidden></section><section id="drawingPanel" hidden>
@@ -142,5 +142,11 @@
 /*@include js/48-spec-notes200.js*/
 /*@include js/49-find200.js*/
 /*@include js/50-block200.js*/
+/*@include js/51-two200.js*/
+/*@include js/52-sheet200.js*/
+/*@include js/53-templates200.js*/
+/*@include js/54-spec-issues200.js*/
+/*@include js/55-number200.js*/
+/*@include js/56-sheet-pdf200.js*/
 </script></html>
 

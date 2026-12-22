@@ -75,12 +75,13 @@ function draft150(assembly){
  const key=assembly.parent==null?base:base+':'+JSON.stringify([assembly.file||assembly.uid,assembly.emb||0])
  let state=projects150.get(key)
  if(!state){
-  let draft={rows:fill150(assembly),stamp:{name:assembly.name||'',mark:assembly.mark||''},template:''}
+  let draft={rows:fill150(assembly),stamp:{name:assembly.name||'',mark:assembly.mark||''},template:''},fresh=rowsKey200(draft.rows),legacy=false
+  draft.base=base200(draft)
   try{
    const saved=JSON.parse(localStorage.getItem(key))
-   if(Array.isArray(saved?.rows)&&saved.stamp)draft=saved
+   if(Array.isArray(saved?.rows)&&saved.stamp){draft=saved;fresh=null;legacy=!saved.base}
   }catch{}
-  state={key,draft,undo:[],closed:new Set(),query:'',section:20,result:'',busy:false}
+  state={key,draft,fresh,legacy,undo:[],closed:new Set(),query:'',section:0,result:'',busy:false}
   projects150.set(key,state)
  }
  state.assembly=assembly
@@ -96,7 +97,7 @@ function mutate150(fn,redraw=true){
  if(s.undo.length>50)s.undo.shift()
  fn(s.draft);s.result='';persist150(s)
  if(redraw)drawSheet150()
- else if($('spResult150'))$('spResult150').textContent=''
+ else{if($('spResult150'))$('spResult150').textContent='';noteSheet200(s)}
  if($('spUndo150'))$('spUndo150').disabled=!s.undo.length
 }
 // The sheet lives either in the «Редактор СП» mode or in the preview of «Структура» (s.dock).
@@ -204,17 +205,24 @@ resize150.observe(editor150)
 // an empty line. A row takes as many lines as its longest wrapped text; position and quantity stay on the first.
 // Edits of the table not yet written to КОМПАС (pending150) show where a line is going: a dashed line in its new section.
 function lines150(s){
- const out=[],pend=s.pend=pending150(s)
+ const out=[],pend=s.pend=pending150(s),printed=printedLines200(s,pend)
+ if(printed)return printed
  const push=(row,section,extra)=>{const parts=parts150(row);for(let part=0;part<parts;part++)out.push({row,section,part,...extra})}
+ const kept=keptGaps200(s),own=s.layout?.sections,gap=(n,count)=>{for(let i=0;i<count;i++)out.push({gap:n})}
  for(const [n] of sections150){
   const rows=s.draft.rows.filter(row=>row.section===n)
   const ghosts=[...pend.values()].filter(p=>p.to===n)
-  if(!rows.length&&!ghosts.length&&n!==s.section)continue
-  out.push({gap:n},{head:n,empty:!rows.length},{gap:n})
+  if(!rows.length&&!ghosts.length&&n!==s.section&&!(kept&&own.get(n)?.empty))continue
+  const sec=kept&&own.get(n),start=kept?own.get(s.layout.first):null
+  gap(n,!kept?1:!out.length?start?.top??1:sec&&sec!==start?sec.top:2)
+  out.push({head:n,empty:!rows.length,label:sec?.label});gap(n,sec?sec.after:1)
   let prev=null
-  for(const row of rows){push(row,n,{prev,pend:pend.get(row.id)});prev=row}
+  for(const row of rows){
+   if(row.gap!=null&&row!==rows[0]&&!kept?.get(row.id)?.some(g=>g.label))gap(n,row.gap)
+   else for(const g of kept?.get(row.id)||[]){gap(n,g.n);if(g.label){out.push({head:n,label:g.label});gap(n,g.after)}}
+   push(row,n,{prev,pend:pend.get(row.id)});prev=row}
   for(const p of ghosts)push(p.ghost,n,{ghost:p})
-  out.push({gap:n})
+  if(!kept)out.push({gap:n})
  }
  return out
 }
@@ -232,6 +240,8 @@ function pending150(s){
   const now={mark:wrap150(r.mark),name:wrap150(r.name),position:String(r.pos130||'')}
   const before={mark:wrap150(was.mark),name:wrap150(was.name),position:String(was.pos130||'')}
   for(const k in now)if(now[k]!==before[k]&&String(row[k]||'')!==now[k])p.fields[k]={from:String(row[k]||''),to:now[k]}
+  // «Прим.» typed in the table is seen on the sheet at once, before it is written.
+  if(r.note200!==undefined&&String(row.note||'').replace(/\n/g,' ')!==r.note200)p.fields.note={from:String(row.note||''),to:r.note200}
   if(p.to==null&&!p.excluded&&!Object.keys(p.fields).length)continue
   p.ghost={...row,...Object.fromEntries(Object.entries(p.fields).map(([k,v])=>[k,v.to])),section:p.to??row.section}
   out.set(row.id,p);break
@@ -275,77 +285,28 @@ function undoSheet200(step){
 }
 function acceptPending150(ids){
  const s=session150,pend=s.pend||pending150(s)
- mutate150(d=>{
-  for(const [id,p] of pend){
-   if(ids&&!ids.includes(id))continue
-   const index=d.rows.findIndex(row=>row.id===id)
-   if(index<0)continue
-   if(p.excluded){d.rows.splice(index,1);continue}
-   const row=d.rows[index]
-   for(const [k,v] of Object.entries(p.fields))row[k]=v.to
-   if(p.to!=null){
-    d.rows.splice(index,1);row.section=p.to
-    // Into its new section by the position number, as КОМПАС sorts it.
-    const pos=+row.position||1e9,at=d.rows.findIndex(x=>x.section>p.to||x.section===p.to&&(+x.position||1e9)>pos)
-    d.rows.splice(at<0?d.rows.length:at,0,row)
-   }
+ mutate150(d=>settle150(d,pend,ids))
+}
+function settle150(d,pend,ids){
+ for(const [id,p] of pend){
+  if(ids&&!ids.includes(id))continue
+  const index=d.rows.findIndex(row=>row.id===id)
+  if(index<0)continue
+  if(p.excluded){d.rows.splice(index,1);continue}
+  const row=d.rows[index]
+  for(const [k,v] of Object.entries(p.fields))row[k]=v.to
+  if(p.to!=null){
+   d.rows.splice(index,1);row.section=p.to
+   // Into its new section by the position number, as КОМПАС sorts it.
+   const pos=+row.position||1e9,at=d.rows.findIndex(x=>x.section>p.to||x.section===p.to&&(+x.position||1e9)>pos)
+   d.rows.splice(at<0?d.rows.length:at,0,row)
   }
- })
-}
-function grid150(first){
- const end=first?252:277,v=[],h=[]
- const line=(x,y,u,w,bold)=>(bold?v:h).push('<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+w+'"/>')
- for(const x of [26,32,40,110,173,183])line(x,5,x,end,true)
- line(20,20,205,20,true)
- for(let y=28;y<end;y+=8)line(20,y,205,y,false)
- // Additional fields at the binding edge
- line(8,147,8,292,true);line(13,147,13,292,false)
- for(const y of [147,182,207,232,267])line(8,y,20,y,true)
- if(first){line(8,5,8,125,true);line(13,5,13,125,false);line(8,5,20,5,true);line(8,65,20,65,true);line(8,125,20,125,true)}
- line(20,end,205,end,true)
- if(first){
-  line(27,252,27,267,true)
-  for(const x of [37,60,75])line(x,252,x,292,true)
-  line(85,252,85,292,true);line(155,267,155,292,true);line(170,267,170,277,true);line(185,267,185,277,true)
-  line(160,272,160,277,false);line(165,272,165,277,false)
-  for(const y of [257,272,277,282,287])line(20,y,85,y,false)
-  line(20,262,85,262,true);line(20,267,205,267,true)
-  line(155,272,205,272,false);line(155,277,205,277,true)
- }else{
-  for(const x of [27,37,60,75,85,195])line(x,277,x,292,true)
-  line(20,282,85,282,false);line(20,287,85,287,true);line(195,284,205,284,false)
  }
- return '<svg class="spGrid150" viewBox="0 0 210 297" aria-hidden="true"><rect class="spFrame150" x="20" y="5" width="185" height="287"/>'+
-  '<g class="spBold150">'+v.join('')+'</g><g class="spThin150">'+h.join('')+'</g></svg>'
-}
-function text150(x,y,w,h,value,cls=''){
- return '<span class="spAt150 spText150 '+cls+'"'+at150(x,y,w,h)+'>'+value+'</span>'
-}
-function frame150(first,page,pages){
- const s=session150,stamp=s.draft.stamp,side=[[147,35,'Подп. и дата'],[182,25,'Инв. № дубл.'],[207,25,'Взам. инв. №'],[232,35,'Подп. и дата'],[267,25,'Инв. № подл.']]
- if(first)side.push([5,60,'Перв. примен.'],[65,60,'Справ. №'])
- let html=side.map(([y,h,t])=>text150(8,y,5,h,t,'spSide150')).join('')
- html+=[['Формат',0,6],['Зона',6,6],['Поз.',12,8],['Кол.',153,10]].map(([t,x,w])=>text150(20+x,5,w,15,t,'spUp150')).join('')
- html+=text150(40,5,70,15,'Обозначение','spHead150')+text150(110,5,63,15,'Наименование','spHead150')+text150(183,5,22,15,'Приме-<br>чание','spHead150 spSmall150')
- const heads=['Изм.','Лист','№ докум.','Подп.','Дата'],xs=[[20,7],[27,10],[37,23],[60,15],[75,10]]
- const markInput='<input class="spAt150 spStampField150" data-spstamp150="mark" maxlength="150" aria-label="Обозначение документа" value="'+esc(stamp.mark||'')+'"'
- if(first){
-  html+=xs.map(([x,w],i)=>text150(x,262,w,5,heads[i],'spTiny150')).join('')
-  html+=['Разраб.','Пров.','Т. контр.','Н. контр.','Утв.'].map((t,i)=>text150(20.6,267+i*5,17,5,t,'spTiny150 spLeft150')).join('')
-  html+=markInput+at150(85,252,120,15)+'>'
-  html+='<input class="spAt150 spStampField150 spStampName150" data-spstamp150="name" maxlength="150" aria-label="Наименование изделия" value="'+esc(stamp.name||'')+'"'+at150(85,267,70,25)+'>'
-  html+=text150(155,267,15,5,'Лит.','spTiny150')+text150(170,267,15,5,'Лист','spTiny150')+text150(185,267,20,5,'Листов','spTiny150')
-  html+=text150(170,272,15,5,pages>1?'1':'','spTiny150')+text150(185,272,20,5,String(pages),'spTiny150')
- }else{
-  html+=xs.map(([x,w],i)=>text150(x,287,w,5,heads[i],'spTiny150')).join('')
-  html+=text150(85,277,110,15,esc(stamp.mark||''),'spStampMark150')+text150(195,277,10,7,'Лист','spTiny150')+text150(195,284,10,8,String(page),'spSmall150')
- }
- return grid150(first)+html
 }
 function line150(item,index){
  const y=20+index*8,s=session150
  if(item.head){
-  const label=sections150.find(([n])=>n===item.head)[1]
+  const label=item.label||sections150.find(([n])=>n===item.head)[1]
   return '<div class="spAt150 spLine150 spGroup150'+(item.empty?' spEmpty150':'')+'" data-spgroup150="'+item.head+'"'+at150(20,y,185,8)+'>'+
    '<button type="button" class="spAt150" data-spselect150="'+item.head+'" title="Добавлять в раздел «'+label+'»"'+at150(90,0,63,8)+'><u>'+label+'</u></button></div>'
  }
@@ -367,7 +328,8 @@ function line150(item,index){
   const abbr=suffix&&prev&&prev.section===row.section&&String(prev.mark||'').replace(/-\d{2,3}$/,'')===suffix[1]
   const cells=cols150.map(([k,x,w])=>{
    if(part&&!multi150.has(k))return ''
-   const value=multi150.has(k)?String(row[k]||'').split('\n')[part]||'':row[k]||'',will=!part&&p?.fields[k]
+   const will=!part&&p?.fields[k],note=k==='note'&&p?.fields.note
+   const value=note?part?'':note.to:multi150.has(k)?String(row[k]||'').split('\n')[part]||'':row[k]||''
    return '<input class="spAt150 spFit150 spCell150-'+k+(will?' spWill150':'')+(k==='mark'&&abbr?' spAbbr150':'')+'" maxlength="250" data-spfield150="'+k+'"'+
     (multi150.has(k)?' data-spline150="'+part+'"':'')+(k==='mark'&&abbr?' data-spbase150="'+esc(suffix[1])+'"':'')+
     ' aria-label="'+fields150.find(f=>f[0]===k)[1]+'"'+(will?' title="Станет: '+esc(will.to.replace(/\n/g,' ')||'—')+'"':'')+' value="'+esc(value)+'"'+at150(x,0,w,8)+'>'+
@@ -379,7 +341,7 @@ function line150(item,index){
    (part?'':p&&p.to==null?'<button class="spAccept150" type="button" data-spaccept150="'+row.id+'" title="Перенести правки таблицы в эту строку" aria-label="Принять правки">✓</button>':
     '<button class="spRemove150" type="button" data-spremove150="'+row.id+'" title="Удалить строку" aria-label="Удалить строку">×</button>')+'</div>'
  }
- return '<div class="spAt150 spLine150" data-spgroup150="'+(item.gap||s.section)+'"'+at150(20,y,185,8)+'></div>'
+ return '<div class="spAt150 spLine150" data-spgroup150="'+(item.gap||s.section||20)+'"'+at150(20,y,185,8)+'></div>'
 }
 function pendingTitle150(p){
  const name=x=>sections150.find(([n])=>n===x)?.[1]
@@ -391,35 +353,35 @@ function pendingTitle150(p){
 }
 // КОМПАС narrows a text that does not fit its column; the sheet does the same, so the lines look as printed.
 const measure150=document.createElement('canvas').getContext('2d')
-function fitCell150(el,mm,font){
+function fitCell150(el,mm){
  el.style.transform='';el.style.width=''
  const text=el.matches('input')?el.value:el.textContent
  if(!text)return
- // The width the browser really lays out (scrollWidth); the canvas only gives the share of a part of the text.
- const pad=el.matches('.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity')?.4*mm:1*mm
- const room=el.clientWidth-pad,width=el.scrollWidth-pad+(el.matches('input')?0:0)
- let k=1
- if(width>room+.5&&room>0){
-  k=room/width
-  el.style.transformOrigin='left center';el.style.transform='scaleX('+k.toFixed(4)+')';el.style.width=(el.offsetWidth/k)+'px'
+ // КОМПАС keeps .5 mm at the sides and the slant of the letters (.246 of the height) at the end of the column.
+ const h=session150?.height||7.31,full=el.offsetWidth/mm,room=full-1-.246*h,width=natural200(text,h)
+ const k=Math.min(1,room/width)
+ if(k<1){
+  // Only a centred text moves with the scale, a left one stays .5 mm from the line.
+  const left=el.matches('.spCell150-mark,.spCell150-name,.spCell150-note')?.5*(1-k)*mm:0
+  el.style.transformOrigin='left center';el.style.transform='translateX('+left.toFixed(2)+'px) scaleX('+k.toFixed(4)+')';el.style.width=(full*mm/k)+'px'
  }
  if(el.dataset.spbase150){
   const tag=el.nextElementSibling
-  measure150.font=font
-  const share=measure150.measureText(el.dataset.spbase150).width/(measure150.measureText(text).width||1)
-  if(tag)tag.style.paddingLeft=(.5*mm+share*Math.min(width,el.scrollWidth)*k)+'px'
+  if(tag)tag.style.paddingLeft=((.5+natural200(el.dataset.spbase150,h)*k)*mm)+'px'
  }
 }
 function fitSheet150(){
  const box=$('spSheets150')
  if(!box)return
  const mm=parseFloat(getComputedStyle(box).getPropertyValue('--mm'))||3.6
- const font='italic '+(5.08*mm)+'px "GOST Sheet150"'
- const run=()=>{for(const el of box.querySelectorAll('.spFit150'))fitCell150(el,mm,font)}
+ const font='italic '+((session150.height||7.31)*mm)+'px "GOST Sheet150"'
+ sheetText200(box,session150,mm)
+ const run=()=>{for(const el of box.querySelectorAll('.spFit150'))fitCell150(el,mm)}
  run();document.fonts.load(font).then(run,()=>{})
 }
-function drawSheet150(){
- const s=session150,lines=lines150(s),pages=[[]]
+// The sheets of a session as pages of HTML; frame150 and line150 read session150.
+function sheets150(s){
+ const lines=lines150(s),pages=[[]]
  // As КОМПАС: a row that takes several lines is never split between sheets, it goes to the next one whole.
  for(let i=0;i<lines.length;){
   const item=lines[i],page=pages[pages.length-1],size=pages.length>1?32:29
@@ -428,12 +390,17 @@ function drawSheet150(){
   if(page.length+parts>size&&page.length){pages.push([]);continue}
   page.push(...lines.slice(i,i+parts));i+=parts
  }
- $('spSheets150').innerHTML=pages.map((list,p)=>{
+ const others=(s.form?.pages||[]).filter(p=>!p.spec)
+ return pages.map((list,p)=>{
   const size=p?32:29
   while(list.length<size)list.push({})
-  return '<article class="spPaper150" aria-label="Лист '+(p+1)+'">'+frame150(!p,p+1,pages.length)+list.map(line150).join('')+'</article>'
- }).join('')
- status150()
+  return '<article class="spPaper150" aria-label="Лист '+(p+1)+'">'+frame150(!p,p+1,pages.length+others.length)+list.map(line150).join('')+'</article>'
+ }).concat(others.map(form=>'<article class="spPaper150">'+svgForm200(form)+'</article>'))
+}
+function drawSheet150(){
+ const s=session150
+ $('spSheets150').innerHTML=sheets150(s).join('')
+ status150();noteSheet200(s)
  fitSheet150()
  const pendButton=$('spPend150')
  if(pendButton){
@@ -445,6 +412,7 @@ function drawSheet150(){
  s.links=links150(s)
  if($('spSources150'))drawSources150()
  else{treeMarks150();paintHl150()}
+ if(s.dock)paintIssues200()
  if(s.dock&&window.find200&&(find200.text.sp||find200.chips.sp.size))paintFind200('sp')
 }
 function drawSources150(){
@@ -516,7 +484,9 @@ function componentHl150(r){
  if(!s?.links)return null
  let item=r
  while(item&&item.parent!==s.assembly.id&&item!==s.assembly)item=data[item.parent]
- if(!item||item===s.assembly)return null
+ // The assembly itself: its drawing chosen in «Чертежи» is a line of «Документация» (52-sheet200.js).
+ if(item===s.assembly)return documentHl200(s)
+ if(!item)return null
  const rows=s.links.byUid.get(item.uid)||[]
  return {rows:rows.map(x=>x.id),uids:[item.uid,...rows.flatMap(x=>[...(s.links.byRow.get(x.id)||[])])]}
 }
@@ -547,17 +517,23 @@ function closeDock150(only){
 function mountDock150(assembly,box=dockBox150){
  const s=session150=draft150(assembly)
  s.root=box;s.dock=true;s.drawing=box!==dockBox150
- box.innerHTML='<div class="spDockBar150"><button type="button" id="spUndo150" title="Отменить последнюю правку листа">Отменить</button>'+
-  '<button type="button" id="spNumber150" title="Номера позиций по порядку строк">Перенумеровать</button>'+
+ box.innerHTML='<div class="spDockBar150"><button type="button" id="spUndo150" class="undo200" title="Отменить последнюю правку листа · Ctrl+Z" aria-label="Отменить последнюю правку листа">'+icon('undo')+'</button>'+
+  '<button type="button" id="spNumber150" title="Номера позиций по порядку строк, только на листе">Перенумеровать</button>'+
+  '<button type="button" id="spApplyNumber200" title="Записать порядок строк в СП. Номера расставит КОМПАС, выноски на СБ обновятся" hidden>Перенумеровать и применить…</button>'+
+  '<button type="button" id="spPdf200" title="Напечатать лист как он есть, с незаписанными правками. СП и сборка не меняются">PDF без связи</button>'+
   '<button type="button" id="spFill150" title="Заменить строки составом сборки: разделы и позиции как в КОМПАСе">Из сборки</button>'+
+  '<button type="button" id="spKompas200" title="Вернуть строки, места и штамп, как их печатает КОМПАС" hidden>Как в КОМПАСе</button><span id="spNote200" class="muted"></span><button type="button" id="spStampWrite200" class="primary" hidden></button>'+
   '<button type="button" id="spMissingAdd150" class="bad" hidden></button><button type="button" id="spPend150" class="spPendButton150" hidden></button><span class="grow"></span>'+
-  ''+(box===dockBox150?'<button type="button" id="spExpand150" class="primary" title="Открыть лист рядом со сборочным чертежом: «Интерактивный чертёж»">Развернуть</button>':'')+'</div>'+
+  ''+(box===dockBox150?'<button type="button" id="spExpand150" class="primary" title="Показать сборочный чертёж этой сборки в соседней половине">Чертёж рядом</button>':'')+'</div>'+
+  '<div id="spIssues200" class="spIssues200" hidden></div>'+
   '<div class="spPaperScroll150 spDockScroll150" id="spSheets150" aria-label="Лист спецификации"></div>'
  commands150(s)
  $('spMissingAdd150').onclick=addMissing150
- if($('spExpand150'))$('spExpand150').onclick=()=>showDrawing180(true,s.assembly)
+ $('spKompas200').onclick=takePrint200
+ $('spStampWrite200').onclick=askStamp200
+ if($('spExpand150'))$('spExpand150').onclick=()=>chooseView190(dockBox150.closest('.dock36')===halves190.main?'other':'main','sb')
  resize150.disconnect();resize150.observe(box);resize150.observe($('spSheets150'))
- fit150();drawSheet150()
+ fit150();drawSheet150();print200(s)
 }
 // Rows of the table: a bar for the components of the shown assembly (on the sheet or missing), a fill for the highlighted.
 function clearTree150(){
@@ -646,6 +622,12 @@ onSheet150('click',e=>{
  if(!line||!s?.dock||!s.links||e.target.closest('button')||String(getSelection()))return
  const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
  if(row&&anchor!==row.id)showPart200(row)
+ else if(!row&&s.draft.rows.find(x=>x.id===line.dataset.sprow150)?.section===5){
+  // «Сборочный чертеж» and the other documents belong to the assembly itself: its row is chosen in «Структура».
+  if(anchor!==s.assembly.id)showPart200(s.assembly)
+  showDocument200(s,line.dataset.sprow150)
+  highlight150([line.dataset.sprow150],[],'sheet')
+ }
 })
 // A double click on a line opens the card of its component. A cell with unfinished typing keeps the double click for its text.
 onSheet150('dblclick',e=>{
@@ -664,10 +646,12 @@ onSheet150('click',e=>{
  const uid=item.dataset.spuid150,row=uid&&data.find(x=>x.uid===uid)
  if(row)selectInTree180(row)
 })
-function insert150(source,section,before=''){
+function insert150(source,section,before='',place=null){
  if(source&&(!session150.sources.has(source.id)||source.id===session150.assembly.id))return
  const row={id:crypto.randomUUID(),section,format:source?format150(source):'',zone:'',position:String(source?.pos130||''),mark:wrap150(source?.mark),name:wrap150(source?.name),quantity:String(source?.qty||1),note:'',src:source?[source.uid]:[]}
+ const s=session150
  mutate150(d=>{
+  if(place)return placeRow200(d,s,row,place)
   const index=d.rows.findIndex(item=>item.id===before)
   d.rows.splice(index<0?d.rows.length:index,0,row)
  })
@@ -679,6 +663,17 @@ function insert150(source,section,before=''){
 // showSpecEditor150(true) is no longer called from the page, only showSpecEditor150(false) to close the mode.
 document.addEventListener('click',e=>{
  if(!editor150.hidden&&e.target.closest('#projects button,#homeTab56,#pickFile,#folder111,#tree,#flat,#specTab,#drawingTab,#fast,#pki,#other33,#otherTab'))showSpecEditor150(false)
+},true)
+// Ctrl+Z on the sheet in a half. It goes to the sheet when the last click was on it or the table has nothing to take back;
+// a field with unfinished typing keeps the key for its text.
+let onSheet200=false
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('dialog,#rowMenu'))onSheet200=!!(session150?.dock&&session150.root?.contains(e.target))},true)
+document.addEventListener('keydown',e=>{
+ const s=session150,el=e.target
+ if(!e.ctrlKey||e.altKey||e.shiftKey||e.code!=='KeyZ'||!s?.dock||!s.root?.offsetWidth||!s.undo.length||document.querySelector('dialog[open]'))return
+ const own=s.root.contains(el),typing=el.closest('input:not([type=checkbox]),textarea,select,[contenteditable]')
+ if(typing&&(!own||el.value!==el.defaultValue)||!own&&!onSheet200&&historyList.length)return
+ e.preventDefault();e.stopImmediatePropagation();$('spUndo150').click()
 },true)
 document.addEventListener('keydown',e=>{
  if(editor150.hidden||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]'))return
@@ -693,13 +688,15 @@ onSheet150('click',e=>{
  if(spaccept150)acceptPending150([spaccept150])
  if(button.id==='spPend150')acceptPending150()
  if(spfold150!==undefined){const id=+spfold150;s.closed.has(id)?s.closed.delete(id):s.closed.add(id);drawSources150()}
- if(spadd150!==undefined)insert150(data[+spadd150],s.section)
+ if(spadd150!==undefined)insert150(data[+spadd150],s.section||20)
  if(spremove150)mutate150(d=>{d.rows=d.rows.filter(r=>r.id!==spremove150)})
  if(spselect150){s.section=+spselect150;if($('spTarget150'))$('spTarget150').value=s.section;drawSheet150()}
 })
 onSheet150('change',e=>{
  const {spfield150,spstamp150}=e.target.dataset
- if(spstamp150)mutate150(d=>{d.stamp[spstamp150]=e.target.value},false)
+ // Taken into the draft: from now on Ctrl+Z in this field belongs to the sheet (undoKey200).
+ e.target.defaultValue=e.target.value
+ if(spstamp150)mutate150(d=>{d.stamp[spstamp150]=e.target.value})
  if(spfield150){
   const id=e.target.closest('[data-sprow150]').dataset.sprow150,line=e.target.dataset.spline150
   if(line===undefined){mutate150(d=>{d.rows.find(row=>row.id===id)[spfield150]=e.target.value},false);return}
@@ -733,7 +730,7 @@ onSheet150('keydown',e=>{
 onSheet150('input',e=>{
  if(!e.target.matches?.('.spFit150'))return
  const mm=parseFloat(getComputedStyle($('spSheets150')).getPropertyValue('--mm'))||3.6
- fitCell150(e.target,mm,'italic '+(5.08*mm)+'px "GOST Sheet150"')
+ fitCell150(e.target,mm)
 })
 onSheet150('dragstart',e=>{
  const node=e.target.closest('[data-spdrag150],[data-spsource150]')
@@ -744,6 +741,20 @@ onSheet150('dragstart',e=>{
 })
 function clearDrop150(){
  root150().querySelectorAll('.spDrop150').forEach(row=>row.classList.remove('spDrop150'))
+}
+// The empty line under the mouse as a place for a row: what stands above and below it in the section and how many empty lines
+// are between. A line under the last row belongs to its section too. The row that is moved leaves its line empty.
+function emptyPlace200(target,section,moved){
+ if(target.matches('.spGroup150,.spGhost150'))return null
+ const lines=[...root150().querySelectorAll('.spLine150')],at=lines.indexOf(target),s=session150
+ const real=el=>el.matches('.spGroup150,.spGhost150')||el.dataset.sprow150&&el.dataset.sprow150!==moved
+ let up=at-1,down=at+1
+ while(up>=0&&!real(lines[up]))up--
+ while(down<lines.length&&!real(lines[down]))down++
+ const row=el=>el?.dataset.sprow150&&s.draft.rows.find(r=>r.id===el.dataset.sprow150),above=row(lines[up]),below=row(lines[down])
+ const own=above?above.section:lines[up]?.dataset.spgroup150?+lines[up].dataset.spgroup150:section
+ const next=below?.section===own?below.id:''
+ return {section:own,after:above?.id||'',count:above?at-up-1:0,next,left:next&&down-at-1}
 }
 onSheet150('dragend',()=>{drag150=null;clearDrop150()})
 onSheet150('dragover',e=>{
@@ -756,7 +767,13 @@ onSheet150('drop',e=>{
  const target=e.target.closest('[data-spgroup150]')
  if(!target||!drag150)return
  e.preventDefault();clearDrop150()
- const section=+target.dataset.spgroup150,before=target.dataset.sprow150
+ const section=+target.dataset.spgroup150,before=target.dataset.sprow150,place=before?null:emptyPlace200(target,section,drag150.row)
+ if(place){
+  const s=session150
+  if(drag150.row)moveSection200(d=>{const index=d.rows.findIndex(row=>row.id===drag150.row);if(index>=0)placeRow200(d,s,d.rows.splice(index,1)[0],place)})
+  else if(drag150.source!==undefined)insert150(data[drag150.source],section,'',place)
+  drag150=null;return
+ }
  if(drag150.row&&drag150.row!==before)moveSection200(d=>{
   const index=d.rows.findIndex(row=>row.id===drag150.row)
   if(index<0)return

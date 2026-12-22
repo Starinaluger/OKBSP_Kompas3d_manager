@@ -18,6 +18,10 @@ function togglePin190(key){
  savePrefs();placePins190()
 }
 function placePins190(){
+ const css=(window.two200?.ready?sides200():[1]).map(n=>window.two200?.ready?inSide200(n,sidePins200):sidePins200()).join('')
+ if(pinStyle190.textContent!==css)pinStyle190.textContent=css
+}
+function sidePins200(){
  const keys=pinCols190(),cells=[...heads.cells],room=table.parentNode.clientWidth
  let left=cells[0]?.offsetWidth||0,css='',last=0
  // In a narrow half the pinned columns must leave a place for the rest, or it could not be scrolled into view.
@@ -40,19 +44,22 @@ function placePins190(){
   tick.setAttribute('aria-label','Не прокручивать')
   if(!on||!fits)continue
   const n=i+1
-  css+='body #rows tr>td:nth-child('+n+'){position:sticky;z-index:2;background-color:inherit;left:'+left+'px}body #heads th:nth-child('+n+'){position:sticky;z-index:4;left:'+left+'px}'
+  css+='body #'+$('rows').id+' tr>td:nth-child('+n+'){position:sticky;z-index:2;background-color:inherit;left:'+left+'px}body #'+heads.id+' th:nth-child('+n+'){position:sticky;z-index:4;left:'+left+'px}'
   left+=th.offsetWidth;last=n
  }
- if(last)css+='body #rows tr>td:nth-child('+last+'){box-shadow:inset -1px 0 var(--ui-edge)}'
- if(pinStyle190.textContent!==css)pinStyle190.textContent=css
+ if(last)css+='body #'+$('rows').id+' tr>td:nth-child('+last+'){box-shadow:inset -1px 0 var(--ui-edge)}'
+ return css
 }
 // The widths change by hand, with the fonts and with the half; the headers are drawn anew by render().
 const pinSizes190=new ResizeObserver(()=>wait200(placePins190)||placePins190())
 function watchPins190(){
  pinSizes190.disconnect()
- pinSizes190.observe(table.parentNode)
- for(const th of heads.cells)pinSizes190.observe(th)
+ for(const id of ['heads','heads2']){
+  const row=document.getElementById(id)
+  pinSizes190.observe(row.closest('.panel'))
+  for(const th of row.cells)pinSizes190.observe(th)
+ }
  placePins190()
 }
-new MutationObserver(watchPins190).observe(heads,{childList:true})
+for(const id of ['heads','heads2'])new MutationObserver(watchPins190).observe(document.getElementById(id),{childList:true})
 watchPins190()

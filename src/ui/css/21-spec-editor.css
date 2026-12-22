@@ -19,9 +19,12 @@ body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c9
 .spAt150{position:absolute;box-sizing:border-box;left:calc(var(--x)*var(--mm));top:calc(var(--y)*var(--mm));width:calc(var(--w)*var(--mm));height:calc(var(--h)*var(--mm))}
 .spGrid150{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none}
 .spGrid150 line,.spFrame150{vector-effect:non-scaling-stroke}
-.spThin150{stroke:var(--sp-rule);stroke-width:.8}
-.spBold150{stroke:var(--sp-bold);stroke-width:1.6}
-.spFrame150{stroke:var(--sp-bold);stroke-width:2}
+/* 0.17 and 0.59 mm, as КОМПАС prints them; a thin line stays visible on a small sheet */
+.spThin150{stroke:var(--sp-bold);stroke-width:max(.7px,calc(.17*var(--mm)))}
+.spBold150{stroke:var(--sp-bold)}
+.spGrid150 .spBold150{stroke-width:calc(.59*var(--mm));stroke-linecap:round}
+.spInk200{fill:var(--sp-ink);stroke:none}
+.spGrid150 text{font-family:"GOST Sheet150","GOST Common",sans-serif;font-style:italic;white-space:pre}
 .spText150{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;pointer-events:none}
 .spHead150{font-size:calc(7.3*var(--mm))}
 .spSmall150{font-size:calc(6.4*var(--mm));line-height:.85}
@@ -35,12 +38,24 @@ body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c9
 :is(#specEditor150,.dock36) .spPaper150 input{padding:0 calc(.5*var(--mm));text-overflow:clip}
 :is(#specEditor150,.dock36) .spPaper150 input:hover{background:color-mix(in srgb,var(--sp-focus) 55%,transparent)}
 :is(#specEditor150,.dock36) .spPaper150 input:focus{outline:1px solid var(--sp-accent);outline-offset:-1px;background:var(--sp-focus)}
-:is(#specEditor150,.dock36) .spPaper150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){text-align:center;padding:0 calc(.2*var(--mm));text-overflow:clip}
-.spStampField150{text-align:center;font-size:calc(6*var(--mm))!important}
+:is(#specEditor150,.dock36) .spPaper150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){text-align:center;padding:0 calc((.5 + .246*var(--row,7.31))*var(--mm)) 0 calc(.5*var(--mm));text-overflow:clip}
+.spStampField150{text-align:center;font-size:calc(7.31*var(--mm))!important}
+.spStampField150:not(:focus){color:transparent!important}
+.spPaper150:has([data-spstamp150=mark]:focus) .spMark200,.spPaper150:has([data-spstamp150=name]:focus) .spName200{visibility:hidden}
+.spLine150 :is(input,.spText150){font-size:calc(var(--row,7.31)*var(--mm))!important;padding-top:calc(var(--drop,0)*var(--mm))!important}
+.spGroup150 button{padding-top:calc(var(--dropHead,0)*var(--mm))!important;padding-right:calc(1.25*var(--mm))!important}
+/* A cell read from below: the field lies along it and is turned about its middle */
+.spUpField200{transform:rotate(-90deg)}
+:is(#specEditor150,.dock36) .spPaper150 .spCellField200{font-size:calc(5.08*var(--mm))!important;padding:0 calc(.5*var(--mm));text-align:left}
+:is(#specEditor150,.dock36) .spPaper150 .spUpField200{text-align:center}
+:is(#specEditor150,.dock36) .spPaper150 .spCellField200::-webkit-calendar-picker-indicator{display:none!important}
+.stampDiff200{border-collapse:collapse;margin:8px 0}
+#dlg .stampDiff200 :is(td,th){padding:4px 12px 4px 0;text-align:left;vertical-align:top;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+#spNote200{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :is(#specEditor150,.dock36) .spPaper150 .spStampName150{font-size:calc(5*var(--mm))!important}
 .spLine150{z-index:1}
 .spGroup150 button{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-.spGroup150 u{text-underline-offset:.18em;text-decoration-thickness:1px}
+.spGroup150 u{text-underline-offset:calc(.62*var(--mm));text-decoration-thickness:max(.7px,.17*var(--mm));text-decoration-skip-ink:none}
 :is(#specEditor150,.dock36) .spGroup150 button:hover{color:var(--sp-accent)}
 .spEmpty150{opacity:.45}
 :is(#specEditor150,.dock36) .spPaper150 .spGrip150,:is(#specEditor150,.dock36) .spPaper150 .spRemove150{position:absolute;top:0;height:100%;width:calc(5*var(--mm));display:flex;align-items:center;justify-content:center;padding:0;
@@ -114,14 +129,14 @@ body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c9
 .dock36:has(>.dockSheet150:not([hidden]))>.pages42{display:none}
 
 /* Edits of the table not yet written to КОМПАС (pending150): amber, as the changed cells of the table */
-.spPaperScroll150{--sp-will:#c7861d}
-body.dark .spPaperScroll150{--sp-will:#e3a640}
+.spPaperScroll150{--sp-will:#2f7fd6}
+body.dark .spPaperScroll150{--sp-will:#6fb2f5}
 :is(#specEditor150,.dock36) .spPaper150 .spWill150{background:color-mix(in srgb,var(--sp-will) 20%,transparent);box-shadow:inset 0 -2px var(--sp-will)}
 .spLeaving150 :is(input,.spAbbrText150){text-decoration:line-through;text-decoration-color:var(--sp-will);opacity:.5}
 .spLeaving150{box-shadow:inset 3px 0 var(--sp-will)}
 .spGhost150{color:var(--sp-will);outline:1.5px dashed var(--sp-will);outline-offset:-2px;background:color-mix(in srgb,var(--sp-will) 9%,transparent)}
 .spGhost150 .spText150{justify-content:flex-start;padding:0 calc(.5*var(--mm))}
-.spGhost150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){justify-content:center;padding:0}
+.spGhost150 :is(.spCell150-format,.spCell150-zone,.spCell150-position,.spCell150-quantity){justify-content:center;padding:0 calc((.5 + .246*var(--row,7.31))*var(--mm)) 0 calc(.5*var(--mm))}
 .spGhost150 .spWill150{font-weight:600}
 :is(#specEditor150,.dock36) .spPaper150 .spAccept150{position:absolute;top:0;right:calc(-5.5*var(--mm));width:calc(5*var(--mm));height:100%;padding:0;display:flex;align-items:center;justify-content:center;
  font:600 12px "Segoe UI",sans-serif;color:var(--sp-will);cursor:pointer}

@@ -42,6 +42,12 @@ def spec_card170(params):
         d=app.Documents.Open(str(spw),False,False) if own else docs[spw]
         require(d and same_path170(d.PathName,spw),'Не открылась '+spw.name)
         try:
+            form=form_lost200(d,spw)
+            if form:
+                chosen=form_file200('')
+                require(chosen,'Шаблон СП не найден: при сохранении она потеряла бы ваш бланк. Файл не изменён. Укажите бланк СП: «Настройки» → «Шаблоны»')
+                was,d=d,None
+                d=form_put200(was,spw,own,chosen)
             a,names=attached170(d)
             found=[i for i,p in enumerate(names) if same_path170(p,cdw)]
             if action=='attach':
@@ -53,7 +59,7 @@ def spec_card170(params):
             d.Save()
             require(not d.Changed,'Не удалось сохранить '+spw.name)
         finally:
-            if own:d.Close(0)
+            if own and d is not None:d.Close(0)
     with document(spw,opened()) as d:_,names=attached170(d)
     if action!='info':
         linked=any(same_path170(p,cdw) for p in names)
@@ -61,4 +67,5 @@ def spec_card170(params):
     links=[dict(path=str(p),name=p.name,kind=p.suffix.lower().lstrip('.'),exists=p.is_file(),sb=any(same_path170(p,x) for x in sb)) for p in names]
     candidates=[dict(path=str(p),name=p.name,linked=any(same_path170(p,x) for x in names)) for p in sb]
     return dict(spw=str(spw),name=spw.name,assembly=dict(mark=owner.get('mark') or '',name=owner.get('name') or '',file=owner.get('filename') or ''),
+        cells=spw_stamp200(dict(spw=str(params.get('spw') or '')))['cells'],parent=next((r.get('mark') or '' for r in snapshot.get('rows') or [] if r.get('id')==owner.get('parent')),''),
         links=links,candidates=candidates,backup=backup)

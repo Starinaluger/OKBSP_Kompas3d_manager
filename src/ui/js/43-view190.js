@@ -8,7 +8,7 @@ function viewMount190(){
  if(view190.aside)return
  const wrap=$('rows').closest('.split36'),aside=document.createElement('aside')
  aside.className='look190';aside.hidden=true
- aside.innerHTML='<div class="lookBar190"><select id="lookRoot190" title="Сборка: главная или подсборка · колесо переключает" aria-label="Сборка"></select><span class="lookCode190" role="group" aria-label="Номер в списке"><button type="button" data-code190="idx" title="Внутренний индекс">Внутр.</button><button type="button" data-code190="mark" title="Децимальный номер (обозначение)">Децим.</button></span><button type="button" id="lookWork190" title="Вернуться к работе · F">Работа</button></div><input type="search" id="lookFind190" class="edit" placeholder="Найти по номеру или наименованию · Ctrl+F" autocomplete="off" spellcheck="false" aria-label="Поиск чертежа"><div id="lookList190" role="listbox" aria-label="Чертежи"></div>'
+ aside.innerHTML='<div class="lookBar190"><select id="lookRoot190" title="Сборка: главная или подсборка · колесо переключает" aria-label="Сборка"></select><span class="lookCode190" role="group" aria-label="Номер в списке"><button type="button" data-code190="idx" title="Внутренний индекс">Внутр.</button><button type="button" data-code190="mark" title="Децимальный номер (обозначение)">Децим.</button></span><button type="button" id="lookWork190" title="Вернуться к работе · F">Работа</button></div><div class="lookPdf200"><button type="button" data-pdf200="" title="Этот чертёж или спецификация в PDF · ПКМ — весь список">PDF</button><button type="button" data-pdf200="wm" title="Этот чертёж или спецификация в PDF с водяным знаком · ПКМ — весь список, текст и прозрачность">PDF + знак</button><span class="lookSay200" role="status"></span></div><input type="search" id="lookFind190" class="edit" placeholder="Найти по номеру или наименованию · Ctrl+F" autocomplete="off" spellcheck="false" aria-label="Поиск чертежа"><div id="lookList190" role="listbox" aria-label="Чертежи"></div>'
  // The column stands on the right: the split is reversed (the preview on the left), so it goes first.
  wrap.prepend(aside)
  view190.aside=aside
@@ -18,6 +18,18 @@ function viewMount190(){
   const b=e.target.closest('[data-code190]')
   if(!b||(b.dataset.code190==='mark')===!!look.decimal60)return
   toggleIndex60();viewRoots190();viewList190()
+ }
+ const pdf=aside.querySelector('.lookPdf200')
+ pdf.onclick=e=>{
+  const b=e.target.closest('[data-pdf200]')
+  if(b)lookExport200([strip190.pages[strip190.current]],!!b.dataset.pdf200)
+  else if(e.target.closest('[data-folder200]'))showLookPdf200()
+ }
+ pdf.oncontextmenu=e=>{
+  const b=e.target.closest('[data-pdf200]')
+  if(!b)return
+  const wm=!!b.dataset.pdf200,name=wm?'PDF + знак':'PDF',list=lookListed200()
+  openMenu(e,name,[[name+' · этот документ',()=>lookExport200([strip190.pages[strip190.current]],wm)],[name+' · весь список · '+list.length,()=>lookExport200(list,wm),!list.length],...(wm?[null,['Водяной знак…',()=>watermark43(e)]]:[])])
  }
  const root=$('lookRoot190')
  root.onchange=()=>{
@@ -51,6 +63,48 @@ function viewMount190(){
   const i=+item.dataset.look190
   stripGo190(i);stripTree190(strip190.pages[i])
  }
+}
+// «PDF» and «PDF + знак» from here: the same export as on the toolbar (export42, 17-export.js), for the sheet in place or
+// for the documents left in the list by the search. «Просмотр» stays open; the new PDF takes the place of the old picture.
+function lookListed200(){
+ return [...$('lookList190').querySelectorAll('[data-look190]:not([hidden])')].map(x=>strip190.pages[+x.dataset.look190]).filter(Boolean)
+}
+function lookExport200(pages,wm){
+ const scope={ids:[],drawKeys:[],specs:[]},ids=new Set(),draws=new Set(),specs=new Set()
+ const stem=key=>baseName77(snapshot.files[key]||'').replace(/\.[^.]+$/,'').toLowerCase()
+ for(const p of pages){
+  if(!p)continue
+  if(p.spec){specs.add(p.spw);continue}
+  // The page of a PDF: its drawing has the same name, otherwise it is the first drawing of the component.
+  const docs=(p.r.docs||[]).filter(key=>/\.cdw$/i.test(snapshot.files[key]||''))
+  const key=docs.includes(p.key)?p.key:docs.find(k=>stem(k)===stem(p.key))||docs[0]
+  if(!key)continue
+  draws.add(key)
+  for(const r of data)if(r.docs?.includes(key))ids.add(r.uid)
+ }
+ scope.ids=[...ids];scope.drawKeys=[...draws];scope.specs=[...specs]
+ if(!draws.size&&!specs.size)return modal('PDF','<p>У этого листа нет файла чертежа или спецификации.</p>')
+ view190.aside.querySelector('.lookSay200').textContent='Делаю PDF…'
+ view190.sent=null;view190.page=strip190.pages[strip190.current]
+ export42(true,wm,scope)
+}
+function lookDone200(res,wm){
+ view190.sent=res.done.length?res:null
+ view190.aside.querySelector('.lookSay200').innerHTML=res.done.length?'Готово · '+res.done.length+' <button type="button" class="plain" data-folder200 title="Показать новые файлы в «Папке проекта»">Показать</button>':'PDF не сделан'
+ if(wm||!strip190.root)return
+ // A drawing that had no PDF gets its sheets. The table was drawn anew on the way: the sheet of the button comes back.
+ const p=view190.page
+ stripBuild190(strip190.root)
+ const same=x=>x.r.id===p.r.id&&!!x.spec===!!p.spec&&x.page===p.page
+ let at=p?strip190.pages.findIndex(x=>x.key===p.key&&same(x)):-1
+ if(p&&at<0)at=strip190.pages.findIndex(same)
+ if(at>=0){stripGo190(at);stripTree190(strip190.pages[at])}
+}
+async function showLookPdf200(){
+ const res=view190.sent
+ if(!res)return
+ view190Toggle(false)
+ await showNew130(res.folder,res.done)
 }
 // The assemblies with drawings, the main one first, indented by depth.
 function viewRoots190(){

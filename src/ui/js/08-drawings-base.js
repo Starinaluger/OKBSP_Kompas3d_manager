@@ -231,8 +231,11 @@ function drawBadge(){
  let count=drawingDrafts.get(snapshot.project)?.dirty||0
  $('drawingTab').classList.toggle('hasDraft',!!count)
  $('drawingTab').title=count?'Несохранённых чертежей · '+count:'Открыть чертежи'
+ syncHalves190()
 }
 function drawingMode(on){
+ // The drawings live in a half of the window. A reading that ends after the half took another view opens nothing.
+ if(on&&!hosted200(dwPanel))return drawBadge()
  // The drawings may finish reading after another mode was opened.
  if(on&&inFolder111())folderMode111(false)
  if(!on&&drawingsOpen)$('dwBody').keepView77?.()

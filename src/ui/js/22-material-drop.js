@@ -22,7 +22,7 @@ function materialDrop113({stage,x,y,material}){
  if(homeVisible56||$('workspace').hidden||document.querySelector('dialog[open]')||document.body.classList.contains('busy'))
   return {ok:false,text:'Откройте таблицу проекта и закройте окна'}
  const scale=window.devicePixelRatio||1
- const td=document.elementFromPoint(x/scale,y/scale)?.closest('#rows td[data-key]')
+ const td=document.elementFromPoint(x/scale,y/scale)?.closest(':is(#rows,#rows2) td[data-key]')
  if(!td||td.dataset.k!=='mat')return {ok:false,text:'Отпустите над ячейкой «Материал» детали'}
  const rows=dropTargets113(td).filter(inProject83)
  if(!rows.length)return {ok:false,text:'Для записи материала нужна деталь с файлом в проекте'}

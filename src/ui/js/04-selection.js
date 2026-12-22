@@ -10,7 +10,8 @@ function tintCells76(){
   td.style.setProperty('--ink',ink('#'+[1,3,5].map(i=>Math.round(part(color,i)*a+part(base,i)*(1-a)).toString(16).padStart(2,'0')).join('')))
  }
 }
-function sync(){
+// sync(): 51-two200.js.
+function syncSide200(){
 $('export').textContent=selected.size?'Экспорт · '+selected.size:'Экспорт'
 $('fill').disabled=!selected.size;$('open').disabled=selected.size!==1
 $('rows').querySelectorAll('[data-key]').forEach(x=>x.classList.toggle('picked',picked.has(x.dataset.key)))
@@ -41,7 +42,7 @@ $('more').disabled=!selected.size
 }
 // One selection for all the views (tree, sheet, drawing, card) — docs/PROMPT-UI-NEXT.md, point 4.
 const viewHooks180=new Set()
-function selectObject180(hook,arg){for(const fn of viewHooks180)try{fn(hook,arg)}catch(error){}}
+function selectObject180(hook,arg){if(!mute200)for(const fn of viewHooks180)try{fn(hook,arg)}catch(error){}}
 function onSelect180(fn){viewHooks180.add(fn)}
 // The tree row for a click in another view: selected, highlighted and brought into view.
 function selectInTree180(r){
@@ -52,7 +53,7 @@ function selectInTree180(r){
  if(!line()&&!flat){
   let open=false
   for(let p=data[r.parent];p;p=data[p.parent])if(foldSet.delete(p.id))open=true
-  if(open)render()
+  if(open)renderOwn200()
  }
  // One tick goes with the choice; several ticks are a set for the export and the printer, they stay.
  if(selected.size<2){clearSelection();selected.add(r.id)}

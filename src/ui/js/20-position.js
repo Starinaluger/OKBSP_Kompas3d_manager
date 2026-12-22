@@ -59,7 +59,9 @@
   const shop=$('toolbar').classList.contains('shop')
   // Taken off the bars at the request of the user; their commands are in the menu of a row (12-row-menu.js).
   // «Спецификация» has no such menu and keeps «Свернуть всё».
-  for(const id of ['owner44','more'])nodes.get(id)?.classList.add('retired200')
+  // The modes are chosen in the headers of the halves (user's decision 2026-12-22). The buttons stay in the page: other code
+  // presses #tree and reads their state. To bring the block back, take their names out of this list.
+  for(const id of ['owner44','more','folder111','tree','specTab','specEditorTab150','drawingTab','fast','pki','otherTab','other33'])nodes.get(id)?.classList.add('retired200')
   $('fold').classList.toggle('retired200',!specMode)
   // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
   const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190

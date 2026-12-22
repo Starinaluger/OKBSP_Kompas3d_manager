@@ -24,16 +24,16 @@ function modelLinks(r,specs=false){
  const active=(attribute,label,content,tooltip=label)=>'<button type="button" class="plain" '+attribute+' aria-label="'+esc(label)+'" title="'+esc(tooltip)+'">'+content+'</button>'
  const model=hasModel?active('data-open','Открыть модель',modelIcon,'Открыть модель · '+baseName77(r.filename)):absent('Нет 3D-модели',modelIcon)
  const count=r.docs.length
- const drawing=count?active('data-doc',count===1?'Открыть чертёж':'Выбрать чертёж',icon('doc'),
-  count===1?'Открыть чертёж · '+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
+ const drawing=count?active('data-doc',count===1?'Показать чертёж':'Выбрать чертёж',icon('doc'),
+  count===1?'Показать чертёж · двойной щелчок откроет в КОМПАСе\n'+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
  const key=r.pdf[0],formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
  const label=formats.length?formats[0]+(formats.length>1?' ('+formats.length+')':''):'PDF'
  const tip=[formats.length?'Форматы листов · '+formats.join(' '):'Форматы листов недоступны',
   formats.length?'Всего листов · '+formats.length:'',baseName77(snapshot.files[key])].filter(Boolean).join('\n')
- const pdf=key?active('data-pdf','Открыть PDF',esc(label),tip):absent('Нет PDF','PDF',' noPdf110')
+ const pdf=key?active('data-pdf','Показать PDF',esc(label),tip+'\nДвойной щелчок откроет PDF'):absent('Нет PDF','PDF',' noPdf110')
  const sheets=r.spw||[]
- const spec=!r.a?'<span aria-hidden="true"></span>':sheets.length?active('data-spw110',sheets.length===1?'Открыть спецификацию':'Выбрать спецификацию','СП',
-  sheets.length===1?'Открыть спецификацию · '+(baseName77(snapshot.files[sheets[0]])||'SPW'):'Спецификаций · '+sheets.length):absent('Нет спецификации','СП')
+ const spec=!r.a?'<span aria-hidden="true"></span>':sheets.length?active('data-spw110','Показать спецификацию','СП',
+  sheets.length===1?'Показать лист СП · двойной щелчок откроет в КОМПАСе\n'+(baseName77(snapshot.files[sheets[0]])||'SPW'):'Спецификаций · '+sheets.length):absent('Нет спецификации','СП')
  const cells={model,doc:drawing,spec,pdf},order=docOrder110().filter(k=>k!=='spec'||specs)
  return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>cells[k]).join('')+'</span>'
 }
@@ -63,7 +63,7 @@ function colWidth(k){if(foldedColumn38('main',k))return foldWidth38;return width
 function setColWidth(k,w){width[widthKey(k)]=Math.round(w)}
 
 
-function size(){
+function sizeSide200(){
 table.style.width=((look.mainGap36||35)+visibleCols().reduce((a,k)=>a+colWidth(k),0))+'px'
 $('columns').innerHTML='<col style="width:'+(look.brackets111!==false&&!flat?Math.max(46,look.mainGap36||0):look.mainGap36||35)+'px">'+visibleCols().map(k=>'<col style="width:'+colWidth(k)+'px">').join('')
 }
@@ -88,6 +88,7 @@ heads.innerHTML='<th class="center"><input type="checkbox" id="all" title="Вс�
  return '<th data-col="'+k+'" '+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':k==='fname'?'data-file77 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':k==='fname'?'Сортировать по имени файла':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+filter+modes+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
 }).join('')
 $('all').onchange=()=>{picked.clear();shown.forEach(({r})=>$('all').checked?selected.add(r.id):selected.delete(r.id));sync()}
+if(side200===2)$('all').id='all2'
 }
 function toggleIndex60(){look.decimal60=!look.decimal60;delete filters.idx;savePrefs();render()}
 function toggleFile77(){look.fileIndex77=look.fileIndex77===false;delete filters.fname;savePrefs();render()}

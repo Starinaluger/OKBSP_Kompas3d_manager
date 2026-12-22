@@ -1,4 +1,18 @@
-const $=id=>document.getElementById(id),paths={fill:"M3 12 12 3l9 9-9 9zM3 12h18M5 2l8 8M20 17l-2 4h4z",
+// Two tables of the structure (51-two200.js): side200 tells which one $('rows'), $('heads')… stand for.
+var side200=1,mute200=false,dumb200=false
+const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
+const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
+for(const type of ['pointerdown','pointerup','pointermove','pointercancel','pointerover','lostpointercapture','mousedown','mouseup','mousemove','mouseover','mouseout','mouseleave','click','dblclick','auxclick','contextmenu','wheel','keydown','keyup','input','change','focusin','focusout','focus','blur','dragstart','dragover','dragend','drop'])window.addEventListener(type,e=>{if(window.two200?.ready)enter200(e)},{capture:true,passive:true})
+// The listeners of the table, kept for its twin.
+const bound200=[]
+for(const el of [$('rows'),$('heads'),$('rows').closest('table'),$('rows').closest('.panel'),$('empty')])el.addEventListener=function(type,fn,opt){bound200.push([el,type,fn,opt]);EventTarget.prototype.addEventListener.call(el,type,fn,opt)}
+{
+ const twin=document.createElement('section')
+ twin.id='tree2Panel200';twin.hidden=true
+ twin.innerHTML='<div class="panel"><table><colgroup id="columns2"></colgroup><thead><tr id="heads2"></tr></thead><tbody id="rows2"></tbody></table><div id="empty2" hidden></div></div><input id="query2" type="hidden">'
+ document.querySelector('main').append(twin)
+}
+const paths={fill:"M3 12 12 3l9 9-9 9zM3 12h18M5 2l8 8M20 17l-2 4h4z",
 box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',card105:'M3 5h18v14H3zM6 9h6M6 12.5h5M6 16h4M14.5 9h3.5v4h-3.5z',
 // An assembly: three cubes, the part has one (box).
 asm113:'M12 1.5L17 4L12 6.5L7 4ZM7 4V9M17 4V9M12 6.5V11.5M7 9L12 11.5L7 14L2 11.5ZM2 11.5V17L7 19.5L12 17M7 14V19.5M17 9L22 11.5L17 14L12 11.5ZM22 11.5V17L17 19.5L12 17M17 14V19.5M12 11.5V17',back105:'M10 6 4 12l6 6M4 12h16',
@@ -17,7 +31,7 @@ Object.assign(paths,{
 })
 document.querySelectorAll('[data-i]').forEach(x=>x.insertAdjacentHTML('afterbegin',icon(x.dataset.i)))
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)',section130:'Раздел спецификации',virtualMass46:'Масса, г'}
+let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)',section130:'Раздел спецификации',virtualMass46:'Масса, г',note200:'Примечание'}
 const SECTIONS130=['Сборочные единицы','Детали','Стандартные изделия','Прочие изделия','Материалы','Комплекты']
 // The filter chips of the tree (38-tree-search.js): the kinds of rows. The set shown is chosen in «Настройки» (look.chips182).
 const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты'],['С комментарием','Есть комментарий'],['С замечаниями','Есть замечания программы'],['Вне сборки','Файлы в папке сборки, которых нет в дереве · группой в конце дерева']]
@@ -54,12 +68,13 @@ function chipMatch182(r,set){
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],first200:['Перв. примен.',140],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
 const factoryPrefs132=/*FACTORY_PREFS*/{}
 const factoryGrid132=factoryPrefs132.okbsp3||{},factoryLook132=factoryPrefs132.okbspLook||{}
 // «Прим.» came later than the saved orders: it takes the place it has in a specification, after the quantity.
-const noteOrder200=(list,had)=>{if(had?.includes('note200'))return list;list=list.filter(k=>k!=='note200');list.splice(Math.max(list.indexOf('qty'),list.indexOf('total'))+1,0,'note200');return list}
+const noteOrder200=(list,had)=>{list=noteOnly200(list,had);if(had?.includes('first200'))return list;list=list.filter(k=>k!=='first200');list.splice(list.indexOf('note200')+1,0,'first200');return list}
+const noteOnly200=(list,had)=>{if(had?.includes('note200'))return list;list=list.filter(k=>k!=='note200');list.splice(Math.max(list.indexOf('qty'),list.indexOf('total'))+1,0,'note200');return list}
 const defaultOrder132=()=>noteOrder200([...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k)),factoryGrid132.order)
 const defaults=()=>({...factoryGrid132.width})
 let order=defaultOrder132(),width=defaults(),filters={},picked=new Set,originCell=null,drag=null,paint={},trail=null
@@ -70,6 +85,7 @@ const privatePrefs=/*USER_PREFS*/{}
 for(let k of ['okbsp3','okbspThemes','okbspLook','okbsp.tree.order'])if(privatePrefs[k])localStorage.setItem(k,JSON.stringify(privatePrefs[k]))
 let lastPrefs=''
 function savePrefs(){
+if(side200!==1)return inSide200(1,savePrefs)
 if(!local)return
 let prefs={okbsp3:{autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile},okbspThemes:schemes,okbspLook:look,'okbsp.tree.order':{order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}}
 let key=JSON.stringify(prefs)

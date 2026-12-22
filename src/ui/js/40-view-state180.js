@@ -14,7 +14,8 @@ function viewState180(){
 }
 function rememberView180(){
  if(!snapshot.project)return
- look.views180=Object.assign(look.views180||{},{[snapshot.project]:viewState180()})
+ if(side200!==1)return inSide200(1,rememberView180)
+ look.views180=Object.assign(look.views180||{},{[snapshot.project]:{...viewState180(),two:window.two200?.ready?twoState200():look.views180?.[snapshot.project]?.two}})
  savePrefs()
 }
 // The restore runs in loadSnapshot before render: rows whose uid is gone are silently skipped.
@@ -22,9 +23,9 @@ function applyView180(){
  const saved=look.views180?.[snapshot.project]
  if(!saved)return
  if(saved.flat)flat=saved.flat
- if(saved.specMode&&!outside)specSwitch(true)
- if(saved.folded?.length){
-  const target=saved.specMode?specClosed:closed
+ // The old list «Спецификация» has no button any more (20-position.js): a view saved in it opens as the table.
+ if(saved.folded?.length&&!saved.specMode){
+  const target=closed
   for(const uid of saved.folded){const r=data.find(x=>x.uid===uid);if(r)target.add(r.id)}
   if(saved.foldAll)closed.structure=true
  }

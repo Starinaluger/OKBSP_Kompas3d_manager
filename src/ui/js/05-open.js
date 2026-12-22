@@ -18,9 +18,9 @@ if(e.target.closest('[data-problems88]'))return problems88(r)
 if(e.target.closest('[data-links88]'))return links88(r)
 if(e.target.closest('[data-card105]'))return card105(r)
 if(e.target.closest('[data-open]'))return openFile(r.file)
-if(e.target.closest('[data-doc]'))return showLinked(r,'docs')
-if(e.target.closest('[data-pdf]'))return showLinked(r,'pdf')
-if(e.target.closest('[data-spw110]'))return showLinked(r,'spw')
+if(e.target.closest('[data-doc]'))return showDoc200(r,'docs')
+if(e.target.closest('[data-pdf]'))return showDoc200(r,'pdf')
+if(e.target.closest('[data-spw110]'))return showDoc200(r,'spw')
 if(e.target.closest('[data-fold]'))return foldRow60(r)
 if(!e.target.closest('input[type=checkbox]'))return
 picked.clear();originCell=null

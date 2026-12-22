@@ -2,6 +2,34 @@
 
 snapshot={}
 app=None
+def kompas_front200():
+    """The window of КОМПАС over the manager. The click in the manager gives it the right to do so."""
+    import win32gui,win32con
+    found=[]
+    def look(h,_):
+        if win32gui.IsWindowVisible(h) and win32gui.GetWindowText(h).startswith('КОМПАС-3D') and not win32gui.GetWindow(h,win32con.GW_OWNER):found.append(h)
+        return True
+    win32gui.EnumWindows(look,None)
+    for h in found[:1]:
+        if win32gui.IsIconic(h):win32gui.ShowWindow(h,win32con.SW_RESTORE)
+        try:win32gui.SetForegroundWindow(h)
+        except Exception:pass
+def close_doc200(params):
+    """Closes a file of the project in КОМПАС. КОМПАС asks itself about the unsaved edits and the user answers there:
+    «Отмена» leaves the file open. In a hidden КОМПАС nobody would see the question, so its window is shown first."""
+    name=str(params.get('name') or '').casefold();folder=project_base(rootfile())
+    connect()
+    docs=[(p,d) for p,d in opened().items() if p.name.casefold()==name and p.is_relative_to(folder)]
+    require(len(docs)<2,'В КОМПАСе открыто несколько файлов с таким именем. Закройте нужный сами.')
+    if not docs:return dict(closed=True)
+    p,d=docs[0];hide=app.HideMessage
+    try:
+        app.HideMessage=0;app.Visible=True
+        if not d.Visible:d.Visible=True
+        d.Active=True;kompas_front200()
+        d.Close(2)
+    finally:app.HideMessage=hide
+    return dict(closed=p not in opened())
 def open_for_edit(p):
     global app
     try:app=gencache.EnsureDispatch(GetActiveObject('Kompas.Application.7'))

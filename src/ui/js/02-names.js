@@ -25,6 +25,7 @@ item.timer=setTimeout(()=>sendNote(session,key),600)
 noteStatus('Сохраняю общий комментарий…')
 }
 function loadSnapshot(s){
+ if(side200!==1)return inSide200(1,()=>loadSnapshot(s))
  queueMicrotask(()=>{if(s===snapshot)settle112(s)})
 tabs.set(s.project,s)
 specClosed.clear();specClosed.structure=false;snapshot=s;initial=s.rows;root=initial[0];data=structuredClone(initial)
@@ -291,7 +292,9 @@ function sectionSelect130(r){
   choices.map(label=>'<option value="'+esc(label)+'"'+(label===section?' selected':'')+'>'+esc(label||'—')+'</option>').join('')+'</select>'
 }
 
-const value=(r,k)=>k==='note200'?specNote200(r)||'—':k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?(r.mass==null?'—':r.mass.toLocaleString('ru',{maximumFractionDigits:3})):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
+// Tenths of a gram everywhere (user, 2026-12-22): the column, its hint, the card, the filter; Excel too. A mass below 0.05 g is not a zero.
+function massText200(m){return m==null?'—':m>0&&m<.05?'< 0,1':m.toLocaleString('ru',{maximumFractionDigits:1})}
+const value=(r,k)=>k==='first200'?first200(r)||'—':k==='note200'?specNote200(r)||'—':k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?massText200(r.mass):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
 
 // «Настройки → Обозначения и имена → Чтение и выдача»: the separator in the names of files (sepClass77) and the names of the archive copies (archive42 in 08-export-pdf.py).
 function names77(){

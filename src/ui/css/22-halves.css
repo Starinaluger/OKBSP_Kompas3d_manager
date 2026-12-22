@@ -33,11 +33,16 @@ body[data-view190] .split36:has(#rows)>.dock36>.panelGrip39{display:none}
 .look190[hidden]{display:none!important}
 .lookBar190{display:flex;gap:6px}
 .lookBar190{flex-wrap:wrap}
+.lookPdf200{display:flex;align-items:center;gap:6px}
+.lookPdf200>button{padding:0 10px}
+.lookSay200{flex:1;min-width:0;font-size:12px;color:var(--ui-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lookSay200 button{display:inline;min-height:0;padding:0 4px;color:var(--ui-accent)}
 .lookBar190 select{flex:1 1 100%;min-width:0}
 .lookBar190 #lookWork190{margin-left:auto}
 #lookList190{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
-#lookList190 button{display:flex;gap:8px;align-items:baseline;text-align:left;padding:5px 8px;border-radius:4px;min-height:0;width:100%}
-#lookList190 button span{flex:none;color:var(--ui-muted);font-size:12px}
+/* flex:none: in a long project the rows shrank to fit the list and ran over each other. */
+#lookList190 button{display:flex;flex:none;gap:8px;align-items:center;text-align:left;padding:5px 8px;border-radius:4px;min-height:32px;width:100%;font-size:14px}
+#lookList190 button span{flex:none;color:var(--ui-muted);font-size:13px}
 #lookList190 button b{flex:1;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lookList190 button.asm190 b{font-weight:600}
 #lookList190 button small{flex:none;color:var(--ui-muted)}
@@ -108,8 +113,8 @@ body[data-view190] .halves190{padding-top:0}
 body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!important}
 
 /* «Чертежи» and «Проводник» in a half (47-panels200.js). */
-.halves190>.half200:is(#drawingPanel,#folderView111):not([hidden]){flex:1 1 0;min-width:0;min-height:0;padding:0;overflow:hidden}
-.halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]:not([hidden]){flex:0 0 max(160px,min(var(--dock39),100% - 362px))}
+.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200):not([hidden]){flex:1 1 0;min-width:0;min-height:0;padding:0;overflow:hidden}
+.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]:not([hidden]){flex:0 0 max(160px,min(var(--dock39),100% - 362px))}
 .half200[data-half200=main]{order:0}
 #drawingPanel.half200 .split36{flex:1;min-height:0}
 #drawingPanel.half200 .split36>.dock36,#drawingPanel.half200>p.muted{display:none!important}
@@ -119,9 +124,9 @@ body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!im
 /* The current row looks the same in «Структура» and in «Чертежи»: a fill and a frame over the whole width. */
 body #rows tr.cursor40>td,body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
 body #rows tr.cursor40>td:first-child,body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
-.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files]{display:none!important}
-body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]{display:none!important}
-body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111)[data-half200=main]:not([hidden]){flex:1 1 0}
+.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files],.halves190>.dock36[data-half190view=tree2]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]:not([hidden]){flex:1 1 0}
 body[data-view190] .halves190>.half200{display:none!important}
 .mid190{cursor:col-resize}
 .halfHead190 .halfFiles200{padding:0 6px;display:flex;align-items:center}
@@ -153,7 +158,7 @@ main .rail72 .retired200,main .retired200{display:none!important}
 .cell200>b{flex:0 0 auto;max-width:70%;color:var(--ui-text);font-weight:600}
 .cell200>button{min-height:0;height:22px;padding:0 5px;font-size:12px;font-weight:400;display:block}
 .cell200>.more200{flex:none;margin-left:auto;border:1px solid var(--ui-accent);border-radius:11px;color:var(--ui-accent);background:transparent}
-.halves190>.panel.under200,.halves190>.half200#drawingPanel.under200{margin-top:25px}
+.halves190>.panel.under200,.halves190>.half200:is(#drawingPanel,#tree2Panel200).under200{margin-top:25px}
 /* «Свернуть всё» is off the bar, its ÷ takes no more than its own width. */
 main .rail72.rail72 .group72.sized75>.item72:has(>.retired200){flex:none}
 #rows tr[data-spw42] .branch .indexText63{flex:0 1 auto;text-align:left}
@@ -219,3 +224,43 @@ body[data-view190] .halves190>.find200{display:none!important}
 .blockLayer200>div{position:absolute}
 .blockLayer200 u{position:absolute;left:0;width:9px;box-sizing:border-box;border:solid var(--ui-accent);border-width:2px 0 0 2px;border-top-left-radius:5px}
 .blockLayer200 b{position:absolute;left:1px;width:8px;height:2px;background:var(--ui-accent)}
+/* The second «Структура» (51-two200.js): its table takes the rules of #rows, here is only its box. */
+#tree2Panel200>.panel{height:100%;max-height:none;margin:0}
+/* The views as chips next to the search, at the border of the halves like the header above them. */
+.viewChips200{display:flex;gap:3px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.viewChips200 button{flex:none;height:26px;min-height:0;padding:0 7px;border:1px solid var(--ui-edge);border-radius:13px;font-size:12px;font-weight:400;background:transparent;color:var(--ui-text)}
+.viewChips200 .there200{color:var(--ui-muted)}
+body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-pressed=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--actionInk,#fff);font-weight:600}
+.findCell200:has(.viewChips200) .findField200{min-width:110px}
+/* A copy of the block «PDF … Печать» on the border, on trial. */
+.mid190 .output200{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
+.mid190 .output200 button{font-size:10px;font-weight:600;letter-spacing:-.2px}
+#rowMenu button{display:flex;align-items:center;gap:9px;height:29px}
+#rowMenu button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menuIcon200{flex:0 0 16px;width:16px;height:16px;display:flex;color:var(--ui-muted)}
+.menuIcon200 svg{width:16px;height:16px}
+#rowMenu button:hover .menuIcon200{color:var(--ui-accent)}
+#rowMenu .danger .menuIcon200{color:inherit}
+.asmSwatches200{display:flex;gap:6px;align-items:center}
+.spDockBar150 .undo200{padding:0 9px;display:inline-flex;align-items:center}
+.spDockBar150 .undo200 svg{width:17px;height:17px}
+#dlg .template200{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+#dlg .template200 small{display:block;font-size:12px;color:var(--ui-muted);font-weight:400}
+#dlg .template200 small.err{color:var(--status-error)}
+#dlg .template200 small[hidden]{display:none}
+#dlg .template200 input{width:100%;min-width:0}
+#dlg .template200.only200{grid-template-columns:auto minmax(0,1fr) auto}
+:is(#specEditor150,.dock36) .spPaper150 .spBad200{background:color-mix(in srgb,var(--status-error) 38%,transparent);box-shadow:inset 0 0 0 1.5px var(--status-error)}
+:is(#specEditor150,.dock36) .spPaper150 .spWarn200{background:color-mix(in srgb,var(--status-warn) 32%,transparent);box-shadow:inset 0 0 0 1.5px var(--status-warn)}
+.spIssues200{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;padding:6px 0}
+.spIssues200[hidden]{display:none}
+.spIssues200 button{min-height:26px;padding:2px 9px;font-size:12px}
+.spIssues200 .issueText200{flex:1 1 260px;min-width:0}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200{background:color-mix(in srgb,var(--sp-will) 24%,transparent);box-shadow:inset 0 -2px var(--sp-will)}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spBad200{box-shadow:inset 0 0 0 1.5px var(--status-error),inset 0 -4px var(--sp-will)}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spWarn200{box-shadow:inset 0 0 0 1.5px var(--status-warn),inset 0 -4px var(--sp-will)}
+/* The state of a row of the СП and of its leaders on the drawing: wrong, to look at, right */
+.spDot200{position:absolute;left:calc(186.4*var(--mm));top:calc(50% - 1.1*var(--mm));width:calc(2.2*var(--mm));height:calc(2.2*var(--mm));border-radius:50%;background:var(--dot200)}
+.spRow150:is(:hover,:focus-within) .spDot200{visibility:hidden}
+.bad200{--dot200:var(--status-error)}.warn200{--dot200:var(--status-warn)}.ok200{--dot200:var(--status-ok)}
+.sbLead180:is(.bad200,.warn200,.ok200)::after{content:'';position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--dot200);border:1px solid #fff}

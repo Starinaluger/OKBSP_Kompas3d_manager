@@ -289,6 +289,55 @@ def spw_notes200(d):
             out.append(dict(pos=cell(3).strip(),mark=cell(4).strip(),name=cell(5),note=note_text200(cell(7))))
     return out
 
+def note_write200(d,items,objects,text,name):
+    """«Примечание» (property 7) of the component in its assembly: the file of the part stays as it is, another assembly
+    with the same part keeps its own note. An object of the specification made by hand has the text in its column."""
+    p=next((q for q in (CastTo(x,'IProperty') for x in CastTo(app,'IPropertyMng').GetProperties(d) or ()) if q.Id==7),None)
+    require(p,'КОМПАС не дал свойство «Примечание»')
+    for x in items:
+        keeper=CastTo(x,'IPropertyKeeper')
+        require(keeper.SetPropertyValue(p,text,False) and str(get_prop46(keeper,p)[1] or '')==text,'Примечание не принято: '+name)
+    if all(x.CreateSpcObjects for x in items):return
+    for o in objects:
+        column=o.Columns.Column(7,1,0)
+        if column:
+            column.Text.Str=text
+            require(o.Update(),'Не удалось изменить строку спецификации: '+name)
+
+def sync_notes200(noted,rows,files,folder,backup):
+    """The SPW takes a note from its assembly only when it is opened in a visible window (docs/SPEC-API.md): it is opened,
+    saved and closed. noted: {uid of the assembly: {uid of the component: note}}. Returns the written files and the warnings."""
+    done=set();notices=[];byid={r['uid']:r for r in rows};hide=app.HideMessage;app.HideMessage=1
+    try:
+        for owner,notes in noted.items():
+            keys=byid[owner].get('spw') or []
+            p=Path(files.get(keys[0],'')) if keys else None
+            if not p or not p.is_file():
+                notices.append('Примечание записано в сборку, СП у неё нет: '+byid[owner]['name']);continue
+            if p not in done:
+                docs=opened();was=p in docs
+                if not p.is_relative_to(folder) or was and docs[p].Changed:
+                    notices.append('СП не обновлена'+(', в ней несохранённые правки' if was else ', она вне проекта')+': '+p.name);continue
+                copy=backup/p.relative_to(folder);copy.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,copy)
+                if was:docs[p].Close(0)
+                d=app.Documents.Open(str(p),True,False)
+                try:
+                    require(d and not d.ReadOnly,'Только чтение: '+p.name)
+                    form=form_lost200(d,p)
+                    chosen=form_file200('') if form else None
+                    if chosen:form_apply200(d,chosen)
+                    elif form:
+                        notices.append('Примечание записано в сборку, а СП не сохранена, чтобы не потерять её бланк: '+p.name+'. Укажите бланк СП: «Настройки» → «Шаблоны»');continue
+                    d.Save();done.add(p)
+                finally:
+                    if d and not was:d.Close(0)
+            with document(p,opened()) as d:lines=spw_notes200(d)
+            found=match_notes200([byid[u] for u in notes],lines)
+            missed=[byid[u]['name'] for u,text in notes.items() if note_key200(found.get(u))!=note_key200(note_text200(text))]
+            if missed:notices.append('Проверьте примечание в СП '+p.name+': '+', '.join(missed))
+    finally:app.HideMessage=hide
+    return done,notices
+
 spec_notes_cache200={}
 def spec_notes200(params):
     files=snapshot.get('files') or {}

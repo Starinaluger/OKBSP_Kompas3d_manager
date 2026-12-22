@@ -14,7 +14,7 @@ function drawShown200(){return drawingsOpen||hosted200(dwPanel)}
 var homes200,loaded200
 function hostPanels200(){
  if(!halves190)return
- homes200??=[['dw',dwPanel],['files',$('folderView111')]].map(([view,el])=>{
+ homes200??=[['dw',dwPanel],['files',$('folderView111')],['tree2',twoPanel200()]].map(([view,el])=>{
   const mark=document.createComment(view);el.before(mark);return {view,el,mark}
  })
  let any=false
@@ -30,13 +30,14 @@ function hostPanels200(){
    el.classList.remove('half200','stale200');delete el.dataset.half200
    mark.after(el);el.hidden=true
    if(view==='dw'){lightDraw200(false);loaded200=null}
-   else if(!free111)lightFolder200(false)
+   else if(view==='files'&&!free111)lightFolder200(false)
   }
  }
  halves190.split.classList.toggle('hosted200',any)
  // The status line stays too, or the halves would change their height with every click.
  document.querySelector('main>footer').classList.toggle('hosted200',any)
  focus200();loadPanels200()
+ if(window.two200?.ready&&twoOn200()){repaint200(2);treeTools200()}
 }
 function lightDraw200(on){
  drawingsOpen=on
@@ -106,11 +107,16 @@ function toggleFiles200(which){
 }
 // Внутр. / Децим. of each view by itself. «Структура» and «Чертежи» keep the switch of their own column.
 function decimal200(view){
+ if(view==='tree2')return inSide200(2,()=>!!look.decimal60)
  if(view==='tree')return !!look.decimal60
  if(view==='dw')return !look.drawFull70&&!!look.drawDecimal69
  return !!(look.decimal200?.[view]??look.decimal60)
 }
 function toggleDecimal200(view){
+ if(view==='tree2'){
+  inSide200(2,()=>{toggleIndex60();(look.decimal200??={}).tree2=!!look.decimal60})
+  savePrefs();return syncHalves190()
+ }
  const on=!decimal200(view)
  if(view==='tree'){
   // The views that followed the table until now keep what they show.
@@ -158,6 +164,17 @@ onSelect180((hook,row)=>{
  markDraw200(tr);$('dwBody').follow200?.(tr)
  if(tr&&dwGrid.offsetWidth)centerRow200(tr)
 })
+// A copy of the block «PDF · PDF + знак · STEP · Экспорт · Печать» on the border (user's trial 2026-12-22): it presses the
+// buttons of the toolbar, so both work the same.
+{
+ const box=document.createElement('div'),list=[['quick42','PDF','PDF выделенных'],['water42','PDF©','PDF + знак'],['step130','STEP','STEP выделенных'],['formats42','Эксп.','Экспорт'],['print112','Печ.','Печать · Ctrl+P']]
+ box.className='output200';box.setAttribute('role','group');box.setAttribute('aria-label','Выпуск документов')
+ box.innerHTML=list.map(([id,text,tip])=>'<button type="button" data-output200="'+id+'" title="'+tip+'" aria-label="'+tip+'">'+text+'</button>').join('')
+ box.addEventListener('click',e=>{const id=e.target.closest('[data-output200]')?.dataset.output200;if(id)$(id)?.click()})
+ // The right button opens the settings of the mark, as on the button of the toolbar.
+ box.addEventListener('contextmenu',e=>{const id=e.target.closest('[data-output200]')?.dataset.output200;if(!id)return;e.preventDefault();$(id)?.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))})
+ halves190.mid.append(box)
+}
 // The column between the halves is a border too: «Чертежи» and «Структура» side by side have no preview to drag.
 halves190.mid.title='Потяните, чтобы изменить ширину половин'
 halves190.mid.addEventListener('pointerdown',e=>{
@@ -175,8 +192,8 @@ document.body.append(views200)
 function openViews200(which,button){
  if(views200.which===which&&performance.now()-(views200.closed||0)<250)return
  views200.which=which
- const now=halfView200(which),other=look.dock36?halfView200(which==='main'?'other':'main'):''
- views200.innerHTML=Object.entries(halfNames190).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p>'
+ const now=halfView200(which).replace('tree2','tree'),other=look.dock36?halfView200(which==='main'?'other':'main'):''
+ views200.innerHTML=Object.entries(halfNames190).filter(([k])=>k!=='tree2').map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p>'
  const at=button.getBoundingClientRect()
  views200.showPopover()
  views200.style.left=Math.max(4,Math.min(at.left,innerWidth-views200.offsetWidth-4))+'px'
@@ -194,7 +211,7 @@ views200.addEventListener('change',e=>{
  if(!k)return
  const off=new Set(look.viewsOff200||[])
  if(e.target.checked)off.delete(k);else off.add(k)
- look.viewsOff200=[...off];savePrefs()
+ look.viewsOff200=[...off];savePrefs();syncFinds200()
 })
 views200.addEventListener('keydown',e=>{
  e.stopPropagation()
@@ -203,3 +220,28 @@ views200.addEventListener('keydown',e=>{
  const list=[...views200.querySelectorAll('[data-view200]')],at=list.indexOf(e.target.closest('.row200')?.querySelector('button'))
  list[(at+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus()
 })
+// The badges of «Документы» in «Структура»: a click shows the drawing, the PDF or the sheet of the specification in the other
+// half, a double click opens the file (05-view.js). Several drawings: the list is asked first.
+function showDoc200(r,k){
+ if(!r||!halves190||document.body.dataset.view190)return showLinked(r,k)
+ const stem=key=>baseName77(snapshot.files[key]).replace(/\.[^.]+$/,'').toLowerCase()
+ const show=key=>{
+  const which=look.dock36&&halfViews190().main==='tree2'&&side200===2?'other':'main',view=k==='spw'?'sp':'auto'
+  const pdf=k==='pdf'?key:(r.pdf||[]).find(p=>stem(p)===stem(key)),draw=k==='docs'?key:(r.docs||[]).find(d=>stem(d)===stem(key))
+  setSide200(1)
+  if(anchor!==r.id)selectInTree180(r)
+  const tr=$('rows').querySelector('tr[data-id="'+r.id+'"]')
+  // The halves follow the current row: it is this one, not the row chosen before.
+  if(tr)indicateRow40(tr)
+  if(!look.dock36||halfViews190()[which]!==view)chooseView190(which,view)
+  // chooseView190 may exchange the halves: the dock is asked for after it.
+  const dock=halfViews190().main===view?halves190.main:pairOther190()
+  if(!dock)return
+  dock.asked200=k==='spw'?null:{uid:r.uid,pdf,draw}
+  showDock36($('rows'),tr||{dataset:{id:String(r.id)}},true,dock)
+ }
+ const list=r[k]||[]
+ if(list.length<2||k==='spw')return list.length&&show(list[0])
+ modal(k==='pdf'?'Какой PDF показать':'Какой чертёж показать',list.map(id=>'<p><button type="button" class="plain" data-linked="'+id+'">'+esc(baseName77(snapshot.files[id]))+'</button></p>').join(''))
+ for(const b of $('body').querySelectorAll('[data-linked]'))b.onclick=()=>{$('dlg').close();show(b.dataset.linked)}
+}

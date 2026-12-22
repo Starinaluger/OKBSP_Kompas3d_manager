@@ -56,23 +56,27 @@
     column==='file'?drawingCheckActions133(i,'file','имя файла'):[]
    openMenu(e,'Чертёж',[
     ...(actions.length?[...actions,null]:[]),
-    [compact71.has(savedKey(rows[i]))?'Развернуть строку':'Свернуть строку',()=>toggle71(i)],
     ['Перейти к модели',()=>locate70(tr)],
-    ['Переименовать чертёж…',()=>rename70(rows[i],'manual'),!!(rows[i].lock||rows[i].error)],
-    ['Дать чертежу имя модели…',()=>rename70(rows[i],'fromModel'),!!rows[i].lock||!rows[i].links?.length],
-    ['Дать модели имя чертежа…',()=>rename70(rows[i],'toModel'),!!rows[i].lock||!rows[i].links?.length],null,
-    ['Заливка…',()=>invoke('dwFill33')],
-    ['Копировать путь чертежа',()=>copyPaths90([snapshot.files[rows[i].key]])],
-    ['Копировать путь модели',()=>copyPaths90([rows[i].previewModel?.filename||rows[i].links[0]]),!rows[i].previewModel?.filename&&!rows[i].links?.length],
     ['Показать связи',()=>task('Читаю связи чертежа…',async()=>{
      const result=await request('/cdw',{inspectLinks:rows[i].key})
      const list=paths=>paths.length?'<ul>'+paths.map(path=>'<li style="overflow-wrap:anywhere">'+esc(path)+'</li>').join('')+'</ul>':'<p>Связей не найдено</p>'
      modal('Связи · '+rows[i].file,'<h4>Модели</h4>'+list(result.models)+'<h4>Спецификации</h4>'+list(result.specs)+(result.unread.length?'<p>Не удалось прочитать · '+esc(result.unread.join(', '))+'</p>':'')+'<p class="muted">Проверены прямые ссылки чертежа и ссылки из локальных спецификаций проекта.</p>')
     })],
+    [compact71.has(savedKey(rows[i]))?'Развернуть строку':'Свернуть строку',()=>toggle71(i)],
+    null,
     ['Штамп и ТТ…',()=>invoke('dwStamp130')],
     ['Добавить пункт ТТ…',()=>invoke('dwTTBatch')],
     ['Перв. примен.…',()=>invoke('dwBatch')],
-    ['Заменить текст…',()=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};replaceDrawingText()}]
+    ['Заменить текст…',()=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};replaceDrawingText()}],
+    null,
+    ['Переименовать чертёж…',()=>rename70(rows[i],'manual'),!!(rows[i].lock||rows[i].error)],
+    ['Дать чертежу имя модели…',()=>rename70(rows[i],'fromModel'),!!rows[i].lock||!rows[i].links?.length],
+    ['Дать модели имя чертежа…',()=>rename70(rows[i],'toModel'),!!rows[i].lock||!rows[i].links?.length],
+    null,
+    ['Копировать путь чертежа',()=>copyPaths90([snapshot.files[rows[i].key]])],
+    ['Копировать путь модели',()=>copyPaths90([rows[i].previewModel?.filename||rows[i].links[0]]),!rows[i].previewModel?.filename&&!rows[i].links?.length],
+    null,
+    ['Заливка…',()=>invoke('dwFill33')]
    ])
    return
   }

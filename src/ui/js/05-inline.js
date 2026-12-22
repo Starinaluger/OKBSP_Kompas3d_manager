@@ -12,12 +12,14 @@ function foldRow60(row){
  if(flat||id==null||!data.some(item=>item.parent===id))return
  foldSet.has(id)?foldSet.delete(id):foldSet.add(id)
  if(!foldSet.size)foldSet.structure=false
- render()
+ renderOwn200()
 }
 function canInline60(cell,key=cell?.dataset.k){
  if(!cell||cell.classList.contains('folded38'))return false
  const row=data[+cell.closest('tr').dataset.id]
- if(!row||!['idx','mark','mat','name','layer'].includes(key))return false
+ if(!row||!['idx','mark','mat','name','layer','note200','first200'].includes(key))return false
+ if(key==='first200')return local&&!!row.spw?.length
+ if(key==='note200')return canSection130(row)
  if(key==='layer'&&row.parent==null)return false
  return key!=='idx'||inProject83(row)
 }
@@ -30,11 +32,11 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  input.className='inline60'
  input.type='text'
  input.setAttribute('aria-label',labels[key])
- input.value=key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
+ input.value=key==='first200'?first200(row):key==='note200'?specNote200(row):key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
  input.placeholder=targets.length>1?'Материал для '+targets.length+' деталей':''
  const tip=document.createElement('div')
  tip.className='inlineTip60'
- tip.textContent=targets.length>1?'Материал для '+targets.length+' деталей':String(row[key]??'')
+ tip.textContent=targets.length>1?'Материал для '+targets.length+' деталей':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Применить изменения»':String(row[key]??'')
  document.body.append(tip)
  const bounds=cell.getBoundingClientRect()
  tip.style.left=Math.max(4,Math.min(bounds.left,innerWidth-tip.offsetWidth-6))+'px'
@@ -58,9 +60,15 @@ function inlineEdit60(cell,key=cell?.dataset.k){
   if(!['Escape','Enter','Tab'].includes(e.key))return
   e.preventDefault();e.stopPropagation()
   if(e.key==='Escape'){cancel();return}
+  if(key==='first200'){
+   const text=input.value.trim();cancel()
+   if(text!==first200(row))askFirst200(row,text)
+   return
+  }
   let change
   try{change=validateEdit60(row,key,input.value,targets.length>1)}
   catch(error){tip.textContent=error.message;tip.hidden=false;return}
+  if(key==='note200')change=noteEdit200(row,change)
   const keys=[...$('rows').querySelectorAll('td[data-k]')].filter(td=>canInline60(td))
   const fields=[cell.dataset.k,...(cell.querySelector('[data-index-name63]')?['name']:[])]
   const following=fields[fields.indexOf(key)+(e.shiftKey?-1:1)],sameCell=!!following
@@ -89,7 +97,7 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  const title=key==='idx'&&cell.dataset.k!=='idx'&&compareNames(row)?.fileTitle
  if(title)input.setSelectionRange(row.idx.length-title.length,row.idx.length)
  else if(key==='idx')input.setSelectionRange(0,shortIndex(row).length||row.idx.length)
- else if(!section)input.select()
+ else input.select()
 }
 
 

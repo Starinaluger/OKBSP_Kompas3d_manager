@@ -14,7 +14,8 @@ body[data-palette] #rows tr.edited99{--rootInk:var(--ui-text);--assembly-ink64:v
 #rows tr.sel.edited99{--edited99:32%}
 /* The chosen rows are seen at once: a bar of the accent at the left and a dot; the current row is framed. */
 #rows tr.sel>td:first-child{box-shadow:inset 5px 0 0 var(--ui-accent)}
-#rows tr.sel>td:first-child::after{content:'';position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--ui-accent);pointer-events:none}
+/* The dot is a background: as ::after it came and went with the choice, and each time the whole table was laid out again. */
+body #rows tr.sel>td:first-child{background-image:radial-gradient(circle at 12.5px 50%,var(--ui-accent) 3px,transparent 3.6px)!important}
 #rows tr>td:first-child{position:relative}
 /* The current row: 22-halves.css. */
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail:is(.joint,.lineage):before,

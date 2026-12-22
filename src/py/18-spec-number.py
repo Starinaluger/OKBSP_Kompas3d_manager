@@ -1,0 +1,226 @@
+# «Перенумеровать и применить»: the order of the rows of a sheet goes into the SPW, the numbers are set by КОМПАС itself
+# (docs/SPEC-API.md, «Расстановка позиций»). A number cannot be written, only the order can: a row is moved by the command
+# «Объект вверх», an empty line is added by «Добавить вспомогательный объект», then «Расставить позиции» numbers the rows. In a
+# section that КОМПАС sorts the sorting is switched off first. The leaders of the assembly drawing take the numbers when it is
+# opened in a window and saved.
+MOVE_UP200=33903;MAKE_POSITIONS200=33891;SORT_SECTION200=33796;EMPTY_LINE200=33898
+SECTION_NAMES200={5:'Документация',10:'Комплексы',15:'Сборочные единицы',20:'Детали',25:'Стандартные изделия',30:'Прочие изделия',35:'Материалы',40:'Комплекты'}
+
+def bare_text200(s):return re.sub(r'[^0-9a-zа-яё]','',re.sub(r'@\d+~','',str(s or '')).casefold())
+
+def number_target200(objects,rows,order,matched=False):
+    """The wanted order of the objects of one section. objects: [(id, mark, name)] of the SPW; rows: [{mark, name}] as printed;
+    order: the indexes of rows in the new order. A printed name may hold the lines below it, and a printed designation is
+    given whole where КОМПАС has only «-01». Objects without a printed row keep their places."""
+    free=list(objects);ids={}
+    for exact in (True,False):
+        for i,r in enumerate(rows):
+            if i in ids:continue
+            mark,name=bare_text200(r.get('mark')),bare_text200(r.get('name'))
+            for x in free:
+                m,n=bare_text200(x[1]),bare_text200(x[2])
+                if not (m or n) or bool(m)!=bool(mark) or not mark.endswith(m):continue
+                if n==name if exact else bool(n) and name.startswith(n):ids[i]=x[0];free.remove(x);break
+    wanted=[ids[i] for i in order if i in ids];known=set(wanted);queue=iter(wanted)
+    target=[next(queue) if x[0] in known else x[0] for x in objects]
+    return (target,ids) if matched else target
+
+def number_objects200(sd,section):
+    """[(reference, type, object)] of a section in the order of the sheet."""
+    return [(o.Reference,o.ObjectType,o) for o in sd.Objects or () if int(o.Section or 0)==section and o.ObjectType in (1,2)]
+
+def number_texts200(items):
+    out=[]
+    for ref,kind,o in items:
+        if kind!=1:continue
+        cols=o.Columns
+        def cell(n):
+            x=cols.Column(n,1,0) if cols else None
+            return str(x.Text.Str or '') if x else ''
+        out.append((ref,cell(4),cell(5)))
+    return out
+
+def number_blank200(o):return not any(str(c.Text.Str or '').strip() for c in o.Columns or ())
+
+def number_gaps200(items):
+    """{reference of a row: the references of the empty lines right above it}. The lines above the first row are not counted."""
+    out={};empty=[];started=False
+    for ref,kind,o in items:
+        if kind==1:
+            if started:out[ref]=empty
+            started=True;empty=[]
+        elif number_blank200(o):empty=empty+[ref]
+        else:empty=[]
+    return out
+
+def settled200(read,right,text):
+    """КОМПАС finishes a command a little after it returns: the rows are read until they are as expected."""
+    until=time.monotonic()+5
+    while True:
+        now=read()
+        if right(now):return now
+        require(time.monotonic()<until,text)
+        time.sleep(.1)
+
+def number_choose200(sd,o):
+    """The commands work on the current row, so КОМПАС has to confirm it."""
+    sd.CurrentObject=o;ref=o.Reference
+    settled200(lambda:getattr(sd.CurrentObject,'Reference',None),lambda now:now==ref,'КОМПАС не выбрал строку')
+
+def number_plan200(sd,jobs):
+    """{section: wanted references} for the sections whose order changes, the names of those КОМПАС sorts itself, and
+    {section: {reference: empty lines wanted above it}} for the sections whose order or empty lines change."""
+    sort={int(x.Number):bool(x.SortObjects) for x in sd.SpecificationTuning.Sections};plan={};locked=[];spaces={}
+    for job in jobs:
+        section=int(job['section']);objects=number_texts200(number_objects200(sd,section))
+        wanted,ids=number_target200(objects,job['rows'],job['order'],True)
+        lost=[job['rows'][i] for i in job.get('spaced') or [] if i not in ids]
+        require(not lost,'Строка не найдена в СП КОМПАСа: '+'; '.join(' '.join(str(r.get('mark') or r.get('name') or 'без названия').split()) for r in lost[:3])+'. Обновите СП и повторите.')
+        moves=wanted!=[x[0] for x in objects]
+        if moves or job.get('spaced'):
+            spaces[section]={ids[i]:n for i,n in zip(job['order'],job.get('blanks') or []) if i in ids and n is not None and ids[i]!=wanted[0]}
+        if not moves:continue
+        plan[section]=wanted
+        if sort.get(section):locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
+    return plan,locked,spaces
+
+def number_jobs200(params):
+    jobs=params.get('jobs') or []
+    require(isinstance(jobs,list) and len(jobs)<=20,'Неверный порядок строк')
+    for job in jobs:
+        rows,order=job.get('rows'),job.get('order')
+        require(isinstance(rows,list) and isinstance(order,list) and len(rows)<=2000 and sorted(order)==list(range(len(rows))),'Неверный порядок строк')
+        blanks=job.get('blanks') or [];spaced=job.get('spaced') or []
+        require(isinstance(spaced,list) and all(i in order for i in spaced),'Неверное число пустых строк')
+        require(isinstance(blanks,list) and len(blanks) in (0,len(rows)) and all(n is None or isinstance(n,int) and 0<=n<=60 for n in blanks),'Неверное число пустых строк')
+    return jobs
+
+def number_move200(sd,section,wanted,command):
+    """One row, one step at a time, and the order is read after each."""
+    read=lambda:number_objects200(sd,section)
+    rows=lambda items:[x[0] for x in items if x[1]==1]
+    now=read();require(sorted(rows(now))==sorted(wanted),'Состав раздела изменился')
+    for index,ref in enumerate(wanted):
+        while rows(now).index(ref)>index:
+            before=[x[0] for x in now];place=before.index(ref)
+            number_choose200(sd,now[place][2])
+            command(MOVE_UP200)
+            before[place-1],before[place]=before[place],before[place-1]
+            now=settled200(read,lambda n:[x[0] for x in n]==before,'КОМПАС не подтвердил перемещение строки')
+
+def number_unsort200(sd,section,command):
+    """КОМПАС gives its own order to a sorted section. The switch works on the section of the current row."""
+    sort=lambda:next(bool(x.SortObjects) for x in sd.SpecificationTuning.Sections if int(x.Number)==section)
+    if not sort():return
+    number_choose200(sd,next(o for _,kind,o in number_objects200(sd,section) if kind==1))
+    command(SORT_SECTION200)
+    settled200(sort,lambda on:not on,'КОМПАС не выключил сортировку в разделе «'+SECTION_NAMES200.get(section,str(section))+'»')
+
+def number_space200(sd,section,wanted,command):
+    """The empty lines above the rows: the extra ones are deleted, the missing ones are added after the line above."""
+    read=lambda:number_objects200(sd,section)
+    for ref,count in wanted.items():
+        while True:
+            now=read();have=number_gaps200(now).get(ref)
+            if have is None or len(have)==count:break
+            total=len(now);step=1 if len(have)<count else -1
+            place=[x[0] for x in now].index(ref)
+            if step>0:number_choose200(sd,now[place-1][2]);command(EMPTY_LINE200)
+            else:require(CastTo(now[place-1][2],'ISpecificationObject').Delete(),'КОМПАС не удалил пустую строку')
+            settled200(read,lambda n:len(n)==total+step and len(number_gaps200(n).get(ref) or [])==len(have)+step,'КОМПАС не '+('добавил' if step>0 else 'удалил')+' пустую строку')
+
+def number_leads200(p):
+    with document(p,opened()) as d:return leaders160(d)[0]
+
+def lost_leads200(name,before,after,numbers):
+    """A leader that has lost its row keeps the old number, which now belongs to another row. numbers: {old: new}."""
+    if len(before)!=len(after):return []
+    return [name+': выноска «'+b['pos']+'» ('+b['view']+') не связана со строкой СП. Номер остался прежним, а строка теперь под номером '+numbers[b['pos']]
+            for b,a in zip(before,after) if a['pos']==b['pos'] and numbers.get(b['pos'],b['pos'])!=b['pos']]
+
+def spec_number200(params):
+    files,owner,spw,_=format_owner200(params);jobs=number_jobs200(params)
+    connect();docs=opened();hide=app.HideMessage
+    if params.get('action')!='write':
+        app.HideMessage=1
+        try:
+            with document(spw,docs) as d:
+                plan,locked,spaces=number_plan200(CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0),jobs)
+                cdws=[p for p in linked200(d) if p.suffix.lower()=='.cdw']
+        finally:app.HideMessage=hide
+        return dict(moved=[SECTION_NAMES200.get(n,str(n)) for n in plan],sorted=locked,spaced=[SECTION_NAMES200.get(int(j['section']),str(j['section'])) for j in jobs if j.get('spaced')],
+            drawings=[p.name for p in cdws])
+    require(params.get('stamp')==snapshot.get('stamp'),'Проект изменился. Перечитайте проект.')
+    folder=project_base(rootfile());asm=Path(owner['filename'])
+    app.HideMessage=1;front=app.ActiveDocument;touched=[];backup=None;notices=[];positions={}
+    try:
+        with document(spw,docs) as d:
+            linked=linked200(d);before=spec_rows160(d)
+        cdws=[p for p in linked if p.suffix.lower()=='.cdw'];own_files=list(dict.fromkeys([spw,asm]+linked))
+        for p in own_files:require(p.resolve()==p and p.is_relative_to(folder) and os.access(p,os.W_OK),'Файл вне папки проекта или только для чтения: '+p.name)
+        # The SPW and the drawing take the rows from the assembly, the open one with its unsaved edits too.
+        for p in own_files:require(p not in docs or not docs[p].Changed,'Сохраните в КОМПАСе '+p.name+': в нём есть несохранённые правки')
+        for p in own_files:require(p not in docs or not docs[p].ReadOnly,'Открыт только для чтения: '+p.name)
+        backup=newfolder(storage,'Резервные копии')
+        for p in own_files:
+            saved=backup/p.relative_to(folder);saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,saved)
+        def shown(p,work):
+            """Opens a document in a window, where КОМПАС brings it up to date, and saves it."""
+            was=p in docs
+            if was:docs[p].Close(0)
+            touched.extend(x for x in own_files if x not in touched)
+            d=app.Documents.Open(str(p),True,False)
+            require(d and Path(d.PathName)==p,'Не открылся '+p.name)
+            try:
+                require(not d.ReadOnly,'Только чтение: '+p.name)
+                d.Active=True;work(d);d.Save();require(not d.Changed,'Не удалось сохранить '+p.name)
+            finally:
+                if not was:d.Close(0)
+        def number(d):
+            form=form_lost200(d,spw)
+            if form:
+                chosen=form_file200('')
+                require(chosen,'Бланк СП не найден, при сохранении она потеряла бы его. Укажите бланк: «Настройки» → «Шаблоны»')
+                form_apply200(d,chosen);d.Active=True
+            sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0)
+            def command(n):
+                # The commands work on the window in front: a click of the user in another one must not send them there.
+                require(app.ActiveDocument and Path(app.ActiveDocument.PathName or '.')==spw,'Во время записи в КОМПАСе открыли другое окно')
+                require(app.IsKompasCommandEnable(n),'КОМПАС не дал выполнить команду')
+                app.ExecuteKompasCommand(n,False)
+                # A new line stays open for typing: the next command would only close it and do nothing.
+                if n==EMPTY_LINE200:app.StopCurrentProcess(True,d)
+            plan,_,spaces=number_plan200(sd,jobs)
+            for section,wanted in plan.items():
+                number_unsort200(sd,section,command)
+                number_move200(sd,section,wanted,command)
+            for section,wanted in spaces.items():number_space200(sd,section,wanted,command)
+            command(MAKE_POSITIONS200)
+            for section,wanted in plan.items():
+                settled200(lambda:[x[0] for x in number_objects200(sd,section) if x[1]==1],lambda now:now==wanted,'Порядок строк не удержался')
+            for section,wanted in spaces.items():
+                settled200(lambda:number_gaps200(number_objects200(sd,section)),lambda now:all(len(now[r])==n for r,n in wanted.items() if r in now),'Пустые строки не удержались')
+            positions['now']=spec_rows160(d)
+        try:
+            leads={p:number_leads200(p) for p in cdws}
+            shown(spw,number)
+            for p in cdws:shown(p,lambda d:None)
+            with document(spw,opened()) as d:after=spec_rows160(d)
+            line=lambda rows:[(x['section'],x['pos'],x['mark'],x['name']) for x in rows]
+            numbers={x['pos']:y for x in before if x['pos'] for y in [next((z['pos'] for z in after if z['key']==x['key']),'')] if y}
+            for p in cdws:notices+=lost_leads200(p.name,leads[p],number_leads200(p),numbers)
+            require(line(after)==line(positions['now']),'После сохранения номера в СП другие')
+        except Exception as error:raise put_back200(touched,backup,folder,error)
+    finally:to_front200(front);app.HideMessage=hide
+    try:new_versions200(own_files)
+    except Exception as e:notices.append('Снимок вкладки не сохранён. '+str(e))
+    if not cdws:notices.append('К СП не подключён сборочный чертёж, выноски не обновлялись')
+    was={x['key']:x['pos'] for x in before if x['key']}
+    changed=[dict(name=x['name'],before=was[x['key']],after=x['pos']) for x in after if x['key'] in was and was[x['key']]!=x['pos']]
+    try:record_step('Позиции в СП',folder,backup,own_files,{},[dict(file=spw.name,field='position',before=x['before'],after=x['after']+' · '+x['name']) for x in changed] or [dict(file=spw.name,field='position',before='',after='Расставлены заново')],readaliases())
+    except Exception as e:notices.append('История не записана. '+str(e))
+    issues=[]
+    if cdws:
+        try:issues=spec_check160(dict(spw=params['spw']))['issues']
+        except Exception as e:notices.append('Проверка СП ↔ СБ не выполнена. '+str(e))
+    return dict(changed=changed,drawings=[p.name for p in cdws],issues=[x['text'] for x in issues],notices=notices,backup=str(backup))

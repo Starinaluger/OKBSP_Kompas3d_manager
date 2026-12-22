@@ -14,6 +14,7 @@ def apply_changes(params):
     edits=defaultdict(dict)
     layerplans=defaultdict(list)
     positionplans=defaultdict(dict)
+    noted={}
     renames={}
     density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     def protected(p):
@@ -21,14 +22,14 @@ def apply_changes(params):
     for ch in params['changes']:
         r=byid[ch['uid']]
         k=ch['k'];v=ch['value'].strip()
-        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика','section130':'Раздел спецификации','virtualMass46':'Масса, г'}.get(k)
+        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика','section130':'Раздел спецификации','virtualMass46':'Масса, г','note200':'Примечание'}.get(k)
         require(label,'Неизвестное свойство: '+k)
         # Only the designation may be cleared.
-        require(v or k=='mark',label+' · '+r['name']+'. Значение не может быть пустым.')
+        require(v or k in ('mark','note200'),label+' · '+r['name']+'. Значение не может быть пустым.')
         require(len(v)<=250 and '\0' not in v,label+' · '+r['name']+'. Слишком длинное значение или недопустимый символ.')
         p=Path(r['filename'])
         virtual=r.get('virtual46',False)
-        if k=='section130' or virtual and k in ('name','mark','virtualMass46'):
+        if k in ('section130','note200') or virtual and k in ('name','mark','virtualMass46'):
             if k=='section130':require(v in EDIT_SECTIONS130.values(),'Неизвестный раздел спецификации')
             if k=='virtualMass46':require(re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?',v) and 0<=float(v.replace(',','.'))<1e8,'Проверьте массу')
             require(r['parent'] is not None,'Нужна родительская сборка')
@@ -38,6 +39,7 @@ def apply_changes(params):
             patch=positionplans[container].setdefault((parent['emb'] or 0,r['uid']),{})
             require(k not in patch or patch[k]==v,'Конфликт изменений: '+r['name'])
             patch[k]=v
+            if k=='note200':noted.setdefault(parent['uid'],{})[r['uid']]=v
             continue
         require(k!='virtualMass46','Масса задаётся виртуальной позиции')
         require(r['file'] and p.is_file(),'Нет файла: '+r['name'])
@@ -185,7 +187,9 @@ def apply_changes(params):
                     require(len(items)==r['qty'],'Не найдены вхождения позиции: '+r['name'])
                     sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Active
                     require(sd or section is None,'В сборке нет описания спецификации')
-                    related=[sd.GetSpecificationObjectsForGeom(x,0,0) or () for x in items] if sd else []
+                    # The note of a usual component is its property; КОМПАС takes it into the row by itself.
+                    alone='note200' in patch and len(patch)==1 and all(x.CreateSpcObjects for x in items)
+                    related=[sd.GetSpecificationObjectsForGeom(x,0,0) or () for x in items] if sd and not alone else []
                     fallback=not any(related) and r.get('virtual46') and section is not None
                     if not fallback and (any(related) or section is not None):
                         require(all(len(objects)==1 for objects in related),'Неоднозначная связь со спецификацией: '+r['name'])
@@ -217,6 +221,7 @@ def apply_changes(params):
                                 if column.ColumnType==4 and 'mark' in patch:column.Text.Str=new_mark
                                 if column.ColumnType==5 and 'name' in patch:column.Text.Str=new_name
                             require(obj.Update(),'Не удалось изменить строку спецификации')
+                    if 'note200' in patch:note_write200(d,items,objects.values(),patch['note200'],r['name'])
                     if fallback:
                         section46(d,items,new_name,new_mark,r['qty'],section)
                     actual_positions[uid]=patch
@@ -299,6 +304,7 @@ def apply_changes(params):
             except Exception:problems.append(p.name)
         reopen_docs(False)
         raise ValueError(str(error)+(' · Ошибка восстановления: '+', '.join(problems) if problems else ' · Операция отменена.')+' Резервная копия: '+str(backup))
+    oldfiles=snapshot['files']
     fresh['project']=project_id
     snapshot=fresh
     projects[project_id]=fresh
@@ -307,10 +313,16 @@ def apply_changes(params):
     except Exception as e:warnings.append('Документы записаны. Не удалось сохранить снимок вкладки. '+str(e))
     try:reopen_docs(True)
     except Exception as e:warnings.append('Документы записаны. Не удалось повторно открыть документ в КОМПАСе. '+str(e))
+    synced=set()
+    if noted:
+        try:
+            synced,notices=sync_notes200(noted,rows,oldfiles,folder,backup)
+            warnings+=notices
+        except Exception as e:warnings.append('Примечание записано в сборку. СП не обновлена. '+str(e))
     try:
-        log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
+        log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k']=='note200' else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
         if rename_request:log.append(dict(file=source.name,field='idx',before=source.name,after=target.name))
-        record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths,renames,log,oldaliases)
+        record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths|synced,renames,log,oldaliases)
     except Exception as e:warnings.append('История не записана. '+str(e))
     message=copy_notes(rows,fresh,mapping)
     if message:warnings.append(message)

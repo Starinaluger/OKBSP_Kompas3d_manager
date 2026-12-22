@@ -7,7 +7,7 @@ var down200=false
 for(const type of ['pointerdown','pointerup','pointercancel'])addEventListener(type,()=>{down200=type==='pointerdown'},true)
 function treeArea200(){
  const uid=scope200.tree,old=scope200.area
- if(!uid||look.openAll200||!snapshot?.project)return null
+ if(!uid||openAll200()||!snapshot?.project)return null
  if(old?.uid===uid&&old.data===data)return old
  const a=data.find(r=>r.uid===uid&&r.a)
  if(!a)return null
@@ -36,7 +36,7 @@ function setTree200(a){
  const uid=a?.uid||null
  if(scope200.tree===uid)return
  scope200.tree=uid
- if(!look.openAll200&&!specMode&&!outside&&!buy)render()
+ if(!openAll200()&&!specMode&&!outside&&!buy)renderOwn200()
 }
 function setDraw200(a){
  const uid=a?.uid||null
@@ -46,7 +46,8 @@ function setDraw200(a){
 }
 // A row chosen outside the table (selectInTree180).
 function aimTree200(r){
- if(narrows200()&&halfViews190().other==='tree')setTree200(home200(r,'main'))
+ // Two tables side by side do not narrow each other.
+ if(narrows200()&&halfViews190().other==='tree'&&halfViews190().main!=='tree2')setTree200(home200(r,'main'))
  else if(!scope200.hold)admit200(r)
 }
 // The row must be there: an assembly that does not hold it gives way.
@@ -73,8 +74,9 @@ function chooseRoot200(id){
  syncHalves190()
 }
 function headerRoot200(which,view){
+ if(view==='tree2')return inSide200(2,()=>headerRoot200(which,'tree'))
  if(view==='strip'&&strip190.all200)return null
- if(!look.openAll200&&view==='tree'){const area=treeArea200();return area&&data[area.id]}
+ if(!openAll200()&&view==='tree'){const area=treeArea200();return area&&data[area.id]}
  if(!look.openAll200&&view==='dw'){const a=drawArea200();return a&&data.find(r=>r.uid===a.uid)}
  return assemblyOf190(which,view)
 }
@@ -93,22 +95,24 @@ function switchOnly200(){
 }
 // The path above each table: «Все › … › the assembly» and what the search has found outside it.
 function syncPaths200(){
+ if(side200!==1)return inSide200(1,syncPaths200)
  const h=halves190,views={other:halfView200('other'),main:look.dock36?halfViews190().main:''}
  const button=h.mid.querySelector('.only200'),table=Object.values(views).some(v=>v==='tree'||v==='dw')
- button.hidden=!look.dock36||!table
+ button.hidden=!look.dock36||!table||views.main==='tree2'&&views.other==='tree'
  button.setAttribute('aria-pressed',String(!look.openAll200))
  for(const cell of h.rows.children){
   const which=cell.dataset.half190,view=views[which]
   if(!which)continue
-  const area=view==='tree'?treeArea200():view==='dw'?drawArea200():null
-  const on=(view==='tree'||view==='dw')&&(area||look.dock36&&!look.openAll200),rows=view==='dw'?initial:data
+  const area=view==='tree'?treeArea200():view==='dw'?drawArea200():view==='tree2'?inSide200(2,treeArea200):null
+  const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36&&!openAll200()),rows=view==='dw'?initial:data
   if(which==='other')h.panel.classList.toggle('under200',!!on&&view==='tree')
   if(view==='dw')dwPanel.classList.toggle('under200',!!on)
+  if(view==='tree2')twoPanel200().classList.toggle('under200',!!on)
   let html=''
   if(on){
    const chain=[]
    for(let p=area&&rows[area.id];p;p=rows[p.parent])chain.unshift(p)
-   const more=view==='dw'?scope200.moreDraw:scope200.more
+   const more=view==='dw'?scope200.moreDraw:view==='tree2'?inSide200(2,()=>scope200.more):scope200.more
    html=(chain.length?'<button type="button" class="plain" data-path200="">Все</button>':'<b>Все сборки</b>')+
     chain.map((p,i)=>'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
     (area&&more?'<button type="button" class="more200" data-path200="" title="Показать все сборки">Найдено ещё '+more+' в других сборках</button>':'')
@@ -120,12 +124,14 @@ halves190.rows.addEventListener('click',e=>{
  const b=e.target.closest('[data-path200]')
  if(!b)return
  const r=b.dataset.path200&&data.find(x=>x.uid===b.dataset.path200)
- chooseRoot200(r?String(r.id):'')
+ chooseHalf200(b.closest('[data-half190]').dataset.half190,r?String(r.id):'')
 })
-// «Прим.»: the note of the row in the specification of its assembly (/specNotes200, 18-sb-check.py), read only.
+// «Прим.»: the note of the row in the specification of its assembly (/specNotes200, 18-sb-check.py).
 // КОМПАС reads one specification at a time, only while the column is shown.
 var notes200={key:'',map:new Map(),wait:new Set(),error:''}
-function specNote200(r){return notes200.map.get(r.uid)||''}
+// An edited note is r.note200 until it is written (05-inline.js, «Применить изменения»); without edits the row has no such field.
+function specNote200(r){return r.note200??notes200.map.get(r.uid)??''}
+function noteEdit200(r,text){return text===(notes200.map.get(r.uid)??'')?undefined:text}
 function loadNotes200(){
  if(!local||!snapshot?.project||hidden.has('note200'))return
  const key=snapshot.project+'|'+snapshot.stamp
@@ -158,11 +164,11 @@ function loadNotes200(){
   }
   if(job.error)noteStatus('Столбец «Прим.»: '+job.error)
   // The width of the column, a filter and the order by it come from the new text.
-  if(changed&&live()&&!down200&&!document.activeElement?.matches('#rows :is(input:not([type=checkbox]),select,textarea)'))render()
+  if(changed&&live()&&!down200&&!document.activeElement?.matches(':is(#rows,#rows2) :is(input:not([type=checkbox]),select,textarea)'))render()
  })()
 }
 function paintNotes200(){
- for(const td of $('rows').querySelectorAll('td[data-key$="-note200"]')){
+ for(const td of document.querySelectorAll(':is(#rows,#rows2) td[data-key$="-note200"]')){
   const r=data[parseInt(td.dataset.key)],text=r&&specNote200(r)||'—'
   if(td.textContent!==text){td.textContent=text;td.title=text}
  }

@@ -1,4 +1,5 @@
-function render(){
+// render(): 51-two200.js, for one or two tables.
+function renderSide200(){
  syncToolbars55();syncView74()
 delete filters.qty
 if(buy&&!outside&&!specMode){buyView();return}
@@ -67,7 +68,7 @@ const lines=railMarkup64(rails)
 const secondLine=indexShowsName63()&&r.name
 const code=look.decimal60?r.mark||'—':filenameColumn(r)
 const issue77=issues.get(r.id),pair80=issue77?pairs80(r,issue77):{}
-let idx=(r.out182||r.outHead182)?'<div class="branch">'+lines+'<span class="indexText63"><span class="indexCode63">'+esc(r.idx||r.name||'—')+'</span>'+(r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>':'<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon('card105')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||shortCode200(esc(code)))+'</span>'+(r.pos130&&(r.virtual46||look.marks98?.pos)?'<span class="pos130" title="Позиция в спецификации · номер из КОМПАСа">Поз. '+esc(r.pos130)+'</span>':'')+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span>'+(context?'':where200(r,q))+(hits182.get(r.id)||sectionCount200(r))+'</div>'
+let idx=(r.out182||r.outHead182)?'<div class="branch">'+lines+'<span class="indexText63"><span class="indexCode63">'+esc(r.idx||r.name||'—')+'</span>'+(r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>':'<div class="branch">'+lines+(!flat?(hasChild?'<button class="plain tw treeSlot64" data-fold aria-label="Свернуть или раскрыть ветку">'+icon(foldSet.has(r.id)?'right':'down')+'</button>':'<i class="treeSlot64" aria-hidden="true"></i>'):'')+'<button class="plain open modelSlot64'+(r.file?'':' missingModel64')+'" data-card105 title="Карточка объекта'+(r.file?'':' · нет отдельного файла')+'" aria-label="Карточка объекта">'+icon('card105')+'</button>'+marks88(r,drawn88)+'<span class="indexText63"><span class="indexCode63">'+(r.excluded?'⊘ ':'')+(look.decimal60&&pair80.mark||shortCode200(esc(code)))+'</span>'+(r.pos130&&look.marks98?.pos?'<span class="pos130" title="Позиция в спецификации · номер из КОМПАСа">Поз. '+esc(r.pos130)+'</span>':'')+(secondLine||pair80.name!=null?'<span class="indexName63" data-index-name63>'+(pair80.name??esc(r.name))+'</span>':'')+'</span>'+(context?'':where200(r,q))+(hits182.get(r.id)||sectionCount200(r))+'</div>'
 
 let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r):'',parentName:parentCell(r),comment:(r.out182||r.outHead182)?'':'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110()),section:sectionVisible?sectionSelect130(r):''}
 // A file outside the assembly has a name and a kind of file only.
@@ -76,7 +77,7 @@ return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"
 let note33=k==='idx'?tips33.get(r.id):'',issue=issues.get(r.id),warn=issue&&(k==='idx'||k==='fname'||issue.fields.includes(k))
 const indexTitle=k==='idx'?indexTooltip63(r,[note33,warn?issue.tip:'']):k==='fname'&&r.file?fullFileName(r)+(warn?'\n\n⚠ '+issue.tip:''):''
 let key=r.id+'-'+k,editKey=k==='idx'&&look.decimal60?'mark':k==='fname'&&r.file?'idx':k,c=paint[key]
-return '<td title="'+esc(indexTitle||(note33?note33+(warn?' · '+issue.tip:''):warn?'⚠ '+issue.tip:k==='parentName'?(parentNumber(r)||'—'):k==='qty'?'Количество в родительской сборке':k==='total'?'Количество по этой ветке':k==='mass'?'Масса одной единицы, г':k==='idx'&&r.file?'Двойной щелчок — переименовать · '+r.idx+r.filename.slice(-4):k==='type'||k==='idx'?(r.file?'Открыть · '+baseName77(r.filename):'Нет отдельного файла'):value(r,k)))+'" data-key="'+key+'" '+(labels[editKey]&&!(r.a&&k==='mat')&&!r.out182&&!r.outHead182?'data-k="'+editKey+'"':'')+' class="'+(['qty','mass','total'].includes(k)?'num':['docs','pdf','color'].includes(k)?'center':'')+((labels[editKey]&&propertyChanged(r,initial[r.id],editKey)||k==='section'&&propertyChanged(r,initial[r.id],'section130')||k==='idx'&&(indexShowsName63()&&propertyChanged(r,initial[r.id],'name')||propertyChanged(r,initial[r.id],'idx')||propertyChanged(r,initial[r.id],'mark')))?' changed':'')+(note33?' pos33':'')+(k==='idx'&&secondLine?' indexTwo63':'')+(warn?' nameMismatch':'')+(c?' painted':'')+'" style="'+(c?'--paint:'+c:'')+'">'+(warn&&!['idx','fname'].includes(k)?'<span class="ndText">'+(k==='mark'&&/^[A-ZА-ЯЁ]{4}[.]\d+/iu.test(r.mark.trim())?esc(r.mark):pairs80(r,issue)[k])+'</span>':(cells[k]??esc(value(r,k))))+'</td>'
+return '<td title="'+esc(indexTitle||(note33?note33+(warn?' · '+issue.tip:''):warn?'⚠ '+issue.tip:k==='parentName'?(parentNumber(r)||'—'):k==='qty'?'Количество в родительской сборке':k==='total'?'Количество по этой ветке':k==='first200'&&r.spw?.length?'Двойной щелчок — изменить в штампе СП':k==='mass'?'Масса одной единицы'+(r.mass==null?', г':' · '+massText200(r.mass)+' г'):k==='idx'&&r.file?'Двойной щелчок — переименовать · '+r.idx+r.filename.slice(-4):k==='type'||k==='idx'?(r.file?'Открыть · '+baseName77(r.filename):'Нет отдельного файла'):value(r,k)))+'" data-key="'+key+'" '+(labels[editKey]&&!(r.a&&k==='mat')&&!r.out182&&!r.outHead182?'data-k="'+editKey+'"':'')+' class="'+(['qty','mass','total'].includes(k)?'num':['docs','pdf','color'].includes(k)?'center':'')+((labels[editKey]&&propertyChanged(r,initial[r.id],editKey)||k==='section'&&propertyChanged(r,initial[r.id],'section130')||k==='idx'&&(indexShowsName63()&&propertyChanged(r,initial[r.id],'name')||propertyChanged(r,initial[r.id],'idx')||propertyChanged(r,initial[r.id],'mark')))?' changed':'')+(note33?' pos33':'')+(k==='idx'&&secondLine?' indexTwo63':'')+(warn?' nameMismatch':'')+(c?' painted':'')+'" style="'+(c?'--paint:'+c:'')+'">'+(warn&&!['idx','fname'].includes(k)?'<span class="ndText">'+(k==='mark'&&/^[A-ZА-ЯЁ]{4}[.]\d+/iu.test(r.mark.trim())?esc(r.mark):pairs80(r,issue)[k])+'</span>':(cells[k]??esc(value(r,k))))+'</td>'
 }).join('')+'</tr>'
 }).join('')
 
@@ -87,12 +88,11 @@ $('allRows43').textContent=shown.length<data.length?'Показать всё · 
 $('owner44').hidden=specMode||outside;$('allRows43').hidden=!!buy||specMode||outside
 updateOwnerCaption59()
 rails42=new Map(displayed.map(x=>[x.r.id,x.rails]));mainSpecs42(foldSet);tallyFiles();observeThumbs($('rows'))
-loadNotes200()
+loadNotes200();loadFirst200()
 $('titleidx').textContent=shortIndex(data[root.id])
 document.querySelector('h1').textContent=data[root.id].name
 $('undo').disabled=!historyList.length
-$('review').textContent='Применить изменения · '+diffs().length
-$('review').disabled=!diffs().length
+reviewCount200()
 $('fold').disabled=flat
 $('fold').textContent=foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё'
 $('fold').title=$('fold').textContent+' · СКМ — сжать или развернуть строки'

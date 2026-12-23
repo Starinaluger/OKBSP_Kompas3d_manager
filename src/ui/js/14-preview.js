@@ -391,7 +391,7 @@ function rowAt200(e){
  return r&&(data[r.id]===r?r:data.find(x=>x.file&&x.file===r.file))
 }
 // The right button on a drawing: every file tied to the component opens from here, the settings of the preview are one item.
-function linkedMenu200(e,r,shown=''){
+function linkedMenu200(e,r,shown='',first=[]){
  const spwPdf=(r.spw||[]).map(k=>snapshot.specPdf?.[k]),name=k=>baseName77(snapshot.files[k])
  const groups=[[r.a?'сборку':'модель',[r.file]],['чертёж',r.docs||[]],['PDF',[...(r.pdf||[]),shown&&/\.pdf$/i.test(snapshot.files[shown]||'')&&!spwPdf.includes(shown)?shown:'']],['СП',r.spw||[]],['PDF спецификации',spwPdf]],seen=new Set(),items=[]
  for(const [what,keys] of groups)for(const k of keys){
@@ -400,17 +400,64 @@ function linkedMenu200(e,r,shown=''){
  }
  const keys=[...seen]
  openMenu(e,[r.mark,plain150(r.name||'')].filter(Boolean).join(' · ')||name(r.file),[
+  ...first,
   ...(items.length?items:[['Связанных файлов нет',()=>{},true]]),null,
-  ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
+  ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown,first)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
   ...keys.filter(isDrawing200).map((k,i,all)=>['Просмотр чертежа'+(all.length>1?' · '+name(k):''),()=>drawingWindow200(k)]),
-  ['Карточка объекта…',()=>card105(r)],null,
-  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown))]])
+  ['Карточка объекта…',()=>card105(r)],['Связи…',()=>links200(r)],null,
+  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]])
+}
+// «Открыть в спецификации»: the lines of the specifications the component stands in, the assembly of the drawing first.
+// By the texts, not by the file: one standard screw comes to its assemblies from different files.
+function specPlaces200(r,from){
+ const sign=x=>text200(x.mark||'')+'|'+text200(x.name||''),own=sign(r),same=x=>x===r||own!=='|'&&sign(x)===own,seen=new Set()
+ return data.filter(x=>!x.excluded&&same(x)&&data[x.parent]?.spw?.length).sort((a,b)=>(b.parent===from?.id)-(a.parent===from?.id))
+  .filter(x=>{const uid=data[x.parent].uid;return !seen.has(uid)&&seen.add(uid)})
+}
+function specMenu200(e,r,from){
+ const list=specPlaces200(r,from),main=!!halfDock190('main')?.contains(e.target),open=x=>showInSpec200(x,main,from)
+ if(!list.length)return [['Открыть в спецификации · строки нет в СП',()=>{},true],null]
+ if(list.length===1)return [['Открыть в спецификации',()=>open(list[0])],null]
+ const title=x=>{const a=data[x.parent];return [a.mark,plain150(a.name||'')].filter(Boolean).join(' · ')+(x.pos130?' · поз. '+x.pos130:'')}
+ return [['Открыть в спецификации…',()=>openMenu(e,'В какой спецификации открыть',list.map(x=>[title(x),()=>open(x)]))],null]
+}
+// The sheet opens in the half next to the drawing, which stays as it is.
+let inSpec200=0
+for(const type of ['pointerdown','keydown'])document.addEventListener(type,()=>{inSpec200++},true)
+function showInSpec200(x,main,from){
+ const a=data[x.parent],view=snapshot,max=document.body.dataset.max190,id=++inSpec200,own=halfDock190(main?'main':'other'),st=strip190,quiet=st.quiet
+ if(max)maximize190(max)
+ // A subassembly has a drawing of its own: the half with the drawing is left alone while the pair is drawn.
+ if(own){clearTimeout(own.hold200);own.hold200=setTimeout(()=>{own.hold200=0},600)}
+ if(x.parent===from?.id){st.quiet=true;try{pickStrip200(x,a)}finally{st.quiet=quiet}}
+ if(!Object.values(halfViews190()).includes('sp'))chooseView190(main?'other':'main','sp')
+ // After the pair has drawn itself by the chosen row: a subassembly would show its own specification.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(snapshot!==view)return
+  const dock=halfDock190(halfViews190().main==='sp'?'main':'other')
+  if(!dock)return
+  hideDockDrawing180(dock)
+  if(linkOff200)dock.own200={uid:a.uid,spw:''}
+  dockSheet150(dock,$('rows').querySelector('tr[data-id="'+x.id+'"]')||{dataset:{id:String(x.id)}},a,'sheet',true)
+  syncHalves190()
+  // The rows still come from the SPW and get new ids then: the light is put back until the sheet is read or the user goes on.
+  let lit=false
+  const light=n=>{
+   if(id!==inSpec200||snapshot!==view||session150?.assembly!==a||dockBox150.hidden)return
+   const on=()=>!!root150()?.querySelector('.spLine150.spHl150'),hl=componentHl150(x)
+   if(hl?.rows.length&&(!n||!on()))highlight150(hl.rows,hl.uids,'sheet')
+   lit=on()||lit
+   if(n<40)setTimeout(()=>light(n+1),150)
+   else if(!lit)noteStatus('«'+plain150(x.name||x.mark)+'» · такой строки на листе СП нет')
+  }
+  light(0)
+ }))
 }
 // A number of a leader or a line of the printed table speaks for its own component, the rest of the sheet for its owner.
 function sheetMenu200(e,row){
  const page=e.target.closest('.strip190 [data-page190]'),p=page&&strip190.pages[+page.dataset.page190]
  linkedMenu200(e,row,p?.key)
- const heading=pop.firstChild,own=r=>{if(!pop.hidden&&pop.firstChild===heading)linkedMenu200(e,r)}
+ const heading=pop.firstChild,own=r=>{if(!pop.hidden&&pop.firstChild===heading)linkedMenu200(e,r,'',specMenu200(e,r,row))}
  const b=e.target.closest('.sbLead180'),lead=page?stripLead190(e):b&&{b,d:e.target.closest('.dock36')?.sbDrawing180||drawing180}
  if(lead?.d)goLeader200(lead.b,lead.d,own)
  else placeAt200(e.target,e.clientX,e.clientY)?.pick(own)
@@ -424,7 +471,7 @@ function previewMenu41(event,key,emb,header,back){
  function root(){
   const sources=own?[...select.options].filter(o=>!o.disabled&&!['sheet','interactive','strip'].includes(o.value))
    .map(o=>[(o.value===select.value?'✓  ':'')+(o.value==='auto'?'Авто · чертёж, если он есть':o.value==='thumbnail'?'Только модель':o.text),()=>choose(o.value)]):[]
-  if(pane?.dataset.half190view==='strip'&&!document.body.dataset.view190)sources.push([(look.stripModel200?'✓  ':'')+'Модель вместо чертежа',()=>lookChip200('model')])
+  if(stripOf200(pane?.dataset.half190view)&&!document.body.dataset.view190)sources.push([(look.stripModel200?'✓  ':'')+'Модель вместо чертежа',()=>lookChip200('model')])
   const actions=[
    ...(back?[['‹  Назад',back],null]:[]),...sources,null,
    ['Вид модели · для всех  ›',()=>options(false)],

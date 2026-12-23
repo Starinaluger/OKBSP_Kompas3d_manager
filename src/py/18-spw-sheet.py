@@ -17,6 +17,12 @@ SHEET_CELLS200={'25':(1,13,5,20,65),'1500':(1,5,125,20,147),
 def sheet_cell200(up,x,y):
     return next((k for k,(turn,x1,y1,x2,y2) in SHEET_CELLS200.items() if bool(turn)==bool(up) and x1-.3<=x<x2-.3 and y1<y<=y2),'')
 
+# On the next sheets only the last line of the changes is a cell: the same numbers of КОМПАС, in the stamp of that sheet.
+# Its key carries the number of the sheet: '160_2'.
+def sheet_next200(up,x,y,sheet):
+    key=next((k for k in ('140','150','160','180') if not up and SHEET_CELLS200[k][1]-.3<=x<SHEET_CELLS200[k][3]-.3 and 282<y<=287),'')
+    return key and key+'_'+str(sheet)
+
 def sheet_height200(size):return next((h for h in SHEET_TEXT200 if h>=size-.06),round(size,2))
 
 def sheet_lines200(page):
@@ -89,11 +95,11 @@ def sheet_read200(doc):
                     else:own['mark']=[y,h]
                     continue
                 if first and 85<x<155 and 267<y<292:names.append([y,x,w,h,plain(q)]);continue
-            if spec and first:
+            if spec:
                 # One text can hold a label and the cell after it («Н.контр. Лазарева»).
                 parts=[]
                 for c in chars:
-                    cell=sheet_cell200(up,c[1],c[2])
+                    cell=sheet_cell200(up,c[1],c[2]) if first else sheet_next200(up,c[1],c[2],number+1)
                     if not parts or parts[-1][0]!=cell:parts.append((cell,[]))
                     parts[-1][1].append(c)
                 for cell,own_chars in parts:

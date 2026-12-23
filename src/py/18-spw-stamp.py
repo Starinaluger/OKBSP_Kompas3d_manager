@@ -8,16 +8,29 @@ SPW_STAMP200={'1':'Наименование','2':'Обозначение','25':'
 
 def stamp_plain200(s):return re.sub(r'\s+','',re.sub(r'@\d+~','*',str(s or '')))
 
-def stamp_cells200(d):
-    text=d.LayoutSheets.Item(0).Stamp.Text
-    return {k:' '.join(str(text(int(k)).Str or '').split()) for k in SPW_STAMP200}
+# '160_2': the cell 160 in the stamp of the second sheet. Every sheet has its own line of the changes.
+def stamp_key200(k):
+    m=re.fullmatch(r'(140|150|160|180)_([2-9]|[1-9]\d)',str(k))
+    return (m[1],int(m[2])) if m else (k,1) if k in SPW_STAMP200 else None
+def stamp_title200(k):
+    number,sheet=stamp_key200(k)
+    return SPW_STAMP200[number]+(' · лист '+str(sheet) if sheet>1 else '')
+
+def stamp_cells200(d,more=()):
+    """The cells of the first sheet and those of the next sheets that are asked for."""
+    sheets=d.LayoutSheets;out={}
+    for k in [*SPW_STAMP200,*(k for k in more if k not in SPW_STAMP200)]:
+        number,sheet=stamp_key200(k)
+        require(sheet==1 or sheet<=sheets.Count,'В СП нет листа '+str(sheet)+'. Обновите лист и повторите.')
+        out[k]=' '.join(str(sheets.Item(sheet-1).Stamp.Text(int(number)).Str or '').split())
+    return out
 
 def stamp_patch200(patch,now):
     """The cells to write. The page sends the text it has shown («from»): what was changed in КОМПАС since then stays."""
-    require(isinstance(patch,dict) and patch and set(patch)<=set(SPW_STAMP200),'Нет изменений штампа')
+    require(isinstance(patch,dict) and patch and all(stamp_key200(k) for k in patch),'Нет изменений штампа')
     out={}
     for k,v in patch.items():
-        title=SPW_STAMP200[k]
+        title=stamp_title200(k)
         require(isinstance(v,dict) and isinstance(v.get('to'),str) and isinstance(v.get('from'),str),'Проверьте графу «'+title+'»')
         lines=[' '.join(x.split()) for x in v['to'].replace('\r','').split('\n')]
         to='\n'.join(x for x in lines if x)
@@ -141,13 +154,16 @@ def spw_stamp200(params):
         folder=project_base(rootfile())
         require(spw.is_relative_to(folder),'Спецификация вне папки проекта')
         require(spw not in docs or not docs[spw].Changed,'Сохраните в КОМПАСе '+spw.name+' · в ней есть несохранённые правки')
+        # The keys are checked before КОМПАС opens the file.
+        more=[] if reform else list(params.get('patch') or {})
+        require(all(stamp_key200(k) for k in more),'Нет изменений штампа')
         own=spw not in docs
         d=app.Documents.Open(str(spw),False,False) if own else docs[spw]
         if not d or os.path.normcase(d.PathName)!=os.path.normcase(str(spw)):raise ValueError(not_open200(spw))
         backup='';hint=''
         try:
             require(not d.ReadOnly,'Только чтение: '+spw.name)
-            patch={} if reform else stamp_patch200(params.get('patch'),stamp_cells200(d))
+            patch={} if reform else stamp_patch200(params.get('patch'),stamp_cells200(d,more))
             if patch or reform:
                 form=None if params.get('plain') or reform else form_lost200(d,spw)
                 if form and not chosen:
@@ -157,13 +173,16 @@ def spw_stamp200(params):
                 if reform or form:
                     was,d=d,None
                     d=form_put200(was,spw,own,chosen)
-                sheet=d.LayoutSheets.Item(0);stamp=sheet.Stamp
+                sheet=d.LayoutSheets.Item(0)
                 # The form of КОМПАС itself has no place for the code: it is kept in the file but not printed.
                 if patch.get('1500') and r'\kompas-3d' in str(sheet.LayoutLibraryFileName or '').lower():
                     hint='В этой СП стандартное оформление КОМПАСа: код проекта записан, но на листе его не видно. Нужен ваш шаблон GRAPHIC.LYT.'
-                for k,v in patch.items():stamp.Text(int(k)).Str=v
-                if patch:stamp.Update()
-                now=stamp_cells200(d)
+                for number in sorted({stamp_key200(k)[1] for k in patch}):
+                    stamp=d.LayoutSheets.Item(number-1).Stamp
+                    for k,v in patch.items():
+                        if stamp_key200(k)[1]==number:stamp.Text(int(stamp_key200(k)[0])).Str=v
+                    stamp.Update()
+                now=stamp_cells200(d,more)
                 require(all(stamp_plain200(now[k])==stamp_plain200(v) for k,v in patch.items()),'КОМПАС не принял штамп. Файл не сохранён.')
                 d.Save()
                 require(not d.Changed,'Не удалось сохранить '+spw.name)
@@ -171,10 +190,10 @@ def spw_stamp200(params):
             if own and d is not None:
                 d.Close(0)
                 if front is not None and app.ActiveDocument is not None:front.Active=True
-        with document(spw,opened()) as d:cells=stamp_cells200(d)
+        with document(spw,opened()) as d:cells=stamp_cells200(d,more)
         require(not reform or os.path.normcase(stamp_form200(spw))==os.path.normcase(str(chosen)),'После сохранения бланк не подтвердился. Резервная копия · '+backup)
         require(all(stamp_plain200(cells[k])==stamp_plain200(v) for k,v in patch.items()),'После сохранения штамп не подтвердился. Резервная копия · '+backup)
-        stamp_keep200(spw,cells)
+        stamp_keep200(spw,{k:cells[k] for k in SPW_STAMP200})
         return dict(cells=cells,written=len(patch),backup=backup,hint=hint)
     finally:app.HideMessage=hide
 

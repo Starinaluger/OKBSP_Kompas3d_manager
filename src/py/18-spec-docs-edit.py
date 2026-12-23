@@ -62,14 +62,19 @@ def spec_doc_edit200(action,params):
         return spec_doc_write200(plan)
     spw,folder=spec_doc_edit_file200(params)
     if action=='options':
-        candidates,_,_=spec_doc_candidates200(spw,folder,[],params.get('mark'),None)
+        also=spec_doc_also200(spw,spec_doc_owner200(params['spw']),params.get('mark'))
+        candidates,_,_=spec_doc_candidates200(spw,folder,[],params.get('mark'),None,also)
         # Подключение PDF пока отключено: в испытании КОМПАС зависал на AddDocument(pdf). Предпросмотр PDF работает.
-        return dict(files=[spec_doc_file_choice200(p,folder) for p in candidates if p!=spw and p.suffix.lower()!='.pdf'])
+        good=[p for p in candidates if p!=spw and p.suffix.lower()!='.pdf']
+        rest=[p for p in projectfiles(folder) if p.suffix.lower() in ('.cdw','.spw') and p!=spw and p not in good
+            and not {x.casefold() for x in p.relative_to(folder).parts[:-1]}&{'old','backup','trash','резервные копии'}]
+        pick=lambda p,near:dict(spec_doc_file_choice200(p,folder),near=near,folder='' if p.parent==folder else str(p.parent.relative_to(folder)))
+        return dict(files=[pick(p,True) for p in good]+[pick(p,False) for p in sorted(rest,key=lambda p:p.name.casefold())])
     if action=='pick':
         require(native is not None,'Выбор с диска доступен в окне менеджера')
         import webview
         paths=native.create_file_dialog(webview.OPEN_DIALOG,directory=str(spw.parent),allow_multiple=False,
-            file_types=('Документы (*.cdw;*.spw;*.pdf)',))
+            file_types=('Документы (*.cdw;*.spw)',))
         return dict(file=spec_doc_file_choice200(Path(paths[0]),folder) if paths else None)
     verb=params.get('verb')
     require(verb in ('add','replace','remove'),'Неизвестное действие')
@@ -77,6 +82,7 @@ def spec_doc_edit200(action,params):
     target=spec_doc_keys200.get((sid,params.get('key'))) if verb!='remove' else None
     if verb!='remove':
         require(target is not None and target.is_file() and target!=spw,'Выберите другой документ')
+        require(target.suffix.lower()!='.pdf','КОМПАС не подключает PDF к строке СП. Выберите чертёж CDW или спецификацию SPW.')
     connect()
     docs=opened()
     require(spw not in docs or not docs[spw].Changed,'В КОМПАСе есть несохранённые изменения СП')
@@ -97,10 +103,10 @@ def spec_doc_edit200(action,params):
         row=key,verb=verb,old=old,target=target,target_version=pathstat(target) if target else '',
         links=[(spw.parent/p).resolve() for p,_ in links],
         title=' · '.join(filter(None,(row['mark'],row['name']))))
-    pattern=spec_doc_name_pattern200(row['mark'])
+    patterns=[p for p in map(spec_doc_name_pattern200,(row['mark'],*spec_doc_also200(spw,spec_doc_owner200(params['spw']),row['mark']))) if p]
     return dict(token=token,row=spec_doc_plans200[sid]['title'],before=str((spw.parent/old).resolve()) if old else '',
         after=str(target or ''),outside=bool(target and not target.is_relative_to(folder)),
-        differs=bool(target and pattern and not pattern.match(target.stem)))
+        differs=bool(target and patterns and not any(p.match(target.stem) for p in patterns)))
 
 def spec_doc_write200(plan):
     spw,folder=spec_doc_edit_file200(plan)

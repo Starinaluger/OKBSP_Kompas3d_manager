@@ -134,10 +134,7 @@ function bindLinks88(box,r){
   else if(b.dataset.go88)reveal70(data[+b.dataset.go88])
  }
 }
-function links88(r){
- modal('Связи · '+(shortIndex(r)||r.name),'<div id="links88">'+linkGroups88(r)+'</div>')
- bindLinks88($('links88'),r)
-}
+function links88(r){links200(r)}
 // Paths go to the clipboard, one a line.
 async function copyPaths90(paths){
  const text=[...new Set(paths.filter(Boolean))].join('\n')

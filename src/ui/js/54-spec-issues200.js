@@ -122,7 +122,7 @@ function goIssue200(i){
  s.issueAt=(i+list.length)%list.length
  paintIssues200()
  const x=list[s.issueAt],row=data.find(r=>r.uid===x.uid)
- if(row)showPart200(row)
+ if(row)sheetPick200(row)
  highlight150(x.rows.map(r=>r.id),[x.uid],'sheet')
 }
 // Several rows go in one write: КОМПАС opens the assembly and the specification once.
@@ -152,16 +152,18 @@ async function closeDoc200(title,name,again){
  if(!r.closed)return noteStatus('Файл остался открытым в КОМПАСе, ничего не записано · '+name)
  again()
 }
-async function attachDrawings200(s,jobs){
+// then: what the window «Связи» does after the writing (75-links200.js), also when it has gone on after a question of КОМПАС.
+async function attachDrawings200(s,jobs,then){
  const spw=s.assembly.spw[0]
  busy('Подключаю к строкам СП…')
  let r
  try{r=await request('/specFormats200',{spw,action:'attach',jobs,stamp:snapshot.stamp})}
- catch(e){return unsaved200('Документ не подключён',e,()=>attachDrawings200(s,jobs))}
+ catch(e){return unsaved200('Документ не подключён',e,()=>attachDrawings200(s,jobs,then))}
  finally{busy('')}
  staleSpec200(spw);s.issueKey=''
  noteStatus('Подключено к строкам СП · '+r.count+(r.moved?' · СП обновилась по сборке, строк: '+r.moved:'')+(r.note?' · '+r.note:'')+'. Резервная копия · '+r.backup)
  if(session150===s){await print200(s);loadIssues200(s)}
+ then?.()
 }
 onSheet150('click',e=>{
  const step=e.target.closest('[data-issue200]')

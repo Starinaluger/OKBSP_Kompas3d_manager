@@ -25,10 +25,10 @@ function narrows200(){return !window.apart200?.()&&!look.openAll200&&!!look.dock
 // The assembly the other half stands at when it chooses the row r; null is «Все».
 function home200(r,which){
  const view=halfView200(which)
- if(view==='strip'&&strip190.all200)return null
+ if(stripOf200(view)&&strips200[stripOf200(view)].all200)return null
  // Chosen on a sheet (68-places200.js): the table stays at the assembly of that sheet, or its other rows would be gone.
  if(scope200.sheet&&data[scope200.sheet.id]===scope200.sheet&&branchIds60(scope200.sheet.id).has(r.id))return scope200.sheet
- if(view==='strip')return r.a?r:data[r.parent]||r
+ if(stripOf200(view))return r.a?r:data[r.parent]||r
  if(view==='sp'||view==='sb'){
   const a=assemblyOf190(which,view)
   if(a&&data[a.id]===a&&branchIds60(a.id).has(r.id))return a
@@ -80,7 +80,7 @@ function chooseRoot200(id){
 }
 function headerRoot200(which,view){
  if(view==='tree2')return inSide200(2,()=>headerRoot200(which,'tree'))
- if(view==='strip'&&strip190.all200)return null
+ if(stripOf200(view)&&strips200[stripOf200(view)].all200)return null
  if(!openAll200()&&view==='tree'){const area=treeArea200();return area&&data[area.id]}
  if(!look.openAll200&&view==='dw'){const a=drawArea200();return a&&data.find(r=>r.uid===a.uid)}
  return assemblyOf190(which,view)

@@ -43,7 +43,7 @@ function shiftRow200(id,step){
   d.rows[a]=other;d.rows[b]=row;row.gap=other.gap;other.gap=gap
   for(const r of [row,other])if(r.gap==null)delete r.gap
  })
- root150().querySelector('[data-sprow150="'+id+'"]')?.scrollIntoView({block:'nearest'})
+ sheetSee200(root150().querySelector('[data-sprow150="'+id+'"]'),'nearest')
 }
 function sectionMenu200(e,row,back){
  openMenu(e,'Перенести в раздел',[['‹ Назад',back],null,...sections150.map(([n,t])=>[(n===row.section?'✓ ':'')+t,()=>moveSection200(d=>{
@@ -81,7 +81,7 @@ function lineMenu200(e,line){
   ['Перенести в раздел…',()=>sectionMenu200(e,row,()=>lineMenu200(e,line))],null,
   ['Копировать строку',()=>{const {format,mark,name,quantity,note}=row;copiedRow200={format,mark,name,quantity,note};noteStatus('Строка скопирована · '+factText200(name||mark))}],
   ...(paste?[[paste[0]+' ниже',paste[1]]]:[]),null,
-  ...(row.section===5?[]:[['Карточка…',()=>card105(own),!own],['Показать в структуре',()=>{ctrl200=true;showPart200(own)},!own],null]),
+  ...(row.section===5?[]:[['Карточка…',()=>card105(own),!own],['Связи…',()=>links200(own,{owner:s.assembly}),!own],['Показать в структуре',()=>{ctrl200=true;sheetPick200(own)},!own],null]),
   ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad']]
  if(row.section===5)return specDocActions200(e,sheetDocRef200(s,row,line),'menu',actions)
  openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),actions)
@@ -99,7 +99,7 @@ window.addEventListener('contextmenu',e=>{
 },true)
 // The sheet is read again from the SPW. The edits of the sheet stay on it.
 async function refreshSheet200(){
- const s=session150,button=$('spRefresh200')
+ const s=session150,button=$('spRefresh200')||{disabled:false}
  if(!s||button.disabled)return
  for(const id of [...prints200.keys()])if(id.startsWith(s.key+'|'))prints200.delete(id)
  s.issueKey='';s.readAsm200=true;button.disabled=true

@@ -51,7 +51,7 @@ shown=[]
 function visit(r,rails=[]){
 if(!keep.has(r.id))return
 let children=branchOrder(tree.get(r.id)||[])
-shown.push({r,rails:flat?[]:rails,context:!matches.has(r.id),hasChild:!flat&&(structureSpw200()&&(layer200('rows42')||filters.quick?.has(7))&&r.spw?.length||children.some(x=>!foldSet.structure||!x.a))})
+shown.push({r,rails:flat?[]:rails,context:!matches.has(r.id),hasChild:!flat&&(structureSpw200()&&(layer200('rows42')||onlySpecs200())&&r.spw?.length||children.some(x=>!foldSet.structure||!x.a))})
 let visibleKids=flat||!foldSet.has(r.id)?children:foldSet.structure?children.filter(x=>x.a):[]
 visibleKids.forEach((x,i)=>visit(x,[...rails,i===visibleKids.length-1]))
 }

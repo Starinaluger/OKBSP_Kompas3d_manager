@@ -3,7 +3,7 @@
   for(let field of controls()){
    let r=rows[field.dataset.row],k=field.dataset.k,v=drawTarget(r,k)
    if(field.readOnly||field.closest('tr').hidden||!r.canFill||!v||!['name','mat'].includes(k)||r.draft[k]!==r.original[k]||!drawFlag(r,k))continue
-   undo.push([+field.dataset.row,k,field.value]);set(field,v);n++
+   undo.push([+field.dataset.row,k,rows[+field.dataset.row].draft[k]]);set(field,v);n++
   }
   if(n)drawUndo.push(undo)
   status.textContent='Подготовлено полей из моделей · '+n+'. Проверьте перед записью.'

@@ -44,8 +44,11 @@ function count181(){
  const specs=specList181()
  for(const [key,x] of specChecks181)n+=specCount181(x,specs.get(key))
  b.hidden=false
- b.textContent=n?'Замечания · '+n:'Замечаний нет'
- b.classList.toggle('hasRemarks181',n>0)
+ // The names of the layers switch checks off (loadLayers71): until they are read the number is not the true one.
+ const ready=!local||snapshot.settled200
+ b.title=ready?'Все замечания проекта':'Проверяю проект. Число появится, когда всё прочитано'
+ b.textContent=!ready?'Замечания · …':n?'Замечания · '+n:'Замечаний нет'
+ b.classList.toggle('hasRemarks181',ready&&n>0)
  // The open window follows the edits made beside it.
  if(!remarksWin200.hidden)showRemarks181(true)
 }

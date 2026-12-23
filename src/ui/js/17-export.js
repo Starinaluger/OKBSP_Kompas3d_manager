@@ -46,8 +46,7 @@ function freshPdf200(done){
  const names=new Set(done.map(p=>p.split(/[\\/]/).pop().toLowerCase()).filter(n=>n.endsWith('.pdf')))
  if(!names.size)return
  for(const [key,file] of Object.entries(snapshot.files))if(names.has(String(file).split(/[\\/]/).pop().toLowerCase()))pdfFresh200.set(key,(pdfFresh200.get(key)||0)+1)
- const strip=strip190
- for(const el of strip.scroll?.querySelectorAll('[data-page190]')||[]){
+ for(const strip of Object.values(strips200))for(const el of strip.scroll?.querySelectorAll('[data-page190]')||[]){
   const p=strip.pages[+el.dataset.page190]
   if(!p||p.pdf&&!pdfFresh200.has(p.key))continue
   el.painted190=false;strip.seen.unobserve(el);strip.seen.observe(el)
@@ -57,14 +56,17 @@ function freshPdf200(done){
 }
 // The lines of the tree at each row (04-render.js): the line of a specification stands among the components of its assembly.
 var rails42=new Map()
+// «Спецификации» is the only chip (or the counter «СП» is pressed): the table is a list of specifications, without the assemblies.
+function onlySpecs200(){return structureSpw200()&&!out182&&(!!filters.quick?.has(7)||filters.chips182?.size===1&&filters.chips182.has('Спецификации'))}
 function mainSpecs42(fold){
- if(!structureSpw200()||!layer200('rows42')&&!filters.quick?.has(7))return
+ const only=onlySpecs200()
+ if(!structureSpw200()||!layer200('rows42')&&!only)return
  const nodes=[...$('rows').querySelectorAll('tr[data-id]')]
  for(let [i,tr] of nodes.entries()){
  let r=data[+tr.dataset.id]
- if(!r?.spw?.length||(!flat&&fold.has(r.id))||tr.classList.contains('context'))continue
+ if(!r?.spw?.length||(!flat&&!only&&fold.has(r.id))||tr.classList.contains('context'))continue
  let before=tr.nextElementSibling,last=true
- if(!flat){
+ if(!flat&&!only){
  let j=i+1
  for(;j<nodes.length&&+nodes[j].dataset.depth>+tr.dataset.depth;j++){
  let c=data[+nodes[j].dataset.id]
@@ -85,13 +87,14 @@ function mainSpecs42(fold){
  el.dataset.owner42=r.id
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
  // «Лист» opens the editable SPW sheet of the assembly in the preview panel (sheetButton150 in 33-spec-editor.js).
- let vals={idx:'<div class="branch">'+(flat?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button>'+icon('doc')+'<span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span></span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:'<button class="plain">SPW</button>',pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
+ let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button>'+icon('doc')+'<span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
  if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-first200]'))specCard170(key);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))openFile(key)}
  $('rows').insertBefore(el,before)
  }
  }
+ if(only)for(const tr of nodes)tr.remove()
 }
 function scope42(all){
  if(outside)return {ids:[],specs:[],drawKeys:[],outsideIds:eligible().filter(x=>all||x.checked).map(x=>x.value)}
@@ -131,7 +134,7 @@ function export42(quick=false,wm=false,preview=null){
  }
  const go200=()=>setTimeout(()=>task('Экспорт…',async()=>{
  let res=await request('/export',payload)
- if(res.done.length&&!wm&&!s.outsideIds)await exported200(res)
+ if(res.done.length&&!wm&&!s.outsideIds){if(spec&&!res.skipped.length)for(const k of s.specs)live200.stale.delete(k);await exported200(res)}
  $('msg').textContent='Экспортировано '+res.done.length+' · В архиве '+(res.archive?.length||0)
  // Every export ends in «Папка проекта» with the new files chosen, as STEP does.
  // «Просмотр» (F) stays where it is and tells the result over its list (43-view190.js).
@@ -140,8 +143,10 @@ function export42(quick=false,wm=false,preview=null){
  if(res.skipped.length||!res.done.length)modal('Экспортировано · '+res.done.length,'<div class="review">'+(res.skipped.map(x=>'<p>'+esc(x)+'</p>').join('')||'Подходящих файлов нет')+'</div>')
  }),0)
  // What is typed on a sheet but not written into its SPW would be missing in the PDF.
+ releaseAsk200(draw?s.drawKeys||[]:[],payload.specs,()=>{
  const typed=payload.outsideSpec?stampDrafts200().filter(x=>payload.specs.includes(x.spw)):[]
  if(typed.length)setTimeout(()=>askStamps200(typed,go200),0);else go200()
+ })
  }
  if(quick)return preview?run(one,!!one.drawKeys.length,!!one.specs.length,false,false):run(one,!specMode,!drawingsOpen,false,false)
  modal('Экспорт файлов','<label class="option"><input type="radio" name="scope" id="one42" '+(has?'checked':'disabled')+'>Выделенные</label><label class="option"><input type="radio" name="scope" '+(has?'':'checked')+'>Все видимые</label><hr>'+['PDF из чертежей','PDF из спецификаций','STEP из деталей','STEP из сборок'].map((x,i)=>'<label class="option"><input type="checkbox" id="format42'+i+'" '+((!specMode&&!drawingsOpen||i===(specMode?1:0))?'checked':'')+'>'+x+'</label>').join('')+'<p>Папки экспорта · '+esc(Object.values(paths43()).join(' · '))+' . ПКМ по кнопке экспорта — настройки. Прежние версии → Old.</p>',()=>run($('one42').checked?one:many,...[0,1,2,3].map(i=>$('format42'+i).checked)),'Экспортировать')

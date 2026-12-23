@@ -34,33 +34,41 @@ const stampCells200={25:['Перв. примен.',1,13,5,20,65],1500:['Код �
  114:['Н.контр.',0,37,282,60,287],115:['Утв.',0,37,287,60,292],130:['Дата · Разраб.',0,75,267,85,272],131:['Дата · Пров.',0,75,272,85,277],
  134:['Дата · Н.контр.',0,75,282,85,287],135:['Дата · Утв.',0,75,287,85,292],140:['Изм.',0,20,257,27,262],150:['Изм. · Лист',0,27,257,37,262],
  160:['Изм. · № докум.',0,37,257,60,262],180:['Изм. · Дата',0,75,257,85,262]}
+// On the next sheets only the last line of the changes is edited: '160_2' is the cell 160 in the stamp of the second sheet.
+const stampNext200=['140','150','160','180']
+function stampCell200(k){
+ const [id,sheet]=String(k).split('_'),cell=stampCells200[id]
+ return sheet?[cell[0]+' · лист '+sheet,0,cell[2],282,cell[4],287]:cell
+}
+const stampOn200=(s,page)=>s.form?.pages[page-1]?.spec?stampNext200.map(k=>k+'_'+page):[]
+const stampKeys200=s=>[...Object.keys(stampCells200),...(s.form?.pages||[]).flatMap((p,i)=>i?stampOn200(s,i+1):[])]
 const stampPrint200=(s,k)=>k==='1'?s.form?.stamp.name||'':k==='2'?s.form?.stamp.mark||'':s.form?.stamp.fields?.[k]?.text||''
 const stampValue200=(s,k)=>k==='1'?s.draft.stamp.name||'':k==='2'?s.draft.stamp.mark||'':s.draft.stamp[k]??stampPrint200(s,k)
 const flat200=v=>String(v||'').replace(/\s+/g,'')
 // What differs from the SPW: {number: {from, to}}, as POST /spwStamp200 takes it.
 function stampDiff200(s){
  const out={}
- if(s.form)for(const k of ['1','2',...Object.keys(stampCells200)]){
+ if(s.form)for(const k of ['1','2',...stampKeys200(s)]){
   const from=stampPrint200(s,k),to=stampValue200(s,k).trim()
   if(flat200(from)!==flat200(to))out[k]={from,to:k==='1'?wrapName200(to).join('\n'):to}
  }
  return out
 }
 function stampInk200(s,k){
- const [,up,x1,y1,x2,y2]=stampCells200[k],value=stampValue200(s,k),print=s.form?.stamp.fields?.[k]
+ const [,up,x1,y1,x2,y2]=stampCell200(k),value=stampValue200(s,k),print=s.form?.stamp.fields?.[k]
  if(!value)return ''
  if(print?.text===value)return svgText200(value,print.x,print.y,print.h,{way:print.way,up})
  if(up)return svgText200(value,k==='25'?18.27:14.38,(y1+y2)/2,k==='25'?5.08:7.31,{up,middle:true,room:k==='25'?57.8:19.2})
- const centre=k==='140'||k==='150'
+ const centre=/^1[45]0/.test(k)
  return svgText200(value,centre?(x1+x2)/2:x1+.5,y2-.73,5.08,{middle:centre,room:x2-x1-2.25})
 }
 function stampField200(s,k){
- const [title,up,x1,y1,x2,y2]=stampCells200[k],w=x2-x1,h=y2-y1
+ const [title,up,x1,y1,x2,y2]=stampCell200(k),w=x2-x1,h=y2-y1
  return '<input class="spAt150 spStampField150 spCellField200'+(up?' spUpField200':'')+'" data-spstamp150="'+k+'" maxlength="250" aria-label="'+title+'" title="'+title+' · запишется в SPW кнопкой над листом"'+(k==='25'?' list="spFirst200"':'')+
   ' value="'+esc(stampValue200(s,k))+'"'+(up?at150((x1+x2)/2-h/2,(y1+y2)/2-w/2,h,w):at150(x1,y1,w,h))+'>'
 }
 const stampStyle200=document.createElement('style')
-stampStyle200.textContent=Object.keys(stampCells200).map(k=>'.spPaper150:has([data-spstamp150="'+k+'"]:focus) .spCellInk'+k).join()+'{visibility:hidden}'
+stampStyle200.textContent=Object.keys(stampCells200).map(k=>'.spPaper150:has([data-spstamp150="'+k+'"]:focus) .spCellInk'+k).concat(stampNext200.map(k=>'.spPaper150:has([data-spstamp150^="'+k+'_"]:focus) .spCellInk'+k+'_')).join()+'{visibility:hidden}'
 document.head.append(stampStyle200)
 // The name of the product in the stamp: as КОМПАС broke it, or, once changed, by words in its 70 mm.
 function stampName200(s){
@@ -82,9 +90,9 @@ function frame150(first,page,pages){
  const place=(n,x,y)=>svgText200(String(n),x,y,5.08,{middle:true})
  const field=(key,label,value,at)=>'<input class="spAt150 spStampField150" data-spstamp150="'+key+'" maxlength="150" aria-label="'+label+'" value="'+esc(value||'')+'"'+at+'>'
  const mark='<g class="spMark200">'+svgText200(stamp.mark||'',first?145:140,y,h,{middle:true,room:first?116:106})+'</g>'
- return svgForm200(form,mark+(first?'<g class="spName200">'+stampName200(s).join('')+'</g>'+(pages>1?place(1,177.5,276.3):'')+place(pages,195,276.3)+Object.keys(stampCells200).map(k=>'<g class="spCellInk'+k+'">'+stampInk200(s,k)+'</g>').join(''):place(page,200,289.8)))+
+ return svgForm200(form,mark+(first?'<g class="spName200">'+stampName200(s).join('')+'</g>'+(pages>1?place(1,177.5,276.3):'')+place(pages,195,276.3)+Object.keys(stampCells200).map(k=>'<g class="spCellInk'+k+'">'+stampInk200(s,k)+'</g>').join(''):place(page,200,289.8)+stampOn200(s,page).map(k=>'<g class="spCellInk'+k.split('_')[0]+'_">'+stampInk200(s,k)+'</g>').join('')))+
   (first?field('mark','Обозначение документа',stamp.mark,at150(85,252,120,15))+field('name','Наименование изделия',stamp.name,at150(85,267,70,25))+Object.keys(stampCells200).map(k=>stampField200(s,k)).join('')+
-   '<datalist id="spFirst200">'+[...new Set(data.filter(r=>r.a&&r.id!==s.assembly.id&&r.mark).map(r=>r.mark))].map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>':'')
+   '<datalist id="spFirst200">'+[...new Set(data.filter(r=>r.a&&r.id!==s.assembly.id&&r.mark).map(r=>r.mark))].map(m=>'<option value="'+esc(m)+'">').join('')+'</datalist>':stampOn200(s,page).map(k=>stampField200(s,k)).join(''))
 }
 // «А4» is typed with a Russian or a Latin letter, both look the same: it is no edit of the format.
 const cell200=(k,v)=>k==='format'?flat200(v).toUpperCase().replace(/[АХ]/g,c=>c==='А'?'A':'X'):flat200(v)
@@ -288,6 +296,7 @@ async function print200(s){
  noteSheet200(s)
 }
 function noteSheet200(s){
+ if(session150===s&&s.strip&&$('spSheets150')){paintChanges200(s);reviewCount200();return zoneBar200()}
  if(session150!==s||!$('spNote200'))return
  const same=!!s.form&&asPrinted200(s)&&sameStamp200(s),note={none:'Из сборки · у неё нет СП',wait:'Читаю печать КОМПАСа…',off:'Из сборки · КОМПАС закрыт',dirty:'Из сборки · СП не сохранена в КОМПАСе',error:'Из сборки · '+s.printText}
  text130($('spNote200'),s.form?same?'Совпадает с СП':'Есть наши правки':note[s.printState]||'')
@@ -336,7 +345,7 @@ function reviewCount200(){
 // next: what goes on after the writing, a PDF for one (17-export.js). It may also go on without the writing.
 function askStamps200(list,next){
  if(!list.length)return
- const title=k=>k==='1'?'Наименование':k==='2'?'Обозначение':stampCells200[k][0],rest=next?0:diffs().length
+ const title=k=>k==='1'?'Наименование':k==='2'?'Обозначение':stampCell200(k)[0],rest=next?0:diffs().length
  modal(next?'Надписи ещё не записаны в СП':'Записать надписи в СП',(next?'<p>Без записи в PDF их не будет.</p>':'')+list.map((x,i)=>'<p><b>'+esc(baseName77(snapshot.files[x.spw]))+'</b></p><table class="stampDiff200"><tr><th></th><th>Графа</th><th>Сейчас</th><th>Станет</th></tr>'+
   Object.entries(x.patch).map(([k,v])=>'<tr><td><input type="checkbox" checked data-stamp200="'+i+':'+k+'" aria-label="Записать: '+title(k)+'"></td><td>'+title(k)+'</td><td>'+esc(v.from||'—')+'</td><td><b>'+esc(v.to.replace(/\n/g,' ')||'—')+'</b></td></tr>').join('')+'</table>').join('')+
   (list.some(x=>x.patch[1]||x.patch[2])?'<p class="muted">Наименование и обозначение меняются только в штампе СП. В модели сборки их меняют в «Структуре».</p>':'')+
@@ -355,7 +364,7 @@ async function writeStamps200(jobs,next,plain=false){
  try{
   while(left.length){
    const {s,spw,patch}=left[0],r=await writeStamp200(spw,patch,plain)
-   for(const k of Object.keys(patch))if(k>2)delete s.draft.stamp[k]
+   for(const k of Object.keys(patch))if(k!=='1'&&k!=='2')delete s.draft.stamp[k]
    persist150(s);left.shift();backup=r.backup;if(r.hint){hints.push(r.hint);bare.push(spw)}
    await print200(s)
   }
@@ -365,7 +374,7 @@ async function writeStamps200(jobs,next,plain=false){
   return unsaved200('Штамп не записан',error,()=>writeStamps200(left,next,plain))
  }
  reviewCount200();noteStatus('Штамп записан в СП. Резервная копия · '+backup)
- if(next)next()
+ if(next)next(hints.length?bare:null)
  else if(hints.length)askForm200(bare,'Код проекта не виден на листе','<p>Код проекта записан, но в стандартном бланке КОМПАСа для него нет места. Примените свой бланк.</p>')
 }
 async function writeStamp200(spw,patch,plain=false){

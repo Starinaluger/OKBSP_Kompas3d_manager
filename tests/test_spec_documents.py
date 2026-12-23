@@ -60,3 +60,39 @@ class SpecDocuments(unittest.TestCase):
             rows = read(doc, sections=(5,))
         self.assertEqual([(r['section'], r['mark'], r['docs']) for r in rows],
                          [(5, 'АШСД.1Э4', ['Схема.cdw'])])
+
+    def test_files_named_by_the_index_of_the_assembly(self):
+        spec = self.folder / 'АШСД.09.00.00 Блок крышки.spw'
+        expected = {self.file('АШСД.09.00.00Э4 Блок крышки.cdw'), self.file('PDF/АШСД.09.00.00Э4 Блок крышки.pdf')}
+        for name in ('АШСД.09.00.00Э5 Блок крышки.cdw', 'АШСД.09.20.00Э4 Крышка.cdw', 'АШСД.09.00.00 Блок крышки.pdf'):
+            self.file(name)
+        also = self.app['spec_doc_also200'](spec, 'АШСД.468242.001', 'АШСД.468242.001Э4')
+        self.assertEqual([x.casefold() for x in also], ['ашсд.09.00.00э4'])
+        found, _, attached = self.app['spec_doc_candidates200'](
+            spec, self.folder, [], 'АШСД.468242.001Э4', 'Схема', also)
+        self.assertEqual(set(found), expected)
+        self.assertFalse(attached)
+
+    def test_no_index_for_a_foreign_or_equal_designation(self):
+        also = self.app['spec_doc_also200']
+        spec = self.folder / 'АШСД.09.00.00 Блок крышки.spw'
+        self.assertEqual(also(spec, 'АШСД.468242.001', 'АШСД.111111.001Э4'), [])
+        self.assertEqual(also(spec, 'АШСД.468242.001', 'АШСД.468242.001-01'), [])
+        self.assertEqual(also(spec, 'АШСД.468242.001', 'АШСД.468242.0012'), [])
+        self.assertEqual(also(spec, '', 'АШСД.468242.001Э4'), [])
+        self.assertEqual(also(self.folder / 'Сборка.spw', 'АШСД.468242.001', 'АШСД.468242.001Э4'), [])
+
+    def test_files_are_found_by_name_without_kompas(self):
+        spec = self.file('АШСД.09.00.00 Блок крышки.spw')
+        drawing = self.file('АШСД.09.00.00Э4 Блок крышки.cdw')
+        model = self.file('АШСД.09.00.00 Блок крышки.a3d')
+        act = self.app['spec_documents200']
+
+        def closed():
+            raise ValueError('КОМПАС закрыт')
+        snap = dict(project='p', files={'s': str(spec)},
+                    rows=[dict(filename=str(model), mark='АШСД.468242.001', spw=['s'])])
+        with patch.dict(act.__globals__, connect=closed, snapshot=snap, project_base=lambda _: self.folder):
+            res = act(dict(spw='s', mark='АШСД.468242.001Э4', name='Схема'))
+        self.assertEqual([f['name'] for f in res['files']], [drawing.name])
+        self.assertEqual((res['why'], res['edit'], res['files'][0]['attached']), ('off', None, False))

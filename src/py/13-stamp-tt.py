@@ -77,6 +77,52 @@ def delete_tt_lines(tt,lines,removed):
         require(lines[index].Delete(),'КОМПАС не удалил строку ТТ')
     require(tt.Update(),'КОМПАС не обновил ТТ')
 
+def set_tt_line200(line,before,value):
+    """Changes only the part of the line that differs. Setting the whole line of a drawing loses the settings of its parts,
+    and КОМПАС may then wrap a long point."""
+    signs={0:'',1:'$d',2:';',3:'$'}
+    items=[CastTo(x,'ITextItem') for x in (line.TextItems or ())]
+    texts=[x.Str or '' for x in items]
+    if all(x.ItemType in signs for x in items) and ''.join(signs[x.ItemType]+t for x,t in zip(items,texts))==before:
+        a=0;limit=min(len(before),len(value))
+        while a<limit and before[a]==value[a]:a+=1
+        z=0
+        while z<limit-a and before[-1-z]==value[-1-z]:z+=1
+        end=len(before)-z;put=value[a:len(value)-z];at=0
+        for x,t in zip(items,texts):
+            at+=len(signs[x.ItemType])
+            if t and at<=a and end<=at+len(t) and not re.search(r'[$;@^~]',put):
+                x.Str=t[:a-at]+put+t[end-at:]
+                if x.Update() and line.Str==value:return
+                break
+            at+=len(t)
+    line.Str=value
+
+def like_line200(line,near):
+    """A new line comes without the edges and the step of the others."""
+    for k in ('Style','Align','LeftEdge','RightEdge','IndentedLine','Step','StepBeforeParagraph','StepAfterParagraph'):
+        value=getattr(near,k,None)
+        if value is not None and getattr(line,k,None)!=value:setattr(line,k,value)
+
+def write_tt_lines200(tt,text,old_lines,lines):
+    """The lines that stay are not touched, so that a continuation does not become a point of its own."""
+    import difflib
+    rows=list(text.TextLines);added=[];removed=set()
+    for kind,a,b,c,d in difflib.SequenceMatcher(None,old_lines,lines,autojunk=False).get_opcodes():
+        if kind=='equal':continue
+        same=min(b-a,d-c)
+        for i in range(same):set_tt_line200(rows[a+i],old_lines[a+i],lines[c+i])
+        removed.update(range(a+same,b))
+        added+=[(a+same,x) for x in lines[c+same:d]]
+    numbers=[x.Numbering for x in rows]
+    for at,x in reversed(added):
+        line=text.AddBefore(at) if at<len(rows) else text.Add()
+        line.Str=x
+        if rows:like_line200(line,rows[min(at,len(rows)-1)])
+        line.Numbering=next((n for n in reversed(numbers[:at]) if n>=0),next((n for n in numbers if n>=0),1))
+    if removed:delete_tt_lines(tt,list(text.TextLines),{i+sum(at<=i for at,_ in added) for i in removed})
+    else:require(tt.Update(),'КОМПАС не обновил ТТ')
+
 def write_tt(tt,patch):
     value=patch['tt'].replace('\r\n','\n')
     previous=(tt.Text.Str or '').replace('\r\n','\n') if tt.IsCreated else ''
@@ -110,10 +156,11 @@ def write_tt(tt,patch):
                 line=existing[-1]
             else:line=text.Add()
             line.Str=line_value
+            if existing and line is not existing[-1]:like_line200(line,existing[-1])
             line.Numbering=numbering
-    elif tt.IsCreated and text.Count==len(lines):
-        for line,value in zip(text.TextLines,lines):
-            if line.Str!=value:line.Str=value
+    elif tt.IsCreated and text.Count==len(old_lines):
+        write_tt_lines200(tt,text,old_lines,lines)
+        return
     else:text.Str=patch['tt']
     require(tt.Update(),'КОМПАС не обновил ТТ')
 
@@ -301,7 +348,11 @@ def code_form200(before,patch):
 def same_fields200(actual,wanted,form):
     """A cleared cell of the stamp leaves the list of КОМПАС. With another form it fills the cell of the file name (44) by itself."""
     own=lambda fields:{k:v for k,v in fields.items() if (v or not k.startswith('stamp:')) and not (form and re.fullmatch(r'stamp:\d+:44',k))}
-    return own(actual)==own(wanted)
+    actual,wanted=own(actual),own(wanted)
+    # КОМПАС itself carries the end of a long point over to the next line. Nothing else may differ.
+    if actual.get('tt')!=wanted.get('tt') and re.fullmatch(re.sub(r'(?:\\ )+',lambda m:r'[ \n]+',re.escape(wanted.get('tt') or '')),actual.get('tt') or ''):
+        wanted['tt']=actual['tt']
+    return actual==wanted
 def stamp_mass(d):
     try:return d.LayoutSheets.Item(0).Stamp.Text(5).Str or ''
     except Exception:return ''

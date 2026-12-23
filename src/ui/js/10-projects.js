@@ -228,7 +228,13 @@ addProject(false,files[0].name)
 
 $('read').onclick=()=>addProject(false)
 async function initTabs(){
-let state=await request('/tabs')
+let state
+try{state=await request('/tabs');if(!Array.isArray(state?.items))throw Error('Ответ программы пришёл не полностью.')}
+catch(e){
+ // Half of the program must not be shut by a window because the list of the open projects was not read.
+ state={items:[],native:!!state?.native}
+ setTimeout(()=>noteStatus('Открытые проекты не прочитаны. '+fault200(e).text+' Откройте проект на домашней странице.'),0)
+}
 nativeClient=state.native
 freeTab111=!!look.freeTab111
 let ord=look.tabOrder||[]

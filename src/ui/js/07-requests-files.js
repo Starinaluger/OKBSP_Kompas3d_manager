@@ -28,9 +28,21 @@ document.body.classList.toggle('busy',!!text)
 async function request(path,obj={}){
 if(!local)throw Error('Для работы с КОМПАСом запустите «Менеджер проекта.exe».')
 if(path==='/cdw'&&!obj.quiet)cdwTurn77++
-let res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
+let res
+try{res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})}
+catch(e){throw Object.assign(Error('Программа не отвечает. Закройте это окно и запустите менеджер снова.'),{detail200:path+' · '+e.message})}
 if(!res.ok)throw Error(await res.text())
-return res.json()
+try{return await res.json()}
+catch(e){throw Object.assign(Error('Ответ программы пришёл не полностью. Повторите действие.'),{detail200:path+' · '+e.message})}
+}
+// An error of the script itself says nothing to the user: it becomes a plain sentence, its own text goes under «Подробности».
+function fault200(e,plain='Сбой в самой программе. Повторите действие; если не поможет, перезапустите менеджер.'){
+ const own=e instanceof TypeError||e instanceof ReferenceError||e instanceof RangeError||e instanceof SyntaxError
+ return {text:own?plain:e.message,detail:own?e.message:e.detail200||''}
+}
+function faultHtml200(e,plain){
+ const {text,detail}=fault200(e,plain)
+ return '<p>'+esc(text)+'</p>'+(detail?'<details class="fault200"><summary>Подробности</summary><small>'+esc(detail)+'</small></details>':'')
 }
 // «Библиотека»: the fastener manager (library130 in 28-clipboard.py). Its exe is chosen with the right button
 // or at the first click, when none is known yet.
@@ -60,7 +72,7 @@ $('clipboard131').onclick=async()=>{
 
 async function task(text,fun){
 busy(text)
-try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию','<p>'+esc(e.message)+'</p>')}finally{busy('')}
+try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию',faultHtml200(e))}finally{busy('')}
 }
 function setOutside(on){
 if(on)buy=''
@@ -138,6 +150,23 @@ anchor=r.id;originCell=null;sync()
 }
 const savedDrawings=new Map()
 const drawFields={name:'Наименование',mark:'Обозначение',mat:'Материал',first:'Перв. примен.',tt:'Технические требования'}
+// A fraction in a text of КОМПАС is «$dверх;низ$». In the fields it is typed and shown as «{верх / низ}»; drafts and files keep the code.
+// What does not come back exactly the same stays as the code. «was» is the text of the file: braces of its own are left alone.
+const fracTyped200=/\{([^{}$;\r\n]+)\}/g
+function fracCode200(v){
+ return String(v??'').replace(fracTyped200,(all,t)=>{
+  let p=t.split(' / ')
+  if(p.length!==2)p=t.split('/')
+  p=p.map(x=>x.trim())
+  return p.length===2&&p[0]&&p[1]?'$d'+p.join(';')+'$':all
+ })
+}
+function fracRead200(v,was=''){const own=String(was??'');return fracCode200(own)===own?fracCode200(v):String(v??'')}
+function fracShow200(v){
+ const text=String(v??'')
+ if(fracCode200(text)!==text)return text
+ return text.replace(/\$d([^{}$;\r\n]+);([^{}$;\r\n]+)\$/g,(all,a,b)=>{const t='{'+a+' / '+b+'}';return fracCode200(t)===all?t:all})
+}
 function drawCompare(v){return String(v||'').trim().replace(/\s+/g,' ').toLowerCase()}
 function parseLayers71(text){
  return [...new Set(String(text||'').split(',').map(s=>s.trim().toLowerCase()).filter(Boolean))]
@@ -198,6 +227,10 @@ async function idle112(s){
  return snapshot===s
 }
 async function settle112(s){
+ try{await settleRead200(s)}
+ finally{if(snapshot===s){s.settled200=true;count181()}}
+}
+async function settleRead200(s){
  if(local&&s?.pending43){
   const all=s.pending43
   try{
@@ -219,7 +252,7 @@ async function settle112(s){
    }
   }catch(e){if(snapshot===s)noteStatus('Связи чертежей не прочитаны · '+e.message)}
  }
- if(snapshot===s)loadLayers71(s)
+ if(snapshot===s)await loadLayers71(s)
 }
 async function loadLayers71(s){
  if(!local||!s?.project||!Object.values(look.layerRules71||{}).some(v=>v.length))return

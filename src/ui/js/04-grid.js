@@ -37,6 +37,15 @@ function modelLinks(r,specs=false){
  const cells={model,doc:drawing,spec,pdf},order=docOrder110().filter(k=>k!=='spec'||specs)
  return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>cells[k]).join('')+'</span>'
 }
+// The files of a specification in the grid of the documents: the SPW and how many sheets its PDF has; a pale «PDF» when it has none.
+function specLinks200(key,specs){
+ const pdf=snapshot.specPdf?.[key],sheets=pdf?(snapshot.pdfFormats?.[pdf]||'').trim().split(/\s+/).filter(Boolean):[]
+ const text='PDF'+(sheets.length?' · '+sheets.length:'')
+ const cells={file:'<button type="button" class="plain" data-spwfile200 title="'+esc('Открыть спецификацию в КОМПАСе\n'+baseName77(snapshot.files[key]))+'">СП</button>',
+  pdf:pdf&&snapshot.files[pdf]?'<button type="button" class="plain" data-pdf33="'+esc(pdf)+'" title="'+esc('Открыть PDF · листов: '+(sheets.length||'не известно')+'\n'+baseName77(snapshot.files[pdf]))+'">'+text+'</button>':'<span class="docMissing61 noPdf110" title="PDF спецификации не выпущен" role="img" aria-label="PDF спецификации не выпущен">PDF</span>'}
+ const order=docOrder110().filter(k=>k!=='spec'||specs),own=specs?'spec':'doc'
+ return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>k==='pdf'?cells.pdf:k===own?cells.file:'<span aria-hidden="true"></span>').join('')+'</span>'
+}
 let fitted={}
 function longer60(a,b,measure){return measure(a)>=measure(b||'')?a:b}
 function fitModels(){

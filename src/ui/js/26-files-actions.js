@@ -48,12 +48,12 @@ async function water111(list){
  const specs=free111?[]:list.filter(x=>x.ext==='.spw'&&data.some(r=>r.a&&r.spw?.includes(x.key))).map(x=>x.key)
  const left=list.length-pdfs.length-drawKeys.length-specs.length
  if(!pdfs.length&&!drawKeys.length&&!specs.length)return modal('PDF с водяным знаком','<p>'+(list.length?'Водяной знак ставится на PDF, а также на чертежи и спецификации этого проекта.':'Выберите PDF, чертежи или спецификации.')+'</p>')
- if(pdfs.length)await doFolder111('Ставлю водяной знак…',async()=>{
+ if(pdfs.length)releasePdfs200(pdfs,()=>doFolder111('Ставлю водяной знак…',async()=>{
   const done=await ask111('watermark',{paths:pdfs.map(x=>x.path),watermark:look.water42||{text:'ОБРАЗЕЦ',opacity:12}})
   files111.sel=new Set(done.paths);files111.anchor=files111.cursor=done.paths[0]
   await refreshFolder111(true)
   folderNote111('С водяным знаком · '+done.paths.length+(left?' · Пропущено · '+left:''))
- })
+ }))
  if(drawKeys.length||specs.length)export42(true,true,{ids:data.filter(r=>r.docs?.some(k=>drawKeys.includes(k))).map(r=>r.uid),drawKeys,specs})
 }
 // The folders the search does not enter: full paths, kept for the folder of the project.

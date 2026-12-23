@@ -14,6 +14,8 @@ $('ok').textContent=save?ok:'Закрыть'
 $('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').close()}
 if(!$('dlg').open)$('dlg').showModal()
 placeDialog130(/id="card105"/.test(html)?'Карточка':title.split(' · ')[0].trim().slice(0,60))
+// In the card a stray key must not write over a field: nothing there is in focus until it is clicked.
+const card=$('card105');if(card){card.tabIndex=-1;card.focus({preventScroll:true});return}
 const input=$('body').querySelector('input');if(input){input.focus();if(input.type==='text')input.select()}
 }
 $('cancel').onclick=()=>$('dlg').close()

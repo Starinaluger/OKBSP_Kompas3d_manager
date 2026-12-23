@@ -123,7 +123,7 @@ function mutate150(fn,redraw=true){
 }
 // The sheet lives either in the «Редактор СП» mode or in the preview of «Структура» (s.dock).
 const root150=()=>session150?.root||editor150
-const remount150=()=>session150?.dock?mountDock150(session150.assembly,session150.root):mountEditor150()
+const remount150=()=>session150?.strip?(drawSheet150(),zoneBar200()):session150?.dock?mountDock150(session150.assembly,session150.root):mountEditor150()
 function showSpecEditor150(on,assembly){
  if(on&&(!snapshot.project||!root||$('workspace').hidden))return
  drawing180=null
@@ -143,20 +143,25 @@ function showSpecEditor150(on,assembly){
  }
  session150=draft150(assembly);session150.root=editor150;session150.dock=false;mountEditor150()
 }
-function commands150(s){
- $('spUndo150').disabled=!s.undo.length
- $('spUndo150').onclick=()=>{
-  if(!s.undo.length)return
-  // A move that has changed the section in the table is one step for both.
-  if(historyList.at(-1)?.sheet200?.draft===s.undo.at(-1))return $('undo').click()
-  const before=s.draft
-  s.draft=s.undo.pop();s.result='';persist150(s);remount150();sectionToTree200(s,before.rows)
- }
- $('spNumber150').onclick=()=>mutate150(d=>{
+function undoStep200(s){
+ if(!s.undo.length)return
+ // A move that has changed the section in the table is one step for both.
+ if(historyList.at(-1)?.sheet200?.draft===s.undo.at(-1))return $('undo').click()
+ const before=s.draft
+ s.draft=s.undo.pop();s.result='';persist150(s);remount150();sectionToTree200(s,before.rows)
+}
+function renumber200(){
+ mutate150(d=>{
   let pos=0
   for(const [section] of sections150)for(const r of d.rows)if(r.section===section)r.position=section===5?'':String(++pos)
  })
- $('spFill150').onclick=()=>{let kept=0;mutate150(d=>{kept=fillKeep200(d,s)});if(kept)noteStatus('Строки взяты из сборки. Вписанные вручную сохранены · '+kept)}
+}
+function fillSheet200(s){let kept=0;mutate150(d=>{kept=fillKeep200(d,s)});if(kept)noteStatus('Строки взяты из сборки. Вписанные вручную сохранены · '+kept)}
+function commands150(s){
+ $('spUndo150').disabled=!s.undo.length
+ $('spUndo150').onclick=()=>undoStep200(s)
+ $('spNumber150').onclick=renumber200
+ $('spFill150').onclick=()=>fillSheet200(s)
 }
 // The row of this component is in the SPW and has been deleted on the sheet: it is not missing.
 const dropped200=(s,uid)=>!!s.layout?.printed.some(r=>r.src?.includes(uid))
@@ -219,6 +224,7 @@ function status150(){
 const cols150=[['format',0,6],['zone',6,6],['position',12,8],['mark',20,70],['name',90,63],['quantity',153,10],['note',163,22]]
 const at150=(x,y,w,h)=>' style="--x:'+x+';--y:'+y+';--w:'+w+';--h:'+h+'"'
 function fit150(){
+ if(session150?.strip)return livePlace200()
  const box=$('spSheets150')
  if(!box)return
  const mm=Math.max(session150?.dock?1.6:2.9,Math.min(4.6,(box.clientWidth-(session150?.dock?18:30))/212))
@@ -383,8 +389,10 @@ function line150(item,index){
   }).join('')
   return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+(s.moved200?.has(row.id)?' spMoved200':'')+'"'+(s.moved200?.has(row.id)?' title="Раздел изменён: был «'+esc(s.moved200.get(row.id))+'» · ждёт «Применить изменения»"':'')+' data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
    (p?' title="'+esc(pendingTitle150(p))+'"':'')+at150(20,y,185,8)+'>'+
-   (part?'':'<span class="spGrip150" draggable="true" data-spdrag150="'+row.id+'" title="Перетащить строку" aria-label="Перетащить строку">⠿</span>')+cells+
-   (part?'':p&&p.to==null?'<button class="spAccept150" type="button" data-spaccept150="'+row.id+'" title="Перенести правки таблицы в эту строку" aria-label="Принять правки">✓</button>':
+   (part?'':'<span class="spGrip150" draggable="true" data-spdrag150="'+row.id+'" title="'+(s.strip?'Перетащить строку. Щелчок — меню':'Перетащить строку')+'" aria-label="Перетащить строку">⠿</span>'+
+    (s.strip?'<button type="button" class="liveAdd200" tabindex="-1" data-liveadd200 title="Добавить строку ниже" aria-label="Добавить строку ниже">+</button>':''))+cells+
+   (!part&&s.strip&&s.links?.byRow.get(row.id)?.size?'<button type="button" class="liveCard200" tabindex="-1" data-livecard200 title="Карточка объекта" aria-label="Карточка объекта">'+icon('card105')+'</button>':'')+
+   (part||s.strip&&!(p&&p.to==null)?'':p&&p.to==null?'<button class="spAccept150" type="button" data-spaccept150="'+row.id+'" title="Перенести правки таблицы в эту строку" aria-label="Принять правки">✓</button>':
     '<button class="spRemove150" type="button" data-spremove150="'+row.id+'" title="Удалить строку" aria-label="Удалить строку">×</button>')+'</div>'
  }
  return '<div class="spAt150 spLine150" data-spgroup150="'+(item.gap||s.section||20)+'"'+at150(20,y,185,8)+'></div>'
@@ -404,16 +412,16 @@ function fitCell150(el,mm){
  const text=el.matches('input')?el.value:el.textContent
  if(!text)return
  // КОМПАС keeps .5 mm at the sides and the slant of the letters (.246 of the height) at the end of the column.
- const h=session150?.height||7.31,full=el.offsetWidth/mm,room=full-1-.246*h,width=natural200(text,h)
+ const h=session150?.height||7.31,full=+el.style.getPropertyValue('--w')||el.offsetWidth/mm,room=full-1-.246*h,width=natural200(text,h)
  const k=Math.min(1,room/width)
  if(k<1){
   // Only a centred text moves with the scale, a left one stays .5 mm from the line.
-  const left=el.matches('.spCell150-mark,.spCell150-name,.spCell150-note')?.5*(1-k)*mm:0
-  el.style.transformOrigin='left center';el.style.transform='translateX('+left.toFixed(2)+'px) scaleX('+k.toFixed(4)+')';el.style.width=(full*mm/k)+'px'
+  const left=el.matches('.spCell150-mark,.spCell150-name,.spCell150-note')?.5*(1-k):0
+  el.style.transformOrigin='left center';el.style.transform='translateX(calc('+left.toFixed(3)+'*var(--mm))) scaleX('+k.toFixed(4)+')';el.style.width='calc('+(full/k).toFixed(3)+'*var(--mm))'
  }
  if(el.dataset.spbase150){
   const tag=el.nextElementSibling
-  if(tag)tag.style.paddingLeft=((.5+natural200(el.dataset.spbase150,h)*k)*mm)+'px'
+  if(tag)tag.style.paddingLeft='calc('+(.5+natural200(el.dataset.spbase150,h)*k).toFixed(3)+'*var(--mm))'
  }
 }
 function fitSheet150(){
@@ -445,7 +453,10 @@ function sheets150(s){
 }
 function drawSheet150(){
  const s=session150
- $('spSheets150').innerHTML=sheets150(s).join('')
+ if(s.strip)s.links=links150(s)
+ const pages=sheets150(s)
+ if(s.strip)liveCount200(pages.length)
+ $('spSheets150').innerHTML=pages.join('')
  status150();noteSheet200(s)
  fitSheet150()
  const pendButton=$('spPend150')
@@ -461,6 +472,7 @@ function drawSheet150(){
  if(s.dock)paintIssues200()
  if(s.dock&&window.find200&&(find200.text.sp||find200.chips.sp.size))paintFind200('sp')
  window.showOnSheet200?.()
+ if(s.strip)liveDrawn200()
 }
 function drawSources150(){
  const s=session150,q=s.query.trim().toLocaleLowerCase('ru'),visible=new Set(),hasKids=new Set()
@@ -494,7 +506,9 @@ function drawSources150(){
 const dockBox150=document.createElement('div')
 dockBox150.className='dockSheet150';dockBox150.hidden=true
 docks36.get($('rows')).querySelector('.picture36').after(dockBox150)
-function onSheet150(type,fn){editor150.addEventListener(type,fn);dockBox150.addEventListener(type,fn)}
+// The strip takes the same handlers when it shows its first live sheet (76-spec-live200.js).
+const sheetOn150=[]
+function onSheet150(type,fn){sheetOn150.push([type,fn]);editor150.addEventListener(type,fn);dockBox150.addEventListener(type,fn)}
 function inBranch150(r,assembly){for(let x=r;x;x=data[x.parent])if(x===assembly)return true;return false}
 function dockSheet150(dock,tr,r,mode,force){
  let assembly=null
@@ -554,15 +568,17 @@ function sheetButton150(tr){
 function closeDock150(only){
  const dock=dockBox150.closest('.dock36')||docks36.get($('rows'))
  if(only&&dock!==only)return
- if(session150?.dock&&!session150.drawing)session150=null
+ if(session150?.dock&&!session150.drawing&&!session150.strip)session150=null
  if(dock.sheet150==null&&dockBox150.hidden)return
  dock.sheet150=null;dock.current36=null
  dockBox150.hidden=true;dockBox150.innerHTML=''
  dock.querySelector('.picture36').hidden=false;dock.querySelector('small').hidden=false
  clearTree150()
+ setTimeout(specLive200,0)
 }
 // box: the preview panel of «Структура», or the left side of «Интерактивный чертёж» (36-sb-drawing.js).
 function mountDock150(assembly,box=dockBox150){
+ liveClose200()
  const s=session150=draft150(assembly)
  s.root=box;s.dock=true;s.drawing=box!==dockBox150
  box.innerHTML='<div class="spDockBar150"><button type="button" id="spUndo150" class="undo200" title="Отменить последнюю правку листа · Ctrl+Z" aria-label="Отменить последнюю правку листа">'+icon('undo')+'</button>'+
@@ -572,7 +588,7 @@ function mountDock150(assembly,box=dockBox150){
   '<button type="button" id="spPdf200" title="Напечатать лист как он есть, с незаписанными правками. СП и сборка не меняются">PDF без связи</button>'+
   '<button type="button" id="spFill150" title="Обновить на листе строки, которые пришли из сборки: разделы, позиции, количество. Строки, вписанные вручную (документация, материалы), остаются. Вернуть прежнее можно стрелкой отмены">Взять из сборки</button>'+
   '<button type="button" id="spKompas200" title="Вернуть строки, места и штамп, какие они в СП. Наши правки уйдут, вернуть их можно стрелкой отмены" disabled>Взять из СП</button><span class="grow"></span>'+
-  ''+(box===dockBox150?'<button type="button" id="spExpand150" class="primary" title="Показать сборочный чертёж этой сборки в соседней половине">Чертёж рядом</button>':'')+'</div>'+
+  ''+(box===dockBox150?'<span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="false">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="true">СП</button></span><button type="button" id="spExpand150" class="primary" title="Показать сборочный чертёж этой сборки в соседней половине">Чертёж рядом</button>':'')+'</div>'+
   // What comes and goes has a line of its own, so the buttons above keep their places.
   '<div class="spDockState200"><span id="spNote200" class="muted"></span><button type="button" id="spStampWrite200" class="primary" hidden></button>'+
   '<button type="button" id="spMissingAdd150" class="bad" hidden></button><button type="button" id="spPend150" class="spPendButton150" hidden></button></div>'+
@@ -625,7 +641,7 @@ function highlight150(rows,uids,scroll){
   if(s.dock)centerRow200($('rows').querySelector('tr.spHl150'))
   else root150().querySelector('.spSource150.spHl150')?.scrollIntoView({block:'nearest'})
  }
- if(scroll==='sheet'&&!handOnSheet200)root150().querySelector('.spLine150.spHl150')?.scrollIntoView({block:'center'})
+ if(scroll==='sheet'&&!handOnSheet200)sheetSee200(root150().querySelector('.spLine150.spHl150'))
 }
 // Only the highlight classes change here: it runs on every move of the mouse to another line.
 function paintHl150(){
@@ -687,7 +703,7 @@ onSheet150('click',e=>{
  }
  if(!s.dock)return
  const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(id)||[])])
- if(row&&(apart200()||anchor!==row.id))showPart200(row)
+ if(row&&(apart200()||anchor!==row.id))sheetPick200(row)
 })
 // A double click on a line opens the card of its component. A cell with unfinished typing keeps the double click for its text.
 onSheet150('dblclick',e=>{
@@ -699,6 +715,8 @@ onSheet150('dblclick',e=>{
   getSelection()?.removeAllRanges()
   return specDocActions200(e,sheetDocRef200(s,own,line),'open')
  }
+ // On the strip a double click in a text chooses its word, the position opens the card.
+ if(s.strip&&!e.target.closest('[data-spfield150=position]'))return
  const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
  if(!row)return noteStatus('У этой строки СП нет детали в сборке, карточку показать не для чего')
  e.preventDefault();getSelection()?.removeAllRanges()
@@ -722,7 +740,7 @@ function insert150(source,section,before='',place=null){
   d.rows.splice(index<0?d.rows.length:index,0,row)
  })
  const field=$('spSheets150').querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="name"]')
- field?.scrollIntoView({block:'nearest'})
+ sheetSee200(field,'nearest')
  if(!source)field?.focus()
 }
 // The tab opens «Интерактивный чертёж» (36-sb-drawing.js). The full-width editor is given up (user's decision 2026-12-21):
@@ -783,6 +801,8 @@ onSheet150('change',e=>{
 onSheet150('keydown',e=>{
  const el=e.target,line=el.dataset?.spline150
  if(line===undefined||e.ctrlKey||e.altKey)return
+ // On the strip Enter goes to the next cell, Shift+Enter starts the next line.
+ if(session150?.strip&&e.key==='Enter'&&!e.shiftKey)return
  const at=el.selectionStart,join=e.key==='Backspace'&&+line>0&&at===0&&el.selectionEnd===0
  if(e.key!=='Enter'&&!join)return
  e.preventDefault()

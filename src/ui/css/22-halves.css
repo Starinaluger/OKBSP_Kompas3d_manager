@@ -217,7 +217,7 @@ body[data-view190] .halves190>.find200{display:none!important}
 .halves190.moving200{overflow:clip}
 /* The frame round the block of the assembly in hand (50-block200.js): over the cells, under the headers of the columns. */
 .blockLayer200{position:sticky;left:0;height:0;z-index:3;pointer-events:none}
-.blockLayer200>i{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--ui-accent);border-radius:6px}
+.blockLayer200>i{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--ui-accent);border-left-width:5px;border-radius:6px;background:color-mix(in srgb,var(--ui-accent) 9%,transparent)}
 .blockLayer200>i[hidden]{display:none}
 .blockLayer200>div{position:absolute}
 .blockLayer200 u{position:absolute;left:0;width:9px;box-sizing:border-box;border:solid var(--ui-accent);border-width:2px 0 0 2px;border-top-left-radius:5px}
@@ -247,7 +247,7 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .spDockBar150 .undo200 svg{width:17px;height:17px}
 #dlg .template200{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 #dlg .template200 small{display:block;font-size:12px;color:var(--ui-muted);font-weight:400}
-#dlg .template200 small.err{color:var(--status-error)}
+#dlg .template200 small.err{color:var(--status-error-ink)}
 #dlg .template200 small[hidden]{display:none}
 #dlg .template200 input{width:100%;min-width:0}
 #dlg .template200.only200{grid-template-columns:auto minmax(0,1fr) auto}
@@ -281,10 +281,10 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .placeText200>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}
 .placeText200 small{display:block}
 .placeText200 small:empty{display:none}
-.placeText200 .lv181-error{color:var(--status-error)}
+.placeText200 .lv181-error{color:var(--status-error-ink)}
 .placeText200 .lv181-warn{color:var(--status-warn)}
 button.sub181,button.specCheck160{display:block;width:100%;min-height:0;margin:0;padding:3px 0 3px 10px;border:0;background:none;text-align:left;font-weight:400;white-space:normal;cursor:pointer}
-button.sub181.lv181-error{color:var(--status-error)}
+button.sub181.lv181-error{color:var(--status-error-ink)}
 button.sub181.lv181-warn{color:var(--status-warn)}
 button.sub181:is(.lv181-unchecked,.lv181-info){color:var(--ui-muted)}
 .remark181 .name181{height:auto;white-space:normal}
@@ -382,6 +382,13 @@ body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[
 .lookChips200{display:inline-flex;gap:4px}
 body[data-view190] .lookChips200 :is([data-look200=all],[data-look200=model]){display:none}
 body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){border:1px solid var(--ui-edge);border-radius:13px;padding:2px 11px}
+/* «PDF | CDW» is one switch of two parts (74-paper200.js). */
+.fileSwitch200{display:inline-flex}
+body .strip190 .sbBar180 .fileSwitch200 button{min-width:48px;border-radius:13px 0 0 13px}
+body .strip190 .sbBar180 .fileSwitch200 button+button{margin-left:-1px;border-radius:0 13px 13px 0}
+.strip190.pdf200 .zone200>span{visibility:hidden}
+.strip190 .leaf190 img.paper33{background:none}
+.strip190 .page190 .label190.old200{color:var(--status-warn);font-weight:600}
 body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
 .zoneNav200{display:inline-flex;align-items:center;gap:2px}
 .zoneNav200>span{min-width:64px;text-align:center;white-space:nowrap}
@@ -394,8 +401,8 @@ body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:
 .strip190.model200 .scroll190,.strip190.model200 .sbBar180 [data-zoom190],.strip190.model200 .count190{visibility:hidden}
 .strip190.model200 .scroll190{display:none}
 .dock36:has(>.strip190.model200:not([hidden]))>.picture36{order:1}
-.strip190 .page190:not(.many200) .sheet190{cursor:zoom-in}
-.strip190 .zoomed200 .page190:not(.many200) .sheet190{cursor:zoom-out}
+body.lens200 .strip190 .page190 .sheet190{cursor:zoom-in}
+body.lens200 .strip190 .zoomed200 .page190 .sheet190{cursor:zoom-out}
 /* «Чёрный» beside «CDW»: the sheet as «СБ» draws it in the dark theme. Marks that darken paper lighten it here. */
 body.cdwDark200 .strip190 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
 body.cdwDark200 .strip190 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}
@@ -474,3 +481,89 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 #spaces200 .before72{box-shadow:inset 3px 0 var(--ui-text)}#spaces200 .after72{box-shadow:inset -3px 0 var(--ui-text)}
 #workspace>main.spaced200{padding-top:5px}
 .spaceName200{display:flex;align-items:center;gap:10px}.spaceName200 input{flex:1}
+/* «Связи» (75-links200.js): the state is told by the word and by the line at the left. */
+#dlg:has(#links200){width:min(740px,94vw)}
+#links200{display:grid;gap:8px}
+#links200>p{margin:0}
+#links200 details{display:grid}
+#links200 summary{cursor:pointer;padding:5px 0;color:var(--ui-muted)}
+#links200 details>.linkCard200{margin-top:6px}
+.linkCard200{--link200:var(--ui-edge);border:1px solid var(--ui-edge);border-left:4px solid var(--link200);border-radius:7px;padding:8px 11px}
+.linkCard200.bad{--link200:var(--status-error)}
+.linkCard200.warn{--link200:var(--status-warn)}
+.linkCard200.ok{--link200:var(--ui-accent)}
+.linkHead200{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ui-muted)}
+.linkHead200 b{font-weight:600}
+.linkCard200.bad .linkHead200 small{color:var(--status-error-ink);font-weight:600}
+.linkCard200.warn .linkHead200 small{color:var(--status-warn-ink);font-weight:600}
+.linkBody200{display:flex;align-items:center;gap:12px;margin-top:3px}
+.linkBody200>span:first-child{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;line-height:1.35}
+.linkBody200 strong{font-weight:600}
+.linkActs200{flex:none;display:flex;gap:6px}
+.linkForm200{display:grid;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--ui-edge)}
+.linkForm200 p{margin:0;font-size:12px;line-height:1.35}
+.linkForm200 .linkWarn200{color:var(--status-warn-ink);font-size:13px}
+.linkFiles200{height:min(176px,24vh);overflow:auto;border:1px solid var(--ui-edge);border-radius:6px;padding:4px}
+.linkFiles200 p{padding:5px 7px}
+.linkFiles200 label{display:flex;align-items:center;gap:8px;padding:4px 7px;border-radius:4px;cursor:pointer}
+.linkFiles200 label:has(:checked){background:color-mix(in srgb,var(--ui-accent) 18%,transparent)}
+.linkFiles200 label span{min-width:0;overflow-wrap:anywhere}
+.linkFiles200 small{margin-left:8px;color:var(--ui-muted)}
+
+/* The live sheets of a specification over the pages of the strip (76-spec-live200.js). Paper and ink are those of the picture
+   it replaces: white in both themes, dark with the chip «Чёрный». */
+.strip190 .scroll190{position:relative}
+.strip190 .spPaperScroll150.specLive200{position:absolute;left:0;z-index:3;width:calc(var(--w190,100%)*var(--z190));display:grid;grid-auto-rows:calc(var(--h190,600px)*var(--z190));gap:6px;place-items:center;padding:0;border:0;background:none;overflow:visible;
+ --sp-paper:#fff;--sp-ink:#15191c;--sp-rule:#3b4247;--sp-bold:#0d1012;--sp-hint:#6b7378;--sp-focus:#147f7826;--sp-accent:#147f78;--sp-drop:#147f781f;--sp-will:#2f7fd6}
+body.cdwDark200 .strip190 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
+.strip190 .page190 .label190{z-index:4}
+.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200,.liveCard200){position:absolute;top:0;height:100%;width:max(3.6*var(--mm),15px);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;color:var(--sp-hint);font:600 14px/1 "Segoe UI",sans-serif;cursor:pointer}
+.strip190 .specLive200 .spPaper150 .spGrip150{left:auto;right:calc(100% + 12.6*var(--mm) + max(3.6*var(--mm),15px));cursor:grab}
+.strip190 .specLive200 .spPaper150 .liveAdd200{right:calc(100% + 12.6*var(--mm))}
+.strip190 .specLive200 .spPaper150 .liveCard200{left:calc(100% + .4*var(--mm));width:max(4.4*var(--mm),16px)}
+.strip190 .specLive200 .liveCard200 svg{width:min(100%,17px);height:auto}
+.strip190 .specLive200 .spRow150:is(:hover,:focus-within,.spHl150) :is(.spGrip150,.liveAdd200,.liveCard200){opacity:1!important}
+.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200,.liveCard200):hover{color:var(--sp-accent);background:var(--sp-focus)}
+.strip190 .specLive200 .spRow150.spHl150 .spDot200{visibility:hidden}
+.strip190 .specLive200 .spPaper150 .spAccept150{right:auto;left:calc(-6*var(--mm))}
+.zoneActs200 .undo200{display:inline-flex;align-items:center}
+.zoneActs200 .undo200 svg{width:17px;height:17px}
+.strip190{position:relative}
+.strip190 .specHint200{position:absolute;left:8px;bottom:8px;z-index:4;display:grid;gap:4px;color:var(--muted);font-size:11px;line-height:1.3;pointer-events:none}
+.strip190 .specHint200 b{display:block;font-weight:600}
+
+/* The mouse over the sheets (77-mouse200.js): the arrow says where the click on the free place leads */
+.strip190 .scroll190[data-turn200=left],.strip190 .scroll190[data-turn200=left] *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M20 7L11 16L20 25' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 7L11 16L20 25' fill='none' stroke='%23147f78' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,w-resize!important}
+.strip190 .scroll190[data-turn200=right],.strip190 .scroll190[data-turn200=right] *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M12 7L21 16L12 25' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 7L21 16L12 25' fill='none' stroke='%23147f78' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,e-resize!important}
+.strip190 .scroll190[data-turn200=up],.strip190 .scroll190[data-turn200=up] *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M7 20L16 11L25 20' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 20L16 11L25 20' fill='none' stroke='%23147f78' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,n-resize!important}
+.strip190 .scroll190[data-turn200=down],.strip190 .scroll190[data-turn200=down] *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M7 12L16 21L25 12' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M7 12L16 21L25 12' fill='none' stroke='%23147f78' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 16 16,s-resize!important}
+.strip190 .scroll190.drag200 *{cursor:grabbing!important}
+.strip190 .scroll190 .page190.many200 .sheet190{cursor:default}
+.strip190 .sbLead180{cursor:pointer!important}
+.mouse200{width:100%;border-collapse:collapse}
+.mouse200 th{padding:4px 8px 4px 0;font-weight:400;text-align:left}
+.mouse200 tr:first-child th{color:var(--ui-muted);font-size:12px}
+.mouse200 td{padding:3px 8px 3px 0}
+.mouse200 select{width:100%;min-width:130px}
+/* The window before a release (78-release200.js) */
+#release200{max-height:min(52vh,460px);overflow:auto;outline:none}
+#dlg:has(#release200){width:min(720px,92vw);max-width:none}
+.fault200 summary{cursor:pointer;color:var(--ui-muted)}
+.fault200 small{overflow-wrap:anywhere}
+:is(input,textarea):not(.note)::placeholder{color:color-mix(in srgb,currentColor 72%,transparent)!important;opacity:1}
+/* «СБ» and «СП» beside the sheet number: larger than the chips, in one place in «Просмотр» and on the sheet. */
+body :is(.sbBar180,.spDockBar150) .openSp200{min-height:32px;min-width:46px;padding:2px 10px;border:1px solid var(--ui-accent);border-radius:16px 0 0 16px;font-size:15px;font-weight:600}
+body :is(.sbBar180,.spDockBar150) .openSp200+.openSp200{margin-left:-1px;border-radius:0 16px 16px 0}
+.docSwitch200{display:inline-flex;flex:none}
+body :is(.sbBar180,.spDockBar150) .openSp200[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
+/* As wide as the sheet number with the zoom in «Просмотр», so that «СП» stands still. */
+.spDockBar150 #spExpand150{min-width:160px}
+.strip190 .count190{min-width:46px;text-align:right}
+/* A narrow half: the buttons stand closer, so that «+» does not go to a line of its own and the sheet does not jump. */
+.strip190{container-type:inline-size}
+@container (max-width:910px){body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 7px}.strip190 .sbBar180{gap:4px}}
+.sbBar180 .docGap200{flex:none;width:52px}
+body[data-view190] .openSp200{display:none}
+/* «Разметка» of the F mode: a clean sheet. The texts that are not written yet are the contents and stay. */
+body:not([data-view190]) .lookChips200 [data-look200=marks]{display:none}
+body[data-view190].clean200 .strip190 :is(.sbLead180,.spDot200,.label190:not(.old200),.zone200:not(:has(>span))){visibility:hidden}

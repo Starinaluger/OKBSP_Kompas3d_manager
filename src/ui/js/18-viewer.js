@@ -41,6 +41,10 @@ async function printPdfs74(entries){
 // list: {name, key of a project file or path inside the project folder}
 async function printFiles112(list){
  if(document.body.classList.contains('busy')||$('dlg').open)return
+ releasePdfs200(list,()=>printNow200(list))
+}
+async function printNow200(list){
+ if(document.body.classList.contains('busy')||$('dlg').open)return
  const ready=x=>x.path||snapshot.files[x.key],files=[...new Map(list.filter(ready).map(x=>[x.path||x.key,x])).values()],missing=list.filter(x=>!ready(x))
  const keys=files.filter(x=>!x.path).map(x=>x.key),paths=files.filter(x=>x.path).map(x=>x.path)
  const absent=missing.length?'<p class="muted" title="'+esc(missing.map(e=>e.name).join('\n'))+'">Без PDF, будут пропущены · '+missing.length+'</p>':''

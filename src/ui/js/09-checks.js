@@ -58,15 +58,15 @@
   let saved=!dirty&&!!r.version&&savedDrawings.get(savedKey(r))===r.version
   for(let field of fieldMap[i]){
    let k=field.dataset.k,flag=drawFlag(r,k)
-   if(field.value!==r.draft[k])field.value=r.draft[k]
+   if(fracRead200(field.value,r.original[k])!==r.draft[k])field.value=fracShow200(r.draft[k])
    field.classList.toggle('warnField',!!flag);field.classList.toggle('dirtyField',propertyChanged(r.draft,r.original,k))
    if(field.nextElementSibling?.matches('.dwSource'))field.nextElementSibling.hidden=!flag&&r.draft[k]===r.original[k]
-   const pair=flag==='Расхождение'?pairText80(drawTarget(r,k),r.draft[k]):null,source=field.nextElementSibling
+   const pair=flag==='Расхождение'?pairText80(fracShow200(drawTarget(r,k)),fracShow200(r.draft[k])):null,source=field.nextElementSibling
    field.delta77=pair?pair[1]:''
-   if(source?.matches('.dwSource')&&drawTarget(r,k)){source.innerHTML='<span>'+(pair?pair[0]:esc(drawTarget(r,k)))+'</span><b>'+(drawCompare(drawTarget(r,k))===drawCompare(r.draft[k])?'✓':'↑')+'</b>'}
-   field.title=excluded71(r,k)?'Не проверялось · слой исключён':[r.lock,flag,drawTarget(r,k)?'В модели '+drawTarget(r,k):''].filter(Boolean).join(' · ')
+   if(source?.matches('.dwSource')&&drawTarget(r,k)){source.innerHTML='<span>'+(pair?pair[0]:esc(fracShow200(drawTarget(r,k))))+'</span><b>'+(drawCompare(drawTarget(r,k))===drawCompare(r.draft[k])?'✓':'↑')+'</b>'}
+   field.title=excluded71(r,k)?'Не проверялось · слой исключён':[r.lock,flag,drawTarget(r,k)?'В модели '+fracShow200(drawTarget(r,k)):''].filter(Boolean).join(' · ')
    if(k==='mat'){
-    field.title=[r.draft.mat,field.title].filter(Boolean).join(' · ')
+    field.title=[fracShow200(r.draft.mat),field.title].filter(Boolean).join(' · ')
    }
   }
   for(let tr of copies[i]){

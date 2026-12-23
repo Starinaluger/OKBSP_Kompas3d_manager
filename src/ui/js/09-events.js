@@ -14,7 +14,7 @@
    drawUndo.push(undo);redraw()
   },'Вернуть всё')
  }
- $('dwBody').oninput=e=>{if(e.target.matches('textarea')){set(e.target,e.target.value);refresh()}}
+ $('dwBody').oninput=e=>{if(e.target.matches('textarea')){set(e.target,fracRead200(e.target.value,rows[+e.target.dataset.row].original[e.target.dataset.k]));refresh()}}
  $('dwBody').onfocusout=e=>{if(e.target.matches('textarea'))requestAnimationFrame(()=>{if($('dwBody').oninput===inputHandler)refresh()})}
  const inputHandler=$('dwBody').oninput
  $('dwBody').mark40=row=>{

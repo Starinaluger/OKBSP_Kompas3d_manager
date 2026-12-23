@@ -18,7 +18,7 @@
   const tt=common('tt')
   const html='<div class="stamp130"><div class="main130"><p class="muted">Выбрано чертежей · '+ids.length+'. Меняются только поля, которые вы изменили. Поле «разные» без текста не трогает чертежи.</p>'+
    '<h4>Угловой штамп</h4><div class="st130"><b></b><b class="muted">Фамилия</b><b class="muted">Дата</b>'+stampRows130.map(([n,d,label])=>'<span>'+label+'</span>'+field(n,'пусто')+field(d,'—')).join('')+'</div>'+
-   '<h4>Технические требования</h4><textarea id="tt130" class="edit" rows="7" placeholder="'+(tt===null?'В чертежах разные ТТ. Впишите текст или выберите шаблон справа':'Пункт на строке')+'">'+esc(tt??'')+'</textarea>'+
+   '<h4>Технические требования <small class="muted">Дробь: {верх / низ}</small></h4><textarea id="tt130" class="edit" rows="7" placeholder="'+(tt===null?'В чертежах разные ТТ. Впишите текст или выберите шаблон справа':'Пункт на строке')+'">'+esc(fracShow200(tt))+'</textarea>'+
    '<div class="modes130"><label><input type="radio" name="ttMode130" value="append" checked> дописать в конец</label><label><input type="radio" name="ttMode130" value="replace"> заменить ТТ</label><label><input type="radio" name="ttMode130" value="empty"> только где ТТ пусто</label></div>'+
    '<p class="muted">Для записи на диск нажмите «Применить и обновить».</p></div>'+
    '<aside class="tpl130"><h4>Шаблоны</h4><div id="tplList130"></div><input id="tplName130" class="edit" placeholder="Имя шаблона" autocomplete="off"><div class="line"><button type="button" id="tplStamp130">Сохранить штамп</button><button type="button" id="tplTT130">Сохранить ТТ</button></div></aside></div>'
@@ -29,7 +29,7 @@
     // An empty graph is not read from the drawing: it is written only when there is a text for it.
     for(const x of stamp){const k=x.dataset.st130,v=x.value.trim();if((r.draft[k]||'')!==v&&(k in r.draft||v)){undo.push([i,k,r.draft[k]]);r.draft[k]=v}}
    }
-   const text=$('tt130').value.replace(/\r\n/g,'\n').replace(/\n+$/,''),mode=$('body').querySelector('[name=ttMode130]:checked').value
+   const text=fracRead200($('tt130').value,tt).replace(/\r\n/g,'\n').replace(/\n+$/,''),mode=$('body').querySelector('[name=ttMode130]:checked').value
    if(text.trim()&&text!==(tt??''))for(const i of ids){
     const r=rows[i],before=r.draft.tt||''
     let next=before
@@ -60,7 +60,7 @@
     look.stamps130=[...(look.stamps130||[]).filter(x=>x.name!==name),{name,v}]
    }else{
     if(!$('tt130').value.trim()){$('error').textContent='Впишите ТТ для шаблона';return}
-    look.tts130=[...(look.tts130||[]).filter(x=>x.name!==name),{name,text:$('tt130').value.replace(/\r\n/g,'\n').trim()}]
+    look.tts130=[...(look.tts130||[]).filter(x=>x.name!==name),{name,text:fracRead200($('tt130').value,tt).replace(/\r\n/g,'\n').trim()}]
    }
    savePrefs();list();$('tplName130').value=''
   }
@@ -71,7 +71,7 @@
    if(use){
     const [kind,n]=use.dataset.use130.split(':')
     if(kind==='s'){const v=look.stamps130[+n].v;for(const [a,b] of stampRows130)for(const c of [a,b]){const x=$('body').querySelector('[data-st130="stamp:0:'+c+'"]');x.value=v[c]||''}}
-    else $('tt130').value=look.tts130[+n].text
+    else $('tt130').value=fracShow200(look.tts130[+n].text)
     $('tplName130').value=use.textContent
    }
    if(del){

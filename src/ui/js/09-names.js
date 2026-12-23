@@ -21,7 +21,7 @@
   const row=(text,button)=>'<div class="line"><span class="grow">'+text+'</span>'+(r.lock?'':button)+'</div>'
   // Every field can be typed by hand; the model is the only ready variant.
   const block=k=>section(drawFields[k],'','<div class="pair80">'+label86('Чертёж',r.lock?'':'own','↺','Вернуть значение чертежа')+
-   '<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" aria-label="'+drawFields[k]+'" placeholder="Написать…" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea></div></div><div class="was96" hidden></div>'+
+   '<div class="field97"><div class="back97 new97" aria-hidden="true"></div><div class="back97" aria-hidden="true"></div><textarea rows="1" aria-label="'+drawFields[k]+'" placeholder="Написать…" '+(r.lock?'readonly':'')+'>'+esc(fracShow200(r.draft[k]))+'</textarea></div></div><div class="was96" hidden></div>'+
    (drawTarget(r,k)?'<div class="pair80">'+label86('Модель',r.lock?'':'model','↑','Взять из модели')+'<span data-text87></span></div>':''),'data-fix87="'+k+'"')
   const link=lostLink88(r)?section('Связь с моделью','Нарушена',row(r.links?.length?'Чертёж ссылается на '+r.links.map(x=>'<span class="path130" title="'+esc(x)+'">'+esc(x.split(/[\\/]/).pop())+'</span>').join('<br>'):'В чертеже нет ссылки на модель','<button type="button" id="relink88">Исправить связь…</button>')):''
   const raEdit=!!rough&&!r.lock&&!!r.draft.ra
@@ -30,7 +30,7 @@
   const pos130=posMiss130(r).map(x=>section('Выноска · поз. '+esc(x.pos130),'Нет на чертеже',row(esc(x.name)+' — виртуальная позиция сборки. На чертеже нет выноски с номером '+esc(x.pos130)+(r.leaders130.free.length?'. Вписаны вручную: '+esc(r.leaders130.free.join(', ')):'')+'. Исправьте номер на выноске в КОМПАСе и перечитайте чертёж.',''))).join('')
   const ra=roughContent?'<div data-rough-problem133>'+roughContent+'<small class="muted" data-rough-status133 role="status"></small></div>':''
   const store=()=>{
-   const next=Object.fromEntries(keys.map(k=>[k,$('problems87').querySelector('[data-fix87="'+k+'"] textarea').value]))
+   const next=Object.fromEntries(keys.map(k=>[k,fracRead200($('problems87').querySelector('[data-fix87="'+k+'"] textarea').value,start[k])]))
    if(raEdit){
     next.ra=roughPick.value()
     if(next.ra===null){$('error').textContent='Шероховатость: укажите положительное число';return false}
@@ -45,12 +45,12 @@
   modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+pos130+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
   const roughPick=raEdit?bindRough93($('rough93'),r):null
   const draw=box=>{
-   const k=box.dataset.fix87,v=box.querySelector('textarea').value,target=drawTarget(r,k),note=box.querySelector('small')
+   const k=box.dataset.fix87,v=fracRead200(box.querySelector('textarea').value,start[k]),target=drawTarget(r,k),note=box.querySelector('small')
    const left=!drawCompare(v)?'Пусто':target&&!same(v,target)?'Расхождение':''
    note.textContent=left||'Исправлено';note.classList.toggle('bad',!!left)
-   backText97(box.querySelector('textarea'),target&&v.trim()&&!same(v,target)?pairText80(v,target)[0]:'')
-   showEdit103(box.querySelector('textarea'),box.querySelector('.was96'),start[k]||'')
-   if(target)box.querySelector('[data-text87]').innerHTML=v.trim()?pairText80(v,target)[1]:esc(target)
+   backText97(box.querySelector('textarea'),target&&v.trim()&&!same(v,target)?pairText80(fracShow200(v),fracShow200(target))[0]:'')
+   showEdit103(box.querySelector('textarea'),box.querySelector('.was96'),fracShow200(start[k]))
+   if(target)box.querySelector('[data-text87]').innerHTML=v.trim()?pairText80(fracShow200(v),fracShow200(target))[1]:esc(fracShow200(target))
    const model=box.querySelector('[data-take83=model]'),own=box.querySelector('[data-take83=own]')
    if(model){model.setAttribute('aria-pressed',String(same(v,target)));model.querySelector('b').textContent=same(v,target)?'✓':'↑'}
    if(own)own.disabled=v===start[k]
@@ -71,7 +71,7 @@
    const button=e.target.closest('[data-take83]'),box=button?.closest('[data-fix87]')
    if(!box)return
    const k=box.dataset.fix87
-   box.querySelector('textarea').value=button.dataset.take83==='own'?start[k]:drawTarget(r,k)
+   box.querySelector('textarea').value=fracShow200(button.dataset.take83==='own'?start[k]:drawTarget(r,k))
    draw(box)
   }
  }

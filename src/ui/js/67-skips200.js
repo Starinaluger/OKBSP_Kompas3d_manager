@@ -45,7 +45,8 @@ window.addEventListener('contextmenu',e=>{
  const row=spec?null:zoneRow200(p),all=spec?specIssues200(p):zoneIssues200(row),list=b.dataset.say200!=null?all.slice(+b.dataset.say200,+b.dataset.say200+1):all.filter(x=>x.k===k)
  const off=row&&page?skipsHere200(row,k):[],items=skipItems200(spec?spec.spw:row?.key,list,off,true)
  if(!items.length)return
- const first=spec?['Исправить на листе СП',()=>specGo200(spec,list[0])]:k?['Изменить…',()=>zoneEdit200(row,k,b.isConnected?b:strip190.scroll.querySelector('.current190 [data-zone200="'+CSS.escape(k)+'"]')||strip190.scroll),!!(row.lock||row.error)]:null
+ const part=spec&&list[0].link&&data.find(r=>r.uid===list[0].uid)
+ const first=part?[specFix200(list[0]),()=>links200(part,{owner:spec.r,attach:true})]:spec?['Исправить на листе СП',()=>specGo200(spec,list[0])]:k?['Изменить…',()=>zoneEdit200(row,k,b.isConnected?b:strip190.scroll.querySelector('.current190 [data-zone200="'+CSS.escape(k)+'"]')||strip190.scroll),!!(row.lock||row.error)]:null
  e.stopImmediatePropagation();zoneClose200();cancel33()
  openMenu(e,spec?list[0].title:k?zoneNames200[k]:'Замечание',[...(first?[first,null]:[]),...items,...(p?.r?[null,['Связанные файлы  ›',()=>linkedMenu200(e,p.r,p.key)]]:[])])
 },true)

@@ -8,9 +8,24 @@ function sheetDocRef200(s,row,el){
  return specDocRef200(s.assembly.spw?.[0],printed||row,el)
 }
 function specDocStatus200(res){
- if(res.unread)return 'Не удалось прочитать подключения СП'
+ if(res.why==='off')return 'Связи не прочитаны: КОМПАС закрыт или не отвечает'
+ if(res.why==='new'&&!res.files.length)return 'Этой строки ещё нет в файле СП'
  if(res.missing.length)return 'Файл не найден · '+res.missing.join(' · ')
  return res.files.length?'':'Файл не подключён'
+}
+// Why the links of the row cannot be changed now and what to do about it.
+const specDocWhy200={
+ off:'КОМПАС закрыт или не отвечает, а связь хранится в файле СП. Запустите КОМПАС и нажмите «Проверить ещё раз».',
+ dirty:'СП открыта в КОМПАСе с несохранёнными правками. Сохраните её там и нажмите «Проверить ещё раз».',
+ new:'Этой строки ещё нет в файле СП. Сначала запишите правки листа кнопкой «Записать», потом подключайте документ.',
+ many:'В СП несколько строк с таким обозначением и наименованием, программа не может выбрать одну. Сделайте строки разными.'
+}
+// The drawing and its PDF are one document: the preview takes the PDF, the opening takes the drawing.
+function specDocOne200(files,mode){
+ const stems=new Set(files.map(f=>f.name.replace(/\.[^.]+$/,'').toLowerCase()))
+ if(files.length<2||stems.size>1||new Set(files.map(f=>f.ext)).size<files.length)return files
+ const best=files.find(f=>mode==='open'?f.ext!=='PDF':f.ext==='PDF')
+ return best?[best]:files
 }
 function closeSpecDoc200(){
  specDocTask200++
@@ -95,15 +110,15 @@ function specDocActions200(event,ref,mode,extra=[]){
  const show=doc=>specDocPreview200(doc,ref,view)
  const choose=(files,action,label)=>openMenu(e,label,files.map(doc=>[doc.name+' · '+doc.path,()=>action(doc)]))
  const task=ref.spw?request('/specDocuments200',{spw:ref.spw,mark:plain150(ref.row.mark),name:plain150(ref.row.name)}):
-  Promise.resolve({files:[],missing:[]})
+  Promise.resolve({files:[],missing:[],why:'new'})
  task.then(res=>{
   if(!active())return
   const {files}=res,status=specDocStatus200(res),source=files[0]&&!files[0].attached?'Найден по имени, не подключён':''
   if(ref.el.matches('[data-sprow150]'))ref.el.title=[source,status].filter(Boolean).join(' · ')
   if(mode!=='menu'){
-   const verb=mode==='open'?open:show
-   if(files.length===1){if(status)noteStatus(status);verb(files[0]);return}
-   if(files.length>1){choose(files,verb,source||title);return}
+   const verb=mode==='open'?open:show,one=specDocOne200(files,mode)
+   if(one.length===1){if(status)noteStatus(status);verb(one[0]);return}
+   if(one.length>1){choose(one,verb,source||title);return}
    if(mode==='preview')closeSpecDoc200()
    noteStatus(status)
    return
@@ -119,13 +134,32 @@ function specDocActions200(event,ref,mode,extra=[]){
    ...(files.some(f=>f.ext==='SPW')?[item('Открыть SPW',open,files.filter(f=>f.ext==='SPW'))]:[]),
    item('Показать в папке проекта',reveal,files),
    item('Копировать путь',f=>copyPaths90([f.path]),files),
-   ...(res.edit?[null,...specDocEditMenu200(e,ref,res.edit,view)]:[]),
+   ...(ref.spw?[null,...specDocEditMenu200(e,ref,res.edit||{links:[]},view,res.edit&&res.why!=='dirty'?'':res.why)]:[]),
    ...(extra.length?[null,...extra]:[])
   ])
  }).catch(error=>{if(active())noteStatus(error.message)})
 }
 
-function specDocEditMenu200(e,ref,edit,view){
+// The file for the row: those that fit its designation first, then every drawing and specification of the project.
+function specDocPick200(verb,title,files,go,disk){
+ const near=files.filter(f=>f.near)
+ let pick=near.length===1?near[0].key:''
+ modal(verb==='replace'?'Новая ссылка':'Подключить файл','<p><b>'+esc(title)+'</b></p><input type="search" class="edit" id="docFind200" placeholder="Найти файл в папке проекта" aria-label="Найти файл в папке проекта"><div class="linkFiles200" id="docFiles200" role="radiogroup" aria-label="Какой файл подключить"></div><p><button type="button" id="docDisk200">Выбрать на диске…</button></p>',()=>{
+  if(!pick){$('error').textContent='Выберите файл';return false}
+  setTimeout(()=>go(pick),0)
+ },'Дальше')
+ const paint=()=>{
+  const q=$('docFind200').value.trim().toLowerCase(),list=files.filter(f=>!q||f.name.toLowerCase().includes(q))
+  $('docFiles200').innerHTML=list.slice(0,60).map(f=>'<label title="'+esc(f.path)+'"><input type="radio" name="docFile200" value="'+esc(f.key)+'"'+(f.key===pick?' checked':'')+'><span>'+esc(f.name)+'<small>'+esc(f.near?'подходит по обозначению':f.folder||'')+'</small></span></label>').join('')+
+   (list.length>60?'<p class="muted">Ещё '+(list.length-60)+'. Уточните поиск.</p>':list.length?'':'<p class="muted">Ничего не найдено.</p>')
+ }
+ $('docFind200').oninput=paint
+ $('docFind200').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}
+ $('docFiles200').onchange=e=>{pick=e.target.value;$('error').textContent=''}
+ $('docDisk200').onclick=()=>{$('dlg').close();disk()}
+ paint()
+}
+function specDocEditMenu200(e,ref,edit,view,why=''){
  const spw=ref.spw,mark=plain150(ref.row.mark),base={spw,mark,row:edit.row,version:edit.version},links=edit.links||[]
  const stillHere=()=>snapshot.project===view.project
  const send=(action,extra)=>request('/specDocuments200',{...base,action,...extra})
@@ -159,17 +193,24 @@ function specDocEditMenu200(e,ref,edit,view){
    const answer=await send('options')
    if(!stillHere())return
    const existing=new Set(links.map(p=>p.toLocaleLowerCase('ru')))
-   const picks=answer.files.filter(f=>!existing.has(f.path.toLocaleLowerCase('ru')))
-   openMenu(e,verb==='replace'?'Новая ссылка':'Подключить файл',[
-    ...picks.map(file=>[file.name+' · '+file.path,()=>confirm(verb,old,file.key)]),
-    ['Выбрать на диске…',()=>send('pick').then(r=>r.file&&confirm(verb,old,r.file.key)).catch(failed)]
-   ])
+   specDocPick200(verb,plain150([ref.row.mark,ref.row.name].filter(Boolean).join(' · ')),answer.files.filter(f=>!existing.has(f.path.toLocaleLowerCase('ru'))),
+    key=>confirm(verb,old,key),()=>send('pick').then(r=>r.file&&confirm(verb,old,r.file.key)).catch(failed))
   }catch(error){failed(error)}
  }
  const existing=(label,action)=>[label,()=>{
   if(links.length===1)action(links[0])
   else openMenu(e,label,links.map(path=>[path,()=>action(path)]))
  },!links.length]
+ // The command is always in the menu: when the links cannot be written, it says why and tries again.
+ const blocked=()=>modal('Подключить файл','<p>'+esc(specDocWhy200[why]||'Связи этой строки не прочитаны.')+'</p>',why==='new'||why==='many'?null:()=>{setTimeout(async()=>{
+  try{
+   const res=await request('/specDocuments200',{spw,mark,name:plain150(ref.row.name)})
+   if(!stillHere())return
+   const now=res.edit&&res.why!=='dirty'?'':res.why,menu=specDocEditMenu200(e,ref,res.edit||{links:[]},view,now)
+   menu[0][1]()
+  }catch(error){failed(error)}
+ },0)},'Проверить ещё раз')
+ if(why)return [['Подключить файл…',blocked]]
  return [
   ['Подключить файл…',()=>chooseFile('add')],
   existing('Заменить ссылку…',old=>chooseFile('replace',old)),

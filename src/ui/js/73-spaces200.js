@@ -16,7 +16,7 @@ const factorySpaces200=[
 // The settings of the views that belong to a space. A new switch of a view is added here.
 const spaceLook200=['tools200','layers200','marks98','showSpecs42','block200','bracket200','sections200','decimal200','rowsOpen80','drawDecimal69','drawFull70','dwWidths','dwOrder111','dwAfter111','dwQuick111','dwQuickOff111','foldedCols38','pinCols190']
 function spacesOn200(){return !look.spacesOff200}
-const spaceView200=v=>v==='tree2'?'tree':v
+const spaceView200=v=>baseView200(v)
 // The views on the screen from left to right.
 function spacePair200(){const v=halfViews190(),pair=[v.main,v.other].map(spaceView200);return panelSide42()==='left'?pair:pair.reverse()}
 const samePair200=(item,[a,b])=>item.left===a&&item.right===b||item.left===b&&item.right===a
@@ -35,13 +35,13 @@ const copy200=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v))
 const equal200=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 
 function takeSpace200(){
- return inSide200(1,()=>{
+ return inStrip200(1,()=>inSide200(1,()=>{
   const own={}
   for(const k of spaceLook200)if(look[k]!==undefined)own[k]=copy200(look[k])
   return {look:own,strip:{one:!!look.stripOne200,model:!!look.stripModel200,cdw:!!look.stripCdw200},zones:zonesOn200(),all:!!look.openAll200,
    cols:{order:[...order],width:{...width},hidden:[...hidden]},draw:{keys:[...drawKeys],group:look.dwGrouped!==false},
    decimal:!!look.decimal60,flat:[flat,kept200[2].flat],off:linkOff200,share:ownShare200()||null}
- })
+ }))
 }
 // What a space had when it was left. The two halves exchanged are the same pair: their places are remembered.
 function leaveSpace200(){
@@ -104,6 +104,7 @@ function putSpace200(kept){
 function putPair200(left,right){
  let now={main:left,other:right},side='left'
  if(left==='tree'&&right==='tree')now.main='tree2'
+ else if(left==='strip'&&right==='strip')now.other='strip2'
  else if(!pairFits190(now)){now={main:right,other:left};side='right'}
  look.halfViews190=now;look.dock36=true
  if(side==='right')look.swap190=true;else delete look.swap190

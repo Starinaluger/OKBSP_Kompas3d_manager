@@ -18,6 +18,8 @@ def spec_preview(params):
     pdf=Path(snapshot['files'].get(params.get('pdf'),''))
     if pdf.suffix.lower()=='.pdf' and pdf.is_file() and pdf.stat().st_mtime_ns>=p.stat().st_mtime_ns:
         return dict(state='current')
+    # «PDF» in «Просмотр» only asks whether the PDF is older than its file; KOMPAS is not needed for it.
+    if params.get('check') is True:return dict(state='stale')
     sheet=drawing_sheet132(p) if field=='docs' else spec_sheet(p)
     state=prepare_spec_sheet200(p,sheet)
     if state!='ready':return dict(state=state)

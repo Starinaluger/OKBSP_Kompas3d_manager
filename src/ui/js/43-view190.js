@@ -164,8 +164,12 @@ function viewMark190(i){
 function view190Toggle(on=!document.body.dataset.view190){
  if(on&&(specMode||drawingsOpen||outside||buy||inFolder111()||$('workspace').hidden||!snapshot.project))return
  viewMount190()
- const tr=$('rows').querySelector('tr.cursor40[data-id]')||$('rows').querySelector('tr.sel[data-id]')||$('rows').querySelector('tr[data-id]')
+ let tr=$('rows').querySelector('tr.cursor40[data-id]')||$('rows').querySelector('tr.sel[data-id]')||$('rows').querySelector('tr[data-id]')
  if(on){
+  // The strip of the left half is the one that is looked through.
+  if(twoStrips200()){activeStrip200=stripOf200(halfViews190().main);setStrip200(activeStrip200)}
+  const now=twoStrips200()&&strip190.pages[strip190.current]?.r
+  if(now)tr=$('rows').querySelector('tr[data-id="'+now.id+'"]')||{dataset:{id:String(now.id)}}
   document.body.dataset.view190='on';delete document.body.dataset.max190
   view190.aside.hidden=false
   if(!look.dock36){view190.dockOff=true;look.dock36=true}

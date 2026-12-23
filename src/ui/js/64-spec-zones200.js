@@ -54,18 +54,18 @@ function specSlot200(sheet,slot){
  }
  return null
 }
-function specIssues200(p){
- const e=specEntry200(p)
+function specIssues200(p){return specIssuesOf200(specEntry200(p))}
+function specIssuesOf200(e){
  if(!e||!e.sheet||!e.s)return []
  const {s,sheet,r}=e,out=[],list=listIssues200(s),printed=new Map([...specPairs200(s.draft.rows,sheet.rows.filter(x=>x.title===undefined))].map(([x,row])=>[row.id,x]))
  const add=(k,level,title,text,place,more={})=>out.push({k,level,title,text,...place,...more})
  list.forEach((x,i)=>{
   const title='Поз. '+(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата')),field=specCols200[x.field]?x.field:'format',rows=x.rows.map(row=>printed.get(row.id)).filter(Boolean)
   const places=rows.map(row=>{const at=specSlot200(sheet,row.slot),[left,width]=specCols200[field];return at&&{page:at.page,box:[left,at.y,width,8*Math.min(row.lines||1,Math.max(1,Math.floor((277-at.y)/8)))]}}).filter(Boolean)
-  add('row:'+i,x.level==='bad'?'bad':'warn',title,x.text,places[0]||{page:null},{uid:x.uid,rows:x.rows,again:places.slice(1),sign:x.sign,label:x.label})
+  add('row:'+i,x.level==='bad'?'bad':'warn',title,x.text,places[0]||{page:null},{uid:x.uid,rows:x.rows,again:places.slice(1),sign:x.sign,label:x.label,link:!!x.kind,found:x.found})
  })
  if(!unchecked113(r)){
-  const st=sheet.stamp,cell=k=>String(st.fields[k]?.text||'').trim(),own=(k,level,text)=>{const [name,...box]=specStamp200[k],sign='stamp|'+k+'|'+(k<3?text:cell(k));if(!skipOn200(e.spw,sign))add('stamp:'+k,level,name,text,{page:0,box},{sign,label:name+' · '+text})}
+  const st=e.live?{mark:stampValue200(s,'2'),name:stampValue200(s,'1')}:sheet.stamp,cell=k=>String(e.live?stampValue200(s,String(k)):st.fields[k]?.text||'').trim(),own=(k,level,text)=>{const [name,...box]=specStamp200[k],sign='stamp|'+k+'|'+(k<3?text:cell(k));if(!skipOn200(e.spw,sign))add('stamp:'+k,level,name,text,{page:0,box},{sign,label:name+' · '+text})}
   for(const [k,field,now] of [[2,'mark',st.mark],[1,'name',st.name]]){
    if(off130('dw:'+field))continue
    if(!bare200(now))own(k,'bad','не заполнено')
@@ -89,7 +89,7 @@ function specOld200(e){
 function specZones200(p,h){
  return specIssues200(p).flatMap(x=>[x,...(x.again||[]).map(a=>({...x,...a}))]).filter(x=>x.box&&x.page===p.page).map(x=>[x,...x.box])
 }
-// The row in «Структура», and a small window with the way to the sheet where it is put right.
+// The row in «Структура», and a small window. A lost drawing is put right in «Связи» (75-links200.js), the rest on the sheet «СП».
 function specOpen200(p,k,from){
  const e=specEntry200(p),x=specIssues200(p).find(x=>x.k===k)
  zoneClose200()
@@ -104,13 +104,22 @@ function specOpen200(p,k,from){
  }
  const pop=zones200.pop=document.createElement('div')
  pop.className='zonePop200';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',x.title)
- pop.innerHTML='<b>'+esc(x.title)+'</b><small class="'+x.level+'">'+esc(x.text)+'</small><div class="line"><button type="button" class="primary">Исправить на листе СП</button></div>'
+ pop.innerHTML='<b>'+esc(x.title)+'</b><small class="'+x.level+'">'+esc(x.text)+'</small><div class="line"><button type="button" class="primary">'+(x.link&&row?specFix200(x):'Исправить на листе СП')+'</button></div>'
  document.body.append(pop);zonePlace200(pop,from)
- pop.querySelector('button').onclick=()=>{zoneClose200();specGo200(e,x)}
+ pop.querySelector('button').onclick=()=>{zoneClose200();x.link&&row?links200(row,{owner:e.r,attach:true}):specGo200(e,x)}
  pop.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();zoneClose200()}}
  pop.querySelector('button').focus()
 }
+function specFix200(x){return x.found.length?/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…':'Выбрать файл…'}
 async function specGo200(e,x){
+ // The sheet is edited in place, on «SPW» of the same strip (76-spec-live200.js).
+ if(strip190.box&&!strip190.box.hidden&&!strip190.model){
+  const st=strip190,at=st.pages.findIndex(p=>livePage200(p)?.spw===e.spw)
+  if(at>=0){
+   if(livePage200(st.pages[st.current])?.spw!==e.spw)stripGo190(at)
+   return liveOpen200(()=>liveIssue200(x))
+  }
+ }
  if(document.body.dataset.view190)view190Toggle(false)
  // The strip stays, the sheet opens in the other half.
  if(halfViews190().main==='strip'){

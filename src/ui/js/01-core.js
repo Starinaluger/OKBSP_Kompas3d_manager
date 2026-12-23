@@ -2,7 +2,7 @@
 var side200=1,mute200=false,dumb200=false
 const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
 const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
-for(const type of ['pointerdown','pointerup','pointermove','pointercancel','pointerover','lostpointercapture','mousedown','mouseup','mousemove','mouseover','mouseout','mouseleave','click','dblclick','auxclick','contextmenu','wheel','keydown','keyup','input','change','focusin','focusout','focus','blur','dragstart','dragover','dragend','drop'])window.addEventListener(type,e=>{if(window.two200?.ready)enter200(e)},{capture:true,passive:true})
+for(const type of ['pointerdown','pointerup','pointermove','pointercancel','pointerover','lostpointercapture','mousedown','mouseup','mousemove','mouseover','mouseout','mouseleave','click','dblclick','auxclick','contextmenu','wheel','keydown','keyup','input','change','focusin','focusout','focus','blur','dragstart','dragover','dragend','drop'])window.addEventListener(type,e=>{if(window.two200?.ready)enter200(e);window.stripEvent200?.(e)},{capture:true,passive:true})
 // The listeners of the table, kept for its twin.
 const bound200=[]
 for(const el of [$('rows'),$('heads'),$('rows').closest('table'),$('rows').closest('.panel'),$('empty')])el.addEventListener=function(type,fn,opt){bound200.push([el,type,fn,opt]);EventTarget.prototype.addEventListener.call(el,type,fn,opt)}
@@ -61,7 +61,8 @@ function chipHit182(r,c){
  return false
 }
 function chipMatch182(r,set){
- if(r.parent==null)return false
+ // The product itself is a frame of the tree, but its specification is one of the specifications.
+ if(r.parent==null)return set.has('Спецификации')&&chipHit182(r,'Спецификации')
  for(const c of set)if(chipHit182(r,c))return true
  return false
 }
@@ -86,6 +87,7 @@ for(let k of ['okbsp3','okbspThemes','okbspLook','okbsp.tree.order'])if(privateP
 let lastPrefs=''
 function savePrefs(){
 if(side200!==1)return inSide200(1,savePrefs)
+if(strip190.n!==1)return inStrip200(1,savePrefs)
 if(!local)return
 let prefs={okbsp3:{autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile},okbspThemes:schemes,okbspLook:look,'okbsp.tree.order':{order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}}
 let key=JSON.stringify(prefs)
@@ -518,6 +520,7 @@ try{
 let version=session.version
 let response=await request('/notes',{project:session.project})
 if(session!==noteSession||version!==session.version||document.activeElement.closest('input.note'))return
+if(!response?.items)throw Error('Их файл сейчас недоступен, таблица работает без них.')
 let changed=false
 for(let [key,rows] of session.groups){
 let incoming=response.items[key]||{rev:'',text:''},item=session.items.get(key)
@@ -548,7 +551,7 @@ else for(let field of $('rows').querySelectorAll('input.note')){
 let r=data[+field.closest('tr').dataset.id]
 if(r&&field!==document.activeElement)field.value=notes[r.uid]||''
 }
-}catch(e){noteStatus('Не удалось прочитать общие комментарии. '+e.message)}
+}catch(e){const x=fault200(e,'Таблица работает без них. Нажмите «Обновить», чтобы прочитать ещё раз.');noteStatus('Не удалось прочитать общие комментарии. '+x.text);if(x.detail)$('msg').title+='\n'+x.detail}
 finally{session.syncing=false}
 }
 function startNotes(){

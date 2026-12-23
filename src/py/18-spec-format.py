@@ -56,6 +56,29 @@ def format_issues200(lines,parts,files,exists=os.path.isfile):
     out.sort(key=lambda i:num(i['pos']))
     return out
 
+def format_links200(lines,parts):
+    """What is attached to the row of each component now: {uid: {pos, format, docs: [names]}}, for the window «Связи»."""
+    out={}
+    for r in parts:
+        ext='.spw' if r.get('a') else '.cdw';model=os.path.normcase(str(r.get('filename') or ''))
+        own=[x for x in lines if any(os.path.normcase(str(p))==model for p in x['docs'])]
+        if not own:continue
+        x=next((y for y in own if y['format']),own[0])
+        out[r['uid']]=dict(pos=x['pos'],format=x['format'],docs=[Path(p).name for p in x['docs'] if p.lower().endswith(ext)])
+    return out
+
+def format_files200(params,parts):
+    """The drawings (specifications for a subassembly) of the folder of the project, to be attached by hand. A key is good only for
+    this project; the browser never sends a path."""
+    r=next((r for r in parts if r['uid']==params.get('uid')),None)
+    require(r,'Строка не найдена. Перечитайте проект.')
+    folder=project_base(rootfile());ext='.spw' if r.get('a') else '.cdw';out=[]
+    for p in projectfiles(folder):
+        if p.suffix.lower()!=ext or set(x.casefold() for x in p.relative_to(folder).parts[:-1])&{'old','backup','trash','резервные копии'}:continue
+        key=ident(str(p).casefold());spec_doc_keys200[(snapshot['project'],key)]=p
+        out.append(dict(key=key,name=p.name,folder='' if p.parent==folder else str(p.parent.relative_to(folder))))
+    return dict(files=sorted(out,key=lambda x:x['name'].casefold()))
+
 def format_owner200(params):
     files=snapshot.get('files') or {};key=str(params.get('spw') or '');rows=snapshot.get('rows') or []
     owner=next((r for r in rows if key in (r.get('spw') or [])[:1]),None)
@@ -67,6 +90,7 @@ def format_owner200(params):
 def spec_formats200(params):
     files,owner,spw,parts=format_owner200(params)
     if params.get('action')=='attach':return format_attach200(params,files,owner,spw,parts)
+    if params.get('action')=='files':return format_files200(params,parts)
     # The drawings of the parts are still being looked for: «не найден» would be wrong.
     if snapshot.get('pending43'):return dict(wait=True)
     version=pathstat(spw);saved=SB_SHEETS180/(ident(('formats200',str(spw).casefold(),version))+'.json')
@@ -81,7 +105,7 @@ def spec_formats200(params):
         if not live and pathstat(spw)==version:
             try:SB_SHEETS180.mkdir(parents=True,exist_ok=True);saved.write_text(json.dumps(lines,ensure_ascii=False),'utf8')
             except OSError:pass
-    return dict(issues=format_issues200(lines,parts,files))
+    return dict(issues=format_issues200(lines,parts,files),rows=format_links200(lines,parts))
 
 def linked200(d):
     """The assembly and the drawings of an open SPW: КОМПАС writes their files too when the SPW is saved."""
@@ -112,13 +136,21 @@ def put_back200(touched,backup,folder,error):
     return ValueError(str(error)+(' · Не восстановлены: '+', '.join(bad)+'.' if bad else ' · Файлы возвращены.' if touched else ' · Файлы не менялись.')+(' Резервная копия: '+str(backup) if touched else ''))
 
 def format_attach200(params,files,owner,spw,parts):
-    """jobs: [{uid, key}]: the drawing (specification) of the project for the rows of a component."""
+    """jobs: [{uid, key}]: the drawing (specification) of the project for the rows of a component. other: the key is from
+    format_files200, a file chosen by hand; replace: the drawing that is attached now goes, though its file is in place."""
     require(params.get('stamp')==snapshot.get('stamp'),'Проект изменился. Перечитайте проект.')
-    folder=project_base(rootfile());asm=Path(owner['filename']);byid={r['uid']:r for r in parts};jobs={}
+    folder=project_base(rootfile());asm=Path(owner['filename']);byid={r['uid']:r for r in parts};jobs={};swap=set()
     for job in params.get('jobs') or []:
         r=byid.get(job.get('uid'));key=job.get('key')
-        require(r and key in ((r.get('spw') if r.get('a') else r.get('docs')) or []) and key in files,'Документ не относится к этой строке. Перечитайте проект.')
-        p=Path(files[key]);require(p.is_file() and p.suffix.lower()==('.spw' if r.get('a') else '.cdw'),'Нет файла '+p.name)
+        if job.get('other') is True:
+            p=spec_doc_keys200.get((snapshot['project'],key))
+            require(r and p,'Файл не выбран. Откройте «Связи» заново.')
+            require(p.resolve()==p and p.is_relative_to(folder) and p!=spw,'Подключить можно только файл из папки проекта: '+p.name)
+        else:
+            require(r and key in ((r.get('spw') if r.get('a') else r.get('docs')) or []) and key in files,'Документ не относится к этой строке. Перечитайте проект.')
+            p=Path(files[key])
+        if job.get('replace') is True:swap.add(os.path.normcase(r['filename']))
+        require(p.is_file() and p.suffix.lower()==('.spw' if r.get('a') else '.cdw'),'Нет файла '+p.name)
         jobs[os.path.normcase(r['filename'])]=(p,r)
     require(jobs,'Отметьте строки')
     for p in (asm,spw):require(p.is_file() and p.resolve()==p and p.is_relative_to(folder),'Файл вне папки проекта: '+p.name)
@@ -155,7 +187,7 @@ def format_attach200(params,files,owner,spw,parts):
                         if not hit:continue
                         target,r=jobs[hit];mine=os.path.normcase(str(target))
                         for i in range(a.Count-1,-1,-1):
-                            if Path(names[i]).suffix==target.suffix.lower() and names[i]!=mine and not Path(names[i]).is_file():
+                            if Path(names[i]).suffix==target.suffix.lower() and names[i]!=mine and (hit in swap or not Path(names[i]).is_file()):
                                 require(a.Item(i).Delete(),'КОМПАС не отключил старый документ: '+r['name'])
                         if mine not in names:require(a.Add(str(target),False),'КОМПАС не подключил '+target.name)
                         for i in range(a.Count):a.Item(i).FormatTransmit=os.path.normcase(a.Item(i).Name or '')==mine
@@ -222,7 +254,16 @@ def spec_doc_name_pattern200(mark):
     return re.compile(r'^'+r'\s*'.join(map(re.escape,compact))+r'(?:$|[\s_]|-(?!\d))',re.I) if compact else None
 
 
-def spec_doc_candidates200(spw,root,rows,mark,name):
+def spec_doc_also200(spw,owner_mark,mark):
+    """The designations a file of this row may begin with besides that of the row: the files are named by the index of the
+    assembly («АШСД.09.00.00Э4 …»), the row holds the decimal number («АШСД.468242.001Э4»). What follows the number is kept."""
+    bare=lambda v:re.sub(r'\s+','',spec_doc_text200(v))
+    own,full,index=bare(owner_mark),bare(mark),(Path(spw).stem.split() or [''])[0]
+    rest=full[len(own):] if own and full.startswith(own) else ''
+    return [index+rest] if re.match(r'[^\W\d_]',rest) and re.search(r'\d',index) and bare(index)!=own else []
+
+
+def spec_doc_candidates200(spw,root,rows,mark,name,also=()):
     mark=spec_doc_text200(mark)
     attached={}
     for row in spec_doc_matches200(rows,mark,name):
@@ -231,8 +272,8 @@ def spec_doc_candidates200(spw,root,rows,mark,name):
             if path.suffix.lower() in SPEC_DOC_EXT200:attached[str(path).casefold()]=path
     found=[path for path in attached.values() if path.is_file()]
     missing=[str(path) for path in attached.values() if not path.is_file()]
-    pattern=spec_doc_name_pattern200(mark)
-    if found or not pattern:return found,missing,bool(found)
+    patterns=[p for p in map(spec_doc_name_pattern200,(mark,*also)) if p]
+    if found or not patterns:return found,missing,bool(found)
     root=Path(root)
     for folder,dirs,files in os.walk(root):
         here=Path(folder)
@@ -240,9 +281,12 @@ def spec_doc_candidates200(spw,root,rows,mark,name):
             and not (here/n).is_symlink()]
         for filename in files:
             path=here/filename
-            if path.suffix.lower() in SPEC_DOC_EXT200 and pattern.match(path.stem) and path.is_file() and not path.is_symlink():
+            if path.suffix.lower() in SPEC_DOC_EXT200 and any(p.match(path.stem) for p in patterns) and path.is_file() and not path.is_symlink():
                 found.append(path)
     return sorted(found,key=lambda p:str(p).casefold()),missing,False
+
+def spec_doc_owner200(key):
+    return next((str(r.get('mark') or '') for r in snapshot['rows'] if key in (r.get('spw') or ())),'')
 
 def spec_documents200(params):
     action=params.get('action','list')
@@ -279,25 +323,29 @@ def spec_documents200(params):
     spw=Path(snapshot['files'].get(key,''))
     require(spw.suffix.lower()=='.spw' and spw.is_file(),'Файл СП не найден')
     version=pathstat(spw)
-    cached=spec_doc_rows_cache200.get(spw)
+    # why: the rows were not read (off) or the file cannot be written now (dirty); the window tells what to do about it.
+    cached=spec_doc_rows_cache200.get(spw);why=''
     if cached and cached[0]==version:
         rows=cached[1]
     else:
         try:connect()
-        except ValueError:return dict(files=[],missing=[],unread=True)
-        docs=opened()
-        active=docs.get(spw)
-        if active is not None and active.Changed:return dict(files=[],missing=[],unread=True)
-        hide=app.HideMessage
-        app.HideMessage=1
-        try:
-            with document(spw,docs) as d:rows=format_rows200(d,sections=(5,))
-        finally:app.HideMessage=hide
-        if pathstat(spw)==version:
+        except ValueError:why='off'
+        rows=[]
+        if not why:
+            docs=opened()
+            # Unsaved edits do not hinder the reading: the open document is read as it is.
+            if spw in docs and docs[spw].Changed:why='dirty'
+            hide=app.HideMessage
+            app.HideMessage=1
+            try:
+                with document(spw,docs) as d:rows=format_rows200(d,sections=(5,))
+            finally:app.HideMessage=hide
+        if not why and pathstat(spw)==version:
             if len(spec_doc_rows_cache200)>=64:spec_doc_rows_cache200.pop(next(iter(spec_doc_rows_cache200)))
             spec_doc_rows_cache200[spw]=(version,rows)
     root=project_base(rootfile()).resolve()
-    paths,missing,attached=spec_doc_candidates200(spw,root,rows,params.get('mark'),params.get('name'))
+    paths,missing,attached=spec_doc_candidates200(spw,root,rows,params.get('mark'),params.get('name'),
+        spec_doc_also200(spw,spec_doc_owner200(params.get('spw')),params.get('mark')))
     files=[]
     for p in dict.fromkeys(path.resolve() for path in paths):
         key=ident(str(p).casefold())
@@ -306,4 +354,5 @@ def spec_documents200(params):
             attached=attached,inProject=p.is_relative_to(root)))
     match=spec_doc_matches200(rows,params.get('mark'),params.get('name'))
     edit=dict(row=match[0]['row_key'],version=version,links=match[0]['docs']) if len(match)==1 and match[0]['row_key'] else None
-    return dict(files=files,missing=missing,edit=edit)
+    if not why and not edit:why='many' if len(match)>1 else 'new'
+    return dict(files=files,missing=missing,edit=edit,why=why,unread=why=='off')

@@ -84,8 +84,10 @@ for(const [body,dock] of docks36){
 }
 window.addEventListener('wheel',e=>{
  let target=e.target.closest('.picture36,#bigThumb,#hover33,.modelThumb')
- if(!target||!e.shiftKey)return
+ const own=target?.closest('.picture36')
+ if(!target||(own?mouseAct200('model',mouseKey200(e))!=='zoom'||e.altKey:!e.shiftKey))return
  e.preventDefault();e.stopImmediatePropagation()
+ if(own)return modelZoom200(e,target)
  const img=target.matches('img')?target:target.querySelector('img')
  if(!img)return
  let scale=Math.max(1,Math.min(8,(+img.dataset.zoom39||1)*(e.deltaY||e.deltaX)>0? (+img.dataset.zoom39||1)/1.15:(+img.dataset.zoom39||1)*1.15))
@@ -119,9 +121,10 @@ function wheelRows200(steps){
 }
 window.addEventListener('wheel',e=>{
  const pic=e.target.closest('.picture36')
- if(!pic||!pic.closest('.dock2190')&&![...docks36.values()].some(d=>d.contains(pic))||e.shiftKey||e.ctrlKey||e.altKey||!e.deltaY)return
+ if(!pic||!pic.closest('.dock2190')&&![...docks36.values()].some(d=>d.contains(pic))||e.altKey||!(e.deltaY||e.deltaX))return
  e.preventDefault()
- const w=dockWheel130,dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*800:e.deltaY
+ if(mouseAct200('model',mouseKey200(e))!=='rows')return
+ const w=dockWheel130,turn=e.deltaY||e.deltaX,dy=e.deltaMode===1?turn*33:e.deltaMode===2?turn*800:turn
  if(e.timeStamp-w.time>400||Math.sign(dy)!==Math.sign(w.sum))w.sum=0
  w.time=e.timeStamp
  let steps
@@ -209,6 +212,17 @@ $('rows').addEventListener('click',e=>{
  if(!e.target.closest('tr[data-id]'))return
  marks190=!!(e.target.matches('input[type=checkbox]')||e.ctrlKey||e.shiftKey||e.metaKey)
 },true)
+// The rows of a table the arrows go over, and the place of the current one among them.
+function arrowRows200(body,horizontal){
+ return [...body.rows].filter(row=>!row.hidden&&!row.matches('.dwGroup,.breakdown')&&(horizontal||!row.matches('.context'))&&
+   (row.matches('[data-id],[data-copy],[data-buy-row],[data-depth]')||row.querySelector('input[type=checkbox]')))
+}
+function arrowAt200(body,rows){
+ let index=rows.indexOf(cursorRow40)
+ if(index<0&&body===$('rows')&&anchor!=null)index=rows.findIndex(row=>+row.dataset.id===anchor)
+ if(index<0)index=rows.findIndex(row=>row.matches('.sel,.dwMarked')||row.querySelector('input:checked'))
+ return index
+}
 document.addEventListener('keydown',event=>{
  const horizontal=['ArrowLeft','ArrowRight'].includes(event.key)
  if(horizontal&&(!event.shiftKey||flat||outside||buy||drawingsOpen))return
@@ -217,12 +231,9 @@ document.addEventListener('keydown',event=>{
     $('dlg').open||!pop.hidden||document.body.classList.contains('busy'))return
  const body=cursorBody76()
  if(!body.offsetWidth)return
- const rows=[...body.rows].filter(row=>!row.hidden&&!row.matches('.dwGroup,.breakdown')&&(horizontal||!row.matches('.context'))&&
-   (row.matches('[data-id],[data-copy],[data-buy-row],[data-depth]')||row.querySelector('input[type=checkbox]')))
+ const rows=arrowRows200(body,horizontal)
  if(!rows.length)return
- let index=rows.indexOf(cursorRow40)
- if(index<0&&body===$('rows')&&anchor!=null)index=rows.findIndex(row=>+row.dataset.id===anchor)
- if(index<0)index=rows.findIndex(row=>row.matches('.sel,.dwMarked')||row.querySelector('input:checked'))
+ const index=arrowAt200(body,rows)
  const step=(event.key==='ArrowDown'?1:-1)*jumpRows200
  const next=index<0?(step>0?0:rows.length-1):Math.max(0,Math.min(rows.length-1,index+step))
  let row=rows[next]

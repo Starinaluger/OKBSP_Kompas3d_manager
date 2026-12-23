@@ -13,7 +13,7 @@
    return new Set(parts.map(key))
   }
   let points=new Map(ids.map(i=>[i,existing(rows[i])]))
-  modal('Добавить пункт ТТ','<p>Выбрано чертежей · '+ids.length+'</p><label>Один пункт без номера<textarea id="dwTTInput" class="edit" rows="4" placeholder="Введите или вставьте текст пункта"></textarea></label><p class="muted">Пункт добавится в конец ТТ. Переносы строк станут пробелами. При сравнении не учитываются номер пункта, регистр, лишние пробелы и точка в конце.</p><div id="dwTTStats"></div><details id="dwTTDetails"><summary>Уже есть в чертежах</summary><div id="dwTTSkipped"></div></details><p class="muted">Для записи на диск нажмите «Применить и обновить».</p>',()=>{
+  modal('Добавить пункт ТТ','<p>Выбрано чертежей · '+ids.length+'</p><label>Один пункт без номера. Дробь: {верх / низ}<textarea id="dwTTInput" class="edit" rows="4" placeholder="Введите или вставьте текст пункта"></textarea></label><p class="muted">Пункт добавится в конец ТТ. Переносы строк станут пробелами. При сравнении не учитываются номер пункта, регистр, лишние пробелы и точка в конце.</p><div id="dwTTStats"></div><details id="dwTTDetails"><summary>Уже есть в чертежах</summary><div id="dwTTSkipped"></div></details><p class="muted">Для записи на диск нажмите «Применить и обновить».</p>',()=>{
    let {value,targets,skipped}=preview()
    if(!key(value)||!targets.length)return false
    let undo=[]
@@ -28,7 +28,7 @@
    setTimeout(()=>$('dwGrouping').focus({preventScroll:true}),0)
   },'Внести в таблицу')
   function preview(){
-   let value=clean($('dwTTInput').value),token=key(value),targets=[],skipped=[]
+   let value=clean(fracRead200($('dwTTInput').value)),token=key(value),targets=[],skipped=[]
    if(token)for(let i of ids)(points.get(i).has(token)?skipped:targets).push(i)
    $('dwTTStats').textContent=token?'Добавить · '+targets.length+'　Уже есть · '+skipped.length:''
    $('dwTTDetails').hidden=!skipped.length

@@ -43,6 +43,15 @@ class SheetTest(unittest.TestCase):
         self.assertEqual([(t[0],t[4],t[5]) for t in texts if 125<t[2]<147],[])
         f=self.ns['sheet_read200'](self.doc)['stamp']['fields']['1500'];self.assertEqual((f['h'],f['text']),(7.31,'Л10-30'))
 
+    def test_changes_of_next_sheet(self):
+        # The line of the changes stands at the bottom of the next sheets; its cells carry the number of the sheet.
+        k=72/25.4;page=self.doc.new_page(width=210*k,height=297*k)
+        put=lambda x,y,text:page.insert_text((x*k,y*k),text,fontsize=5.08*k,fontfile=str(FONT),fontname='G')
+        put(60,15,'Обозначение');put(125,15,'Наименование');put(22,286.3,'1');put(28,286.3,'Зам');put(37.5,286.3,'АШСД.34');put(37.5,291.3,'№ докум.')
+        r=self.ns['sheet_read200'](self.doc)
+        self.assertEqual({k:v['text'] for k,v in r['stamp']['fields'].items() if '_' in k},{'140_2':'1','150_2':'Зам','160_2':'АШСД.34'})
+        self.assertIn('№ докум.',[t[5] for t in r['pages'][1]['texts']])
+
 
 class StampTest(unittest.TestCase):
     """18-spw-stamp.py: what the page may write into the stamp of a SPW."""
@@ -63,6 +72,20 @@ class StampTest(unittest.TestCase):
         for bad in (dict(c25={'from':'старое','to':'новое'}),dict(c2={'from':'АШСД.1','to':''}),dict(c7={'from':'','to':'1'}),
                     dict(c25={'from':'АШСД.0','to':'а\nб'}),dict(c25={'from':'АШСД.0','to':'а'*251}),dict(c25={'from':'АШСД.0'}),{}):
             with self.assertRaises(ValueError):self.patch(**bad)
+
+    def test_next_sheet(self):
+        class Cell:Str=''
+        class Sheet:
+            def __init__(self):
+                cells={};self.Stamp=type('S',(),{'Text':staticmethod(lambda n:cells.setdefault(n,Cell()))})
+        sheets=[Sheet(),Sheet()]
+        d=type('D',(),{'LayoutSheets':type('L',(),{'Count':2,'Item':staticmethod(lambda i:sheets[i])})})
+        sheets[1].Stamp.Text(160).Str='АШСД.34'
+        self.now=self.ns['stamp_cells200'](d,['160_2'])
+        self.assertEqual((self.now['160'],self.now['160_2']),('','АШСД.34'))
+        self.assertEqual(self.patch(c160_2={'from':'АШСД.34','to':'АШСД.35'}),{'160_2':'АШСД.35'})
+        with self.assertRaises(ValueError):self.ns['stamp_cells200'](d,['160_3'])
+        for bad in ('160_1','25_2','160_x','1_2'):self.assertIsNone(self.ns['stamp_key200'](bad))
 
 
 if __name__=='__main__':unittest.main()

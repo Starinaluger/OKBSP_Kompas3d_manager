@@ -72,23 +72,36 @@ function settleWritten200(s,written){
   else Object.assign(d.base.rows[i],w.patch)
  }
 }
+// null: a row that was added has no text yet, the cursor goes to it.
+function numberPlan200(s){
+ const plan=numberJobs200(s),empty=plan.fresh.find(r=>!flat200(r.mark)&&!flat200(r.name))
+ if(!empty)return plan
+ noteStatus('Впишите обозначение или наименование добавленной строки')
+ const el=root150().querySelector('[data-sprow150="'+empty.id+'"] [data-spfield150="name"]')
+ sheetSee200(el);el?.focus()
+ return null
+}
 async function askNumber200(){
  const s=session150,spw=s?.assembly.spw?.[0]
+ if(s?.strip)return liveWrite200()
  if(!spw||!s.layout)return
- const plan=numberJobs200(s),{jobs,fresh,show,table,kept,aux,wait}=plan,empty=fresh.find(r=>!flat200(r.mark)&&!flat200(r.name))
- if(empty){
-  noteStatus('Впишите обозначение или наименование добавленной строки')
-  const el=root150().querySelector('[data-sprow150="'+empty.id+'"] [data-spfield150="name"]');el?.scrollIntoView({block:'center'});el?.focus();return
- }
+ const plan=numberPlan200(s)
+ if(!plan)return
+ const {jobs,show}=plan
  const name=esc(baseName77(snapshot.files[spw]))
  let r
  busy('Проверяю строки…')
  try{r=await request('/specNumber200',{spw,jobs,show})}
  catch(e){return modal('Не удалось проверить строки','<p class="bad">'+esc(e.message)+'</p>')}
  finally{busy('')}
+ modal('Записать в СП','<p>'+name+'</p>'+numberText200(r,plan)+
+  '<p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет СП и чертёж на несколько секунд, не переключайте в нём окна.</p>',()=>{setTimeout(()=>applyNumber200(s,spw,plan),0)},'Записать')
+}
+// What the answer of the check means for the user, before the writing.
+function numberText200(r,{fresh,table,kept,aux,wait}){
  const list=items=>'<ul>'+[...new Set(items)].map(x=>'<li>'+esc(factText200(x))+'</li>').join('')+'</ul>',part=(title,items,text='')=>items.length?'<p><b>'+title+'</b></p>'+list(items)+(text?'<p class="muted">'+text+'</p>':''):''
  const names=rows=>rows.map(x=>x.name||x.mark||'без названия')
- modal('Записать в СП','<p>'+name+'</p>'+part('Добавятся строки',names(fresh))+part('Изменятся строки',r.edited)+part('Перейдут в другой раздел',r.sections)+part('Удалятся строки',r.gone)+
+ return part('Добавятся строки',names(fresh))+part('Изменятся строки',r.edited)+part('Перейдут в другой раздел',r.sections)+part('Удалятся строки',r.gone)+
   part('Уйдут из СП, в сборке останутся',r.hidden,'У этих деталей в сборке выключится «Создавать объекты спецификации». Вернуть: ПКМ на листе → «Вернуть в СП».')+
   part('Вернутся в СП',r.back)+
   '<p>'+(r.moved.length?'Порядок строк изменится в разделах: <b>'+esc(r.moved.join(', '))+'</b>.':'Порядок остальных строк тот же.')+(r.spaced.length?' Пустые строки изменятся в разделах: <b>'+esc(r.spaced.join(', '))+'</b>.':'')+'</p>'+
@@ -99,15 +112,15 @@ async function askNumber200(){
   part('Останутся только на листе',[...names(kept),...r.skipped],'Эти графы КОМПАС берёт из сборки: количество — по числу деталей, формат — из чертежа.')+
   part('Примечания правьте в КОМПАСе',aux.map(x=>String(x.mark).split('\n')[0]),'Это вспомогательные строки СП, программа их не пишет. Правка останется только на листе.')+
   part('Не найдены в СП',r.missed)+
-  part('КОМПАС добавит сам',names(wait),'Эти детали есть в сборке, при сверке он внесёт их в СП.')+
-  '<p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет СП и чертёж на несколько секунд, не переключайте в нём окна.</p>',()=>{setTimeout(()=>applyNumber200(s,spw,plan),0)},'Записать')
+  part('КОМПАС добавит сам',names(wait),'Эти детали есть в сборке, при сверке он внесёт их в СП.')
 }
-async function applyNumber200(s,spw,plan){
+// then: what goes on after the writing instead of the window with the result (76-spec-live200.js).
+async function applyNumber200(s,spw,plan,then){
  const {jobs,show}=plan,plain=!plan.table.length&&!plan.kept.length&&!plan.aux.length&&!plan.wait.length
  let r
  busy('Записываю в СП…')
  try{r=await request('/specNumber200',{spw,jobs,show,action:'write',stamp:snapshot.stamp})}
- catch(e){return unsaved200('СП не записана',e,()=>applyNumber200(s,spw,plan))}
+ catch(e){return unsaved200('СП не записана',e,()=>applyNumber200(s,spw,plan,then))}
  finally{busy('')}
  staleSpec200(spw);s.issueKey=''
  for(const list of [data,initial])for(const x of Object.values(list||{}))if(x.uid in (r.off||{})){if(r.off[x.uid])x.noSpec200=true;else delete x.noSpec200}
@@ -116,8 +129,11 @@ async function applyNumber200(s,spw,plan){
  await print200(s)
  if(plain)persist150(s)
  if(session150===s&&$('spUndo150'))$('spUndo150').disabled=!s.undo.length
+ then?then(r):numberDone200(spw,r)
+}
+function numberDone200(spw,r,extra=''){
  const list=items=>'<ul>'+items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'
- modal('Записано в СП','<p>'+esc(baseName77(snapshot.files[spw]))+'</p>'+(r.changed.length?'<table class="stampDiff200"><tr><th>Наименование</th><th>Было</th><th>Стало</th></tr>'+r.changed.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.before||'—')+'</td><td><b>'+esc(x.after||'—')+'</b></td></tr>').join('')+'</table>':'<p>Номера не изменились.</p>')+
+ modal('Записано в СП','<p>'+esc(baseName77(snapshot.files[spw]))+'</p>'+extra+(r.changed.length?'<table class="stampDiff200"><tr><th>Наименование</th><th>Было</th><th>Стало</th></tr>'+r.changed.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.before||'—')+'</td><td><b>'+esc(x.after||'—')+'</b></td></tr>').join('')+'</table>':'<p>Номера не изменились.</p>')+
   (r.notices.length?'<div class="bad">'+list(r.notices)+'</div>':'')+
   (r.drawings.length?r.issues.length?'<p>Проверка «СП ↔ СБ», замечаний '+r.issues.length+'</p>'+list(r.issues):'<p>Проверка «СП ↔ СБ»: замечаний нет.</p>':'')+
   '<p class="muted">Номера в «Структуре» взяты из сборки и могут остаться прежними.</p><p class="muted">Резервная копия · '+esc(r.backup)+'</p>')

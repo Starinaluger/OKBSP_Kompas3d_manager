@@ -297,7 +297,7 @@ function dockDrawing180(dock,r,mode){
  let box=dock.querySelector('.sbDockDraw180')
  if(!box){
   box=document.createElement('div');box.className='sbDock180 sbDockDraw180'
-  box.innerHTML='<div class="sbBar180"><span class="muted sbSummary180"></span>'+counter200+'<span class="grow"></span><button type="button" class="sbOut180" title="Мельче">−</button><button type="button" class="sbFit180" title="Вписать лист">⇔</button><button type="button" class="sbIn180" title="Крупнее">+</button></div><div class="sbScroll180"></div>'
+  box.innerHTML='<div class="sbBar180"><span class="muted sbSummary180"></span>'+counter200+'<span class="grow"></span><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="true">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><span class="docGap200"></span><button type="button" class="sbOut180" title="Мельче">−</button><button type="button" class="sbFit180" title="Вписать лист">⇔</button><button type="button" class="sbIn180" title="Крупнее">+</button></div><div class="sbScroll180"></div>'
   dock.querySelector('.picture36').after(box)
   const state=()=>dock.sbDrawing180
   box.querySelector('.sbFit180').onclick=()=>{const d=state();if(d){d.zoom=0;layout180(d)}}

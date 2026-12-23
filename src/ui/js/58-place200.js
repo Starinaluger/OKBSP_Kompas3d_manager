@@ -83,7 +83,7 @@ function showOnSheet200(){
  const ids=placeRows200(p,s),ready=s.printState&&s.printState!=='wait'
  for(const el of root150().querySelectorAll('.placeRow200'))el.classList.remove('placeRow200')
  for(const id of ids)for(const el of root150().querySelectorAll('[data-sprow150="'+id+'"]'))el.classList.add('placeRow200')
- if(ids.length)root150().querySelector('.spLine150.placeRow200,.placeRow200')?.scrollIntoView({block:'center'})
+ if(ids.length)sheetSee200(root150().querySelector('.spLine150.placeRow200,.placeRow200'))
  const x=p.list[p.at]
  p.note=!ready?'':ids.length?'':p.lines.length?x.kind==='asm_missing'?'На листе этой строки нет: её можно добавить кнопкой «Добавить недостающие»':'На нашем листе этой строки нет':''
  paintPlace200()

@@ -55,10 +55,12 @@
    }
    const actions=Object.hasOwn(drawFields,column)?drawingCheckActions133(i,column,drawFields[column]):
     column==='file'?drawingCheckActions133(i,'file','имя файла'):[]
+   const owner200=data.find(r=>r.docs?.includes(rows[i].key))
    openMenu(e,'Чертёж',[
     ...(actions.length?[...actions,null]:[]),
     ['Перейти к модели',()=>locate70(tr)],
-    ['Показать связи',()=>task('Читаю связи чертежа…',async()=>{
+    ['Связи…',()=>links200(owner200),!owner200],
+    ['Прочитать ссылки чертежа…',()=>task('Читаю связи чертежа…',async()=>{
      const result=await request('/cdw',{inspectLinks:rows[i].key})
      const list=paths=>paths.length?'<ul>'+paths.map(path=>'<li style="overflow-wrap:anywhere">'+esc(path)+'</li>').join('')+'</ul>':'<p>Связей не найдено</p>'
      modal('Связи · '+rows[i].file,'<h4>Модели</h4>'+list(result.models)+'<h4>Спецификации</h4>'+list(result.specs)+(result.unread.length?'<p>Не удалось прочитать · '+esc(result.unread.join(', '))+'</p>':'')+'<p class="muted">Проверены прямые ссылки чертежа и ссылки из локальных спецификаций проекта.</p>')

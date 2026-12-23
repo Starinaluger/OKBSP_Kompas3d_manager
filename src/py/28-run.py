@@ -5,6 +5,32 @@ class Server(HTTPServer):
         import socket
         self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         super().server_bind()
+    def serve_forever(self,poll_interval=.3):
+        """One thread answers everything, as КОМПАС needs it. WebView2 opens connections in advance and says nothing on them:
+        such a one is kept aside until its request comes. Read at once, it held every other request for 3 seconds."""
+        import select
+        self.stopping200=threading.Event();self.stopped200=threading.Event();quiet={}
+        try:
+            while not self.stopping200.is_set():
+                ready,_,_=select.select([self.socket,*quiet],[],[],poll_interval)
+                if self.socket in ready:
+                    try:conn,address=self.get_request()
+                    except OSError:pass
+                    else:quiet[conn]=(address,time.monotonic())
+                for conn in ready:
+                    if conn is self.socket:continue
+                    address,_=quiet.pop(conn)
+                    try:self.process_request(conn,address)
+                    except Exception:self.shutdown_request(conn)
+                for conn in [c for c,(_,since) in quiet.items() if time.monotonic()-since>120]:
+                    quiet.pop(conn);self.shutdown_request(conn)
+                while len(quiet)>200:
+                    conn=next(iter(quiet));quiet.pop(conn);self.shutdown_request(conn)
+        finally:
+            for conn in quiet:self.shutdown_request(conn)
+            self.stopped200.set()
+    def shutdown(self):
+        self.stopping200.set();self.stopped200.wait()
 def page_version(page):
     found=re.search(r'Версия ([\d.]+)',page)
     return found[1] if found else '?'
@@ -63,9 +89,35 @@ def save_place130(window,name):
         places130.write_text(json.dumps(data),'utf8')
     except Exception:pass
 
+BROWSER200='''<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Менеджер проекта ОКБСП</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;font:16px "Segoe UI",sans-serif;background:#1b1f1e;color:#e8eeeb;text-align:center}
+p{margin:0}a{color:#76d6a3;font-weight:600}</style></head>
+<body><p id="say">Открываю менеджер…</p><p><a href="@url@">Открыть менеджер</a></p>
+<script>
+// The page only looks whether the program answers; the manager itself is served by the program.
+const url='@url@/'
+async function look(){
+ try{await fetch(url,{mode:'no-cors',cache:'no-store'});location.replace(url)}
+ catch{document.getElementById('say').textContent='Менеджер не запущен. Запустите «@exe@» из этой же папки, страница откроется сама.';setTimeout(look,2000)}
+}
+look()
+</script></body></html>
+'''
+def browser_file200(folder,exe):
+    """«Открыть в браузере.html» next to the program: a double click shows the running manager in the browser.
+    A folder that cannot be written to is left alone."""
+    from html import escape
+    text=BROWSER200.replace('@url@',url).replace('@exe@',escape(exe).replace("'",'’'));p=Path(folder)/'Открыть в браузере.html'
+    try:
+        if not p.is_file() or p.read_text('utf8')!=text:p.write_text(text,'utf8')
+    except (OSError,ValueError):return None
+    return p
+
 def run():
     global native
     setup_tabs()
+    if frozen:browser_file200(Path(sys.executable).parent,Path(sys.executable).name)
     try:server=Server((host,port),Handler)
     except OSError:
         text=other_copy()

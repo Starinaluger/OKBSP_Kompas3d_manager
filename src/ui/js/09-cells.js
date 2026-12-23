@@ -20,7 +20,7 @@
   if(r.error)return '<span title="'+esc(r.error)+'">Ошибка чтения</span>'
   if(k==='mat'&&asmDraw33(r))return '<span class="muted" title="Сборочный чертёж · материал не указывается">—</span>'
   let v=drawTarget(r,k)
-  const editable='<textarea aria-label="'+drawFields[k]+'" data-row="'+i+'" data-k="'+k+'" rows="'+(k==='mark'?1:2)+'" '+(r.lock?'readonly':'')+'>'+esc(r.draft[k])+'</textarea>'+(v?'<button class="plain dwSource" '+(drawCompare(v)===drawCompare(r.draft[k])&&r.draft[k]===r.original[k]?'hidden ':'')+'data-row="'+i+'" data-src="'+k+'" title="Взять из модели" '+(r.lock?'disabled':'')+'><span>'+esc(v)+'</span><b>↑</b></button>':'')
+  const editable='<textarea aria-label="'+drawFields[k]+'" data-row="'+i+'" data-k="'+k+'" rows="'+(k==='mark'?1:2)+'" '+(r.lock?'readonly':'')+'>'+esc(fracShow200(r.draft[k]))+'</textarea>'+(v?'<button class="plain dwSource" '+(drawCompare(v)===drawCompare(r.draft[k])&&r.draft[k]===r.original[k]?'hidden ':'')+'data-row="'+i+'" data-src="'+k+'" title="Взять из модели" '+(r.lock?'disabled':'')+'><span>'+esc(fracShow200(v))+'</span><b>↑</b></button>':'')
   return editable
  }
 

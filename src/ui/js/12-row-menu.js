@@ -116,7 +116,7 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
 if(!single&&!drawingsOpen&&!specMode)actions.push(['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
 if(single){
 // By sense: the object · its documents · the file · the view of the table · export · the look.
-actions.push(null,['Карточка объекта…',()=>card105(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
+actions.push(null,['Карточка объекта…',()=>card105(r)],['Связи…',()=>links200(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
 if(r.file)actions.push(['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
 actions.push(null)
 if(r.docs.length)actions.push(['Просмотр чертежа',()=>drawingWindow200(r.docs[0])],['Открыть чертёж',()=>showLinked(r,'docs')])

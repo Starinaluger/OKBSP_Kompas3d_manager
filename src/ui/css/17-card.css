@@ -18,7 +18,7 @@
 #card105 .modelThumb img{width:100%;height:100%;min-height:0;object-fit:contain}
 #card105.large105 .modelThumb{height:56vh;cursor:zoom-out}
 .tags105{display:flex;align-items:center;gap:8px;font-size:13px}
-.side105 p{margin:0;font-size:12px}.bad105{color:var(--status-error)}
+.side105 p{margin:0;font-size:12px}.bad105{color:var(--status-error-ink)}
 .info105,#cardLinks105{display:grid;gap:10px;min-width:0}
 #card105 h4{justify-content:flex-start;gap:12px}
 #card105 h4>button{font-size:12px;font-weight:400;color:var(--ui-accent);min-height:0;height:20px;padding:0 4px}

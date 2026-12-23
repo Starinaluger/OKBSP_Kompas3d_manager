@@ -107,7 +107,7 @@ function paintChanges200(s){
  if(!box)return c
  for(const el of box.querySelectorAll('.spEdit200')){el.classList.remove('spEdit200');if(el.dataset.was200){el.removeAttribute('title');delete el.dataset.was200}}
  const mark=(el,title)=>{if(!el)return;el.classList.add('spEdit200');if(!el.title||el.dataset.spstamp150){el.dataset.was200='1';el.title=title}}
- for(const [k,v] of Object.entries(c.stamp))mark(box.querySelector('[data-spstamp150="'+k+'"]'),facts200(k==='1'?'Наименование':k==='2'?'Обозначение':stampCells200[k][0],v.to,v.from,k==='1'?s.assembly.name||'':k==='2'?s.assembly.mark||'':undefined))
+ for(const [k,v] of Object.entries(c.stamp))mark(box.querySelector('[data-spstamp150="'+k+'"]'),facts200(k==='1'?'Наименование':k==='2'?'Обозначение':stampCell200(k)[0],v.to,v.from,k==='1'?s.assembly.name||'':k==='2'?s.assembly.mark||'':undefined))
  const own=c.count?assemblyFacts200(s):()=>null,byId=new Map(s.draft.rows.map(r=>[r.id,r]))
  for(const line of box.querySelectorAll('[data-sprow150]')){
   const id=line.dataset.sprow150,row=byId.get(id)||{},from=c.fresh.has(id)||c.moved.has(id)||c.spaced.has(id)||[...c.cells.keys()].some(k=>k.startsWith(id+'|'))?own(id):null,why=rowFacts200(s,c,row,from)

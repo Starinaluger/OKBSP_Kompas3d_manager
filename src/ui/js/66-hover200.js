@@ -3,7 +3,7 @@
 // middle when the mouse stays for a moment, a row in sight moves nothing. Halves that are not linked (59-link200.js) do not light each other.
 const hoverAll200={key:'',wait:0,x:0,y:0,target:null}
 function hoverDrawings200(){
- return [...strip190.leaves?.values()||[],...[halves190.main,pairOther190()].map(d=>d?.sbDrawing180),drawing180].filter(d=>d?.data&&d.box?.isConnected)
+ return [...stripLeaves200(),...[halves190.main,pairOther190()].map(d=>d?.sbDrawing180),drawing180].filter(d=>d?.data&&d.box?.isConnected)
 }
 // {row of the draft: its place on the printed sheets}
 function hoverPlaces200(e){
@@ -31,8 +31,8 @@ function hoverPaint200(uids){
  }
  const s=session150,box=s&&root150()
  if(s?.links&&box)for(const uid of set)for(const row of s.links.byUid.get(uid)||[])for(const el of box.querySelectorAll('.spLine150[data-sprow150="'+row.id+'"]'))el.classList.add('hover200')
- for(const page of strip190.scroll?.querySelectorAll('[data-page190]')||[]){
-  const p=page.painted190&&strip190.pages[+page.dataset.page190],e=p&&specEntry200(p),sheet=specReady200(e)&&normSheet200(page)
+ for(const st of Object.values(strips200))for(const page of st.scroll?.querySelectorAll('[data-page190]')||[]){
+  const p=page.painted190&&st.pages[+page.dataset.page190],e=p&&specEntry200(p),sheet=specReady200(e)&&normSheet200(page)
   if(!sheet)continue
   const {byRow}=links150(e.s),hits=hoverPlaces200(e).filter(x=>x.at.page===p.page&&[...byRow.get(x.row.id)||[]].some(uid=>set.has(uid)))
   if(!hits.length)continue

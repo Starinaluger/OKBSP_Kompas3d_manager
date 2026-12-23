@@ -103,7 +103,7 @@ function toggleFiles200(which){
  if(view!=='files'){look.beforeFiles200=view;return chooseView190(which,'files')}
  const other=look.dock36?halfView200(which==='main'?'other':'main'):''
  const back=look.beforeFiles200
- chooseView190(which,back&&back!=='files'&&back!==other&&halfNames190[back]?back:other==='tree'?'strip':'tree')
+ chooseView190(which,back&&back!=='files'&&(back!==other||stripOf200(back))&&halfNames190[back]?back:other==='tree'?'strip':'tree')
 }
 // Внутр. / Децим. of each view by itself. «Структура» and «Чертежи» keep the switch of their own column.
 function decimal200(view){
@@ -127,10 +127,13 @@ function toggleDecimal200(view){
   look.drawFull70=false;look.drawDecimal69=on;savePrefs();$('dwHead').refreshFile70?.()
  }else{
   (look.decimal200??={})[view]=on;savePrefs()
-  if(view==='strip')for(const el of strip190.scroll?.querySelectorAll('[data-page190]')||[]){
-   const p=strip190.pages[+el.dataset.page190]
-   if(p)el.querySelector('.label190').textContent=stripTitle200(p)
-  }
+  const n=stripOf200(view)
+  if(n)inStrip200(n,()=>{
+   for(const el of strip190.scroll?.querySelectorAll('[data-page190]')||[]){
+    const p=strip190.pages[+el.dataset.page190]
+    if(p)el.querySelector('.label190').textContent=stripTitle200(p)
+   }
+  })
  }
  syncHalves190()
 }
@@ -208,8 +211,8 @@ function openPage200(id){
 function openViews200(which,button){
  if(views200.which===which&&performance.now()-(views200.closed||0)<250)return
  views200.which=which
- const now=halfView200(which).replace('tree2','tree'),other=look.dock36?halfView200(which==='main'?'other':'main'):''
- views200.innerHTML=Object.entries(halfNames190).filter(([k])=>k!=='tree2').map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
+ const now=baseView200(halfView200(which)),other=look.dock36?halfView200(which==='main'?'other':'main'):''
+ views200.innerHTML=Object.entries(halfNames190).filter(([k])=>baseView200(k)===k).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
  const at=button.getBoundingClientRect()
  views200.showPopover()
  views200.style.left=Math.max(4,Math.min(at.left,innerWidth-views200.offsetWidth-4))+'px'
@@ -256,7 +259,7 @@ function showDoc200(r,k){
   if(tr)indicateRow40(tr)
   if(!look.dock36||!Object.values(halfViews190()).includes(view))chooseView190(which,view)
   // The view may stand in either half: the dock is asked for after it.
-  const dock=halfViews190().main===view?halves190.main:pairOther190()
+  const dock=view==='strip'&&twoStrips200()&&strip190.dock?strip190.dock:halfViews190().main===view?halves190.main:pairOther190()
   if(!dock)return
   // A drawing is asked for: the chip «Модель» gives way.
   if(view==='strip'&&look.stripModel200){delete look.stripModel200;savePrefs()}

@@ -5,7 +5,7 @@
 let linkOff200=false,once200=false,ctrl200=false
 document.addEventListener('click',e=>{ctrl200=e.ctrlKey},true)
 // The walk over the remarks (58-place200.js) and «Просмотр» (F) lead the halves themselves.
-function apart200(){return linkOff200&&!once200&&!place200&&!!look.dock36&&!document.body.dataset.view190}
+function apart200(){return linkOff200&&!once200&&!place200&&!!look.dock36&&!document.body.dataset.view190&&!twoStrips200()}
 function ownKey200(tr){
  const r=data[+(tr?.dataset.owner42??tr?.dataset.id)]
  return r?{uid:r.uid,spw:tr.dataset.spw42||''}:null
@@ -70,9 +70,9 @@ function leadOnce200(row){
  for(const dock of [halves190.main,pairOther190()])if(dock&&dock!==from&&dock.view190!=='panel')turn200(dock,row)
 }
 function paintLink200(){
- const b=halves190.mid.querySelector('.link190'),v=halfViews190(),two=!!look.dock36&&v.main==='tree2'
+ const b=halves190.mid.querySelector('.link190'),v=halfViews190(),strips=twoStrips200(),two=!!look.dock36&&v.main==='tree2'||strips
  b.disabled=two;b.setAttribute('aria-pressed',String(!linkOff200))
- b.title=two?'У двух «Структур» сборка, поиск и чипсы и так свои':linkOff200?'Половины не связаны: соседняя стоит на месте. Нажмите, чтобы связать · Ctrl+щелчок по строке СП или выноске переводит соседнюю один раз':'Половины связаны: выбор в одной виден в другой. Нажмите, чтобы соседняя стояла на месте'
+ b.title=strips?'У двух «Просмотров» лист, сборка и поиск и так свои':two?'У двух «Структур» сборка, поиск и чипсы и так свои':linkOff200?'Половины не связаны: соседняя стоит на месте. Нажмите, чтобы связать · Ctrl+щелчок по строке СП или выноске переводит соседнюю один раз':'Половины связаны: выбор в одной виден в другой. Нажмите, чтобы соседняя стояла на месте'
  b.setAttribute('aria-label',linkOff200?'Связать половины':'Отвязать половины')
 }
 halves190.mid.querySelector('.link190').disabled=false

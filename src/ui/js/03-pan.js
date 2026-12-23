@@ -16,7 +16,7 @@ function foldTarget107(target){
 const panHints107={classic:'Как было раньше: нажмите и ведите мышь в сторону прокрутки. Без метки и без смены указателя, колёсиком — только по свободному месту.',auto:'Нажмите и отведите мышь: таблица едет в ту сторону, чем дальше, тем быстрее.',drag:'Таблица движется вместе с мышью, как лист под рукой.',off:'Эта кнопка таблицу не двигает.'}
 function panPanel(){
  const speed=(id,min,max,step)=>'<span class="range74"><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" id="'+id+'Speed"><output id="'+id+'Value"></output></span>'
- return '<section id="panPanel" hidden>'+
+ return '<section id="panPanel" hidden>'+mouseCard200()+
  card74('Мини-режим',setting74('Чем сворачивать','<select id="fold107">'+Object.entries(foldButtons107).map(([k,[name]])=>'<option value="'+k+'">'+name+'</option>').join('')+'</select>','Строку, столбец или карточку чертежа')+'<p class="muted" id="foldHint107"></p>')+
  Object.keys(panDefaults).map(key=>card74(key==='right'?'Перемещение правой кнопкой':'Перемещение колёсиком',
  setting74('Режим','<select id="'+key+'Mode"><option value="auto">Браузерный стиль</option><option value="classic">Прежний стиль</option><option value="drag">Рука — схватить и двигать</option><option value="off">Отключено</option></select>')+
@@ -27,6 +27,7 @@ function panPanel(){
  '<div class="actions74"><button type="button" id="resetPan">По умолчанию</button></div></section>'
 }
 function fillPan(reset=false){
+ fillMouse200(reset)
  for(let key in panDefaults){
   let o=reset?panDefaults[key]:panOptions(key),mode=$(key+'Mode'),inv=$(key+'Invert'),speed=$(key+'Speed')
   // The natural direction differs: the page follows the hand, but scrolls towards the cursor.
@@ -52,6 +53,7 @@ function fillPan(reset=false){
  $('resetPan').onclick=()=>fillPan(true)
 }
 function readPan(){
+ readMouse200()
  look.rowSpeed43=+$('rowSpeed43').value;look.wheel107=+$('wheelSpeed').value;look.fold107=$('fold107').value
  return Object.fromEntries(Object.keys(panDefaults).map(k=>{
   const mode=$(k+'Mode').value

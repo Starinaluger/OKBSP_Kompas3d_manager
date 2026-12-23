@@ -33,8 +33,10 @@ async function fillViewList39(){
 // The width of the visual half is kept per project in look.halves190 as a share of the window, so a window of another size
 // opens as it was closed. A project whose border was never dragged opens 50/50. Widths in pixels saved before are not used.
 // The width stands on the boxes that use it, not on the page: a variable of the page makes every element recount its styles.
+// With the spaces on, the width belongs to the space (73-spaces200.js); null is «equal».
+function ownShare200(){return spacesOn200()&&look.share200!==undefined?look.share200:look.halves190?.[snapshot?.project]}
 function panelWidth39(){
- const own=look.halves190?.[snapshot?.project],value=own>0&&own<1?'max(160px,'+own*100+'%)':'calc(50% - 21px)'
+ const own=ownShare200(),value=own>0&&own<1?'max(160px,'+own*100+'%)':'calc(50% - 21px)'
  for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),$('tree2Panel200'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
 }
 // While a border is dragged only the widths change, once a frame. The rest (the scale of the sheets, the toolbars, the
@@ -46,7 +48,9 @@ function dragBorder200(el,e,start,room){
  let frame=0,width=start
  const apply=()=>{
   frame=0
-  if(snapshot?.project)(look.halves190??={})[snapshot.project]=+(width/room).toFixed(4)
+  const share=+(width/room).toFixed(4)
+  if(spacesOn200())look.share200=share
+  else if(snapshot?.project)(look.halves190??={})[snapshot.project]=share
   panelWidth39()
  }
  el.setPointerCapture(e.pointerId)
@@ -76,7 +80,7 @@ for(const [body,dock] of docks36){
   dragBorder200(grip,e,dock.offsetWidth,dock.parentElement.clientWidth)
  }
  // A double click on the border: both halves equal again.
- grip.ondblclick=()=>{if(look.halves190)delete look.halves190[snapshot?.project];delete look.panelWidth39;panelWidth39();savePrefs()}
+ grip.ondblclick=()=>{if(spacesOn200())look.share200=null;else if(look.halves190)delete look.halves190[snapshot?.project];delete look.panelWidth39;panelWidth39();savePrefs()}
 }
 window.addEventListener('wheel',e=>{
  let target=e.target.closest('.picture36,#bigThumb,#hover33,.modelThumb')

@@ -55,6 +55,10 @@
  }
  function position(){
   if(!bars[0].clientWidth)return
+  // Over the halves the common commands stand in one bar, on the pages over the whole window (Крепёж, ПКИ, Вне сборки) in the
+  // three bars of always.
+  const want=split200now()?look.bars200??=common200(look.bars72):look.bars72
+  if(want!==prefs){prefs=want;normalize75();return rebuild(false)}
   // Commands unavailable in the current mode keep their place, so the bars do not shift.
   const shop=$('toolbar').classList.contains('shop')
   // Taken off the bars at the request of the user; their commands are in the menu of a row (12-row-menu.js).
@@ -71,6 +75,7 @@
    const idle=n.firstElementChild.hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))
    n.classList.toggle('idle74',idle);n.inert=idle
   }
+  fitCommon200()
   for(const bar of bars)for(const g of bar.children){
    if(!g.config)continue
    g.classList.remove('empty72')
@@ -90,6 +95,38 @@
    const now=bars.map(b=>[...b.querySelectorAll('.group72')].map(g=>g.style.marginLeft)).join()
    if(now===last)break
    last=now
+  }
+ }
+ function split200now(){return look.split200!==false&&!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190}
+ // The bar over the halves never scrolls: first the captions get shorter, then the rare commands go to «Ещё».
+ const spill200=['designationsButton121','repair45','historyBtn','print112','formats42','step130','water42','quick42','read','reset']
+ const short200={read:'Считать',repair45:'Связи',designationsButton121:'Децим. №',water42:'PDF©',formats42:'Эксп.',historyBtn:'Истор.'}
+ for(const [id,text] of Object.entries(short200))nodes.get(id).firstElementChild.dataset.short200=text
+ const more200=document.createElement('button')
+ more200.type='button';more200.className='more72';more200.textContent='Ещё ▾';more200.title='Команды, которым не хватило места'
+ more200.onclick=()=>{
+  const r=more200.getBoundingClientRect(),list=spill200.filter(id=>nodes.get(id).classList.contains('spill200')).reverse()
+  openMenu({preventDefault(){},target:more200,clientX:r.left,clientY:r.bottom+3},'Ещё',list.map(id=>[$(id).textContent.trim()||labels[id],()=>$(id).click(),$(id).disabled]))
+ }
+ function flag200(el,name,on){if(el.classList.contains(name)!==on)el.classList.toggle(name,on)}
+ const seen200=id=>{const n=nodes.get(id);return !n.hidden&&!n.matches('.retired200,.spill200')&&!n.firstElementChild.hidden}
+ function fitCommon200(){
+  const on=!!prefs.split200,bar=bars[0]
+  bars.forEach((b,i)=>{flag200(b,'common200',on);flag200(b,'void200',on&&(i===1||i===2)&&!prefs.rows[i].some(g=>g.ids.some(seen200)))})
+  for(const n of nodes.values())flag200(n,'spill200',false)
+  flag200(bar,'tight200',false);more200.remove()
+  if(!on)return
+  const groups=()=>[...bar.querySelectorAll('.group72')].filter(g=>g.config.ids.some(seen200))
+  const over=()=>{const list=groups();return list.reduce((n,g)=>n+g.getBoundingClientRect().width+6,-6)>bar.clientWidth-13}
+  // The width of a block that lost all its buttons is not asked for, it is hidden a moment later.
+  for(const g of bar.querySelectorAll('.group72'))flag200(g,'empty72',!g.config.ids.some(seen200))
+  if(!over())return
+  flag200(bar,'tight200',true)
+  for(const id of spill200){
+   if(!over())break
+   if(nodes.get(id).parentNode?.parentNode!==bar||!seen200(id))continue
+   flag200(nodes.get(id),'spill200',true)
+   groups().at(-1)?.append(more200)
   }
  }
  function place75(bar,i){

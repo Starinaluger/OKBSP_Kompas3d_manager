@@ -76,8 +76,9 @@ function paintLink200(){
  b.setAttribute('aria-label',linkOff200?'Связать половины':'Отвязать половины')
 }
 halves190.mid.querySelector('.link190').disabled=false
-halves190.mid.querySelector('.link190').onclick=()=>{
- linkOff200=!linkOff200
+halves190.mid.querySelector('.link190').onclick=()=>setLink200(!linkOff200)
+function setLink200(off){
+ linkOff200=off
  for(const dock of [halves190.main,halves190.dock2]){
   dock.own200=linkOff200?ownKey200(dock.row45):null
   dock.ownShown200=dock.view190+'|'+snapshot?.stamp

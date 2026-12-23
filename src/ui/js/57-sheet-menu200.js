@@ -73,7 +73,7 @@ function lineMenu200(e,line){
   ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,...back,write])
  const gap=gaps200(s).get(row.id),under=p.below&&gaps200(s).get(p.below.id)
  const has=x=>x.rows.some(r=>r.id===row.id),spw=s.assembly.spw?.[0],checks=spw?skipItems200(spw,(s.shownIssues||[]).filter(has),(s.skipped200||[]).filter(has).map(x=>({s:x.sign,k:x.field||'format',t:x.label}))):[]
- openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),[
+ const actions=[
   ...checks,null,['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],null,
   ['Добавить пустую строку выше',()=>setGap200(row.id,1),!gap],['Добавить пустую строку ниже',()=>setGap200(p.below.id,1),!under],
   ['Убрать пустую строку выше',()=>setGap200(row.id,-1),!gap?.now],null,
@@ -81,8 +81,10 @@ function lineMenu200(e,line){
   ['Перенести в раздел…',()=>sectionMenu200(e,row,()=>lineMenu200(e,line))],null,
   ['Копировать строку',()=>{const {format,mark,name,quantity,note}=row;copiedRow200={format,mark,name,quantity,note};noteStatus('Строка скопирована · '+factText200(name||mark))}],
   ...(paste?[[paste[0]+' ниже',paste[1]]]:[]),null,
-  ['Карточка…',()=>card105(own),!own],['Показать в структуре',()=>{ctrl200=true;showPart200(own)},!own],null,
-  ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad']])
+  ...(row.section===5?[]:[['Карточка…',()=>card105(own),!own],['Показать в структуре',()=>{ctrl200=true;showPart200(own)},!own],null]),
+  ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad']]
+ if(row.section===5)return specDocActions200(e,sheetDocRef200(s,row,line),'menu',actions)
+ openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),actions)
 }
 // The right button leaves the cursor where it is: a cell that takes it moves «Структура» to its component, and the menu closes.
 window.addEventListener('mousedown',e=>{

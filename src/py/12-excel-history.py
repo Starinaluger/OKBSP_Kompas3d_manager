@@ -61,7 +61,7 @@ def excel_export(params):
     return dict(file=str(file),key=key,count=len(rows))
 
 def history_path():
-    return storage/('history-'+ident(current)+'.json')
+    return storage/('history-'+ident(snapshot.get('project') or '')+'.json')
 def history_read():
     f=history_path()
     return json.loads(f.read_text(encoding='utf8')) if f.exists() else []
@@ -163,7 +163,7 @@ def history_action(params):
         if any(p.suffix.lower() in ('.m3d','.a3d') for p,q,src in pairs):
             root=next((p for p,q,_ in pairs if q==rootfile()),rootfile())
             with document(root,{}) as d:fresh=scan(d,root)
-            fresh['project']=current
+            fresh['project']=old.get('project')
             snapshot=fresh
             keepstate()
         step['undone']=time.strftime('%d.%m.%Y %H:%M:%S')

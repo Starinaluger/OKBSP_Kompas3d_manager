@@ -7,6 +7,8 @@ const findSource200={tree:'query',dw:'dwQuery',files:'query111'}
 const findHint200={tree:'Поиск по таблице',tree2:'Поиск по таблице',dw:'Поиск по чертежам и ТТ',files:'Поиск в папке проекта',sp:'Найти на листе СП · Enter — дальше',sb:'Найти на чертеже · Enter — дальше',strip:'Поиск по чертежам'}
 const findText200=view=>view==='tree2'?inSide200(2,()=>$('query').value):findSource200[view]?$(findSource200[view]).value:find200.text[view]||''
 const findChips200=view=>view==='tree2'?inSide200(2,()=>filters.chips182||new Set()):view==='tree'?filters.chips182||new Set():find200.chips[view]||new Set()
+// The names of the views in a narrow half (22-halves.css shows one of the two).
+const viewShort200={tree:'Стр.',dw:'Черт.',strip:'Просм.',files:'Пров.'}
 const chipsWork200=view=>['tree','tree2','dw','sp','sb','strip'].includes(view)
 // The remarks of the program about a row, as its red button shows them (issues80 and notes88 are filled by render).
 function remarkText200(r,drawn=drawings88()){
@@ -239,10 +241,11 @@ function syncFinds200(){
   if(row.html200!==tags){row.html200=tags;row.innerHTML=tags}
   // The views themselves, as in the list of the header; those without a tick there are left out.
   const now=view.replace('tree2','tree'),there=look.dock36?halfView200(el.dataset.half190==='main'?'other':'main'):'',views=el.querySelector('.viewChips200')
-  const html=Object.entries(halfNames190).filter(([k])=>k!=='tree2'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?' · сейчас в другой половине, поменяются местами':''))+'">'+name+'</button>').join('')
+  const html=Object.entries(halfNames190).filter(([k])=>k!=='tree2'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?' · уже открыт в другой половине':''))+'"><span>'+name+'</span><i>'+(viewShort200[k]||name)+'</i></button>').join('')
   if(views.html200!==html){views.html200=html;views.innerHTML=html}
  }
  drawChipPop200()
+ window.syncTools200?.()
 }
 // ⚙: which chips stand in the row and in what order, and chips of the user's own (a name and the words to look for).
 const chips200=document.createElement('div')

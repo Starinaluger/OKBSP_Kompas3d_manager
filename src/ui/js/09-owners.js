@@ -163,7 +163,7 @@
  $('dwOwners').onclick=()=>{
   if(pop.matches(':popover-open')){pop.hidePopover();return}
   search.value='';tallyOwners()
-  let rect=$('dwOwners').getBoundingClientRect()
+  let rect=(!$('dwOwners').offsetWidth&&toolAt200('dwOwners')||$('dwOwners')).getBoundingClientRect()
   pop.style.top=rect.bottom+5+'px';pop.style.left=Math.max(6,Math.min(rect.left,innerWidth-486))+'px'
   pop.style.maxHeight=Math.max(145,innerHeight-rect.bottom-16)+'px'
   pop.showPopover();search.focus()

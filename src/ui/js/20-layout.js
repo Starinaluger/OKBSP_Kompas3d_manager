@@ -30,9 +30,9 @@ function mountBars72(){
   const b=document.createElement('button');b.id=id;b.textContent=title;heading.append(b)
  }
  $('designationsButton121').onclick=importDesignations121
- const defaults=presets(),ids=defaults.flat().flatMap(g=>g.ids),nodes=new Map()
+ const defaults=presets(),allIds200=defaults.flat().flatMap(g=>g.ids),ids=allIds200,nodes=new Map()
  const sizes=[56,40,40],small75=['preview55',...exports]
- const prefs=look.bars72??={heights:sizes.slice(),hidden:[],rows:presets()}
+ let prefs=look.bars72??={heights:sizes.slice(),hidden:[],rows:presets()}
  if(!prefs.migrated){
   const old=look.islands48||look.islands46||[]
   const rank=g=>old.includes(g.ids[0])?old.indexOf(g.ids[0]):99
@@ -90,15 +90,25 @@ function mountBars72(){
  const related=id=>counterparts.find(a=>a.includes(id))||[id]
  function normalize75(){
   const used=new Set()
+  // The bar over the halves (look.bars200) has no commands of the tables: they stand in the halves (72-tools200.js).
+  const over=prefs.split200,ids=over?allIds200.filter(id=>!localTools200.has(id)):allIds200
   const specGroup=prefs.rows.flat().find(g=>g.ids.includes('specTab'))
   if(specGroup&&!prefs.rows.flat().some(g=>g.ids.includes('specEditorTab150')))
    specGroup.ids.splice(specGroup.ids.indexOf('specTab')+1,0,'specEditorTab150')
   prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
   while(prefs.rows.length<6)prefs.rows.push([])
   prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))
-  defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id));if(missing.length)prefs.rows[i].push({...g,ids:missing})}))
+  defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id)&&ids.includes(id));if(missing.length)prefs.rows[over?0:i].push(over?{ids:missing}:{...g,ids:missing})}))
  }
  normalize75()
+ // One bar for the common commands, made of the three of the user: the same order, hidden buttons, dividers and height.
+ // look.bars72 stays as it was, so «Настройки → Кнопки» can bring it back.
+ function common200(from){
+  const rows=[...from.rows.slice(0,3),...from.rows.slice(3)].flat().map(g=>({ids:g.ids.filter(id=>!localTools200.has(id))})).filter(g=>g.ids.length)
+  const out=rows.find(g=>g.ids.includes('quick42'))
+  if(out)rows.push({...rows.splice(rows.indexOf(out),1)[0],x:1})
+  return {split200:true,heights:from.heights.slice(),hidden:from.hidden.filter(id=>!localTools200.has(id)),rows:[rows,[],[],[],[],[]],extra:[false,false,false],left73:from.left73.slice(),right73:from.right73.slice(),outside75:true,migrated:true}
+ }
  const labels={search73:'Поиск',folder111:'Папка проекта',preview55:'Предпросмотр',water42:'PDF с водяным знаком',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){
   const b=$(id),el=b.closest('label')||b

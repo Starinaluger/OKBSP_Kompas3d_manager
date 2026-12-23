@@ -207,12 +207,14 @@ function text130(el,text){
  if(node&&node.nodeType===3&&!node.nextSibling){if(node.data!==text)node.data=text}
  else el.textContent=text
 }
-function dockDocuments134(r){
- const pdf=r?.pdf?.find(key=>snapshot.files[key])
+function dockDocuments134(r,structure=false,explicitSheet=false){
+ const pdfs=structure?structurePdfs200(r):r?.pdf||[]
+ const allowSpec=!structure||structureSpw200()
+ const pdf=pdfs.find(key=>snapshot.files[key])
  const specFile=/\.spw$/i.test(snapshot.files[r?.file]||'')?r.file:null
  const specKeys=specFile?[specFile]:r?.spw||[]
  const specPdfs=new Set(specKeys.map(key=>snapshot.specPdf?.[key]).filter(Boolean))
- const drawingPdf=specFile?null:r?.pdf?.find(key=>snapshot.files[key]&&!specPdfs.has(key))
+ const drawingPdf=specFile?null:pdfs.find(key=>snapshot.files[key]&&!specPdfs.has(key))
  const pdfStem=baseName77(snapshot.files[pdf]).replace(/\.pdf$/i,'').toLowerCase()
  const matches=pdf?(r?.docs||[]).filter(key=>baseName77(snapshot.files[key]).replace(/\.cdw$/i,'').toLowerCase()===pdfStem):[]
  const drawKey=r?.drawKey||(matches.length===1?matches[0]:null)
@@ -224,9 +226,9 @@ function dockDocuments134(r){
   drawKey,
   specFile,
   drawing:r?.drawKey||r?.docs?.find(key=>snapshot.files[key]),
-  specification:specFile||r?.spw?.find(key=>snapshot.files[key]),
+  specification:allowSpec&&(specFile||r?.spw?.find(key=>snapshot.files[key])),
   autoSource:look.hoverPdf&&(drawKey&&(pdf||saved)?drawKey:pdf&&specFile),
-  sheet:!!(r?.a&&data[r.id]===r),
+  sheet:!!((allowSpec||explicitSheet)&&r?.a&&data[r.id]===r),
   interactive:!!(local&&r?.a&&data[r.id]===r&&r.docs?.some(key=>assemblyDrawing150(snapshot.files[key]))),
   strip:!!(r&&data[r.id]===r)
  }
@@ -315,7 +317,7 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  let b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
- const docs=dockDocuments134(r)
+ const docs=dockDocuments134(r,body.id==='rows'||body.id==='rows2',dock.view190==='sheet')
  let mode=dockMode134(dock,r,docs)
  // A badge of «Документы» asked for this drawing or PDF (showDoc200, 47-panels200.js): until another row is chosen.
  if(dock.asked200&&r&&dock.asked200.uid===r.uid){docs.drawingPdf=dock.asked200.pdf;docs.drawKey=docs.drawing=dock.asked200.draw;mode='drawing'}

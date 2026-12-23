@@ -3,20 +3,21 @@
 # assembly: what is attached in the SPW itself is lost at its next check with the assembly. So the assembly is written,
 # then the SPW is opened in a window, where it takes the rows, and saved.
 
-def format_rows200(d):
+def format_rows200(d,sections=(15,20)):
     """The base rows of an assembly or a SPW: section, format, position, texts and the attached documents."""
     out=[]
     descs=CastTo(d,'IKompasDocument').SpecificationDescriptions
     for k in range(descs.Count or 0):
         for o in CastTo(descs.Item(k),'ISpecificationDescription').BaseObjects or ():
-            if o.ObjectType!=1 or int(o.Section or 0) not in (15,20):continue
+            if o.ObjectType!=1 or int(o.Section or 0) not in sections:continue
             cols=o.Columns
             def cell(n):
                 x=cols.Column(n,1,0) if cols else None
                 return ' '.join(str(x.Text.Str or '').split()) if x else ''
             a=o.AttachedDocuments
             out.append(dict(section=int(o.Section),format=cell(1),pos=cell(3),mark=cell(4),name=cell(5),
-                docs=[str(a.Item(i).Name or '') for i in range(a.Count if a else 0)]))
+                docs=[str(a.Item(i).Name or '') for i in range(a.Count if a else 0)],
+                row_key=str(getattr(o,'UniqueMetaObjectKey','') or '')))
     return out
 
 def format_issues200(lines,parts,files,exists=os.path.isfile):
@@ -196,3 +197,113 @@ def format_attach200(params,files,owner,spw,parts):
     key=lambda x:(x['section'],x['pos'],x['mark'],x['name'])
     moved=len({key(x) for x in after}-{key(x) for x in before})
     return dict(count=len(jobs),moved=moved,backup=str(backup),note=note)
+
+# Documents linked to individual rows of «Документация». These keys belong to the current project
+# and are only issued for files returned by a lookup; the browser never supplies a path to open.
+SPEC_DOC_EXT200={'.cdw','.pdf','.spw'}
+spec_doc_rows_cache200={}
+spec_doc_keys200={}
+
+def spec_doc_text200(value):
+    return ' '.join(re.sub(r'@\d+~','',str(value or '')).casefold().split())
+
+def spec_doc_matches200(rows,mark,name):
+    mark=spec_doc_text200(mark)
+    name=spec_doc_text200(name)
+    matches=[row for row in rows if spec_doc_text200(row['mark'])==mark and
+        (mark or name and spec_doc_text200(row['name'])==name)]
+    exact=[row for row in matches if spec_doc_text200(row['name'])==name]
+    return exact or matches
+
+
+def spec_doc_name_pattern200(mark):
+    # Same designation, optionally followed by a file name, without confusing an execution such as -01.
+    compact=re.sub(r'\s+','',spec_doc_text200(mark))
+    return re.compile(r'^'+r'\s*'.join(map(re.escape,compact))+r'(?:$|[\s_]|-(?!\d))',re.I) if compact else None
+
+
+def spec_doc_candidates200(spw,root,rows,mark,name):
+    mark=spec_doc_text200(mark)
+    attached={}
+    for row in spec_doc_matches200(rows,mark,name):
+        for raw in row['docs']:
+            path=spw.parent/raw
+            if path.suffix.lower() in SPEC_DOC_EXT200:attached[str(path).casefold()]=path
+    found=[path for path in attached.values() if path.is_file()]
+    missing=[str(path) for path in attached.values() if not path.is_file()]
+    pattern=spec_doc_name_pattern200(mark)
+    if found or not pattern:return found,missing,bool(found)
+    root=Path(root)
+    for folder,dirs,files in os.walk(root):
+        here=Path(folder)
+        dirs[:]=[n for n in dirs if not n.startswith('.') and n.casefold() not in ('old','trash','корзина')
+            and not (here/n).is_symlink()]
+        for filename in files:
+            path=here/filename
+            if path.suffix.lower() in SPEC_DOC_EXT200 and pattern.match(path.stem) and path.is_file() and not path.is_symlink():
+                found.append(path)
+    return sorted(found,key=lambda p:str(p).casefold()),missing,False
+
+def spec_documents200(params):
+    action=params.get('action','list')
+    sid=snapshot['project']
+    if action in ('options','pick','plan','apply'):
+        return spec_doc_edit200(action,params)
+    if action!='list':
+        path=spec_doc_keys200.get((sid,params.get('key')))
+        require(path and path.is_file(),'Файл не найден')
+        if action=='open':
+            if path.suffix.lower()=='.pdf':
+                os.startfile(str(path))
+            else:
+                connect()
+                d=opened().get(path)
+                if d is None:d=app.Documents.Open(str(path),True,True)
+                require(d and Path(d.PathName)==path,'КОМПАС не открыл '+path.name)
+                d.Visible=True
+                d.Active=True
+                kompas_front200()
+            return {}
+        if action=='reveal':
+            subprocess.Popen(['explorer.exe','/select,',str(path)])
+            return {}
+        if action=='preview':
+            if path.suffix.lower()=='.pdf':return dict(pages=len(pdf_formats(path).split()),version=pathstat(path))
+            sheet=drawing_sheet132(path) if path.suffix.lower()=='.cdw' else spec_sheet(path)
+            state=prepare_spec_sheet200(path,sheet)
+            if state!='ready':return dict(pages=1,thumbnail=True,state=state,version=pathstat(path))
+            return dict(pages=len(pdf_formats(sheet).split()),version=pathstat(sheet))
+        raise ValueError('Неизвестное действие')
+    key=params.get('spw')
+    require(any(key in r.get('spw',()) for r in snapshot['rows']),'Обновите список документов.')
+    spw=Path(snapshot['files'].get(key,''))
+    require(spw.suffix.lower()=='.spw' and spw.is_file(),'Файл СП не найден')
+    version=pathstat(spw)
+    cached=spec_doc_rows_cache200.get(spw)
+    if cached and cached[0]==version:
+        rows=cached[1]
+    else:
+        try:connect()
+        except ValueError:return dict(files=[],missing=[],unread=True)
+        docs=opened()
+        active=docs.get(spw)
+        if active is not None and active.Changed:return dict(files=[],missing=[],unread=True)
+        hide=app.HideMessage
+        app.HideMessage=1
+        try:
+            with document(spw,docs) as d:rows=format_rows200(d,sections=(5,))
+        finally:app.HideMessage=hide
+        if pathstat(spw)==version:
+            if len(spec_doc_rows_cache200)>=64:spec_doc_rows_cache200.pop(next(iter(spec_doc_rows_cache200)))
+            spec_doc_rows_cache200[spw]=(version,rows)
+    root=project_base(rootfile()).resolve()
+    paths,missing,attached=spec_doc_candidates200(spw,root,rows,params.get('mark'),params.get('name'))
+    files=[]
+    for p in dict.fromkeys(path.resolve() for path in paths):
+        key=ident(str(p).casefold())
+        spec_doc_keys200[sid,key]=p
+        files.append(dict(key=key,path=str(p),name=p.name,ext=p.suffix[1:].upper(),
+            attached=attached,inProject=p.is_relative_to(root)))
+    match=spec_doc_matches200(rows,params.get('mark'),params.get('name'))
+    edit=dict(row=match[0]['row_key'],version=version,links=match[0]['docs']) if len(match)==1 and match[0]['row_key'] else None
+    return dict(files=files,missing=missing,edit=edit)

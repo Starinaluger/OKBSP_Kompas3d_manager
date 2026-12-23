@@ -1,7 +1,7 @@
 // Two equal halves (docs/MAP-PANELS.md, stage 1; the user's sample docs/drafts/образец-двух-панелей.webp).
 // Each half has the same header: ‹ [view] › [assembly] Внутр./Децим. ⛶. Any view stands in any half: Структура, СП, СБ,
 // Просмотр (the sheets of the drawings or the model, 42-strip190.js), Чертежи and Проводник (the last two: 47-panels200.js). A view is in one half only: chosen where the other half
-// already has it, the two change places. Between the halves stand ⇄ (swap190), 🔗 (stage 5, off for now) and ½.
+// already has it, that half becomes the active one and nothing moves. Between the halves stand ⇄ (swap190), 🔗 (stage 5, off for now) and ½.
 // «main» is the preview of the table (docks36), «other» is the table itself or, without «Структура», the second preview
 // (dock2). Which of them is on the left is told by look.swap190 (panelSide42, 16-dock.js), as before.
 // look.halfViews190 = {main,other}. One selection leads both halves (onSelect180); the tree stays drawn under dock2, only
@@ -122,6 +122,7 @@ function activeHalf190(which){
 }
 // Puts the parts of the window in their places for look.halfViews190.
 function layoutHalves190(){
+ if(document.querySelector('.specDocPreview200'))closeSpecDoc200()
  const h=halves190,v=halfViews190(),one=!look.dock36
  h.main.view190=halfModes190[v.main]||'panel'
  // Without the preview the table takes the whole window, whatever the pair was.
@@ -145,7 +146,7 @@ function syncHalves190(){
   if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
-  syncPaths200();syncFinds200();window.paintLink200?.()
+  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.()
   const sign=[snapshot.project,snapshot.stamp,data.length].join('|')
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
@@ -204,7 +205,7 @@ function moveViews200(old,dir=1){
  const mark=h.moving200=Symbol()
  Promise.all(jobs).then(()=>{if(h.moving200===mark)h.split.classList.remove('moving200')})
 }
-// main and other are never the same view: the half that had it takes what this one showed. Where the pair does not fit
+// main and other are never the same view: one that is open in the other half is only pointed at. Where the pair does not fit
 // (pairFits190) main and other are exchanged together with their sides, so on the screen each half keeps its place.
 function chooseView190(which,view,dir){
  const v=halfViews190(),rest=which==='main'?'other':'main'
@@ -223,13 +224,15 @@ function chooseView190(which,view,dir){
   look.dock36=true
   now={main:view,other:'tree'}
  }else if(v[which]===view)return
- else if(v[rest]===view&&(view==='sb'||v[which]==='sb')){
-  // The halves with «СБ» keep their places (the user's wish of 2026-12-22): ⇄ is there to exchange them.
+ else if(v[rest]===view){
+  // A choice in one half never changes the other one (docs/MAP-SPACES.md, stage 1): ⇄ is there to exchange them.
+  // The other half may be hidden behind this one spread over the window: it is spread instead.
+  if(document.body.dataset.max190)maximize190(rest==='main'?'left':'right')
   activeHalf190(rest)
   return noteStatus('«'+halfNames190[view]+'» уже открыт в соседней половине · поменять местами — ⇄ между половинами')
  }
  else{
-  now={[which]:view,[rest]:v[rest]===view?v[which]:v[rest]}
+  now={[which]:view,[rest]:v[rest]}
   if(v.main==='tree2'&&view!=='tree2'){
    // One of the two tables goes away. The one that stays is «Структура», with what it shows.
    if(which==='other'){alone200();now.main='tree'}
@@ -244,6 +247,8 @@ function chooseView190(which,view,dir){
  halves190.main.hidden=false
  layoutHalves190()
  activeHalf190(now.main===view?'main':'other')
+ // At once: the field must not keep the words of the former view while the new one is being drawn.
+ syncFinds200()
  moveViews200(old,dir)
  if(v.main==='tree2'&&now.main!=='tree2')render()
  requestAnimationFrame(()=>{pairShow190();scheduleTT?.()})

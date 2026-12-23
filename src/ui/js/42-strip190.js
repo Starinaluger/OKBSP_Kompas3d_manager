@@ -29,7 +29,7 @@ function treeInside200(r,kids){
  return branchOrder(kids.get(r.id)||[]).flatMap(x=>x===r?[]:[x,...treeInside200(x,kids)])
 }
 // What there is to show for a row besides its model.
-function hasSheet200(r){return !!((r.pdf||[]).some(k=>snapshot.files[k])||(r.docs||[]).some(k=>/\.cdw$/i.test(snapshot.files[k]||''))||r.a&&(r.spw||[]).some(k=>snapshot.files[k]))}
+function hasSheet200(r){return !!(structurePdfs200(r).some(k=>snapshot.files[k])||(r.docs||[]).some(k=>/\.cdw$/i.test(snapshot.files[k]||''))||structureSpw200()&&r.a&&(r.spw||[]).some(k=>snapshot.files[k]))}
 function stripOne200(){return !!look.stripOne200&&!document.body.dataset.view190&&!find200.text.strip&&!find200.chips.strip.size}
 function stripPages190(root){
  const ids=branchIds60(root.id),seen=new Set(),pages=[]
@@ -40,7 +40,7 @@ function stripPages190(root){
  const rows=one?[one]:[root,...treeInside200(root)].filter(r=>ids.has(r.id)&&stripHit200(r))
  for(const r of rows){
   if(!one&&!strip190.all200&&r!==root&&(r.parent!==root.id||r.a))continue
-  const pdfs=(r.pdf||[]).filter(key=>snapshot.files[key]&&!specs.has(key)).sort((a,b)=>sb(b)-sb(a))
+  const pdfs=structurePdfs200(r).filter(key=>snapshot.files[key]&&!specs.has(key)).sort((a,b)=>sb(b)-sb(a))
   for(const key of pdfs){
    if(seen.has(key))continue
    seen.add(key)
@@ -51,7 +51,7 @@ function stripPages190(root){
   // rows of the specifications (look.showSpecs42), whose sheets they are.
   const own=[]
   const bare=!pdfs.length&&!(r.docs||[]).some(key=>/\.cdw$/i.test(snapshot.files[key]||''))
-  if((document.body.dataset.view190||look.showSpecs42||one||bare)&&r.a)for(const spw of r.spw||[]){
+  if(structureSpw200()&&(document.body.dataset.view190||look.showSpecs42||one||bare)&&r.a)for(const spw of r.spw||[]){
    const pdf=snapshot.specPdf?.[spw],has=!!(pdf&&snapshot.files[pdf]),key=has?pdf:spw
    if(!snapshot.files[key]||seen.has(key))continue
    seen.add(key)
@@ -66,7 +66,8 @@ function stripPages190(root){
  return pages
 }
 function stripHeight190(){return strip190.scroll.clientHeight}
-function stripPageHeight190(){return Math.round((stripHeight190()-6)*strip190.zoom)+6}
+// 80: the least height of a sheet, as in --h190 below. Without it a low window showed another sheet than the chosen one.
+function stripPageHeight190(){return Math.round(Math.max(80,stripHeight190()-6)*strip190.zoom)+6}
 // The page in place: the one that holds the middle of the visible part of a page height.
 function stripAt190(){
  const s=strip190,h=stripPageHeight190()
@@ -144,7 +145,7 @@ function stripMount190(dock){
   if(lead){goLeader200(lead.b,lead.d,row=>pickStrip200(row,lead.d.assembly));return}
   // A row of a printed specification (68-places200.js).
   const place=placeAt200(e.target,e.clientX,e.clientY)
-  if(place){place.pick();return}
+  if(place){if(!place.doc||e.detail<=1)place.pick(undefined,e);return}
   const spec=e.target.closest('[data-page190]')
   if(spec&&!e.target.closest('[data-open190]')&&specMiss200(spec,e.clientX,e.clientY))return
   const open=e.target.closest('[data-open190]')
@@ -169,7 +170,7 @@ function stripMount190(dock){
   if(specPage200(s.pages[+page.dataset.page190])){
    if(e.target.closest('[data-zone200^="stamp"]'))return
    const place=placeAt200(page.querySelector('.sheet190'),e.clientX,e.clientY)
-   if(place)place.pick(card105);else specMiss200(page,e.clientX,e.clientY,card105)
+   if(place)place.pick(card105,e);else specMiss200(page,e.clientX,e.clientY,card105)
    return
   }
   if(e.target.closest('.zone200:not([data-zone200=tt])'))return
@@ -292,10 +293,13 @@ function stripSettle190(){
 // drawn in one frame, the row waited for the picture. A row in a folded branch lights the assembly that holds it.
 // The full selection (ticks, the other views, the opening of the branch, up to 200 ms) is made when the wheel rests.
 // The row of the specification in the table (mainSpecs42, 17-export.js), while it is shown.
-function specRow200(p){return p?.spec?$('rows').querySelector('tr[data-spw42="'+p.spw+'"]'):null}
+function specRow200(p){
+ return p?.spec?$('rows').querySelector('tr[data-spw42="'+p.spw+'"][data-owner42="'+p.r.id+'"]'):null
+}
 function stripRowFirst200(p){
- if(window.apart200?.())return
- let r=p.r,tr=specRow200(p)
+ // The SP row and its assembly can be far apart. Choose the landing row once, when the wheel rests.
+ if(p.spec||window.apart200?.())return
+ let r=p.r,tr=null
  for(;r&&!tr;r=data[r.parent])tr=$('rows').querySelector('tr[data-id="'+r.id+'"]')
  if(!tr)return
  if(selected.size<2)for(const x of $('rows').querySelectorAll('tr.sel'))if(x!==tr){x.classList.remove('sel');const box=x.querySelector('input[type=checkbox]');if(box)box.checked=false}
@@ -326,14 +330,18 @@ function stripTree190(p){
  const s=strip190
  clearTimeout(s.later200)
  if(window.apart200?.()){if(s.dock)s.dock.own200={uid:p.r.uid,spw:''};return}
+ const findRow=()=>specRow200(p)
+ if(p.spec&&anchor===p.r.id){
+  const tr=findRow()||$('rows').querySelector('tr[data-id="'+p.r.id+'"]')
+  if(tr&&tr===cursorRow40)return
+ }
  s.quiet=true
  try{
   marks190=false
   // A row chosen by the strip itself does not narrow the branch when the preview is drawn again.
   s.lastStrip=p.r.id
-  selectInTree180(p.r)
-  const tr=specRow200(p)||$('rows').querySelector('tr[data-id="'+p.r.id+'"]')
-  if(tr){indicateRow40(tr);s.dock.row45=tr}
+  const tr=selectInTree180(p.r,p.spec?{findRow,scroll:followRow42}:undefined)
+  if(tr)s.dock.row45=tr
   // The table was drawn again for this row and the strip built anew: the sheet in place stays.
   const at=s.pages.findIndex(x=>x.key===p.key&&x.page===p.page)
   if(at>=0&&at!==s.current)stripGo190(at)

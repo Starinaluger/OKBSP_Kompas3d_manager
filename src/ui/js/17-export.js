@@ -58,7 +58,7 @@ function freshPdf200(done){
 // The lines of the tree at each row (04-render.js): the line of a specification stands among the components of its assembly.
 var rails42=new Map()
 function mainSpecs42(fold){
- if(!look.showSpecs42&&!filters.quick?.has(7))return
+ if(!structureSpw200()||!layer200('rows42')&&!filters.quick?.has(7))return
  const nodes=[...$('rows').querySelectorAll('tr[data-id]')]
  for(let [i,tr] of nodes.entries()){
  let r=data[+tr.dataset.id]

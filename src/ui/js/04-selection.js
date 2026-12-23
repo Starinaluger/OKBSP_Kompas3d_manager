@@ -45,7 +45,7 @@ const viewHooks180=new Set()
 function selectObject180(hook,arg){if(!mute200)for(const fn of viewHooks180)try{fn(hook,arg)}catch(error){}}
 function onSelect180(fn){viewHooks180.add(fn)}
 // The tree row for a click in another view: selected, highlighted and brought into view.
-function selectInTree180(r){
+function selectInTree180(r,{findRow,scroll=centerRow200}={}){
  if(!r||!data[r.id])return
  aimTree200(r)
  const line=()=>$('rows').querySelector('tr[data-id="'+r.id+'"]')
@@ -59,11 +59,12 @@ function selectInTree180(r){
  if(selected.size<2){clearSelection();selected.add(r.id)}
  anchor=r.id
  sync()
- const tr=line()
- centerRow200(tr)
+ const tr=findRow?.()||line()
+ if(tr)scroll(tr)
  // The arrows go on from the row chosen in another view.
  if(tr)indicateRow40(tr)
  else if(look.dock36===false||!pairOther190?.())noteStatus('«'+(r.name||r.mark||'')+'» · строка скрыта отбором или поиском')
+ return tr
 }
 $('legend').onclick=()=>{
  const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'

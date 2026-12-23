@@ -49,6 +49,17 @@ def pdf_thumb(path,large=False,index=0,wide=False,big=False):
 def preview_request(handler):
     sid,_,key=handler.path.split('?',1)[0][len('/preview/'):].partition('/')
     state=projects.get(sid,{})
+    if state and key.startswith('spdoc-'):
+        path=spec_doc_keys200.get((sid,key[6:]))
+        if not path or not path.is_file():return handler.reply(404,'')
+        args=handler.path.partition('?')[2].split('&')
+        page=next((int(v[5:]) for v in args if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0)
+        if 'thumb=1' in args and path.suffix.lower()!='.pdf':
+            return send_thumb(handler,(path,pathstat(path),False),lambda:model_thumb(path))
+        pdf=(path if path.suffix.lower()=='.pdf' else
+            drawing_sheet132(path) if path.suffix.lower()=='.cdw' else spec_sheet(path))
+        if not pdf.is_file():return handler.reply(404,'')
+        return send_thumb(handler,(pdf,pathstat(pdf),True,page,False,False),lambda:pdf_thumb(pdf,True,page),True)
     row=next((x for x in state.get('rows',()) if key and x.get('file')==key),None)
     p=Path(state.get('files',{}).get(key,''))
     if key in state.get('outside42',{}):

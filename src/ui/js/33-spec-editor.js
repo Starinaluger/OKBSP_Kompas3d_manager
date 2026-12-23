@@ -679,24 +679,27 @@ onSheet150('focusin',e=>{
 // A click on a line of the sheet in a half chooses its component, as a click on a leader does (36-sb-drawing.js).
 onSheet150('click',e=>{
  const line=e.target.closest('[data-sprow150]'),s=session150
- if(!line||!s?.dock||!s.links||e.target.closest('button')||String(getSelection()))return
- const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
- if(row&&(apart200()||anchor!==row.id))showPart200(row)
- else if(!row&&s.draft.rows.find(x=>x.id===line.dataset.sprow150)?.section===5){
-  // «Сборочный чертеж» and the other documents belong to the assembly itself: its row is chosen in «Структура».
-  if(apart200()&&!ctrl200)return highlight150([line.dataset.sprow150],[])
-  if(anchor!==s.assembly.id)showPart200(s.assembly)
-  showDocument200(s,line.dataset.sprow150)
-  highlight150([line.dataset.sprow150],[],'sheet')
+ if(!line||!s?.links||e.target.closest('button')||String(getSelection()))return
+ const id=line.dataset.sprow150,own=s.draft.rows.find(r=>r.id===id)
+ if(own?.section===5){
+  if(!sheetText150(e.target)&&e.detail<=1){highlight150([id],[]);specDocActions200(e,sheetDocRef200(s,own,line),'preview')}
+  return
  }
+ if(!s.dock)return
+ const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(id)||[])])
+ if(row&&(apart200()||anchor!==row.id))showPart200(row)
 })
 // A double click on a line opens the card of its component. A cell with unfinished typing keeps the double click for its text.
 onSheet150('dblclick',e=>{
  const line=e.target.closest('[data-sprow150]'),s=session150
  if(!line||!s?.links||e.target.closest('button')||e.target.matches('input')&&e.target.value!==e.target.defaultValue)return
  const own=s.draft.rows.find(x=>x.id===line.dataset.sprow150)
- // The documents (the assembly drawing, the schemes) belong to the assembly itself.
- const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])||(own?.section===5?s.assembly:null)
+ if(own?.section===5){
+  e.preventDefault()
+  getSelection()?.removeAllRanges()
+  return specDocActions200(e,sheetDocRef200(s,own,line),'open')
+ }
+ const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(line.dataset.sprow150)||[])])
  if(!row)return noteStatus('У этой строки СП нет детали в сборке, карточку показать не для чего')
  e.preventDefault();getSelection()?.removeAllRanges()
  card105(row)

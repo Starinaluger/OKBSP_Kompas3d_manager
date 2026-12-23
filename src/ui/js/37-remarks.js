@@ -46,8 +46,64 @@ function count181(){
  b.hidden=false
  b.textContent=n?'Замечания · '+n:'Замечаний нет'
  b.classList.toggle('hasRemarks181',n>0)
+ // The open window follows the edits made beside it.
+ if(!remarksWin200.hidden)showRemarks181(true)
 }
-function showRemarks181(){
+// The window of the remarks stands over the page and blocks nothing (the user's request 2026-12-23): it is dragged by its head,
+// folded to it, resized by its corner; only × (or Esc inside it) closes it. Its place is look.remarksWin200.
+const remarksWin200=document.createElement('section')
+remarksWin200.id='remarksWin200';remarksWin200.hidden=true;remarksWin200.setAttribute('role','dialog');remarksWin200.setAttribute('aria-label','Замечания')
+remarksWin200.innerHTML='<header title="Перетащите за заголовок · двойной щелчок — свернуть"><b>Замечания</b><span class="grow"></span><button type="button" data-win200="fold"></button><button type="button" data-win200="close" title="Закрыть" aria-label="Закрыть">×</button></header><div class="remarksBody200"></div>'
+document.body.append(remarksWin200)
+const remarksRead200=new Set()
+function placeRemarks200(){
+ const at=look.remarksWin200||{},el=remarksWin200,fold=!!at.fold,w=Math.max(320,Math.min(at.w||560,innerWidth-12)),h=Math.max(160,Math.min(at.h||Math.round(innerHeight*.6),innerHeight-12))
+ el.classList.toggle('fold200',fold)
+ el.style.width=(fold?Math.min(w,320):w)+'px';el.style.height=fold?'':h+'px'
+ // The head always stays within reach, whatever the window of the program has become.
+ el.style.left=Math.max(4,Math.min(at.x??innerWidth-w-14,innerWidth-el.offsetWidth-4))+'px'
+ el.style.top=Math.max(4,Math.min(at.y??110,innerHeight-(fold?44:h)-4))+'px'
+ const b=el.querySelector('[data-win200=fold]')
+ b.textContent=fold?'▢':'—';b.title=fold?'Развернуть':'Свернуть до заголовка';b.setAttribute('aria-label',b.title);b.setAttribute('aria-expanded',String(!fold))
+}
+function foldRemarks200(on){(look.remarksWin200??={}).fold=on;savePrefs();placeRemarks200();if(!on)showRemarks181()}
+function closeRemarks200(){remarksWin200.hidden=true;$('remarks181').setAttribute('aria-pressed','false')}
+{
+ const el=remarksWin200,head=el.querySelector('header')
+ head.addEventListener('pointerdown',e=>{
+  if(e.button||e.target.closest('button'))return
+  e.preventDefault()
+  const r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY
+  let moved=false
+  head.setPointerCapture(e.pointerId)
+  head.onpointermove=v=>{
+   if(!moved&&Math.hypot(v.clientX-x,v.clientY-y)<4)return
+   moved=true;Object.assign(look.remarksWin200??={},{x:Math.round(r.left+v.clientX-x),y:Math.round(r.top+v.clientY-y)});placeRemarks200()
+  }
+  head.onlostpointercapture=()=>{
+   head.onpointermove=head.onlostpointercapture=null
+   if(!moved)return
+   const now=el.getBoundingClientRect();Object.assign(look.remarksWin200,{x:Math.round(now.left),y:Math.round(now.top)});savePrefs()
+  }
+ })
+ head.addEventListener('dblclick',e=>{if(!e.target.closest('button'))foldRemarks200(!look.remarksWin200?.fold)})
+ el.addEventListener('click',e=>{
+  const k=e.target.closest('[data-win200]')?.dataset.win200
+  if(k==='close')closeRemarks200();else if(k==='fold')foldRemarks200(!look.remarksWin200?.fold)
+ })
+ // The corner of the browser (resize:both) changes the size, the release keeps it.
+ el.addEventListener('pointerup',()=>{
+  if(look.remarksWin200?.fold)return
+  const w=el.offsetWidth,h=el.offsetHeight,at=look.remarksWin200||{},was=el.size200
+  if(was&&(was[0]!==w||was[1]!==h)){look.remarksWin200={...at,w,h};savePrefs()}
+  el.size200=[w,h]
+ })
+ el.addEventListener('pointerdown',()=>{el.size200=[el.offsetWidth,el.offsetHeight]},true)
+ el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRemarks200();$('remarks181').focus()}})
+ addEventListener('resize',()=>{if(!el.hidden)placeRemarks200()})
+}
+function showRemarks181(again){
+ if(again===true&&look.remarksWin200?.fold)return
  const rows=structureRemarks181(),draws=drawingRemarks181(),specs=specList181()
  const name=r=>esc([shortIndex(r),r.name].filter(Boolean).join(' · ')||r.filename||'—')
  const block=(title,count,html,tip)=>'<section class="remarks181"><h4>'+title+'<small class="'+(count?'bad':'muted')+'">'+(count==null?tip:count?count:'нет')+'</small></h4>'+html+'</section>'
@@ -56,21 +112,26 @@ function showRemarks181(){
   '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Чертежи» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
  const part3=[...specs].map(([key,owner])=>{
   const x=specChecks181.get(key),n=specCount181(x,owner)
-  const state=!x?'<span class="muted">не проверена</span>':x.error?'<span class="bad">'+esc(x.error)+'</span>':n?'<span class="bad">замечаний '+n+'</span>':'<span class="good181">без замечаний</span>'
+  const state=remarksRead200.has(key)?'<span class="muted">читаю…</span>':!x?'<span class="muted">не проверена</span>':x.error?'<span class="bad">'+esc(x.error)+'</span>':n?'<span class="bad">замечаний '+n+'</span>':'<span class="good181">без замечаний</span>'
   const list=x?.issues?.map((i,n)=>sbOff190(owner,i)?'<div class="sub181 lv181-info off190" title="Проверка выключена у объекта: «Отдельные проверки» в карточке">'+esc('Выключено · '+i.text)+'</div>':'<button type="button" class="plain sub181 lv181-'+i.level+'" data-place181="'+esc(key)+'" data-at181="'+n+'" title="Показать это место на листе СП и на чертеже">'+esc(specLevels181[i.level]+' · '+i.text)+'</button>').join('')||''
-  return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+ownList200(x?.own)+'</span><button type="button" data-spec181="'+esc(key)+'">'+(x?'Ещё раз':'Проверить')+'</button></div>'
+  return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+ownList200(x?.own)+'</span><button type="button" data-spec181="'+esc(key)+'"'+(remarksRead200.size?' disabled':'')+'>'+(x?'Ещё раз':'Проверить')+'</button></div>'
  }).join('')
  const specTotal=[...specChecks181].reduce((a,[key,x])=>a+specCount181(x,specs.get(key)),0)
- modal('Замечания',
+ const html=
   block('Данные структуры',rows.length,part1||'<p class="muted">Расхождений имён, индексов и связей нет.</p>')+
   block('Чертежи',drawingViews77.get(snapshot.project)?draws.length:null,part2,'не прочитаны')+
-  block('СП ↔ СБ'+(specs.size?' <button type="button" id="specAll181" title="Прочитать все спецификации и сборочные чертежи через КОМПАС">Проверить все</button>':''),specChecks181.size?specTotal:null,part3||'<p class="muted">В проекте нет спецификаций.</p>','через КОМПАС, по кнопке')+'<div class="actions74">'+offButton200()+'</div>',null)
- const box=$('body')
+  block('СП ↔ СБ'+(specs.size?' <button type="button" id="specAll181"'+(remarksRead200.size?' disabled':'')+' title="Прочитать все спецификации и сборочные чертежи через КОМПАС">Проверить все</button>':''),specChecks181.size?specTotal:null,part3||'<p class="muted">В проекте нет спецификаций.</p>','через КОМПАС, по кнопке')+'<div class="actions74">'+offButton200()+'</div>'
+ const box=remarksWin200.querySelector('.remarksBody200')
+ if(box.html200!==html){const top=box.scrollTop;box.html200=html;box.innerHTML=html;box.scrollTop=top}
+ if(again!==true){
+  if(look.remarksWin200?.fold)look.remarksWin200.fold=false
+  remarksWin200.hidden=false;$('remarks181').setAttribute('aria-pressed','true');placeRemarks200()
+ }
  box.onclick=async e=>{
   const go=e.target.closest('[data-remark181],[data-fix181]'),spec=e.target.closest('[data-spec181]')
   if(go){
    const r=rows[+(go.dataset.remark181??go.dataset.fix181)].r
-   $('dlg').close();reveal70(r)
+   reveal70(r)
    if(go.dataset.fix181!=null)problems88(r)
    return
   }
@@ -81,16 +142,19 @@ function showRemarks181(){
  }
 }
 async function runSpec181(keys){
- for(const b of $('body').querySelectorAll('[data-spec181],#specAll181'))b.disabled=true
+ // The answer of a check belongs to the reading it was asked for: another project may be opened meanwhile.
+ const from=snapshot
  for(const key of keys){
-  const b=$('body').querySelector('[data-spec181="'+CSS.escape(key)+'"]')
-  if(b)b.textContent='Читаю…'
-  try{specChecks181.set(key,await request('/sbCheck190',{spw:key}))}
-  catch(error){specChecks181.set(key,{error:error.message})}
+  if(snapshot!==from)break
+  remarksRead200.add(key);count181()
+  let answer
+  try{answer=await request('/sbCheck190',{spw:key})}
+  catch(error){answer={error:error.message}}
+  remarksRead200.delete(key)
+  if(snapshot===from)specChecks181.set(key,answer)
  }
  count181()
- if($('dlg').open&&$('heading').textContent==='Замечания')showRemarks181()
 }
-$('remarks181').onclick=showRemarks181
+$('remarks181').onclick=()=>remarksWin200.hidden||look.remarksWin200?.fold?showRemarks181():closeRemarks200()
 // The number follows every redraw of the table: «Расхождения» is rewritten by render() (04-render.js).
 new MutationObserver(()=>count181()).observe($('nameCheck'),{childList:true,characterData:true,subtree:true})

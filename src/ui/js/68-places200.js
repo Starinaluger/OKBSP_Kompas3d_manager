@@ -21,7 +21,7 @@ function pictureSheet200(b){
   if(!r)return null
   const e=specEntry200({pdf:true,key,spw,r})
   if(!e.state)specLoad200(e)
-  return specReady200(e)?{e,page,img,w:210,h:297}:null
+  return e.sheet?{e,page,img,w:210,h:297}:null
  }
  r=assemblyDrawing150(file)&&data.find(x=>x.a&&[...x.pdf||[],...x.docs||[]].includes(key))
  if(!r)return null
@@ -40,13 +40,23 @@ async function pictureLeads200(id,uid){
  }catch{}
 }
 // {uids, rect: its frame on the screen, pick(action)} of the place under the mouse.
+function docPlace200(e,page,fit,x,y,el){
+ const row=printedAt200(e,page,fit,x,y)
+ if(row?.section!==5)return null
+ const at=specSlot200(e.sheet,row.slot),doc=specDocRef200(e.spw,row,el)
+ return {el,doc,uids:[],rect:{left:fit.left+20*fit.k,top:fit.top+at.y*fit.k,width:185*fit.k,height:8*(row.lines||1)*fit.k},
+  pick:(action,event)=>specDocActions200(event||{target:el,clientX:x,clientY:y},doc,action===card105?'open':'preview')}
+}
 function placeAt200(target,x,y){
  const page=target.closest('.strip190 [data-page190]'),b=page?null:target.closest('.dock36 .picture36')
  if(page){
   const p=strip190.pages[+page.dataset.page190],e=specEntry200(p),sheet=e&&normSheet200(page)
   if(!sheet)return null
   if(!e.state)specLoad200(e)
-  const fit=specReady200(e)&&fitSheet200(page.querySelector('.sheet190').getBoundingClientRect(),sheet.w,sheet.h),hit=fit&&specHit200(e,p.page,fit,x,y)
+  const fit=e.sheet&&fitSheet200(page.querySelector('.sheet190').getBoundingClientRect(),sheet.w,sheet.h)
+  const doc=fit&&docPlace200(e,p.page,fit,x,y,page)
+  if(doc)return doc
+  const hit=fit&&specReady200(e)&&specHit200(e,p.page,fit,x,y)
   return hit?{el:page,uids:rowUids200(e,hit),pick:action=>pickRow200(e,hit,action||(row=>pickStrip200(row,e.s.assembly)))}:null
  }
  // The full screen view keeps its own click.
@@ -57,7 +67,9 @@ function placeAt200(target,x,y){
  const fit=fitSheet200(s.img.getBoundingClientRect(),s.w,s.h),at=(l,t,w,h)=>({left:fit.left+l*fit.k,top:fit.top+t*fit.k,width:w*fit.k,height:h*fit.k})
  const act=row=>pickPicture200(b.closest('.dock36'),row,(s.e?.s||s.d).assembly)
  if(s.e){
-  const hit=specHit200(s.e,s.page,fit,x,y)
+  const doc=docPlace200(s.e,s.page,fit,x,y,b)
+  if(doc)return doc
+  const hit=specReady200(s.e)&&specHit200(s.e,s.page,fit,x,y)
   return hit?{el:b,uids:rowUids200(s.e,hit),rect:at(20,hit.at.y,185,8*hit.lines),pick:action=>pickRow200(s.e,hit,action||act)}:null
  }
  let best=-1,dist=10
@@ -100,7 +112,10 @@ function specMiss200(el,x,y,action){
   wait()
   return true
  }
- const sheet=normSheet200(el),line=sheet&&printedAt200(e,p.page,fitSheet200(el.querySelector('.sheet190').getBoundingClientRect(),sheet.w,sheet.h),x,y)
+ const sheet=normSheet200(el),fit=sheet&&fitSheet200(el.querySelector('.sheet190').getBoundingClientRect(),sheet.w,sheet.h)
+ const doc=fit&&docPlace200(e,p.page,fit,x,y,el)
+ if(doc){doc.pick(action);return true}
+ const line=fit&&printedAt200(e,p.page,fit,x,y)
  if(!line)return false
  // The print differs from the specification of the program: the component is looked for by its own texts, then by the position.
  const kids=data.filter(r=>r.parent===e.r.id),mark=text200(line.mark||''),name=text200(line.name||'')
@@ -139,10 +154,17 @@ function placeShow200(hit){
  Object.assign(box.style,{left:r.left-from.left-hit.el.clientLeft+'px',top:r.top-from.top-hit.el.clientTop+'px',width:r.width+'px',height:r.height+'px'})
 }
 // Before the click of the magnifier (18-viewer.js) and of the picture of the second half.
-for(const [type,action] of [['click',undefined],['dblclick',r=>card105(r)]])window.addEventListener(type,e=>{
+for(const [type,action] of [['click',undefined],['dblclick',card105]])window.addEventListener(type,e=>{
  if(e.button||e.shiftKey&&type==='click'||!e.target.closest?.('.dock36 .picture36'))return
  const hit=placeAt200(e.target,e.clientX,e.clientY)
  if(!hit)return
  e.preventDefault();e.stopImmediatePropagation()
- hit.pick(action)
+ if(!hit.doc||type==='dblclick'||e.detail<=1)hit.pick(action,e)
+},true)
+window.addEventListener('contextmenu',e=>{
+ if(e.defaultPrevented||!e.target.closest?.('.strip190,.dock36 .picture36'))return
+ const hit=placeAt200(e.target,e.clientX,e.clientY)
+ if(!hit?.doc)return
+ e.preventDefault();e.stopImmediatePropagation()
+ specDocActions200(e,hit.doc,'menu')
 },true)

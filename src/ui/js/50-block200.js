@@ -5,8 +5,8 @@
 // the scrolling area, so both its sides are seen however far the columns are scrolled. «Слои → Рамка вокруг сборки».
 // In «Структура» a bracket of the shape of «Чертежи» goes with it (the user chose both): from the row of the assembly to
 // its last row, with a tick to each; «Слои → Скобка у выбранной сборки». «Чертежи» have brackets of their own.
-function blockOn200(){return look.block200!==false}
-function bracketOn200(){return look.bracket200!==false}
+function blockOn200(view){return layer200('block200',view)}
+function bracketOn200(view){return layer200('bracket200',view)}
 function treeBlock200(at){
  const row=at||(cursorRow40?.isConnected&&$('rows').contains(cursorRow40)?cursorRow40:$('rows').querySelector('tr.cursor40')||$('rows').querySelector('tr.sel[data-id]'))
  if(!row||flat||out182)return []
@@ -38,10 +38,10 @@ function fitBlock200(row,want,top,bottom){
  const up=list[0].getBoundingClientRect().top-4-top,down=list.at(-1).getBoundingClientRect().bottom+4-bottom
  return Math.max(Math.min(up,down),Math.min(Math.max(up,down),want))
 }
-function frameBlock200(box,rows,bracket){
+function frameBlock200(box,rows,bracket,frame200){
  if(!box)return
  let layer=box.querySelector(':scope>.blockLayer200')
- const seen=(blockOn200()||bracket)&&box.offsetWidth?rows().filter(tr=>tr.offsetHeight):[]
+ const seen=(frame200||bracket)&&box.offsetWidth?rows().filter(tr=>tr.offsetHeight):[]
  if(seen.length<2){if(layer)layer.hidden=true;return}
  if(!layer){layer=document.createElement('div');layer.className='blockLayer200';layer.innerHTML='<i></i><div></div>';box.append(layer)}
  layer.hidden=false
@@ -49,7 +49,7 @@ function frameBlock200(box,rows,bracket){
  const top=Math.round(first.top-zero)+'px',height=Math.round(last.bottom-first.top)+'px',frame=layer.firstChild.style
  if(frame.top!==top)frame.top=top
  if(frame.height!==height)frame.height=height
- layer.firstChild.hidden=!blockOn200()
+ layer.firstChild.hidden=!frame200
  const middle=bracket?seen.map(tr=>{const b=tr.getBoundingClientRect();return Math.round(b.top+b.height/2-zero)}):[]
  // Past the ticks, as in «Чертежи»; next to the frame the two lines would run together. ▸ of the assembly stands there,
  // so the corner begins under it.
@@ -66,8 +66,8 @@ function paintBlocks200(){
   if(!blockWait200)return
   blockWait200=false
   if(!snapshot)return
-  for(const n of sides200())inSide200(n,()=>frameBlock200($('rows').closest('.panel'),treeBlock200,bracketOn200()))
-  frameBlock200($('dwBody').closest('.dwGrid'),drawBlock200,false)
+  for(const n of sides200())inSide200(n,()=>frameBlock200($('rows').closest('.panel'),treeBlock200,bracketOn200(),blockOn200()))
+  frameBlock200($('dwBody').closest('.dwGrid'),drawBlock200,false,blockOn200('dw'))
  }
  requestAnimationFrame(go);setTimeout(go,90)
 }

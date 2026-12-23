@@ -445,11 +445,3 @@ function documentHl200(s){
  const rows=[...documents200(s)].filter(([,k])=>key?k===key:assemblyDrawing150(snapshot.files[k])).map(([id])=>id)
  return rows.length?{rows,uids:[]}:null
 }
-// A click on such a line chooses its drawing in «Чертежи».
-function showDocument200(s,id){
- const key=hosted200(dwPanel)&&documents200(s).get(id)
- if(!key)return
- const lines=[...$('dwBody').querySelectorAll('tr[data-copy]')].filter(tr=>!tr.hidden&&drawKey200(tr)===key)
- if(!lines.length||lines.some(tr=>tr.classList.contains('at200')))return
- followDraw200(lines[0]);centerRow200(lines[0])
-}

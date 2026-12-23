@@ -193,30 +193,66 @@ function repairLinks88(args={}){
  })
 }
 $('repair45').onclick=()=>repairLinks88()
-// The marks of the rows can be hidden, and the number of links can be replaced with an icon.
+// «Слои»: what the rows show. Each view keeps its own set (the user's request 2026-12-23): «Структура» in the fields of always
+// (look.marks98, look.block200…), the second «Структура» and «Чертежи» in look.layers200[view]. A view that was never set by
+// itself follows «Структура», until the two stand side by side and one of them is changed.
+const layerBase200={check:true,links:true,count:true,specs:true,pos:false,rows42:false,block200:true,bracket200:true,sections200:true}
+const layerField200={rows42:'showSpecs42',block200:'block200',bracket200:'bracket200',sections200:'sections200'}
+function layer200(key,view=side200===2?'tree2':'tree'){
+ const own=view==='tree'?undefined:look.layers200?.[view]?.[key]
+ return own??(layerField200[key]?look[layerField200[key]]:look.marks98?.[key])??layerBase200[key]
+}
+function putLayer200(view,key,on){
+ if(view!=='tree')((look.layers200??={})[view]??={})[key]=on
+ else if(layerField200[key])look[layerField200[key]]=on
+ else(look.marks98??={})[key]=on
+}
+function setLayer200(view,key,on){
+ // The views on the screen that followed «Структура» until now keep what they show.
+ if(view==='tree')for(const v of look.dock36?Object.values(halfViews190()):[])if(v==='tree2'||v==='dw')putLayer200(v,key,layer200(key,v))
+ putLayer200(view,key,on)
+ savePrefs();syncLayers98()
+ if(key==='block200'||key==='bracket200')paintBlocks200()
+ else if(view!=='dw'&&['specs','pos','rows42','sections200'].includes(key))inSide200(view==='tree2'?2:1,renderOwn200)
+}
+// The second table left alone takes the place of the first one with its layers.
+function swapLayers200(){for(const key of Object.keys(layerBase200)){const a=layer200(key,'tree'),b=layer200(key,'tree2');putLayer200('tree',key,b);putLayer200('tree2',key,a)}syncLayers98()}
+// The classes stand on the tables, not on the page: each table is styled by its own.
 function syncLayers98(){
- const on={check:true,links:true,count:true,specs:true,pos:false,...look.marks98}
- document.body.classList.toggle('noCheck98',!on.check)
- document.body.classList.toggle('noLinks98',!on.links)
- document.body.classList.toggle('noCount98',!on.count)
- document.body.classList.toggle('sections200',sections200())
- return on
+ for(const [view,box] of [['tree',$('rows').closest('.panel')],['tree2',document.getElementById('tree2Panel200')],['dw',$('drawingPanel')]]){
+  if(!box)continue
+  for(const [key,name] of [['check','noCheck98'],['links','noLinks98'],['count','noCount98']])box.classList.toggle(name,!layer200(key,view))
+  box.classList.toggle('sections200',view!=='dw'&&layer200('sections200',view))
+ }
+}
+const layerItems200=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
+function openLayers200(view,button){
+ const panel=$('layersMenu98')
+ if(panel.matches(':popover-open')||panel.from200===button&&performance.now()-(panel.closed200||0)<250)return panel.hidePopover()
+ panel.view200=view;panel.from200=button
+ const title={tree:'Слои · Структура',tree2:'Слои · вторая Структура',dw:'Слои · Чертежи'}[view]
+ panel.innerHTML='<b>'+title+'</b>'+layerItems200.filter(([k])=>view!=='dw'||k==='check'||k==='block200').map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')+'<hr><label title="Подсветка замечаний на листах чертежей и СП, точки у строк и выносок. Общее для всех окон"><input type="checkbox" data-layer98="errors200"> Контроль ошибок на листах</label>'
+ drawLayers200()
+ panel.showPopover()
+ const r=button.getBoundingClientRect()
+ panel.style.top=Math.max(6,Math.min(r.bottom+4,innerHeight-panel.offsetHeight-6))+'px'
+ panel.style.left=Math.max(5,Math.min(r.left,innerWidth-panel.offsetWidth-6))+'px'
+}
+function drawLayers200(){
+ const panel=$('layersMenu98'),view=panel.view200
+ for(const x of panel.querySelectorAll('input')){const k=x.dataset.layer98;x.checked=k==='errors200'?zonesOn200():layer200(k,view);if(k==='count')x.disabled=!layer200('links',view)}
 }
 function mountLayers98(){
  const button=$('layers98'),panel=document.createElement('div')
  button.type='button';button.innerHTML=icon('layers')+'Слои';button.title='Показать или скрыть значки в строках и контроль ошибок на листах'
  panel.id='layersMenu98';panel.popover='auto'
- const items=[['errors200','Контроль ошибок','Подсветка замечаний на листах чертежей и СП, точки у строк и выносок'],['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом в «Структуре» и «Чертежах»'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
- panel.innerHTML=items.map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')
- document.body.append(panel);button.popoverTargetElement=panel
- const draw=()=>{const on=syncLayers98();for(const x of panel.querySelectorAll('input')){x.checked=x.dataset.layer98==='errors200'?zonesOn200():x.dataset.layer98==='rows42'?!!look.showSpecs42:x.dataset.layer98==='block200'?blockOn200():x.dataset.layer98==='bracket200'?bracketOn200():x.dataset.layer98==='sections200'?sections200():on[x.dataset.layer98];if(x.dataset.layer98==='count')x.disabled=!on.links}}
- panel.onchange=e=>{if(e.target.dataset.layer98==='errors200')return zoneSwitch200(e.target.checked);if(e.target.dataset.layer98==='rows42'){look.showSpecs42=e.target.checked;savePrefs();render();return}if(['block200','bracket200'].includes(e.target.dataset.layer98)){look[e.target.dataset.layer98]=e.target.checked;savePrefs();paintBlocks200();return}if(e.target.dataset.layer98==='sections200'){look.sections200=e.target.checked;savePrefs();syncLayers98();render();return}look.marks98={...syncLayers98(),[e.target.dataset.layer98]:e.target.checked};draw();savePrefs();if(['specs','pos'].includes(e.target.dataset.layer98))render()}
- panel.addEventListener('toggle',e=>{
-  if(e.newState!=='open')return
-  draw()
-  const r=button.getBoundingClientRect()
-  panel.style.top=Math.min(r.bottom+4,innerHeight-panel.offsetHeight-6)+'px'
-  panel.style.left=Math.max(5,Math.min(r.left,innerWidth-panel.offsetWidth-6))+'px'
- })
- draw()
+ document.body.append(panel)
+ button.onclick=()=>openLayers200(drawingsOpen?'dw':toolSide200()===2?'tree2':'tree',button)
+ panel.onchange=e=>{
+  const k=e.target.dataset.layer98
+  if(k==='errors200')return zoneSwitch200(e.target.checked)
+  setLayer200(panel.view200,k,e.target.checked);drawLayers200()
+ }
+ panel.addEventListener('toggle',e=>{if(e.newState==='closed')panel.closed200=performance.now()})
 }
+syncLayers98()

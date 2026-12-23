@@ -157,6 +157,7 @@ function alone200(){
  setSide200(1)
  Object.assign(s,{table,heads,cursor:null,out:false,shown,match:matchForCount,rails:rails42})
  putState200(s);$('query').value=s.query
+ swapLayers200()
 }
 
 // Where an event works.
@@ -209,6 +210,7 @@ leave200.port1.onmessage=()=>{two200.event=null;setSide200(1)}
   if(field)field.value=e.target.value
  })
  two200.ready=true
+ syncLayers98()
  onSelect180((hook,r)=>{if(hook==='tree')followSide200(r)})
  layoutHalves190()
 }

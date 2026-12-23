@@ -15,7 +15,7 @@ function docOrder110(){
  const own=(Array.isArray(look.docOrder110)?look.docOrder110:[]).filter((k,i,all)=>Object.hasOwn(docIcons110,k)&&all.indexOf(k)===i)
  return [...own,...Object.keys(docIcons110).filter(k=>!own.includes(k))]
 }
-function showsSpecs110(){return look.marks98?.specs!==false}
+function showsSpecs110(){return structureSpw200()&&layer200('specs')}
 function modelLinks(r,specs=false){
  const hasModel=!!r.file&&/[.](a3d|m3d)$/i.test(r.filename)
  // The left button (card) has the sheet of the card, this one opening the model has the cube (three cubes for an assembly).
@@ -26,7 +26,7 @@ function modelLinks(r,specs=false){
  const count=r.docs.length
  const drawing=count?active('data-doc',count===1?'Показать чертёж':'Выбрать чертёж',icon('doc'),
   count===1?'Показать чертёж · двойной щелчок откроет в КОМПАСе\n'+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
- const key=r.pdf[0],formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
+ const key=(specs||!structureSpw200()?structurePdfs200(r):r.pdf)[0],formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
  const label=formats.length?formats[0]+(formats.length>1?' ('+formats.length+')':''):'PDF'
  const tip=[formats.length?'Форматы листов · '+formats.join(' '):'Форматы листов недоступны',
   formats.length?'Всего листов · '+formats.length:'',baseName77(snapshot.files[key])].filter(Boolean).join('\n')

@@ -4,8 +4,8 @@ const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|�
 $('dlg').dataset.lightDismiss='true'
 $('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
 $('dlg').style.translate=''
-// The card and «Замечания» stand at the right half, by the data (41-halves190.js); every other window in the middle.
-$('dlg').classList.toggle('right190',title==='Замечания'||String(html).includes('<div id="card105"'))
+// The card stands at the right half, by the data (41-halves190.js); every other window in the middle.
+$('dlg').classList.toggle('right190',String(html).includes('<div id="card105"'))
 delete $('dlg').dataset.dirty181
 document.getElementById("ok").disabled=false
 $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''

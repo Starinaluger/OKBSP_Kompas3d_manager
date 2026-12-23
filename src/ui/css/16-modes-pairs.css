@@ -116,13 +116,14 @@ body #dlg #rough93 .rough93 .need93{border-color:#d52e49;box-shadow:0 0 0 1px #d
 #layersMenu98:popover-open{display:grid;gap:2px}
 #layersMenu98 label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer}
 #layersMenu98 label:hover{background:color-mix(in srgb,var(--ui-accent) 14%,transparent)}
-#layersMenu98 label:is(:nth-child(3),:nth-child(5)){margin-left:18px}
+#layersMenu98 label:has([data-layer98=count]){margin-left:18px}
+#layersMenu98>b{padding:4px 8px}#layersMenu98>hr{width:100%;margin:3px 0;border:0;border-top:1px solid var(--ui-edge)}
 #layersMenu98 label:has(:disabled){opacity:.5;cursor:default}
 #rows .good88>svg{display:none;width:13px!important;height:13px!important;color:inherit!important}
 .noCount98 #rows .good88>span{display:none}.noCount98 #rows .good88>svg{display:block}
-.noCheck98 #rows .marks88>:not(.good88),.noLinks98 #rows .marks88>.good88,.noCheck98.noLinks98 #rows .marks88,.noCheck98 #drawingPanel #dwBody .count85{display:none!important}
+.noCheck98 #rows .marks88>:not(.good88),.noLinks98 #rows .marks88>.good88,.noCheck98.noLinks98 #rows .marks88,#drawingPanel.noCheck98 #dwBody .count85{display:none!important}
 .noLinks98 #rows .marks88{min-width:0}.noLinks98 #rows .marks88:not(:has(>:not(.good88))){display:none}
-.noCheck98 #drawingPanel #dwBody tr[data-copy] td.file42{padding-left:calc(7px + min(42px,var(--level42)*10px))!important}
+#drawingPanel.noCheck98 #dwBody tr[data-copy] td.file42{padding-left:calc(7px + min(42px,var(--level42)*10px))!important}
 .link88>[data-path98]{cursor:pointer;border-radius:4px}
 .link88>[data-path98]:is(:hover,:focus-visible){color:var(--ui-accent);text-decoration:underline}
 #heads th.folded38 .modes80{display:none!important}

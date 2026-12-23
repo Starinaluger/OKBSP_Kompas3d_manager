@@ -70,7 +70,8 @@ function syncView74(){
  button.disabled=outside||!!buy||inFolder111()
 }
 $('tree').onclick=()=>{buy='';specSwitch(false);setOutside(false);render()}
-$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}flat=!flat;if(!flat){sortKey='';direction=1}renderOwn200()}
+$('flat').onclick=()=>{if(drawingsOpen){$('dwGrouping').click();return}toggleFlat200()}
+function toggleFlat200(){flat=!flat;if(!flat){sortKey='';direction=1}renderOwn200()}
 $('fold').onclick=()=>{
  clearSelection()
  let state=specMode?specClosed:foldSet

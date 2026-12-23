@@ -130,7 +130,7 @@ if(inProject83(r))actions.push(['Переименовать файл…',()=>edi
 else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
 actions.push(...dupActions33(r),null,[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)])
 if(!drawingsOpen&&!specMode&&!flat)actions.push([foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё',()=>$('fold').click()])
-if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}])
+if(r.a)actions.push(['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}],['Залить ячейки ветки…',()=>fillDialog76([...branchIds60(r.id)].flatMap(id=>visibleCols().map(k=>id+'-'+k)))])
 if(!drawingsOpen&&!specMode&&!flat)actions.push(['Отобрать по сборке…',()=>$('owner44').click()])
 actions.push(null)
 }

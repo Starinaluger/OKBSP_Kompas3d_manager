@@ -1,5 +1,5 @@
 # These requests do not need the links of all drawings. Any other one waits until they are read.
-QUICK112={'/home56','/clipboard','/files111','/specPreview','/spwSheet200','/spwStamp200','/specFormats200','/specOrigin200','/specNumber200','/closeDoc200','/sheetPdf200','/templates200','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
+QUICK112={'/home56','/clipboard','/files111','/specPreview','/spwSheet200','/spwStamp200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/closeDoc200','/sheetPdf200','/templates200','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
 def operation(path,params):
     if path not in QUICK112 and snapshot.get('pending43'):links_finish()
     if path=='/links112':return links_next(params)
@@ -13,6 +13,7 @@ def operation(path,params):
     if path=='/closeDoc200':return close_doc200(params)
     if path=='/specNumber200':return spec_number200(params)
     if path=='/specFormats200':return spec_formats200(params)
+    if path=='/specDocuments200':return spec_documents200(params)
     if path=='/specOrigin200':return spec_origin200(params)
     if path=='/templates200':return templates_action200(params)
     if path=='/project79':return project_action(params)

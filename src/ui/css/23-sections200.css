@@ -1,22 +1,25 @@
 /* «Структура» by sections (sections200, 25-structure.js): on trial, the tick «Сборки разделами» in «Слои» turns it off. */
-body.sections200[data-palette] #rows tr[data-assembly-level64]{--assembly-bg64:color-mix(in srgb,var(--ui-text) 9%,var(--ui-surface));--assembly-ink64:var(--ui-text);--rootInk:var(--ui-text)}
-body.sections200[data-palette] #rows tr.asm>td{border-top:2px solid color-mix(in srgb,var(--ui-text) 38%,var(--ui-edge));border-bottom-color:var(--ui-edge);font-weight:600}
+body[data-palette] .sections200 #rows tr[data-assembly-level64]{--assembly-bg64:color-mix(in srgb,var(--ui-text) 9%,var(--ui-surface));--assembly-ink64:var(--ui-text);--rootInk:var(--ui-text)}
+body[data-palette] .sections200 #rows tr.asm>td{border-top:2px solid color-mix(in srgb,var(--ui-text) 38%,var(--ui-edge));border-bottom-color:var(--ui-edge);font-weight:600}
 /* The rows of the assemblies are taller than the rest, so that a section is found at a glance. */
-body.sections200 #rows tr.asm.compact77{--row33:44px}
-body.sections200 #rows tr.asm.compact77>td{height:44px!important}
-body.sections200 #rows tr.asm.open111{--row33:max(var(--open111),44px)}
-body.sections200 #rows tr.asm .indexCode63{font-size:1.18em}
-body.sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important;font-weight:600}
+body .sections200 #rows tr.asm.compact77{--row33:44px}
+body .sections200 #rows tr.asm.compact77>td{height:44px!important}
+body .sections200 #rows tr.asm.open111{--row33:max(var(--open111),44px)}
+body .sections200 #rows tr.asm .indexCode63{font-size:1.18em}
+body .sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important;font-weight:600}
 /* In a narrow column the count gives way to the name. */
-body.sections200 #rows tr.asm .indexText63{flex:1 1 auto}
-body.sections200 #rows .count200{flex:0 99999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:6px;font-size:12px;font-weight:400;color:var(--ui-muted);white-space:nowrap}
-body.sections200 #rows tr:not(.asm) .indexName63{opacity:1;font-size:1em!important}
+body .sections200 #rows tr.asm .indexText63{flex:1 1 auto}
+body .sections200 #rows .count200{flex:0 99999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:6px;font-size:12px;font-weight:400;color:var(--ui-muted)}
+.iso200{margin-left:6px;padding:0 6px;min-height:18px;line-height:16px;font-size:12px;border:1px solid var(--ui-edge);border-radius:3px;color:var(--ui-ink-dim);background:var(--ui-surface)}
+.iso200:hover{border-color:var(--mode-spec,#2f9e8f);color:var(--mode-spec,#2f9e8f)}
+.iso200[aria-pressed=true]{border-color:var(--mode-spec,#2f9e8f);color:var(--mode-spec,#2f9e8f);background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 10%,transparent)};white-space:nowrap}
+body .sections200 #rows tr:not(.asm) .indexName63{opacity:1;font-size:1em!important}
 /* Fasteners and bought items stand back. */
-body.sections200 #rows tr:is([data-font=fastener],[data-font=bought]):not(.sel,.cursor40)>td:not(.changed,.painted){color:var(--ui-muted)}
+body .sections200 #rows tr:is([data-font=fastener],[data-font=bought]):not(.sel,.cursor40)>td:not(.changed,.painted){color:var(--ui-muted)}
 /* No colour but the current row and the remarks. */
-body.sections200[data-palette] #rows tr .good88{background:transparent;color:var(--ui-muted)!important}
-body.sections200[data-palette] #rows tr .branch>.plain:not(.sheetButton150),body.sections200[data-palette] #rows tr .branch>.plain:not(.sheetButton150) svg{color:var(--ui-muted)!important}
-body.sections200[data-palette] #rows tr:not(.edited99) .rail:before,body.sections200[data-palette] #rows tr:not(.edited99) .rail:after{border-color:color-mix(in srgb,var(--ui-text) 26%,var(--ui-surface))!important}
-body.sections200 #rows{--bracket111:color-mix(in srgb,var(--ui-text) 26%,var(--ui-surface))}
-body.sections200 #rows tr.spOnSheet150:not(.cursor40)>td:first-child{box-shadow:none}
-body.sections200 #rows tr[data-spw42]>td{color:var(--ui-muted)}
+body[data-palette] .sections200 #rows tr .good88{background:transparent;color:var(--ui-muted)!important}
+body[data-palette] .sections200 #rows tr .branch>.plain:not(.sheetButton150),body[data-palette] .sections200 #rows tr .branch>.plain:not(.sheetButton150) svg{color:var(--ui-muted)!important}
+body[data-palette] .sections200 #rows tr:not(.edited99) .rail:before,body[data-palette] .sections200 #rows tr:not(.edited99) .rail:after{border-color:color-mix(in srgb,var(--ui-text) 26%,var(--ui-surface))!important}
+body .sections200 #rows{--bracket111:color-mix(in srgb,var(--ui-text) 26%,var(--ui-surface))}
+body .sections200 #rows tr.spOnSheet150:not(.cursor40)>td:first-child{box-shadow:none}
+body .sections200 #rows tr[data-spw42]>td{color:var(--ui-muted)}

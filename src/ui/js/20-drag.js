@@ -3,6 +3,9 @@
   for(const [id,n] of nodes){
    n.hidden=prefs.hidden.includes(id)
   }
+  // The buttons that have no place in this layout wait out of sight.
+  const placed=new Set(prefs.rows.flat().flatMap(g=>g.ids))
+  for(const [id,n] of nodes)if(!placed.has(id))storage.append(n)
   bars.forEach((bar,i)=>{
    bar.dataset.level=i
    bar.classList.add('rail72')
@@ -187,6 +190,7 @@
     if(columns)actions.push(['Столбцы…',()=>$(columns).click()],null)
     for(const k of prefs.hidden)actions.push(['Показать · '+title(k),()=>{prefs.hidden=prefs.hidden.filter(t=>t!==k);rebuild()}])
     if(prefs.hidden.length)actions.push(null)
+    if(halves190?.split.offsetWidth)actions.push(['Кнопки таблиц у каждой половины',()=>splitBars200(look.split200===false)].map((x,j)=>j||look.split200===false?x:'✓ '+x))
     actions.push(['Снимки расстановки…',()=>{$('settings').click();$('barsTab').click()}])
     const base=i%3
     actions.push([prefs.extra[base]?'Собрать в один ряд':'Добавить второй ряд',()=>{
@@ -195,20 +199,32 @@
      rebuild()
     }])
     actions.push(['Высота полосы…',()=>modal('Высота полосы','<input id="level72" type="number" min="34" max="76" value="'+prefs.heights[base]+'"> пикс.',()=>{height(bars[base],base,+$('level72').value);savePrefs()})],
-     ['Восстановить панели…',()=>modal('Восстановить панели?','Вернуть стандартное расположение кнопок и высоту трёх полос?',()=>{Object.assign(prefs,{heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[]});rebuild()})])
+     ['Восстановить панели…',()=>modal('Восстановить панели?','Вернуть стандартное расположение кнопок и высоту трёх полос?',()=>{const base={heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[]};Object.assign(prefs,prefs.split200?common200(base):base);rebuild()})])
    }
    openMenu(e,id?title(id):'Полоса '+(i%3+1),actions)
   },true)
  }
  const copy75=o=>JSON.parse(JSON.stringify(o))
  const fields75=['heights','hidden','rows','extra','left73','right73','outside75']
+ if(look.bars200)look.bars200.split200=true
  const standard75=()=>({heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[],outside75:true,...copy75(factoryLook132.bars72||{})})
  $('toolbar').layouts75={
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
-  take:()=>copy75(Object.fromEntries(fields75.map(k=>[k,prefs[k]]))),
+  take:()=>copy75({...Object.fromEntries(fields75.map(k=>[k,prefs[k]])),...(prefs.split200?{split200:true,tools200:look.tools200||null}:{})}),
   apply:bars=>{
-   Object.assign(prefs,standard75(),stepBar130(print112(folder111(layers98(outside75(copy75(bars)))))))
-   normalize75();rebuild()
+   if(bars.split200){
+    // Saved with the commands in the halves: the three bars of the former look are not touched.
+    const {tools200,...own}=copy75(bars)
+    look.bars200=prefs=Object.assign(common200(standard75()),own)
+    if(tools200)look.tools200=tools200;else delete look.tools200
+    look.split200=true
+   }else{
+    prefs=Object.assign(look.bars72,standard75(),stepBar130(print112(folder111(layers98(outside75(copy75(bars)))))))
+    normalize75()
+    look.bars200=common200(prefs);delete look.tools200
+    if(split200now())prefs=look.bars200
+   }
+   normalize75();rebuild();window.syncTools200?.()
   }
  }
  const changes=new MutationObserver(schedule)
@@ -216,7 +232,7 @@
  changes.observe(document.body,{attributes:true,attributeFilter:['data-side42']})
  for(const bar of bars)changes.observe(bar,{attributes:true,attributeFilter:['hidden'],subtree:true})
  new MutationObserver(schedule).observe(bars[2],{attributes:true,attributeFilter:['class']})
- bars[0].reorder46=schedule
+ bars[0].reorder46=schedule;bars[0].place200=position
  rebuild(false)
 }
 

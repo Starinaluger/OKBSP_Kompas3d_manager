@@ -62,6 +62,8 @@ function hoverNow200(){
  if(!snapshot?.project)return
  const {target:t,x,y}=hoverAll200,place=t?.isConnected?placeAt200(t,x,y):null
  placeShow200(place)
+ const line=t?.closest('[data-sprow150]'),s=session150,row=line&&s?.draft.rows.find(r=>r.id===line.dataset.sprow150)
+ specDocHover200(place?.doc||(row?.section===5?sheetDocRef200(s,row,line):null))
  const uids=t?.isConnected&&!apart200()?place?.uids||hoverUids200(t)||[]:[],key=uids.join('|')
  // A table drawn anew has lost the light.
  const lit=()=>!!document.querySelector('.hover200,.hoverRows200')

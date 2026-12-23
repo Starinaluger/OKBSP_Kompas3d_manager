@@ -191,11 +191,25 @@ function viewOff200(view){return !!look.viewsOff200?.includes(view)}
 const views200=document.createElement('div')
 views200.id='views200';views200.popover='auto'
 document.body.append(views200)
+// The lists over the whole window. Their buttons left the toolbar with the block of the modes (20-position.js), so this is
+// the way to them; «← К структуре» comes back to the same halves.
+const pages200=[['fast','Крепёж','винты, гайки и шайбы на всё изделие'],['pki','ПКИ','покупные изделия на всё изделие'],['other33','Прочие','прочие изделия на всё изделие'],['otherTab','Вне сборки','модели, которых нет в дереве: проверить связи и убрать']]
+function pagesShown200(){return pages200.filter(([id])=>!(id==='pki'&&look.hidePki38||id==='other33'&&look.hideOther38))}
+function openPage200(id){
+ if(document.body.dataset.max190)maximize190(document.body.dataset.max190)
+ $(id).click()
+}
+{
+ const back=document.createElement('button')
+ back.type='button';back.id='buyBack200';back.textContent='← К структуре';back.title='Закрыть список и вернуться к половинам'
+ back.onclick=()=>$('tree').click()
+ $('buyTitle').before(back)
+}
 function openViews200(which,button){
  if(views200.which===which&&performance.now()-(views200.closed||0)<250)return
  views200.which=which
  const now=halfView200(which).replace('tree2','tree'),other=look.dock36?halfView200(which==='main'?'other':'main'):''
- views200.innerHTML=Object.entries(halfNames190).filter(([k])=>k!=='tree2').map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p>'
+ views200.innerHTML=Object.entries(halfNames190).filter(([k])=>k!=='tree2').map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
  const at=button.getBoundingClientRect()
  views200.showPopover()
  views200.style.left=Math.max(4,Math.min(at.left,innerWidth-views200.offsetWidth-4))+'px'
@@ -204,6 +218,8 @@ function openViews200(which,button){
 }
 views200.addEventListener('toggle',e=>{if(e.newState==='closed')views200.closed=performance.now()})
 views200.addEventListener('click',e=>{
+ const page=e.target.closest('[data-page200]')
+ if(page){views200.hidePopover();return openPage200(page.dataset.page200)}
  const b=e.target.closest('[data-view200]')
  if(!b)return
  views200.hidePopover();chooseView190(views200.which,b.dataset.view200)
@@ -219,24 +235,27 @@ views200.addEventListener('keydown',e=>{
  e.stopPropagation()
  if(!['ArrowDown','ArrowUp'].includes(e.key))return
  e.preventDefault()
- const list=[...views200.querySelectorAll('[data-view200]')],at=list.indexOf(e.target.closest('.row200')?.querySelector('button'))
+ const list=[...views200.querySelectorAll('.row200 button')],at=list.indexOf(e.target.closest('.row200')?.querySelector('button'))
  list[(at+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus()
 })
 // The badges of «Документы» in «Структура»: a click shows the drawing, the PDF or the sheet of the specification in the other
 // half, a double click opens the file (05-view.js). Several drawings: the list is asked first.
 function showDoc200(r,k){
- if(!r||!halves190||document.body.dataset.view190)return showLinked(r,k)
+ if(k==='spw'&&!structureSpw200())return
+ if(!r||!halves190)return showLinked(r,k)
+ if(document.body.dataset.view190&&k==='pdf')r={...r,pdf:structurePdfs200(r)}
+ if(document.body.dataset.view190)return showLinked(r,k)
  const stem=key=>baseName77(snapshot.files[key]).replace(/\.[^.]+$/,'').toLowerCase()
  const show=key=>{
   const which=look.dock36&&halfViews190().main==='tree2'&&side200===2?'other':'main',view=k==='spw'?'sp':'strip'
-  const pdf=k==='pdf'?key:(r.pdf||[]).find(p=>stem(p)===stem(key)),draw=k==='docs'?key:(r.docs||[]).find(d=>stem(d)===stem(key))
+  const pdf=k==='pdf'?key:structurePdfs200(r).find(p=>stem(p)===stem(key)),draw=k==='docs'?key:(r.docs||[]).find(d=>stem(d)===stem(key))
   setSide200(1)
   if(anchor!==r.id)selectInTree180(r)
   const tr=$('rows').querySelector('tr[data-id="'+r.id+'"]')
   // The halves follow the current row: it is this one, not the row chosen before.
   if(tr)indicateRow40(tr)
-  if(!look.dock36||halfViews190()[which]!==view)chooseView190(which,view)
-  // chooseView190 may exchange the halves: the dock is asked for after it.
+  if(!look.dock36||!Object.values(halfViews190()).includes(view))chooseView190(which,view)
+  // The view may stand in either half: the dock is asked for after it.
   const dock=halfViews190().main===view?halves190.main:pairOther190()
   if(!dock)return
   // A drawing is asked for: the chip «Модель» gives way.
@@ -247,7 +266,7 @@ function showDoc200(r,k){
   const at=[pdf,draw].map(x=>x?strip190.pages.findIndex(p=>p.key===x):-1).find(i=>i>=0)
   if(at!=null)stripGo190(at);else if(k==='docs')drawingWindow200(key);else openFile(key)
  }
- const list=r[k]||[]
+ const list=k==='pdf'?structurePdfs200(r):r[k]||[]
  if(list.length<2||k==='spw')return list.length&&show(list[0])
  modal(k==='pdf'?'Какой PDF показать':'Какой чертёж показать',list.map(id=>'<p><button type="button" class="plain" data-linked="'+id+'">'+esc(baseName77(snapshot.files[id]))+'</button></p>').join(''))
  for(const b of $('body').querySelectorAll('[data-linked]'))b.onclick=()=>{$('dlg').close();show(b.dataset.linked)}

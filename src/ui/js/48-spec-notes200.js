@@ -38,7 +38,7 @@ function home200(r,which){
 function setTree200(a){
  const uid=a?.uid||null
  if(scope200.tree===uid)return
- scope200.tree=uid
+ scope200.tree=uid;scope200.mine=null
  if(!openAll200()&&!specMode&&!outside&&!buy)renderOwn200()
 }
 function setDraw200(a){
@@ -49,6 +49,8 @@ function setDraw200(a){
 }
 // A row chosen outside the table (selectInTree180).
 function aimTree200(r){
+ // Isolated by the button of the row: the branch stays while the sheets that are turned belong to it.
+ if(scope200.mine&&scope200.mine===scope200.tree&&treeArea200()?.ids.has(r.id))return
  // Two tables side by side do not narrow each other.
  if(narrows200()&&halfViews190().other==='tree'&&halfViews190().main!=='tree2')setTree200(home200(r,'main'))
  else if(!scope200.hold)admit200(r)
@@ -83,6 +85,23 @@ function headerRoot200(which,view){
  if(!look.openAll200&&view==='dw'){const a=drawArea200();return a&&data.find(r=>r.uid===a.uid)}
  return assemblyOf190(which,view)
 }
+// «Изолировать» on an assembly row (next to the composition counter): only this branch stays; the second click
+// brings the whole scope back with the search and the filters as they were. The click does not fold the branch
+// (selection skips buttons) and does not select the row.
+function isoBadge200(r){
+ if(!r.a||r.id===root.id||look.openAll200||specMode||outside||buy||flat)return ''
+ const on=treeArea200()?.id===r.id
+ return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+(on?'Показать все сборки':'Изолировать: оставить только эту ветку')+'">'+(on?'⊟':'⊞')+'</button>'
+}
+$('rows').addEventListener('click',e=>{
+ const b=e.target.closest('[data-iso200]')
+ if(!b)return
+ e.stopPropagation()
+ const id=+b.dataset.iso200,r=data[id]
+ if(!r?.a)return
+ if(treeArea200()?.id===id)setTree200(null)
+ else{setTree200(r);scope200.mine=r.uid}
+})
 function switchOnly200(){
  if(look.openAll200)delete look.openAll200;else look.openAll200=true
  savePrefs()

@@ -3,7 +3,7 @@ function keepsOpen111(r){return !!r&&!!r.a&&kind(r)==='Сборка'&&look.asmOp
 // «Разделами» (tick in «Слои»): the assemblies are headings with the number of their rows, without a fill; colour marks the
 // current row and the remarks only. On trial since 2026-12-22, look.sections200=false brings back the former look
 // (css/23-sections200.css).
-function sections200(){return look.sections200!==false}
+function sections200(){return layer200('sections200')}
 function sectionCount200(r){
  if(!sections200()||!r.a)return ''
  let subs=0,rest=0

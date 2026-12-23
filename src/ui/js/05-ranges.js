@@ -63,8 +63,7 @@ function fillPanel76(){
  return card74('Набор цветов для заливки','<p class="muted">Эти цвета предлагает окно «Заливка». Уже залитые ячейки свой цвет не меняют.</p>'+
   Object.entries(fillSets76).map(([k,[name,colors]])=>'<label class="set74"><span><input type="radio" name="fillSet76" value="'+k+'" '+(k===fillSet76()?'checked':'')+'> '+name+'</span><span class="strip76">'+colors.split(' ').map(c=>'<i style="--paint:#'+c+'"></i>').join('')+'</span></label>').join(''))
 }
-$('fill').onclick=()=>{
-let keys=picked.size?[...picked]:[...selected].flatMap(id=>visibleCols().map(k=>id+'-'+k))
+function fillDialog76(keys){
 let colors=fillSets76[fillSet76()][1].split(' ')
 modal('Заливка ячеек · '+keys.length,'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="--paint:#'+c+'"></button>').join('')+'</div>'+
  setting74('Насыщенность','<span class="fill76"><input type="range" id="fillAlpha76" min="10" max="100" step="5" value="'+fillAlpha76()+'"><output>'+fillAlpha76()+' %</output></span>','Чем меньше, тем прозрачнее. Действует на все залитые ячейки сразу')+
@@ -75,3 +74,4 @@ $('fillAlpha76').oninput=e=>{look.fillAlpha76=+e.target.value;e.target.nextEleme
 $('fillAlpha76').onchange=()=>savePrefs()
 $('body').querySelectorAll('[data-color]').forEach(x=>x.onclick=()=>apply(x.dataset.color))
 }
+$('fill').onclick=()=>fillDialog76(picked.size?[...picked]:[...selected].flatMap(id=>visibleCols().map(k=>id+'-'+k)))

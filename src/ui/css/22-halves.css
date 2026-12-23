@@ -232,6 +232,9 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .findCell200:has(.viewChips200) .findField200{min-width:110px}
 /* A copy of the block «PDF … Печать» on the border, on trial. */
 .mid190 .output200{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
+.mid190>button{flex:none}
+/* A low window: these five stand in the common bar, too. */
+@media (max-height:600px){.mid190 .output200{display:none}}
 .mid190 .output200 button{font-size:10px;font-weight:600;letter-spacing:-.2px}
 #rowMenu button{display:flex;align-items:center;gap:9px;height:29px}
 #rowMenu button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -396,3 +399,78 @@ body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:
 /* «Чёрный» beside «CDW»: the sheet as «СБ» draws it in the dark theme. Marks that darken paper lighten it here. */
 body.cdwDark200 .strip190 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
 body.cdwDark200 .strip190 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}
+
+.specDocPreview200{position:absolute;z-index:5;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;overflow:hidden;padding:8px;gap:8px;background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:6px}
+.spParts150:has(>.spDocInline200){position:relative}
+.specDocPreview200.spDocInline200{inset:0;width:100%;height:100%}
+.specDocPreview200 header,.specDocPreview200 footer{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px}
+.specDocPreview200 header span{min-width:0}
+.specDocPreview200 header :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.specDocPreview200 footer{justify-content:center}
+.specDocPreview200 [hidden]{display:none}
+.specDocPaper200{display:grid;place-items:center;align-content:center;grid-template-rows:minmax(0,1fr) auto;gap:4px;min-height:0;flex:1}
+.specDocPaper200 img{width:100%;height:100%;object-fit:contain}
+.specDocPaper200.docPages200{cursor:pointer}
+.specDocPreview200.docHover200{border-color:var(--ui-accent)}
+/* The bar of a narrow half (docs/MAP-SPACES.md, stage 1): short names of the views first, then only the list in the header.
+   The search never leaves the bar. */
+.findCell200{container-type:inline-size}
+.viewChips200 button>i{display:none;font-style:normal}
+@container (max-width:510px){.viewChips200 button>span{display:none}.viewChips200 button>i{display:inline}.viewChips200 button{padding:0 5px}.findCell200:has(.viewChips200) .findField200{min-width:78px;padding:0 5px}}
+@container (max-width:352px){.findCell200 .viewChips200{display:none}}
+#views200 .pages200{margin-top:6px;padding-top:7px;border-top:1px solid var(--ui-edge)}
+#buyBack200{margin-right:10px}
+/* The commands of a table in its half (72-tools200.js), docs/MAP-SPACES.md, stage 2. A half without them keeps its height. */
+.halfBar190.tools200{top:71px;height:29px;pointer-events:none}
+.toolCell200{display:flex;align-items:center;gap:3px;min-width:0;overflow:hidden;white-space:nowrap}
+.toolCell200:not(:empty){pointer-events:auto}
+.toolCell200[data-half190=other]{flex:1 1 0}
+.toolCell200[data-half190=main]{flex:0 0 max(160px,min(var(--dock39),100% - 362px));box-sizing:border-box}
+body[data-max190=left] .toolCell200[data-half190=main]{flex:1 1 0}
+body .halves190:not(.one190)>.halfBar190.tools200>.toolCell200[data-half190]{flex-direction:row}
+.toolCell200>[data-tool200]{flex:none;display:flex;align-items:center;cursor:grab}
+.toolCell200 [hidden]{display:none!important}
+.toolCell200 button{flex:none;height:26px;min-height:0;padding:0 8px;gap:5px;font-size:12px;font-weight:500}
+.toolCell200 button:disabled{pointer-events:none}
+.toolCell200 button svg{width:15px;height:15px}
+.toolCell200 button>i{display:none;font-style:normal}
+.toolCell200.short200 button{padding:0 6px}
+.toolCell200.short200 button>span{display:none}.toolCell200.short200 button>i{display:inline}
+.toolCell200 small{padding:0 6px;font-size:12px;color:var(--ui-muted)}
+.toolCell200>.sep200::before{content:'';width:2px;height:16px;margin:0 6px 0 4px;border-radius:1px;background:color-mix(in srgb,var(--ui-text) 42%,transparent)}
+.toolCell200 .moving72{opacity:.42}
+.toolCell200 .before72{box-shadow:inset 3px 0 var(--ui-accent)}.toolCell200 .after72{box-shadow:inset -3px 0 var(--ui-accent)}
+body[data-palette] .toolCell200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
+.cell200.low200{transform:translateY(31px)}
+.halves190>.panel.tooled200,.halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200{margin-top:31px}
+.halves190>.panel.tooled200.under200,.halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200.under200{margin-top:56px}
+/* One bar of the common commands (20-position.js): the same in every view. */
+main .rail72.rail72.rail72.void200,main #tools65#tools65 #toolbar#toolbar.void200{display:none!important}
+main.drawMode .rail72.common200.common200 .model72:not(.retired200,.spill200,[hidden]):not(:has(>[hidden])){display:inline-flex!important}
+main .rail72.rail72 .item72.spill200{display:none!important}
+main .rail72.common200.common200[data-level="0"]{overflow:hidden}
+main .rail72 .more72{flex:none;height:calc(var(--level72) - 12px);min-height:0;margin:1px 3px;padding:0 8px;font-size:var(--font72)}
+main .rail72.tight200.tight200[data-level="0"]{--pad72:5px!important}
+main .rail72.tight200 [data-short200]{font-size:0!important;gap:0!important}
+main .rail72.tight200 [data-short200] svg{width:16px!important;height:16px!important;margin-right:4px}
+main .rail72.tight200 [data-short200]::after{content:attr(data-short200);font-size:var(--font72)}
+/* «Замечания» over the page (37-remarks.js). */
+#remarksWin200{position:fixed;z-index:55;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;resize:both;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 12px 36px #0006}
+#remarksWin200[hidden],#workspace[hidden]~#remarksWin200,body[data-view190] #remarksWin200{display:none}
+#remarksWin200.fold200{resize:none}
+#remarksWin200.fold200>.remarksBody200{display:none}
+#remarksWin200>header{height:40px;padding:0 6px 0 12px;gap:4px;background:var(--ui-shade,var(--ui-surface));color:inherit;border-bottom:1px solid var(--ui-edge);cursor:move;user-select:none;touch-action:none}
+#remarksWin200>header button{width:30px;height:28px;min-height:0;padding:0}
+#remarksWin200>.remarksBody200{flex:1;min-height:0;overflow:hidden auto;padding:12px}
+#remarksWin200 .actions74{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+/* The row of the spaces (73-spaces200.js), docs/MAP-SPACES.md, stage 3. It stands outside main, so no mode hides it. */
+#spaces200{flex:none;display:flex;align-items:center;gap:4px;height:28px;margin:6px 18px 0;overflow:hidden;white-space:nowrap}
+#spaces200[hidden],body.free111 #spaces200,body[data-view190] #spaces200{display:none}
+#spaces200 button{flex:none;position:relative;height:26px;min-height:0;padding:0 11px;font-size:12px;font-weight:500}
+#spaces200 button[hidden]{display:none}
+#spaces200 .new200{width:28px;padding:0;justify-content:center;font-size:16px}
+body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
+#spaces200 .moved200::after{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+#spaces200 .before72{box-shadow:inset 3px 0 var(--ui-text)}#spaces200 .after72{box-shadow:inset -3px 0 var(--ui-text)}
+#workspace>main.spaced200{padding-top:5px}
+.spaceName200{display:flex;align-items:center;gap:10px}.spaceName200 input{flex:1}

@@ -41,9 +41,9 @@
 .izmPill200{min-width:30px;height:22px;min-height:0;padding:0 8px;border-radius:11px;font-weight:700;font-size:12.5px;line-height:20px;font-variant-numeric:tabular-nums;justify-content:center;display:inline-flex;align-items:center;cursor:pointer}
 body :is(#rows,#rows2) button.izmPill200{border:1px solid var(--ui-accent)!important;background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
 body :is(#rows,#rows2) button.izmPill200.done200{background:transparent!important;color:var(--ui-text)!important;border-color:color-mix(in srgb,var(--ui-text) 45%,transparent)!important}
-/* The row of the main assembly is dark in every palette: everything on it takes its own ink. */
-body[data-palette] :is(#rows,#rows2) tr.root .count200,body[data-palette] .sections200 :is(#rows,#rows2) tr.root .branch>.plain:not(.sheetButton150),body[data-palette] .sections200 :is(#rows,#rows2) tr.root .branch>.plain:not(.sheetButton150) svg{color:var(--ui-root-ink)!important}
-body[data-palette] :is(#rows,#rows2) tr.root button.izmPill200.done200{color:var(--ui-root-ink)!important;border-color:color-mix(in srgb,var(--ui-root-ink) 55%,transparent)!important}
+/* Everything on the row of the main assembly takes the ink of its name: with «Сборки разделами» the row is light in a light palette. */
+body[data-palette] :is(#rows,#rows2) tr.root .count200,body[data-palette] .sections200 :is(#rows,#rows2) tr.root .branch>.plain:not(.sheetButton150),body[data-palette] .sections200 :is(#rows,#rows2) tr.root .branch>.plain:not(.sheetButton150) svg{color:var(--rootInk)!important}
+body[data-palette] :is(#rows,#rows2) tr.root button.izmPill200.done200{color:var(--rootInk)!important;border-color:color-mix(in srgb,var(--rootInk) 55%,transparent)!important}
 :is(#rows,#rows2) .izmPill200:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--ui-accent) 40%,transparent)}
 :is(#rows,#rows2) tr.izvRow200>td{color:var(--ui-muted)}
 :is(#rows,#rows2) tr.izvRow200 .indexText63{flex:0 1 auto;text-align:left}
@@ -95,6 +95,7 @@ body.dark{--edit-mark:#7cb8ff;--edit-name:#c9a4ff;--edit-idx:#ff9ccb;--edit-mat:
 :is(#graphWin200 #web200,#graphPanel200) .node200>.head200{display:flex;align-items:flex-start;gap:8px}
 :is(#graphWin200 #web200,#graphPanel200) .node200>.head200>:is(b,[data-web200=see],[data-web200=go]){flex:1;min-width:0;font-weight:600;text-align:left;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .node200 button{min-height:0;height:auto;line-height:inherit;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;padding:0}
+/* The name is as wide as its text: the rest of the line is the card itself, for a double click (2026-12-25). */
 /* The dots of the types. */
 :root{--dot-part:#1f8a5b;--dot-sub:#2a6fb5;--dot-fastener:#a040b0;--dot-bought:#a87000;--dot-other:#6f767d;--dot-virtual:#c2476a;--dot-spec:#12807a;--dot-draw:#7a4fc0;--dot-doc:#b0463c}
 body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-bought:#e0b24a;--dot-other:#a0a8b4;--dot-virtual:#f08aa8;--dot-spec:#5cc8c2;--dot-draw:#b79cf0;--dot-doc:#f0917f}
@@ -114,7 +115,7 @@ body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-boug
 :is(#graphWin200 #web200,#graphPanel200) .specRows200 .dot200{margin-right:7px}
 :is(#graphWin200 #web200,#graphPanel200) .legend200{display:flex;flex-wrap:wrap;gap:2px 12px;padding:3px 5px;font-size:12px;color:var(--ui-muted)}
 :is(#graphWin200 #web200,#graphPanel200) .legend200>span{display:inline-flex;align-items:center;gap:5px}
-:is(#graphWin200 #web200,#graphPanel200) .node200>.head200>button:is([data-web200=go],[data-web200=see]){white-space:normal;justify-content:flex-start;font-weight:600}
+:is(#graphWin200 #web200,#graphPanel200) .node200>.head200>button:is([data-web200=go],[data-web200=see]){flex:0 1 auto;margin-right:auto;white-space:normal;justify-content:flex-start;font-weight:600}
 :is(#graphWin200 #web200,#graphPanel200) .node200[aria-current]{box-shadow:0 0 0 2px var(--ui-text)}
 :is(#graphWin200 #web200,#graphPanel200) .node200 :is(.kids200,.specRows200) [aria-current]{background:var(--ui-sel);box-shadow:inset 0 0 0 1px var(--ui-muted)}
 :is(#graphWin200 #web200,#graphPanel200) .node200>.head200>button:is([data-web200=go],[data-web200=see]):hover{color:var(--ui-accent);text-decoration:underline}

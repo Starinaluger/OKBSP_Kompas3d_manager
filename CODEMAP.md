@@ -68,7 +68,7 @@
 | --- | --- | --- | --- | --- |
 | Структура | 05-view.js:78 | render · 51-two200.js:69 | — | — |
 | Дерево / список | 05-view.js:79 | syncView74 · 05-view.js:71 | — | — |
-| Спецификация | 01-core.js:474 | specSwitch · 01-core.js:331 | — | — |
+| Спецификация | 01-core.js:479 | specSwitch · 01-core.js:336 | — | — |
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
 | Чертежи | 10-tabs-home.js:93 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:109 |
@@ -489,7 +489,7 @@ files_action — навигация, открытие, переименован�
 ### 01-core.js
 Иконки, общее состояние, настройки, тема, спецификации, заметки
 
-`icon`:26, `esc`:38, `chipAll200`:45, `chipShown182`:46, `chipHit182`:52, `chipMatch182`:68, `diffs`:76, `modelKeys60`:78, `noteOrder200`:82, `noteFirst200`:83, `noteOnly200`:84, `defaultOrder132`:85, `defaults`:86, `savePrefs`:94, `indexShowsName63`:107, `visibleCols`:108, `propertyChanged`:109, `persist`:132, `restore`:137, `mergeKeys`:190, `ink`:201, `rowType`:211, `applyRowFonts`:215, `setting74`:230, `switch74`:231, `card74`:232, `syncAll74`:233, `rowFontPanel`:237, `readRowFonts`:244, `rowExamples`:252, `fillRowFonts`:263, `theme`:275, `changePin`:318, `specSwitch`:331, `adjustView`:338, `specOwnerMode77`:376, `specOwner77`:377, `specHead77`:378, `renderSpecs`:383, `selectedAssembly`:386, `label`:408, `has`:409, `entry`:410, `visit`:424, `sortSpecs110`:464, `hideCol`:477, `noteStatus`:493, `setNote`:494, `saveDraft`:503, `sendNote`:507, `compareNotes`:535, `pullNotes`:542, `startNotes`:583, `flushNotes`:590
+`icon`:26, `esc`:38, `chipAll200`:45, `chipShown182`:46, `chipHit182`:52, `chipMatch182`:68, `diffs`:76, `modelKeys60`:78, `noteOrder200`:82, `noteFirst200`:83, `noteOnly200`:84, `defaultOrder132`:85, `defaults`:86, `savePrefs`:94, `indexShowsName63`:110, `visibleCols`:111, `propertyChanged`:112, `persist`:135, `restore`:140, `mergeKeys`:193, `ink`:204, `rowType`:214, `applyRowFonts`:218, `setting74`:233, `switch74`:234, `card74`:235, `syncAll74`:236, `rowFontPanel`:240, `readRowFonts`:247, `rowExamples`:255, `fillRowFonts`:266, `theme`:278, `changePin`:323, `specSwitch`:336, `adjustView`:343, `specOwnerMode77`:381, `specOwner77`:382, `specHead77`:383, `renderSpecs`:388, `selectedAssembly`:391, `label`:413, `has`:414, `entry`:415, `visit`:429, `sortSpecs110`:469, `hideCol`:482, `noteStatus`:498, `setNote`:499, `saveDraft`:508, `sendNote`:512, `compareNotes`:540, `pullNotes`:547, `startNotes`:588, `flushNotes`:595
 
 ### 02-names.js
 Имена файлов, обозначения, вхождение, дата изменения

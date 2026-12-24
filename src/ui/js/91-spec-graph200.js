@@ -143,7 +143,7 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  }
  box.addEventListener('dblclick',e=>{
   const b=e.target.closest('.head200 [data-web200=go]'),node=e.target.closest('.node200'),path=!b&&!e.target.closest('button:not(.head200 *),summary,input')&&node?.dataset.path200?.toLowerCase()
-  const cdw=path&&Object.keys(snapshot.files).find(k=>/\.cdw$/i.test(snapshot.files[k])&&snapshot.files[k].toLowerCase()===path),to=b?data[+b.dataset.go200]:cdw&&drawObject200(cdw)
+  const cdw=path&&Object.keys(snapshot.files).find(k=>/\.cdw$/i.test(snapshot.files[k])&&snapshot.files[k].toLowerCase()===path),name=!e.target.closest('button:not(.head200 *),.open200,summary,input,label')&&node?.querySelector('.head200 [data-web200=go]'),to=b?data[+b.dataset.go200]:cdw?drawObject200(cdw):name&&data[+name.dataset.go200]
   if(to&&!w.busy)show(to,undefined,[...back,x])
  })
  box.addEventListener('click',e=>{

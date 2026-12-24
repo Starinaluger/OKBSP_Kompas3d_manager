@@ -148,7 +148,7 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
  }
  box.addEventListener('toggle',e=>{const k=e.target.dataset?.sect200;if(!k)return;const own=w.open.get(k)!==e.target.open;w.open.set(k,e.target.open);w.place();if(own){look.drawParts200={...look.drawParts200,[k.slice(4)]:e.target.open};savePrefs();w.html=''}},true)
  box.addEventListener('dblclick',e=>{
-  if(w.busy||e.target.closest('summary,.fact200,button:not([data-web200=see])'))return
+  if(w.busy||e.target.closest('summary,input,button:not([data-web200=see])'))return
   const n=e.target.closest('.node200'),to=n&&!n.matches('.me200')&&goOf(n)
   if(to)show(to,undefined,[...back,x])
  })

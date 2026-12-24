@@ -63,6 +63,7 @@ body[data-side42=left][data-buttons200=quiet]:not([data-view190]) .halves190:not
 @container (max-width:890px){body[data-buttons200=quiet] .strip190 .sbBar180>:is(.lookChips200,.zoneBar200,.viewMenu200,.zoomSide200)::before{display:none}}
 
 /* The choice in the menu of the themes. */
+#paletteMenu .system200{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--ui-edge)}
 #paletteMenu .shapes200{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--ui-edge)}
 #paletteMenu .shapes200>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #paletteMenu .shapes200 button{text-align:center;justify-content:center;border:1px solid var(--ui-edge)}

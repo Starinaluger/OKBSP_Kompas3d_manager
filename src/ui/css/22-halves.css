@@ -229,9 +229,11 @@ body[data-view190] .halves190>.find200{display:none!important}
 #dwBody .dwNote200:is(:hover,:focus){border-color:var(--ui-edge);background:var(--ui-bg)}
 /* While the views move (moveViews200) nothing sticks out of the halves. */
 .halves190.moving200{overflow:clip}
-/* The frame round the block of the assembly in hand (50-block200.js): over the cells, under the headers of the columns. */
+/* The frame round the block of the assembly in hand (50-block200.js): over the cells, under the headers of the columns.
+   The block keeps its own colours, the shadow of the frame dims the other rows (user's request 2026-12-25). */
 .blockLayer200{position:sticky;left:0;height:0;z-index:3;pointer-events:none}
-.blockLayer200>i{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--ui-accent);border-left-width:5px;border-radius:6px;background:color-mix(in srgb,var(--ui-accent) 9%,transparent)}
+.blockLayer200>i{position:absolute;left:0;right:0;box-sizing:border-box;border:2px solid var(--ui-accent);border-left-width:5px;border-radius:6px;box-shadow:0 0 0 9999px rgb(0 0 0/.07)}
+body.dark .blockLayer200>i{box-shadow:0 0 0 9999px rgb(0 0 0/.24)}
 .blockLayer200>i[hidden]{display:none}
 .blockLayer200>div{position:absolute}
 .blockLayer200 u{position:absolute;left:0;width:9px;box-sizing:border-box;border:solid var(--ui-accent);border-width:2px 0 0 2px;border-top-left-radius:5px}

@@ -96,14 +96,17 @@ if(side200!==1)return inSide200(1,savePrefs)
 if(strip190.n!==1)return inStrip200(1,savePrefs)
 if(!local)return
 if(small200){try{localStorage.okbspSmall200=JSON.stringify({order,width,hidden:[...hidden],folded:look.foldedCols38?.main,snaps:smallSnaps200||undefined})}catch{}return}
-let prefs={okbsp3:{autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile},okbspThemes:schemes,okbspLook:look,'okbsp.tree.order':{order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}}
+let prefs={okbsp3:{autoWidth:true,order,width,hidden:[...hidden],...(darkOwn200?{dark}:{}),parentMode,fullFile},okbspThemes:schemes,okbspLook:look,'okbsp.tree.order':{order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}}
 let key=JSON.stringify(prefs)
 if(key===lastPrefs)return
 lastPrefs=key
 try{for(let [k,v] of Object.entries(prefs))localStorage.setItem(k,JSON.stringify(v))}catch{}
 request('/prefs',prefs).catch(e=>{lastPrefs='';noteStatus('Настройки не сохранены. '+e.message)})
 }
-let hidden=new Set(hiddenDefault),notes={},dark=true,parentMode='mark',fullFile=false
+// Light or dark goes after Windows until the user chooses it by hand (request 2026-12-25); only an own choice is saved.
+const system200=matchMedia('(prefers-color-scheme:dark)')
+let darkOwn200=false
+let hidden=new Set(hiddenDefault),notes={},dark=system200.matches,parentMode='mark',fullFile=false
 function indexShowsName63(){return !!(look.decimal60?look.decimalName63:look.internalName63)}
 function visibleCols(){return order.filter(k=>!hidden.has(k))}
 function propertyChanged(row,original,key){return !!(row&&original&&row[key]!==original[key])}
@@ -121,7 +124,7 @@ for(const [legacy,key] of Object.entries(aliases)){
  if(width[key]==null&&width[legacy]!=null)width[key]=width[legacy]
  hidden.delete(legacy)
 }
-if(typeof p.dark==='boolean')dark=p.dark;fullFile=p.fullFile===true;parentMode=["idx","name"].includes(p.parentMode)?p.parentMode:"mark"}}catch{}
+if(typeof p.dark==='boolean'){dark=p.dark;darkOwn200=true}fullFile=p.fullFile===true;parentMode=["idx","name"].includes(p.parentMode)?p.parentMode:"mark"}}catch{}
 // smallSnaps200: the views the user has kept in the small window, {items:[{id,name,kept}],active}.
 let smallCols200=null,smallSnaps200=null
 if(small200)try{
@@ -131,7 +134,7 @@ if(small200)try{
 }catch{}
 function persist(){
 savePrefs()
-try{localStorage.okbsp3=JSON.stringify({autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile})
+try{localStorage.okbsp3=JSON.stringify({autoWidth:true,order,width,hidden:[...hidden],...(darkOwn200?{dark}:{}),parentMode,fullFile})
 localStorage['paint3'+root.uid]=JSON.stringify(Object.fromEntries(Object.entries(paint).map(([k,v])=>{let [i,c]=k.split('-');return [data[i].uid+'-'+c,v]})))
 }catch{}}
 function restore(){
@@ -302,15 +305,17 @@ tintCells76()
 $('theme').textContent=dark?'☀':'☾'
 $('theme').title=def[0]+' · Левый клик — сменить яркость, правый — выбрать тему'
 $('theme').setAttribute('aria-label',$('theme').title)
-$('paletteMenu').innerHTML=[0,1].map(n=>'<section><b>'+(n?'Тёмные':'Светлые')+'</b>'+Object.entries(paletteDefs).filter(([,v])=>v[1]===n).map(([k,v])=>'<button data-palette="'+k+'"><i style="background:linear-gradient(115deg,'+v[2]+' 49%,'+v[8]+' 50%)"></i>'+v[0]+'<span class="grow"></span>'+(k===key?'✓':'')+'</button>').join('')+'</section>').join('')+'<section class="shapes200"><b>Вид кнопок</b><div>'+Object.entries(buttons200).map(([k,label])=>'<button data-shape200="'+k+'" aria-pressed="'+(k===(document.body.dataset.buttons200||''))+'">'+label+'</button>').join('')+'</div></section>'
+$('paletteMenu').innerHTML=[0,1].map(n=>'<section><b>'+(n?'Тёмные':'Светлые')+'</b>'+Object.entries(paletteDefs).filter(([,v])=>v[1]===n).map(([k,v])=>'<button data-palette="'+k+'"><i style="background:linear-gradient(115deg,'+v[2]+' 49%,'+v[8]+' 50%)"></i>'+v[0]+'<span class="grow"></span>'+(k===key?'✓':'')+'</button>').join('')+'</section>').join('')+'<section class="system200"><button data-system200 aria-pressed="'+!darkOwn200+'" title="Светлая или тёмная, как выбрано в Windows">Как в системе<span class="grow"></span>'+(darkOwn200?'':'✓')+'</button></section><section class="shapes200"><b>Вид кнопок</b><div>'+Object.entries(buttons200).map(([k,label])=>'<button data-shape200="'+k+'" aria-pressed="'+(k===(document.body.dataset.buttons200||''))+'">'+label+'</button>').join('')+'</div></section>'
 }
-$('theme').onclick=()=>{dark=!dark;theme();persist();$('paletteMenu').hidden=true}
+system200.addEventListener('change',()=>{if(!darkOwn200){dark=system200.matches;theme()}})
+$('theme').onclick=()=>{dark=!dark;darkOwn200=true;theme();persist();$('paletteMenu').hidden=true}
 $('theme').oncontextmenu=e=>{e.preventDefault();$('paletteMenu').hidden=!$('paletteMenu').hidden}
 $('paletteMenu').onclick=e=>{
 let btn=e.target.closest('button');if(!btn)return
 // The menu stays open: the three looks are compared one after another.
 if('shape200' in btn.dataset){const k=btn.dataset.shape200;look.buttons200=k;theme();savePrefs();$('paletteMenu').querySelector('[data-shape200="'+k+'"]').focus();return}
-let key=btn.dataset.palette;dark=!!paletteDefs[key][1];schemes[dark?'dark':'light']=key
+if('system200' in btn.dataset){darkOwn200=false;dark=system200.matches;theme();persist();$('paletteMenu').hidden=true;return}
+let key=btn.dataset.palette;darkOwn200=true;dark=!!paletteDefs[key][1];schemes[dark?'dark':'light']=key
 theme();persist();$('paletteMenu').hidden=true
 try{localStorage.okbspThemes=JSON.stringify(schemes)}catch{}
 }

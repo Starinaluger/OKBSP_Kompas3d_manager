@@ -47,12 +47,9 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  const bar=document.createElement('div')
  bar.className='halfBar190'
  const head=which=>'<div class="halfHead190" data-half190="'+which+'" title="Двойной щелчок — на весь экран и обратно">'+
-  '<button type="button" data-step190="-1" title="Предыдущий вид" aria-label="Предыдущий вид">‹</button>'+
-  '<button type="button" class="halfView190" aria-haspopup="true" title="Вид этой половины · колесо переключает отмеченные в списке"></button>'+
-  '<button type="button" data-step190="1" title="Следующий вид" aria-label="Следующий вид">›</button>'+
   '<button type="button" class="halfFiles200" title="Проводник в этой половине · ещё раз — вернуть прежний вид" aria-label="Проводник">'+folderIcon76+'</button>'+
   '<button type="button" class="halfCode190" title="Внутренний индекс или децимальный номер · только в этой половине"></button>'+
-  '<select class="halfRoot190" title="Сборка · колесо переключает" aria-label="Сборка"></select>'+
+  '<span class="halfTools200" role="group" aria-label="Дерево и слои этой половины" hidden></span>'+'<select class="halfRoot190" title="Сборка · колесо переключает" aria-label="Сборка"></select>'+
   '<button type="button" class="halfMax190" title="На весь экран и обратно · Esc возвращает" aria-label="На весь экран">⛶</button></div>'
  bar.innerHTML=head('other')+'<i></i>'+head('main')
  panel.after(dock2,mid);split.append(bar,rows)
@@ -82,10 +79,10 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
 
  const which=e=>e.target.closest('[data-half190]')?.dataset.half190
  bar.addEventListener('click',e=>{
-  const w=which(e),step=e.target.closest('[data-step190]')
+  const w=which(e)
   if(!w)return
-  if(step)return stepView190(w,+step.dataset.step190)
-  if(e.target.closest('.halfView190'))return openViews200(w,e.target.closest('.halfView190'))
+  const tool=e.target.closest('.halfTools200 button')
+  if(tool)return pressHalfTool200(tool)
   if(e.target.closest('.halfCode190'))return toggleDecimal200(halfView200(w))
   if(e.target.closest('.halfFiles200'))return toggleFiles200(w)
   if(e.target.closest('.halfMax190'))maximize190(w==='main'?'left':'right')
@@ -98,11 +95,10 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  let last=0
  bar.addEventListener('wheel',e=>{
   const w=which(e),list=e.target.closest('.halfRoot190')
-  if(!w||e.ctrlKey||!e.deltaY||!list&&!e.target.closest('.halfView190,[data-step190]'))return
+  if(!w||e.ctrlKey||!e.deltaY||!list)return
   e.preventDefault()
-  if(e.timeStamp-last<(list?90:220))return
+  if(e.timeStamp-last<90)return
   last=e.timeStamp
-  if(!list)return stepView190(w,Math.sign(e.deltaY))
   const next=list.selectedIndex+Math.sign(e.deltaY)
   if(next>=0&&next<list.options.length){list.selectedIndex=next;chooseHalf200(w,list.value)}
  },{passive:false})
@@ -149,7 +145,7 @@ function syncHalves190(){
   if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
-  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.();window.webPanel200?.()
+  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.();window.webPanel200?.();drawHalfTools200()
   const sign=[snapshot.project,snapshot.stamp,data.length].join('|')
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
@@ -159,7 +155,6 @@ function syncHalves190(){
   for(const el of h.bar.querySelectorAll('[data-half190]')){
    const w=el.dataset.half190,view=halfView200(w),r=headerRoot200(w,view),decimal=decimal200(view)
    fill(el.querySelector('.halfRoot190'),decimal,['tree','tree2','dw','strip','strip2'].includes(view))
-   text130(el.querySelector('.halfView190'),halfNames190[homeView200(view)]+(view==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?' ●':'')+' ▾')
    el.querySelector('.halfRoot190').value=r?String(r.id):''
    el.querySelector('.halfCode190').textContent=decimal?'Децим.':'Внутр.'
    el.querySelector('.halfCode190').disabled=view==='files'||view==='graph'
@@ -357,7 +352,7 @@ document.addEventListener('keydown',e=>{
  const step=e.ctrlKey&&!e.shiftKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'),tab=e.key==='Tab'&&!e.ctrlKey&&!e.shiftKey
  if(!step&&!tab||e.altKey||e.metaKey||e.isComposing)return
  if(e.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||e.target.matches('button:focus-visible,[role=button]:focus-visible')||
-  document.querySelector('dialog[open]')||!pop.hidden||e.target.closest('#views200')||document.body.dataset.view190||!halves190.bar.offsetWidth||document.body.classList.contains('busy'))return
+  document.querySelector('dialog[open]')||!pop.hidden||e.target.closest('#views200')||document.body.dataset.view190||!halves190.bar.offsetWidth||locked200())return
  e.preventDefault();e.stopImmediatePropagation()
  if(step)return stepView190(look.dock36?halves190.active:'other',e.key==='ArrowRight'?1:-1)
  if(!look.dock36)return

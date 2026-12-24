@@ -191,7 +191,11 @@ def match43(state,read=False,deadline=None):
                 target=next(iter(targets))
                 state['files'][k]=str(f)
                 for r in state['rows']:
-                    if k in r['docs'] and Path(r['filename'])!=target:r['docs'].remove(k)
+                    if Path(r['filename'])==target:continue
+                    if k in r['docs']:r['docs'].remove(k)
+                    # The PDF was found by the same number in the name: it goes away together with the drawing of the other model.
+                    if any(Path(state['files'].get(d,'')).stem.casefold()==f.stem.casefold() for d in r['docs']):continue
+                    r['pdf']=[p for p in r['pdf'] if Path(state['files'].get(p,'')).stem.casefold()!=f.stem.casefold()]
                 for r in bypath[target]:
                     if k not in r['docs']:r['docs'].append(k)
             except Exception:missing.append(f.name)
@@ -216,6 +220,8 @@ def match43(state,read=False,deadline=None):
                 elif pk not in r['pdf']:r['pdf'].insert(0,pk)
                 break
     archive_find200(state,root)
+    datasheets200(state)
+    own_names200(state)
 
 def extras43(folder,rows,tree,state):
     linked={Path(p) for p in state['files'].values()}

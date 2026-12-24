@@ -213,7 +213,7 @@ document.addEventListener('keydown',e=>{
  const lookOn=!!document.body.dataset.view190
  if(lookOn&&e.ctrlKey&&!e.altKey&&e.code==='KeyF'&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();$('lookFind190').focus();$('lookFind190').select();return}
  if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
- if(e.target.closest('input,textarea,select,[contenteditable]')||$('dlg').open||!pop.hidden||document.body.classList.contains('busy'))return
+ if(e.target.closest('input,textarea,select,[contenteditable]')||$('dlg').open||!pop.hidden||locked200())return
  if(e.code==='KeyF'&&!e.shiftKey){e.preventDefault();view190Toggle();return}
  // Ctrl+F in «Просмотр» goes to its own search, not to the search of the tree (handled before the modifiers are left out).
  if(!lookOn)return

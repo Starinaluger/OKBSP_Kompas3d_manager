@@ -2,10 +2,13 @@
 // Shows the attached documents of the SPW; the assembly drawing (СБ) of its assembly is attached or detached here.
 const specCardTitle170='Карточка спецификации'
 // A file of the card: its name opens the menu of files, the folder stands under it.
+function filePlace200(path){
+ const dir=path.slice(0,Math.max(0,path.lastIndexOf('\\'))),base=projectFolder200(),low=dir.toLowerCase(),top=base.toLowerCase(),inside=low===top||low.startsWith(top+'\\')
+ return {inside,text:low===top?'папка проекта':inside?dir.slice(base.length+1):dir}
+}
 function cardFile200(f,more=''){
  if(f.inner)return '<div class="cardFile200"><span>'+esc(f.name)+'</span><small class="muted">модель внутри сборки, отдельного файла нет</small></div>'
- const at=f.path.lastIndexOf('\\'),dir=f.path.slice(0,Math.max(0,at)),base=projectFolder200(),low=dir.toLowerCase(),top=base.toLowerCase(),place=low===top?'папка проекта':low.startsWith(top+'\\')?dir.slice(base.length+1):dir
- return '<div class="cardFile200"><span><button type="button" class="plain" data-cardfile200="'+esc(f.path)+'" title="'+esc(f.path)+'">'+esc(f.name)+'</button>'+(f.exists===false?' <b class="bad">файла нет</b>':'')+more+'</span><small class="muted">'+esc(place)+'</small></div>'
+ return '<div class="cardFile200"><span><button type="button" class="plain" data-cardfile200="'+esc(f.path)+'" title="'+esc(f.path)+'">'+esc(f.name)+'</button>'+(f.exists===false?' <b class="bad">файла нет</b>':'')+more+'</span><small class="muted">'+esc(filePlace200(f.path).text)+'</small></div>'
 }
 const sheetKinds200={spec:'спецификация',reg:'лист регистрации изменений',other:'другой бланк','':''}
 function cardForm200(r){
@@ -32,10 +35,13 @@ function cardRows200(r){
 function specCardBody170(r,note=''){
  const kind=l=>l.kind==='a3d'?'Сборка':l.kind==='cdw'?(l.sb?'Сборочный чертёж':'Чертёж'):'Документ'
  const links=r.links.length?r.links.map(l=>'<div class="card170"><span class="kind170">'+esc(kind(l))+'</span> <span title="'+esc(l.path)+'">'+esc(l.name)+'</span>'+
-  (l.exists?'':' <span class="bad">нет файла</span>')+(l.kind==='cdw'?' <button type="button" data-detach170="'+esc(l.path)+'">Отвязать</button>':'')+'</div>').join(''):'<p class="muted">Нет подключённых документов</p>'
- const free=r.candidates.filter(c=>!c.linked)
- const sb=r.candidates.length?free.length?free.map(c=>'<div class="card170"><span title="'+esc(c.path)+'">'+esc(c.name)+'</span> <button type="button" class="primary" data-attach170="'+esc(c.path)+'">Привязать</button></div>').join(''):'<p class="muted">Сборочный чертёж уже привязан.</p>'
-  :'<p class="muted">У сборки нет сборочного чертежа: CDW с «СБ» в имени рядом с моделью.</p>'
+  (l.exists?'':' <span class="bad">нет файла</span>')+(l.other?' <span class="bad" title="'+esc(l.other)+'">от другой сборки</span>':'')+(l.kind==='cdw'?' <button type="button" data-detach170="'+esc(l.path)+'">Отвязать</button>':'')+'</div>').join(''):'<p class="muted">Нет подключённых документов</p>'
+ // The drawing of an upper assembly refers to this model as well: it is offered apart (sb_other200).
+ const own200=r.candidates.filter(c=>!c.other),free=own200.filter(c=>!c.linked),others=r.candidates.filter(c=>c.other&&!c.linked)
+ const offer=c=>'<div class="card170"><span title="'+esc(c.path)+'">'+esc(c.name)+'</span> <button type="button" class="'+(c.other?'':'primary')+'" data-attach170="'+esc(c.path)+'">Привязать</button></div>'
+ const sb=(own200.length?free.length?free.map(offer).join(''):'<p class="muted">Сборочный чертёж уже привязан.</p>'
+  :'<p class="muted">У сборки нет сборочного чертежа: CDW с «СБ» в имени рядом с моделью.</p>')+
+  (others.length?'<details><summary class="muted">Чертежи других сборок · '+others.length+'</summary>'+others.map(offer).join('')+'</details>':'')
  const own=r.links.find(l=>l.kind==='a3d'),same=own&&own.path.toLowerCase()===(r.assembly.file||'').toLowerCase()
  return '<h3>Файл СП</h3>'+cardFile200({name:r.name,path:r.path})+(r.live?'<p class="warn">СП открыта в КОМПАСе с несохранёнными правками, показано то, что в ней сейчас.</p>':'')+
   '<h3>Сборка</h3><p><b>'+esc([r.assembly.mark,r.assembly.name].filter(Boolean).join(' · '))+'</b></p>'+(r.assembly.file?cardFile200({name:r.assembly.file.split('\\').pop(),path:r.assembly.file}):'')+

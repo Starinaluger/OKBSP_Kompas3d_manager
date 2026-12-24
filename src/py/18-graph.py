@@ -18,6 +18,8 @@ def paper_keys200(rows,names,noted):
     for r in rows:
         if r['file'] and {'name','mark'}.intersection(names.get(Path(r['filename']),{}).get(r['emb'] or 0,{})):
             for key in own_papers200(r):why.setdefault(key,'штамп')
+        elif r['file'] and 'mat' in names.get(Path(r['filename']),{}).get(r['emb'] or 0,{}):
+            for key in r['docs']:why.setdefault(key,'материал в штампе')
     for uid in noted:
         for key in (byid[uid].get('spw') or [])[:1]:why[key]='строка и штамп' if why.get(key) else 'строка'
     return why
@@ -35,9 +37,10 @@ def above200(rows,p):
 def saved_links200(folder,root=None):
     """The links read before: ({file: its links}, the files of the project whose links are not known or have changed since)."""
     path=refcachefile(folder)
-    try:saved=json.loads(path.read_text('utf8'));when=path.stat().st_mtime_ns
+    # Read at one go without holding the file: the graph is also drawn while a writing renews this index (28-run.py).
+    try:saved=json.loads(read_shared200(path).decode('utf8'));when=path.stat().st_mtime_ns
     except (OSError,ValueError):saved={};when=0
-    try:draws=json.loads((storage/('cdw43-'+ident(str(root))+'.json')).read_text('utf8')) if root else {}
+    try:draws=json.loads(read_shared200(storage/('cdw43-'+ident(str(root))+'.json')).decode('utf8')) if root else {}
     except (OSError,ValueError):draws={}
     known={};unread=[]
     for p in projectfiles(folder):
@@ -82,7 +85,7 @@ def touch200(state,folder,changes,links=None):
     for i,ch in enumerate(changes):
         r=byid.get(ch.get('uid'));k=ch.get('k')
         if not r:continue
-        if k in ('section130','note200','layer') or r.get('virtual46') and k in ('name','mark','virtualMass46'):
+        if k in ('section130','note200','layer','tie200','spec200') or r.get('virtual46') and k in ('name','mark','virtualMass46'):
             if r['parent'] is None:continue
             parent=rows[r['parent']];assembly(parent,'свойство детали в сборке',i)
             if k not in ('layer','virtualMass46'):papers({},{parent['uid']:1},i)
@@ -113,7 +116,7 @@ def touch200(state,folder,changes,links=None):
                 if q.suffix.lower()=='.a3d' and p in targets and q not in table:put(q,'outside','сборки нет в таблице',i)
         elif k=='mat' and not r['a']:
             for key in r.get('docs') or []:
-                if Path(files.get(key,'')).is_file():put(files[key],'old','материал в штампе',i)
+                if Path(files.get(key,'')).is_file():put(files[key],'write','материал в штампе',i)
     result=[]
     for p,acts in out.items():
         # One line for each act: a file written because of one change may stay old because of another.
@@ -163,7 +166,7 @@ def around200(state,folder,uid,links=None):
     # The rest of the folder: assembly drawings and the assemblies that are not in the table.
     for q,targets in links[0].items():
         if own and own in targets and q not in nodes:put(q,1,me)
-    for k in ('name','idx','mat','section130','layer') if own else ('name','virtualMass46','section130'):
+    for k in ('name','idx','mat','section130','layer','tie200','spec200') if own else ('name','virtualMass46','section130','spec200'):
         for x in touch200(state,folder,[dict(uid=uid,k=k)],links)['files']:
             p=Path(x['file'])
             if p not in nodes:put(p,1,me)
@@ -171,12 +174,14 @@ def around200(state,folder,uid,links=None):
             if k not in does or x['act']=='write':does[k]=[x['act'],', '.join(x['why'])]
     return dict(nodes=list(nodes.values()),edges=edges,unread=len(links[1]),parts=sum(1 for x in rows if x['parent']==r['id']),virtual=own is None)
 
-def graph200(params):
+def graph200(params,state=None):
+    """state: the project of the page, given when the graph is asked beside a working request (23-http.py)."""
+    state=state or snapshot;folder=project_base(Path(state['rows'][0]['filename']))
     if params.get('uid'):
-        require(any(r['uid']==params['uid'] and (r['file'] or r['parent'] is not None) for r in snapshot['rows']),'Объекта нет в таблице. Обновите проект.')
-        return around200(snapshot,project_base(rootfile()),params['uid'])
+        require(any(r['uid']==params['uid'] and (r['file'] or r['parent'] is not None) for r in state['rows']),'Объекта нет в таблице. Обновите проект.')
+        return around200(state,folder,params['uid'])
     changes=[dict(uid=str(x.get('uid')),k=str(x.get('k'))) for x in params.get('changes') or [] if isinstance(x,dict)][:2000]
-    return touch200(snapshot,project_base(rootfile()),changes)
+    return touch200(state,folder,changes)
 
 def versions_all200(state):
     return {p:pathstat(p) for p in {*(Path(f) for f in (state.get('files') or {}).values()),*(Path(r['filename']) for r in state['rows'] if r['file'])}}

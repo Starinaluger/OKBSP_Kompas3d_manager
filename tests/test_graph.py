@@ -67,7 +67,7 @@ class Graph(unittest.TestCase):
 
     def test_other_properties(self):
         self.assertEqual(self.ask(('axle', 'color'))[1], dict(write={'Вал.m3d', 'Блок.a3d', 'Изделие.a3d'}, old=set(), outside=set()))
-        self.assertEqual(self.ask(('lid', 'mat'))[1]['old'], {'Крышка.cdw'})
+        self.assertEqual(self.ask(('lid', 'mat'))[1].get('old', set()) & {'Крышка.cdw'}, set())
         self.assertEqual(self.ask(('axle', 'note200'))[1], dict(write={'Блок.a3d', 'Изделие.a3d', 'Блок.spw'}, old={'Блок.pdf'}, outside=set()))
         self.assertEqual(self.ask(('axle', 'layer'))[1]['write'], {'Блок.a3d', 'Изделие.a3d'})
 
@@ -89,7 +89,7 @@ class Graph(unittest.TestCase):
     def test_the_fields_of_the_window_light_their_files(self):
         self.index({})
         node = {x['name']: x['does'] for x in self.app['around200'](self.state, self.base, 'lid')['nodes']}
-        self.assertEqual(node['Крышка.cdw']['mat'], ['old', 'материал в штампе'])
+        self.assertEqual(node['Крышка.cdw']['mat'], ['write', 'материал в штампе'])
         self.assertEqual(node['Крышка.m3d']['mat'][0], 'write')
         # The layer and the section are kept by the assembly the part stands in.
         self.assertNotIn('layer', node['Крышка.m3d'])

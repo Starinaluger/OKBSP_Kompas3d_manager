@@ -77,8 +77,10 @@ function lineMenu200(e,line){
   ['Добавить строку сюда',()=>addRow200(p.after)],...(paste?[paste]:[]),...lack,null,
   ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,...back,write])
  const gap=gaps200(s).get(row.id),under=p.below&&gaps200(s).get(p.below.id)
- const has=x=>x.rows.some(r=>r.id===row.id),spw=s.assembly.spw?.[0],checks=spw?skipItems200(spw,(s.shownIssues||[]).filter(has),(s.skipped200||[]).filter(has).map(x=>({s:x.sign,k:x.field||'format',t:x.label}))):[]
+ const has=x=>x.rows.some(r=>r.id===row.id),spw=s.assembly.spw?.[0],checks=spw?skipItems200(spw,[...(s.shownIssues||[]),...(s.torn200||[])].filter(has),(s.skipped200||[]).filter(has).map(x=>({s:x.sign,k:x.field||'format',t:x.label}))):[]
+ const torn=[...(s.shownIssues||[]),...(s.torn200||[])].filter(x=>x.tie&&has(x)).map(x=>[tornNames200[x.tie.k]+' · брать из модели…',()=>tieAsk200(x.tie.uids,x.tie.k)])
  const actions=[
+  ...(torn.length?[...torn,null]:[]),
   ...(row.section===5?[]:own?[...fixMenu200(own,undefined,s.assembly),null,
    ...[['модель',own.file],...own.docs.map(k=>['чертёж',k])].filter(([,k])=>snapshot.files[k]).map(([what,k])=>['Открыть '+(own.a&&what==='модель'?'сборку':what)+' · '+short(baseName77(snapshot.files[k])),()=>openFile(k)]),
    ['Карточка…',()=>card105(own)],...graphAct200(own),['Показать в структуре',()=>{ctrl200=true;sheetPick200(own)}],null]:[['Исправить связи · у строки нет детали в сборке',()=>{},true],null]),

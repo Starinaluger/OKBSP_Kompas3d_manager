@@ -5,6 +5,34 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import OrderedDict
 thumb_pool=ThreadPoolExecutor(max_workers=2,thread_name_prefix='preview')
 thumb_cache=OrderedDict()
+# «Просмотр во время записи». The pictures have a thread of their own (28-run.py), КОМПАС may be writing at that moment.
+# While a request works, the models, drawings and images are not opened: a file held open would break its saving.
+# A PDF is read at one go and never held, see read_shared200.
+import threading
+filesTurn200=threading.Condition();filesHold200=threading.Event();filesOpen200=[0];LATER200=object()
+def hold_files200(on):
+    with filesTurn200:
+        if not on:return filesHold200.clear()
+        filesHold200.set()
+        filesTurn200.wait_for(lambda:not filesOpen200[0],10)
+def own_file200(make):
+    def work():
+        with filesTurn200:
+            if filesHold200.is_set():return LATER200
+            filesOpen200[0]+=1
+        try:return make()
+        finally:
+            with filesTurn200:filesOpen200[0]-=1;filesTurn200.notify_all()
+    work.waits200=True
+    return work
+def read_shared200(path):
+    """All the bytes of a file. Others may rename, replace or delete it meanwhile: Python's own open() forbids that in Windows."""
+    import msvcrt
+    create=ctypes.windll.kernel32.CreateFileW;create.restype=ctypes.c_void_p
+    create.argtypes=[ctypes.c_wchar_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p,ctypes.c_uint32,ctypes.c_uint32,ctypes.c_void_p]
+    handle=create(str(path),0x80000000,7,None,3,0x80,None)
+    if handle in (None,ctypes.c_void_p(-1).value):raise OSError('Файл не открылся · '+Path(path).name)
+    with os.fdopen(msvcrt.open_osfhandle(handle,os.O_RDONLY|os.O_BINARY),'rb') as f:return f.read()
 def model_thumb(path):
     try:
         from PIL import Image
@@ -22,13 +50,13 @@ def model_thumb(path):
             im.convert('RGB').save(dest,'JPEG',quality=87)
             return dest.getvalue()
     except Exception:return None
-import threading
 pdfLock=threading.Lock()
 def pdf_thumb(path,large=False,index=0,wide=False,big=False):
     try:
+        content=read_shared200(path)
         with pdfLock:
             import fitz
-            with fitz.open(str(path)) as doc:
+            with fitz.open(stream=content,filetype='pdf') as doc:
                 page=doc[index]
                 if wide:
                     w,h=page.rect.width,page.rect.height;box=fitz.Rect(0,0,w,h);far=OFF_FAR200
@@ -55,7 +83,7 @@ def preview_request(handler):
         args=handler.path.partition('?')[2].split('&')
         page=next((int(v[5:]) for v in args if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0)
         if 'thumb=1' in args and path.suffix.lower()!='.pdf':
-            return send_thumb(handler,(path,pathstat(path),False),lambda:model_thumb(path))
+            return send_thumb(handler,(path,pathstat(path),False),own_file200(lambda:model_thumb(path)))
         pdf=(path if path.suffix.lower()=='.pdf' else
             drawing_sheet132(path) if path.suffix.lower()=='.cdw' else spec_sheet(path))
         if not pdf.is_file():return handler.reply(404,'')
@@ -78,9 +106,15 @@ def preview_request(handler):
     index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if large else 0
     asked=handler.path.partition('?')[2].split('&');wide,big=large and 'wide=1' in asked,large and 'big=1' in asked
     token=(p,pathstat(p) if pdf or spec else row.get('version'),large,index,wide,big)
-    send_thumb(handler,token,lambda:pdf_thumb(p,large,index,wide,big) if pdf else model_thumb(p),large)
+    send_thumb(handler,token,(lambda:pdf_thumb(p,large,index,wide,big)) if pdf else own_file200(lambda:model_thumb(p)),large)
+def later200(handler):
+    # X-Wait: the file is busy, ask again without counting the tries (loadThumb).
+    handler.send_response(202)
+    handler.send_header('X-Wait','1');handler.send_header('Cache-Control','no-store');handler.send_header('Content-Length','0')
+    handler.end_headers()
 def send_thumb(handler,token,make,large=False):
     if token not in thumb_cache:
+        if getattr(make,'waits200',False) and filesHold200.is_set():return later200(handler)
         if sum(not f.done() for f in thumb_cache.values())>=6:return handler.reply(202,'')
         thumb_cache[token]=thumb_pool.submit(make)
         while len(thumb_cache)>256:thumb_cache.popitem(last=False)
@@ -88,6 +122,9 @@ def send_thumb(handler,token,make,large=False):
     job=thumb_cache[token]
     if not job.done():return handler.reply(202,'')
     content=job.result()
+    if content is LATER200:
+        thumb_cache.pop(token,None)
+        return later200(handler)
     if not content:return handler.reply(204,'')
     handler.send_response(200)
     handler.send_header('Content-Type','image/png' if large else 'image/jpeg')

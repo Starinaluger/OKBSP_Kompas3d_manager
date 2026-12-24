@@ -81,7 +81,7 @@
     ['Копировать путь модели',()=>copyPaths90([rows[i].previewModel?.filename||rows[i].links[0]]),!rows[i].previewModel?.filename&&!rows[i].links?.length],
     null,
     ['Заливка…',()=>invoke('dwFill33')]
-   ])
+   ],'drawing')
    return
   }
   if(e.target.closest('textarea,input,button:not(#dwHead button),a,summary,[contenteditable=true]'))return

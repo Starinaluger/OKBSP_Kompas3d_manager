@@ -36,6 +36,8 @@ async function pump36(){
  }finally{working36=false}
 }
 let embeddedActive36=0,embeddedQueue36=[]
+// Pictures whose file is busy with a writing: {url: the places to give back}. They wait aside, the ready ones go on.
+const thumbParked200=new Map()
 function embedded36(url,valid,paint){
  embeddedQueue36.push({url,valid,paint})
  function next(){
@@ -43,8 +45,15 @@ function embedded36(url,valid,paint){
    let x=embeddedQueue36.shift()
    if(!x.valid())continue
    embeddedActive36++
-   if(!thumbJobs.has(x.url))thumbJobs.set(x.url,loadThumb(x.url).catch(()=>'').finally(()=>thumbJobs.delete(x.url)))
-   thumbJobs.get(x.url).then(src=>{if(x.valid())x.paint(src)}).finally(()=>{embeddedActive36--;next()})
+   let held=true
+   const free=()=>{if(held){held=false;embeddedActive36--;next()}}
+   if(!thumbJobs.has(x.url)){
+    thumbParked200.set(x.url,[])
+    thumbJobs.set(x.url,loadThumb(x.url,()=>{const list=thumbParked200.get(x.url);thumbParked200.set(x.url,null);for(const f of list)f()}).catch(()=>'').finally(()=>{thumbJobs.delete(x.url);thumbParked200.delete(x.url)}))
+   }
+   const parked=thumbParked200.get(x.url)
+   parked?parked.push(free):setTimeout(free,0)
+   thumbJobs.get(x.url).then(src=>{if(x.valid())x.paint(src)}).finally(free)
   }
  }
  next()
@@ -414,7 +423,7 @@ function linkedMenu200(e,r,shown='',first=[]){
   ['Карточка объекта…',()=>card105(r)],...graphAct200(r,shown),null,
   ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown,first)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
   null,
-  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]])
+  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]],'linked')
 }
 // «Открыть в спецификации»: the lines of the specifications the component stands in, the assembly of the drawing first.
 // By the texts, not by the file: one standard screw comes to its assemblies from different files.

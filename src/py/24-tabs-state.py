@@ -39,9 +39,9 @@ def setup_tabs():
     if projects:
         if current not in projects:current=next(iter(projects))
         snapshot=projects[current]
-def receive_drop(name):
+def receive_drop(name,ext='.a3d'):
     from webview.dom import _dnd_state
-    require(isinstance(name,str) and Path(name).name==name and Path(name).suffix.lower()=='.a3d','Перетащите файл A3D.')
+    require(isinstance(name,str) and Path(name).name==name and Path(name).suffix.lower()==ext,'Перетащите файл '+ext[1:].upper()+'.')
     queue=_dnd_state['paths']
     for _ in range(120):
         if queue:
@@ -49,4 +49,4 @@ def receive_drop(name):
             require(filename.casefold()==name.casefold(),'Повторите перенос файла или выберите его через Проводник.')
             return Path(path)
         time.sleep(.025)
-    raise ValueError('Не получен путь к сборке. Выберите A3D через Проводник.')
+    raise ValueError('Не получен путь к файлу. Выберите '+ext[1:].upper()+' через Проводник.')

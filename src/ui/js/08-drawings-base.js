@@ -243,9 +243,17 @@ function thumbCell(r,large=false,pdf=r?.pdf?.[0]){
  return '<button class="plain modelThumb'+(large?' dwLarge':'')+'" type="button" data-model35="'+esc(r?.file||'')+'" data-preview-pdf="'+esc(pdf||'')+'" data-emb35="'+(r?.emb||0)+'" data-thumb="'+esc(url)+'" title="'+esc(r?.name||'PDF')+' · Нажмите для увеличения" aria-label="Предпросмотр модели">…</button>'
 }
 let thumbJobs=new Map()
-async function loadThumb(url){
+// wait: called once when the file is busy with a writing, so that others need not stand behind it.
+async function loadThumb(url,wait){
+ let pause=100
  for(let attempt=0;attempt<32;attempt++){
   let result=await fetch(url)
+  if(result.status===202&&result.headers.get('X-Wait')){
+   wait?.();wait=null;attempt--
+   await new Promise(resolve=>setTimeout(resolve,pause))
+   pause=Math.min(1500,pause*1.5)
+   continue
+  }
   if(result.status===200){
    let blob=await result.blob()
    return new Promise(resolve=>{let reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve('');reader.readAsDataURL(blob)})

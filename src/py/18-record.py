@@ -31,7 +31,10 @@ def record_rows200(lines,parts):
         # Several embodiments of one model: the row with the same designation.
         x=next((y for y in own or () if flat(y['mark'])==flat(r.get('mark'))),None) or (own[0] if own and len(own)==1 else None) \
             or texts.get((flat(r.get('mark')),flat(r.get('name'))))
-        if x:out[r['uid']]=dict(pos=x['pos'],mark=x['mark'],name=x['name'])
+        if x:
+            out[r['uid']]=dict(pos=x['pos'],mark=x['mark'],name=x['name'])
+            draws=[Path(p).name for p in x['docs'] if str(p).lower().endswith('.cdw')]
+            if draws:out[r['uid']]['docs']=draws
     return out
 
 def record_known200():

@@ -45,12 +45,12 @@ function rowFactsOf200(scene,row){
  if(qty)add(level(qty),qty.text)
  else if(x&&x.state!=='own'&&!hand)add('ok','Есть в сборке'+(row.quantity&&row.section!==35?', количество совпадает: '+row.quantity:''))
  if(bad)add(level(bad),bad.text)
- else if(x&&x.state!=='own'&&!hand)add('ok','Данные как в модели')
+ else if(x&&x.state!=='own'&&!hand)add('ok','Данные как в сборке')
  const mark=issue(i=>i.field==='mark'&&!i.kind)
  if(mark)add(level(mark),mark.text)
  // The drawing, or the specification of a subassembly.
  if(part?.file&&[15,20].includes(row.section)){
-  const fmt=issue(i=>i.found&&!String(i.kind||'').startsWith('asm_')),got=s.formats?.[part.uid],what=part.a?'Спецификация':'Чертёж'
+  const fmt=issue(i=>i.found&&i.kind!=='src'&&!String(i.kind||'').startsWith('asm_')),got=s.formats?.[part.uid],what=part.a?'Спецификация':'Чертёж'
   if(fmt)add(level(fmt),fmt.text,attach)
   else if(!s.issues)add('wait',s.issueError?'Подключённый документ не проверен. '+s.issueError:'Читаю, что подключено к строке…')
   else if(got?.docs.length)add('ok',what+(part.a?' подключена':' подключён')+' к строке: «'+got.docs.join('», «')+'»')
@@ -79,7 +79,9 @@ function rowFactsOf200(scene,row){
   if(!pdfs.length&&part.docs?.length)add('info','PDF чертежа нет',local?['Выпустить',()=>pdfAgain200(false,part.docs[0])]:null)
  }
  if(row.section===5)docFacts200(s,row,docs,add)
- for(const i of mine)if(!said.has(i))add(level(i),i.text)
+ const tie=i=>i.tie?['Брать из модели',()=>tieAsk200(i.tie.uids,i.tie.k)]:undefined
+ for(const i of mine)if(!said.has(i))add(level(i),i.text,tie(i))
+ for(const i of s.torn200||[])if(i.rows.some(r=>r.id===row.id))add('info',i.text,tie(i))
  posFacts200(scene,row,add)
  // The rest: the executions and the checks that are switched off.
  const base=String(row.mark||'').replace(/-\d{2,3}$/,''),runs=base?s.draft.rows.filter(r=>r!==row&&r.mark&&r.mark.replace(/-\d{2,3}$/,'')===base):[]

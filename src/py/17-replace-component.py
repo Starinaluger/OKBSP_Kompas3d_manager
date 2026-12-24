@@ -23,14 +23,119 @@ def use46(top,want,path):
     return now
 # Not copied: КОМПАС fills them itself, or they are set separately (name, mark, material).
 SKIP46={'наименование','обозначение','масса','материал','раздел спецификации','позиция'}
-def get_prop46(keeper,p):
+def get_prop200(keeper,p):
+    """(read, value, tick). The tick is «Источник» of КОМПАС: True — the value comes from the model, False — typed by hand, None — unknown."""
     # The out parameters of GetPropertyValue come back in a tuple; the form of the call depends on the COM wrapper.
     for args in ((p,True),(p,None,True,None),(p,None,True)):
         try:got=keeper.GetPropertyValue(*args)
         except Exception:continue
-        if isinstance(got,tuple):return bool(got[0]),got[1]
-        return True,got
-    return False,None
+        if isinstance(got,tuple):return bool(got[0]),got[1],bool(got[2]) if len(got)>2 and got[2] is not None else None
+        return True,got,None
+    return False,None,None
+def get_prop46(keeper,p):return get_prop200(keeper,p)[:2]
+# The properties with a tick, by their numbers in КОМПАС.
+TICKS200={'mark':4.0,'name':5.0,'mass':8.0,'mat':9.0}
+def ticks200(x,props,keys=TICKS200):
+    """{property: tick} of a component of an assembly or of a drawing. Unreadable ones are left out."""
+    out={}
+    try:keeper=CastTo(x,'IPropertyKeeper')
+    except Exception:return out
+    for k in keys:
+        p=props.get(TICKS200[k])
+        if p is None:continue
+        try:ok,_,tick=get_prop200(keeper,p)
+        except Exception:continue
+        if ok and tick is not None:out[k]=tick
+    return out
+def tie200(x,props,keys,empty=()):
+    """Gives the name or the designation of a component back to its model: an empty VARIANT puts the tick «Источник» on again (checked
+    on a copy in KOMPAS v23; Update() answers False then, the tick is what counts). Returns the keys that stayed typed by hand:
+    a file without a text of its own would leave the component without a name, so the former text comes back.
+    empty: the properties that the user has just emptied in the model, nothing is right for them."""
+    import pythoncom
+    from win32com.client import VARIANT
+    keeper=CastTo(x,'IPropertyKeeper');left=[]
+    for k in keys:
+        p=props.get(TICKS200[k]);attr={'name':'Name','mark':'Marking'}[k]
+        if p is None:left.append(k);continue
+        ok,_,tick=get_prop200(keeper,p)
+        if ok and tick:continue
+        before=getattr(x,attr) or ''
+        try:keeper.SetPropertyValue(p,VARIANT(pythoncom.VT_EMPTY,None),False);x.Update()
+        except Exception:pass
+        ok,_,tick=get_prop200(keeper,p)
+        if ok and tick and (getattr(x,attr) or not before or k in empty):continue
+        left.append(k)
+        if (getattr(x,attr) or '')!=before:setattr(x,attr,before);x.Update()
+    return left
+def spec_flag200(items,on,name):
+    """«Создавать объекты спецификации» of the components: a row of the specification for them or none."""
+    for x in items:
+        if bool(x.CreateSpcObjects)==on:continue
+        x.CreateSpcObjects=on
+        require(x.Update() and bool(x.CreateSpcObjects)==on,('КОМПАС не включил в спецификацию: ' if on else 'КОМПАС не убрал из спецификации: ')+name)
+def tie_mat200(d):
+    """The material of a drawing follows its model again. True when КОМПАС has put the tick on. The text of the stamp is written apart."""
+    props=props_by_id200(d);p=props.get(TICKS200['mat'])
+    if p is None:return False
+    keeper=CastTo(d,'IPropertyKeeper')
+    try:
+        got=keeper.GetComplexPropertyValue(p);text=got[0] if isinstance(got,tuple) else got
+        new=re.sub(r'(<property id="name"[^>]*fromSource=")[^"]*',r'\1true',text or '')
+        if new!=text:keeper.SetComplexPropertyValue(p,new)
+    except Exception:pass
+    return bool(ticks200(d,props,('mat',)).get('mat'))
+# A drawing keeps «Источник» of its own properties in MetaProductInfo, a part of the CDW archive. The API of КОМПАС v23 puts the tick back
+# for the material only; the rest is changed in the closed file, one word for each property (docs/SOLUTIONS.md).
+DRAW_TIES200={'mark':'marking','name':'name','mass':'mass'}
+def tie_xml200(text,ids):
+    """(text, [ids]): fromSource="true" for these properties of the drawing itself, not of the models it shows."""
+    me=re.search(r'<product\b[^>]*\bthisDocument="([^"]+)"',text)
+    at=text.find('<document id="'+me.group(1)+'"') if me else -1
+    if at<0:return text,[]
+    start=text.index('>',at)+1;depth=1;out=[];last=0;done=[]
+    for m in re.finditer(r'<(/?)([\w:]+)([^<>]*?)(/?)>',text[start:]):
+        if m.group(1):
+            depth-=1
+            if not depth:break
+            continue
+        if depth==1 and m.group(2)=='property':
+            name=re.search(r'\bid="([^"]+)"',m.group(3));word='fromSource="false"'
+            if name and name.group(1) in ids and word in m.group(3):
+                q=start+m.start()+m.group(0).index(word)+len('fromSource="')
+                out.append(text[last:q]+'true');last=q+len('false');done.append(name.group(1))
+        if not m.group(4):depth+=1
+    return ''.join(out)+text[last:],done
+def tie_file200(p,keys):
+    """Puts «Источник» on in a closed CDW. Every other part of the file stays as it is. The caller has the backup and checks the result."""
+    import zipfile
+    part=p.with_name(p.name+'.part')
+    try:
+        with zipfile.ZipFile(p) as z:
+            require('MetaProductInfo' in z.namelist(),'Чертёж старого формата: сохраните его в КОМПАСе и повторите')
+            raw=z.read('MetaProductInfo');new,done=tie_xml200(raw.decode('utf-16'),{DRAW_TIES200[k] for k in keys})
+            if not done:return []
+            with zipfile.ZipFile(part,'w') as w:
+                for i in z.infolist():w.writestr(i,b'\xff\xfe'+new.lstrip('\ufeff').encode('utf-16-le') if i.filename=='MetaProductInfo' else z.read(i),compress_type=i.compress_type)
+        os.replace(part,p)
+    finally:
+        if part.exists():part.unlink()
+    return done
+def tie_wrong200(values,ticks,fields,masses,keys):
+    """Why the tick may not stay, or ''. The model has to give the same text the stamp has, the mass — that of the model (grams)."""
+    flat=lambda s:' '.join(str(s or '').replace('@/',' ').split())
+    for k in keys:
+        if k=='mat':continue
+        title={'mark':'обозначение','name':'наименование','mass':'масса'}[k];v=values.get(k)
+        if not ticks.get(k):return 'КОМПАС не принял галочку «Источник» · '+title
+        if k!='mass':
+            if flat(v)!=flat(fields.get(k)):return 'Галочка «Источник» не поставлена · '+title+': модель даёт «'+(flat(v) or 'пусто')+'», а в штампе «'+flat(fields.get(k))+'»'
+        elif not isinstance(v,(int,float)) or not any(abs(v*1000-m)<=m*.01 for m in masses if m):
+            return 'Галочка «Источник» не поставлена · масса: чертёж получает '+(('%.4g'%(v*1000)).replace('.',',')+' г' if isinstance(v,(int,float)) else 'пустое значение')+', а в модели '+' / '.join(('%.4g'%m).replace('.',',')+' г' for m in masses)
+    return ''
+def props_by_id200(doc):
+    try:return {p.Id:p for p in (CastTo(q,'IProperty') for q in CastTo(app,'IPropertyMng').GetProperties(doc) or ())}
+    except Exception:return {}
 def props46(x,doc):
     """The properties of the component as in our assembly: name → (value, type). Unreadable ones are skipped."""
     out={}

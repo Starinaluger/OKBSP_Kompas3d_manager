@@ -6,6 +6,9 @@
 // «Список» there). The order, the hidden buttons and the dividers are look.tools200[tree|dw]; until something is changed they
 // are read from the three bars of the user (look.bars72), which are never written from here.
 const localTools200=new Set(['flat','owner44','fold','layers98','nameCheck','excel','fill','more','status','dwGrouping','dwOwners','dwFoldAll','dwOnly','dwEditedOnly','dwReplace49','dwStamp130','dwFill33','dwCloseDocs','dwRead','dwFill','dwRevert72','dwSave'])
+// Without the line of buttons in the halves (look.split200=false) «Дерево | ⇕ | Слои» stand in the header of each half, mirrored
+// about the border (the user's request 2026-12-24), and leave the bar above (20-position.js). A half without a table keeps their
+// place, so the header does not jump when its view is changed.
 const press200=id=>()=>$(id).click()
 // id, the full and the short caption, the sign, whether it is on, what it does; spill is the turn to go to «Ещё» (0 never).
 const toolSet200={
@@ -160,7 +163,31 @@ function syncTools200(){
  const go=()=>{if(!toolsWait200)return;toolsWait200=false;inSide200(1,drawTools200)}
  requestAnimationFrame(go);setTimeout(go,90)
 }
+function drawHalfTools200(){
+ const on=look.split200===false&&!!snapshot?.project
+ document.body.classList.toggle('ownTools200',on)
+ for(const box of halves190.bar.querySelectorAll('.halfTools200')){
+  box.hidden=!on
+  if(!on)continue
+  const view=halfView200(box.parentNode.dataset.half190),kind=toolKind200(view),set=toolSet200[kind||'tree']
+  const html=inSide200(view==='tree2'?2:1,()=>(kind==='dw'?['dwGrouping','dwSqueeze','layers98']:['flat','squeeze','layers98']).map(id=>{
+   const t=set.find(t=>t.id===id),ready=!!kind||id==='layers98'&&!!stripOf200(view),text=kind||id==='layers98'?t.text():'Дерево',pressed=kind&&t.on?.()
+   const tip=ready?kind?t.tip?.()||tips129[id]||t.name||text:'Контроль ошибок на листах':'У этого вида нет таблицы'
+   return '<button type="button" data-tool200="'+id+'"'+(ready?'':' disabled')+(kind&&t.on?' aria-pressed="'+!!pressed+'"':'')+' title="'+esc(tip)+'" aria-label="'+esc(t.name||text)+'">'+icon(kind||id!=='flat'?t.icon():'tree')+(id.toLowerCase().includes('squeeze')?'':'<span>'+esc(text)+'</span>')+'</button>'
+  }).join(''))
+  if(box.html200===html)continue
+  const focus=box.contains(document.activeElement)&&document.activeElement.dataset.tool200
+  box.html200=html;box.innerHTML=html
+  if(focus)box.querySelector('[data-tool200="'+focus+'"]')?.focus({preventScroll:true})
+ }
+}
+function pressHalfTool200(button){
+ const head=button.closest('.halfHead190'),view=halfView200(head.dataset.half190)
+ if(toolKind200(view))runTool200(head,button.dataset.tool200)
+ else openLayers200(view,button)
+}
 function drawTools200(){
+ drawHalfTools200()
  const h=halves190,on=look.split200!==false&&!!snapshot?.project
  for(const cell of h.tools.querySelectorAll('.toolCell200')){
   const w=cell.dataset.half190,view=w==='main'&&!look.dock36?'':halfView200(w),kind=on?toolKind200(view):''

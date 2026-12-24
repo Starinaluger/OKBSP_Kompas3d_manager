@@ -233,7 +233,7 @@ function liveBind200(){
   if(!line||!s?.strip)return
   if(e.target.closest('[data-liveadd200]'))return addRow200(linePlace200(line).after)
   if(e.target.closest('.spGrip150'))return lineMenu200(e,line)
-  const cell=e.target.closest('.spBad200,.spWarn200'),k=cell?.dataset.spfield150,x=k&&(s.shownIssues||[]).find(x=>(x.field||'format')===k&&x.rows.some(r=>r.id===line.dataset.sprow150))
+  const cell=e.target.closest('.spBad200,.spWarn200,.spSrc200'),k=cell?.dataset.spfield150,x=k&&[...(s.shownIssues||[]),...(s.torn200||[])].find(x=>(x.field||'format')===k&&x.rows.some(r=>r.id===line.dataset.sprow150))
   if(x)livePop200(x,cell)
  })
  // A row held at the edge of the sheet turns to the next sheet of the same specification.
@@ -259,11 +259,11 @@ function livePop200(x,from){
  zoneClose200()
  const s=session150,row=data.find(r=>r.uid===x.uid),pop=zones200.pop=document.createElement('div')
  pop.className='zonePop200';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',x.title||'Замечание')
- pop.innerHTML='<b>'+esc('Поз. '+(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата')))+'</b><small class="'+(x.level==='bad'?'bad':'warn')+'">'+esc(x.text)+'</small>'+
-  '<div class="line">'+(x.kind&&row?'<button type="button" class="primary" data-fix200>'+specFix200(x)+'</button>':'')+'<button type="button" data-skip200>Не проверять</button></div>'
+ pop.innerHTML='<b>'+esc('Поз. '+(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата')))+'</b><small class="'+(x.level==='info'?'muted':x.level==='bad'?'bad':'warn')+'">'+esc(x.text)+'</small>'+
+  '<div class="line">'+(x.tie||x.kind&&x.kind!=='src'&&row?'<button type="button" class="primary" data-fix200>'+(x.tie?'Брать из модели…':specFix200(x))+'</button>':'')+'<button type="button" data-skip200>Не проверять</button></div>'
  document.body.append(pop);zonePlace200(pop,from)
  pop.onclick=e=>{
-  if(e.target.closest('[data-fix200]')){zoneClose200();links200(row,{owner:s.assembly,attach:true})}
+  if(e.target.closest('[data-fix200]')){zoneClose200();if(x.tie)return tieAsk200(x.tie.uids,x.tie.k);links200(row,{owner:s.assembly,attach:true})}
   else if(e.target.closest('[data-skip200]')){zoneClose200();skipSet200(s.assembly.spw[0],{s:x.sign,k:x.field||'format',t:x.label},true)}
  }
  pop.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();zoneClose200()}}

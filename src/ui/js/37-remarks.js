@@ -9,7 +9,7 @@ function structureRemarks181(){
  for(const r of data){
   if(r.parent==null||unchecked113(r))continue
   const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length
-  const text=[...(issue?issue.tip.split('\n⚠ '):[]),note,lost?'Виды чертежа построены не из этой модели':''].filter(Boolean)
+  const text=[...(issue?issue.tip.split('\n⚠ '):[]),note,...tornBad200(r),lost?'Виды чертежа построены не из этой модели':''].filter(Boolean)
   if(text.length)out.push({r,text})
  }
  return out
@@ -121,8 +121,9 @@ function showRemarks181(again){
   return '<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[key]))+' · '+name(owner)+' · '+state+list+ownList200(x?.own)+'</span><button type="button" data-spec181="'+esc(key)+'"'+(remarksRead200.size?' disabled':'')+'>'+(x?'Ещё раз':'Проверить')+'</button></div>'
  }).join('')
  const specTotal=[...specChecks181].reduce((a,[key,x])=>a+specCount181(x,specs.get(key)),0)
+ const torn=tornCount200()
  const html=
-  block('Данные структуры',rows.length,part1||'<p class="muted">Расхождений имён, индексов и связей нет.</p>')+
+  block('Данные структуры'+(local&&torn?' <button type="button" id="tieAllGo200" title="Имена, обозначения и графы чертежей, которые вписаны вручную, снова станут браться из моделей">Вернуть связи с моделью · '+torn+'</button>':''),rows.length,part1||'<p class="muted">Расхождений имён, индексов и связей нет.</p>')+
   block('Чертежи',drawingViews77.get(snapshot.project)?draws.length:null,part2,'не прочитаны')+
   block('СП ↔ СБ'+(specs.size?' <button type="button" id="specAll181"'+(remarksRead200.size?' disabled':'')+' title="Прочитать все спецификации и сборочные чертежи через КОМПАС">Проверить все</button>':''),specChecks181.size?specTotal:null,part3||'<p class="muted">В проекте нет спецификаций.</p>','через КОМПАС, по кнопке')+'<div class="actions74">'+offButton200()+'</div>'
  const box=remarksWin200.querySelector('.remarksBody200')
@@ -142,6 +143,7 @@ function showRemarks181(again){
   const place=e.target.closest('[data-place181]')
   if(place)return goRemark200(place.dataset.place181,+place.dataset.at181)
   if(spec)return runSpec181([spec.dataset.spec181])
+  if(e.target.id==='tieAllGo200')return tieAll200()
   if(e.target.id==='specAll181')return runSpec181([...specs.keys()])
  }
 }

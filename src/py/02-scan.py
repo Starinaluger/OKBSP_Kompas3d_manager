@@ -109,6 +109,19 @@ def scan(active,expected=None,later=False,show_progress=False):
         except Exception:return ''
         return str(value).strip() if ok and value not in (None,'') else ''
     def position130(x):return property130(x,15.0)
+    # The ticks «Источник» of a component. The name and the designation are looked at in every instance: КОМПАС pins them one by one.
+    # The rest is read once for the same model in the same assembly, each answer of КОМПАС takes about 10 ms.
+    tickProps=props_by_id200(active);tickMemo={};tickIn=[None]
+    def tick200(x,key):
+        out=ticks200(x,tickProps,('mark','name'))
+        if key not in tickMemo:
+            fmt=''
+            try:
+                ok,value=get_prop46(CastTo(x,'IPropertyKeeper'),tickProps[1.0])
+                fmt=str(value).strip() if ok and value else ''
+            except Exception:pass
+            tickMemo[key]=(ticks200(x,tickProps,('mat','mass')),fmt)
+        return {**out,**tickMemo[key][0]},tickMemo[key][1]
     def walk(x,owner,depth):
         nonlocal last_progress
         raw=prop(x,'FileName') or ''
@@ -147,6 +160,12 @@ def scan(active,expected=None,later=False,show_progress=False):
         if depth:
             section=property130(x,20.0)
             if section:row['section130']=section
+            ticks,fmt=tick200(x,(tickIn[0],key))
+            # КОМПАС calls every tick of an excluded component off, though its link is whole in the file (docs/SOLUTIONS.md).
+            if ticks and not excluded:row['src200']=ticks
+            if fmt:row['fmt200']=fmt
+            # The name of the file stands in for an empty name: the row says so (94-source200.js, 11-apply-changes.py).
+            if p and not prop(x,'Name'):row['noName200']=True
         if a and not file and Path(raw).stem.lower().startswith('plib_'):row['plib47']=True
         if not file and not a and not excluded:
             try:
@@ -166,9 +185,13 @@ def scan(active,expected=None,later=False,show_progress=False):
             parts=x.Parts
             for i in range(parts.Count):
                 sub=CastTo(parts.Item(i),'IPart7')
+                tickIn[0]=p or raw   # the assembly the next component stands in
                 sig,child,desc=walk(sub,p.parent if p else owner,depth+1)
                 if sig in children:
                     children[sig][0]['qty']+=1
+                    # One instance with a text of its own is enough to say so.
+                    for k,v in (child.get('src200') or {}).items():
+                        if not v:children[sig][0].setdefault('src200',{})[k]=False
                     if child.get('pos130'):children[sig][0].setdefault('pos130',child['pos130'])
                     if not child.get('noSpec200'):children[sig][0].pop('noSpec200',None)
                 else:children[sig]=(child,desc)

@@ -64,7 +64,7 @@ function specIssuesOf200(e){
  list.forEach((x,i)=>{
   const title='Поз. '+(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата')),field=specCols200[x.field]?x.field:'format',rows=x.rows.map(row=>printed.get(row.id)).filter(Boolean)
   const places=rows.map(row=>{const at=specSlot200(sheet,row.slot),[left,width]=specCols200[field];return at&&{page:at.page,box:[left,at.y,width,8*Math.min(row.lines||1,Math.max(1,Math.floor((277-at.y)/8)))]}}).filter(Boolean)
-  add('row:'+i,x.level==='bad'?'bad':'warn',title,x.text,places[0]||{page:null},{uid:x.uid,rows:x.rows,again:places.slice(1),sign:x.sign,label:x.label,link:!!x.kind,found:x.found})
+  add('row:'+i,x.level==='bad'?'bad':'warn',title,x.text,places[0]||{page:null},{uid:x.uid,rows:x.rows,again:places.slice(1),sign:x.sign,label:x.label,link:!!x.kind&&x.kind!=='src',tie:x.tie,found:x.found})
  })
  if(!unchecked113(r)){
   const st=e.live?{mark:stampValue200(s,'2'),name:stampValue200(s,'1')}:sheet.stamp,cell=k=>String(e.live?stampValue200(s,String(k)):st.fields[k]?.text||'').trim(),own=(k,level,text)=>{const [name,...box]=specStamp200[k],sign='stamp|'+k+'|'+(k<3?text:cell(k));if(!skipOn200(e.spw,sign))add('stamp:'+k,level,name,text,{page:0,box},{sign,label:name+' · '+text})}
@@ -106,9 +106,9 @@ function specOpen200(p,k,from){
  }
  const pop=zones200.pop=document.createElement('div')
  pop.className='zonePop200';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',x.title)
- pop.innerHTML='<b>'+esc(x.title)+'</b><small class="'+x.level+'">'+esc(x.text)+'</small><div class="line"><button type="button" class="primary">'+(x.link&&row?specFix200(x):'Исправить на листе СП')+'</button></div>'
+ pop.innerHTML='<b>'+esc(x.title)+'</b><small class="'+x.level+'">'+esc(x.text)+'</small><div class="line"><button type="button" class="primary">'+(x.tie?'Брать из модели…':x.link&&row?specFix200(x):'Исправить на листе СП')+'</button></div>'
  document.body.append(pop);zonePlace200(pop,from)
- pop.querySelector('button').onclick=()=>{zoneClose200();x.link&&row?links200(row,{owner:e.r,attach:true}):specGo200(e,x)}
+ pop.querySelector('button').onclick=()=>{zoneClose200();x.tie?tieAsk200(x.tie.uids,x.tie.k):x.link&&row?links200(row,{owner:e.r,attach:true}):specGo200(e,x)}
  pop.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Escape'){ev.preventDefault();zoneClose200()}}
  pop.querySelector('button').focus()
 }

@@ -189,7 +189,7 @@ halves190.mid.addEventListener('pointerdown',e=>{
 })
 halves190.mid.addEventListener('dblclick',e=>{if(!e.target.closest('button')&&look.dock36)halves190.main.querySelector('.panelGrip39').ondblclick()})
 // The list of the views in the header. A click on a name shows the view in this half; the tick says whether the wheel and
-// ‹ › stop at it (look.viewsOff200, one set for both halves).
+// Ctrl+← → stop at it (look.viewsOff200, one set for both halves).
 function viewOff200(view){return !!look.viewsOff200?.includes(view)}
 const views200=document.createElement('div')
 views200.id='views200';views200.popover='auto'
@@ -212,7 +212,7 @@ function openViews200(which,button){
  if(views200.which===which&&performance.now()-(views200.closed||0)<250)return
  views200.which=which
  const now=homeView200(halfView200(which)),other=look.dock36?halfView200(which==='main'?'other':'main'):''
- views200.innerHTML=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
+ views200.innerHTML=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Чипс этого вида: показывать и листать колесом" aria-label="Показывать чипс: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
  const at=button.getBoundingClientRect()
  views200.showPopover()
  views200.style.left=Math.max(4,Math.min(at.left,innerWidth-views200.offsetWidth-4))+'px'

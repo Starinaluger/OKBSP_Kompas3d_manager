@@ -212,7 +212,7 @@ function compareNames(r){
 if(!nameTypes.has(kind(r))||fileExcluded72(r))return null
 if(!r.file||!r.idx||/\\PolynomLib\\|\\PLib_/i.test(r.filename))return null
 let index=shortIndex(r)
-let fileTitle=index?r.idx.slice(index.length).replace(sepStrip77(),''):r.idx.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
+let fileTitle=index?r.idx.slice(index.length).replace(sepStrip77(),''):r.idx.replace(/^\[(?:ПРОЧИЕ|СТАНДАРТ)\]\s*/iu,'')
 if(!fileTitle.trim())return null
 let clean=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()
 let expected=clean(fileTitle),mark=String(r.mark||'').trim()

@@ -2,6 +2,8 @@
 var side200=1,mute200=false,dumb200=false
 const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
 const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
+// Before everything else: while КОМПАС writes, only looking goes on (95-watch200.js).
+for(const type of ['pointerdown','mousedown','click','dblclick','auxclick','contextmenu','keydown','beforeinput','dragstart','dragover','drop','paste'])window.addEventListener(type,e=>{if(window.watchStop200?.(e)){e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false})
 for(const type of ['pointerdown','pointerup','pointermove','pointercancel','pointerover','lostpointercapture','mousedown','mouseup','mousemove','mouseover','mouseout','mouseleave','click','dblclick','auxclick','contextmenu','wheel','keydown','keyup','input','change','focusin','focusout','focus','blur','dragstart','dragover','dragend','drop'])window.addEventListener(type,e=>{if(window.two200?.ready)enter200(e);window.stripEvent200?.(e)},{capture:true,passive:true})
 // The listeners of the table, kept for its twin.
 const bound200=[]
@@ -13,7 +15,8 @@ for(const el of [$('rows'),$('heads'),$('rows').closest('table'),$('rows').close
  document.querySelector('main').append(twin)
 }
 const paths={fill:"M3 12 12 3l9 9-9 9zM3 12h18M5 2l8 8M20 17l-2 4h4z",
-box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',card105:'M3 5h18v14H3zM6 9h6M6 12.5h5M6 16h4M14.5 9h3.5v4h-3.5z',
+graph200:'M3 9h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM9 12h3M12 6v12M12 6h3M12 18h3',
+ box:'M12 2 2 7.5 12 13 22 7.5Z M2 7.5V17L12 22 22 17V7.5 M12 13V22 M7 5 17 10',card105:'M3 5h18v14H3zM6 9h6M6 12.5h5M6 16h4M14.5 9h3.5v4h-3.5z',
 // An assembly: three cubes, the part has one (box).
 asm113:'M12 1.5L17 4L12 6.5L7 4ZM7 4V9M17 4V9M12 6.5V11.5M7 9L12 11.5L7 14L2 11.5ZM2 11.5V17L7 19.5L12 17M7 14V19.5M17 9L22 11.5L17 14L12 11.5ZM22 11.5V17L17 19.5L12 17M17 14V19.5M12 11.5V17',back105:'M10 6 4 12l6 6M4 12h16',
 list:'M4 5h1m4 0h12M4 12h1m4 0h12M4 19h1m4 0h12',tree:'M4 3h6v5H4zM7 8v11h6M7 12h6m0-2h7v4h-7zM13 17h7v4h-7z',

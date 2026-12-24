@@ -62,19 +62,22 @@ function listIssues200(s){
  s.originRows=originRows200(s)
  const spw=s.assembly.spw?.[0]
  s.skipped200=[]
- return s.shownIssues=[...(s.issues||[]),...ownIssues200(s),...originIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length||x.whole).filter(x=>{
+ const all=[...(s.issues||[]),...ownIssues200(s),...originIssues200(s),...tornIssues200(s)].map(x=>({...x,rows:issueRows200(s,x)})).filter(x=>x.rows.length||x.whole).filter(x=>{
   x.sign=specSign200(x);x.label=[x.pos&&'Поз. '+x.pos,plain150(x.name||''),x.text].filter(Boolean).join(' · ')
   return !skipOn200(spw,x.sign)||!s.skipped200.push(x)
  })
+ // Without a link, but the same text: the red frame of КОМПАС, not a remark.
+ s.torn200=all.filter(x=>x.level==='info')
+ return s.shownIssues=all.filter(x=>x.level!=='info')
 }
 function paintIssues200(){
  const s=session150,bar=$('spIssues200')
  if(!s||!$('spSheets150'))return
- for(const el of root150().querySelectorAll('.spBad200,.spWarn200')){el.classList.remove('spBad200','spWarn200');el.removeAttribute('title')}
+ for(const el of root150().querySelectorAll('.spBad200,.spWarn200,.spSrc200')){el.classList.remove('spBad200','spWarn200','spSrc200');el.removeAttribute('title')}
  const list=listIssues200(s),on=zonesOn200()
- if(on)for(const x of list)for(const row of x.rows){
+ if(on)for(const x of [...s.torn200,...list])for(const row of x.rows){
   const cell=root150().querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="'+(x.field||'format')+'"]')
-  if(cell){cell.classList.add(x.level==='bad'?'spBad200':'spWarn200');cell.title=x.text}
+  if(cell){cell.classList.add(x.level==='bad'?'spBad200':x.level==='info'?'spSrc200':'spWarn200');cell.title=x.text}
  }
  const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'&&x!=='none'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
  const state=stateHtml200(s,!list.length&&!s.issueError),own=(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':''),line=state||own?'<div class="stateLine200">'+state+own+'</div>':''
@@ -85,7 +88,7 @@ function paintIssues200(){
  const i=s.issueAt=Math.min(s.issueAt||0,list.length-1),x=list[i]
  bar.innerHTML=line+'<b title="Без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'">Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+
   '<span class="issueText200 '+(x.level==='bad'?'bad':'')+'" title="'+esc(x.text)+'"><b>Поз. '+esc(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата'))+'</b> '+esc(x.text)+'</span>'+
-  (x.found.length?'<button type="button" class="primary" id="issueFix200">'+(/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…')+'</button>':'')
+  (x.found.length?'<button type="button" class="primary" id="issueFix200">'+(/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…')+'</button>':x.tie?'<button type="button" class="primary" id="issueTie200">Брать из модели…</button>':'')
 }
 function goIssue200(i){
  const s=session150,list=s?.shownIssues||[]
@@ -139,5 +142,6 @@ async function attachDrawings200(s,jobs,then){
 onSheet150('click',e=>{
  const step=e.target.closest('[data-issue200]')
  if(step)goIssue200(session150.issueAt+Number(step.dataset.issue200))
+ else if(e.target.closest('#issueTie200')){const x=session150.shownIssues[session150.issueAt];if(x?.tie)tieAsk200(x.tie.uids,x.tie.k)}
  else if(e.target.closest('#issueFix200'))askAttach200()
 })

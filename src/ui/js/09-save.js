@@ -44,7 +44,7 @@
  $('dwSave').onclick=()=>{
   const own=new Map(pending().map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
   if(!own.size)return dwWrite200(own)
-  modal('В штампах новые имена','<div class="review">'+pending().filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own),0)},'Изменить и модели')
+  modal('В штампах новые имена','<div class="review">'+pending().filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними. Если записать только штампы, их связь с моделью порвётся.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own),0)},'Изменить и модели')
   $('only200').onclick=()=>{$('dlg').close();setTimeout(()=>dwWrite200(new Map()),0)}
  }
  const dwWrite200=async(own,partial=false)=>{

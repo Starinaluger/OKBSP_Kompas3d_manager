@@ -22,20 +22,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith('/file111/'):return file_thumb(self)
         if self.path.startswith('/pdf/'):
             key=self.path.split('/')[2]
-            p=Path(next((s['files'][key] for s in projects.values() if key in s['files']),''))
+            p=Path(next((s['files'][key] for s in list(projects.values()) if key in s['files']),''))
             if p.suffix.lower()!='.pdf' or not p.is_file():return self.reply(404,'PDF не найден. Обновите таблицу.')
             from urllib.parse import quote
-            import shutil
-            with p.open('rb') as f:
-                if not f.read(5)==b'%PDF-':return self.reply(422,'Некорректный PDF')
-                f.seek(0)
-                self.send_response(200)
-                self.send_header('Content-Type','application/pdf')
-                self.send_header('Content-Length',str(p.stat().st_size))
-                self.send_header('Content-Disposition',"inline; filename*=UTF-8''"+quote(p.name))
-                self.send_header('Cache-Control','no-store')
-                self.end_headers()
-                shutil.copyfileobj(f,self.wfile)
+            try:content=read_shared200(p)
+            except OSError:return self.reply(404,'PDF сейчас обновляется. Откройте его ещё раз.')
+            if not content.startswith(b'%PDF-'):return self.reply(422,'Некорректный PDF')
+            self.send_response(200)
+            self.send_header('Content-Type','application/pdf')
+            self.send_header('Content-Length',str(len(content)))
+            self.send_header('Content-Disposition',"inline; filename*=UTF-8''"+quote(p.name))
+            self.send_header('Cache-Control','no-store')
+            self.end_headers()
+            self.wfile.write(content)
             return
         if self.path=='/clipboard-window':return self.reply(200,(assets/'ui'/'clipboard.html').read_text('utf8'),'text/html')
         if self.path!='/':return self.reply(404,'')
@@ -143,15 +142,23 @@ class Handler(BaseHTTPRequestHandler):
             except Exception as e:self.reply(400,str(e))
             return
         sid=self.headers.get('X-Project')
+        if self.path=='/graph200' and threading.current_thread() is getattr(self.server,'quick200',None):
+            # Asked while another request works: only read, the common variables of that request are not touched.
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4000000 and sid in projects,'Откройте проект заново')
+                self.reply(200,json.dumps(graph200(json.loads(self.rfile.read(size) or '{}'),projects[sid]),ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if sid and self.path not in ('/clipboard','/materials','/templates200','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/clipboard','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/clipboard','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
                 params=json.loads(self.rfile.read(size) or '{}')
-                self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
+                self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/datasheet200','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
                 try:result=logged200(self.path,params,lambda:operation(self.path,params))
                 finally:self.server.writing=False
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')

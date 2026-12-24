@@ -36,7 +36,7 @@ const match150=(mark,name)=>plain150(mark)+'|'+plain150(name).replace(/\s/g,'').
 function links150(s){
  const byRow=new Map(),byUid=new Map(),direct=[...s.sources].map(id=>data[id]).filter(r=>r.parent===s.assembly.id)
  for(const row of s.draft.rows){
-  const uids=row.src?.length?row.src:direct.filter(r=>match150(r.mark,r.name)===match150(row.mark,row.name)).map(r=>r.uid)
+  const uids=row.src?.length?row.src:direct.filter(r=>match150(r.mark,r.noName200?'':r.name)===match150(row.mark,row.name)).map(r=>r.uid)
   byRow.set(row.id,new Set(uids))
   for(const uid of uids){if(!byUid.has(uid))byUid.set(uid,[]);byUid.get(uid).push(row)}
  }

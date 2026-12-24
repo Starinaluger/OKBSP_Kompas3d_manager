@@ -2,15 +2,25 @@ let busySince122=0,busyLabel122='',busyClock122=0
 function paintProgress122(){
  const progress=$('progress')
  const seconds=Math.floor((performance.now()-busySince122)/1000)
- progress.textContent=busyLabel122+(seconds>0?' · '+seconds+' с':'')
- progress.title=progress.textContent
+ // The seconds must stay in sight, so the long label of the writing is short here and whole in the hint.
+ const time=seconds>0?' · '+seconds+' с':''
+ progress.textContent=(watchOn200?busyLabel122.replace(/^Проверяю связи и записываю.*|^Записываю.*/,'Записываю…'):busyLabel122)+time
+ progress.title=busyLabel122+time+(watchOn200?'\nМожно листать, искать и открывать карточки. Правки подождут':'')
 }
 window.showScanProgress122=label=>{
  if(!busyClock122)return
  busyLabel122=label
  paintProgress122()
 }
+// watchOn200: КОМПАС writes, the window is open for looking. locked200: the window waits altogether.
+var watchOn200=false
+const WATCH_WORK200=/^(Проверяю связи и записываю|Записываю|Вписываю новые графы|Делаю PDF|Выпускаю PDF|Экспорт|Создаю Excel|Возвращаю связь|Подключаю к строкам|Применяю шаблон|Привязываю|Отвязываю)/
+const locked200=()=>document.body.classList.contains('busy')&&!watchOn200
 function busy(text){
+ // The first label of a work decides; its later ones (the PDFs after a writing) keep the way it has begun.
+ const was=watchOn200
+ if(!text)watchOn200=false
+ else if(!busyClock122)watchOn200=local&&WATCH_WORK200.test(text)
  clearInterval(busyClock122)
  busyClock122=0
  busyLabel122=text
@@ -22,14 +32,17 @@ function busy(text){
   $('progress').textContent=''
   $('progress').title=''
  }
-document.querySelector('main').inert=!!text;$('tabs').inert=!!text;$('welcome').inert=!!text
+document.querySelector('main').inert=!!text&&!watchOn200;$('tabs').inert=!!text;$('welcome').inert=!!text
 // The window of the graph stays in reach, its contents wait (90-graph200.js).
-const graph=document.querySelector('.graphBody200');if(graph)graph.inert=!!text
+const graph=document.querySelector('.graphBody200');if(graph)graph.inert=!!text&&!watchOn200
 document.body.classList.toggle('busy',!!text)
+if(was!==watchOn200)watchTurn200(watchOn200)
 }
 async function request(path,obj={}){
 if(!local)throw Error('Для работы с КОМПАСом запустите «Менеджер проекта.exe».')
 if(path==='/cdw'&&!obj.quiet)cdwTurn77++
+if(watchOn200&&WATCH_LATER200.has(path))await new Promise(go=>watch200.ends.push(go))
+watchWrites200(path,obj)
 let res
 try{res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})}
 catch(e){throw Object.assign(Error('Программа не отвечает. Закройте это окно и запустите менеджер снова.'),{detail200:path+' · '+e.message})}
@@ -73,6 +86,8 @@ $('clipboard131').onclick=async()=>{
 }
 
 async function task(text,fun){
+// Something asked by looking (a list to be read) during a writing: it must not take the lock of the writing off.
+if(watchOn200){try{await fun()}catch(e){noteStatus(fault200(e).text)}return}
 busy(text)
 try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию',faultHtml200(e))}finally{busy('')}
 }

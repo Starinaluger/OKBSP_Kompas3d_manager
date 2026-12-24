@@ -12,6 +12,7 @@ def apply_changes(params):
     require(params.get('stamp')==snapshot['stamp'] and params.get('root')==str(root),'Сборка изменилась. Обновите таблицу.')
     byid={r['uid']:r for r in snapshot['rows']}
     edits=defaultdict(dict)
+    refused200={}
     layerplans=defaultdict(list)
     positionplans=defaultdict(dict)
     noted={}
@@ -22,15 +23,17 @@ def apply_changes(params):
     for ch in params['changes']:
         r=byid[ch['uid']]
         k=ch['k'];v=ch['value'].strip()
-        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика','section130':'Раздел спецификации','virtualMass46':'Масса, г','note200':'Примечание'}.get(k)
+        label={'mat':'Материал','name':'Наименование','mark':'Обозначение','idx':'Имя файла','layer':'Слой','color':'Цвет','finish':'Оптика','section130':'Раздел спецификации','virtualMass46':'Масса, г','note200':'Примечание','tie200':'Связь с моделью','spec200':'Строка в спецификации'}.get(k)
         require(label,'Неизвестное свойство: '+k)
         # Only the designation may be cleared.
         require(v or k in ('mark','note200'),label+' · '+r['name']+'. Значение не может быть пустым.')
         require(len(v)<=250 and '\0' not in v,label+' · '+r['name']+'. Слишком длинное значение или недопустимый символ.')
         p=Path(r['filename'])
         virtual=r.get('virtual46',False)
-        if k in ('section130','note200') or virtual and k in ('name','mark','virtualMass46'):
+        if k in ('section130','note200','tie200','spec200') or virtual and k in ('name','mark','virtualMass46'):
             if k=='section130':require(v in EDIT_SECTIONS130.values(),'Неизвестный раздел спецификации')
+            if k=='tie200':require(r['file'] and not virtual and set(v.split(','))<={'name','mark'},'Связь с моделью бывает у имени и обозначения детали в сборке')
+            if k=='spec200':require(v in ('0','1'),'Строка в спецификации: да или нет')
             if k=='virtualMass46':require(re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?',v) and 0<=float(v.replace(',','.'))<1e8,'Проверьте массу')
             require(r['parent'] is not None,'Нужна родительская сборка')
             parent=snapshot['rows'][r['parent']]
@@ -78,10 +81,10 @@ def apply_changes(params):
         renames[source]=target
     affected=set(edits)|set(layerplans)|set(positionplans)|set(renames)
     require(affected,'Нет изменений')
-    named={p:x for p,x in edits.items() if any({'name','mark'}.intersection(v) for v in x.values())}
-    # The stamps typed by hand on a sheet: {key of the drawing or of the SPW: {'1': the name, '2': the designation}}.
+    named={p:x for p,x in edits.items() if any({'name','mark','mat'}.intersection(v) for v in x.values())}
+    # The stamps typed by hand on a sheet: {key of the drawing or of the SPW: {'1': the name, '2': the designation, '3': the material}}.
     typed=params.get('typed200') or {}
-    require(all(key in snapshot['files'] and set(cells)<={'1','2'} and all(isinstance(v,str) and len(v)<=250 and '\0' not in v for v in cells.values()) for key,cells in typed.items()),'Некорректная правка штампа')
+    require(all(key in snapshot['files'] and set(cells)<={'1','2','3'} and all(isinstance(v,str) and len(v)<=250 and '\0' not in v for v in cells.values()) for key,cells in typed.items()),'Некорректная правка штампа')
     active=opened()
     # The documents that carry the same text are looked at before anything is written.
     papers=papers200(snapshot['rows'],snapshot['files'],named,noted,typed)
@@ -189,8 +192,9 @@ def apply_changes(params):
                         layer_hits+=1
                     require(layer_hits==r['qty'],'Состав изменился: '+r['name']+'. Проверьте вхождения.')
                     actual_layers[r['uid']]=str(n)
-                # A component whose section was once changed keeps its own copy of the name and the designation in the assembly
-                # (checked on a copy in KOMPAS v23): the new text of the part file does not reach it, so it is written here too.
+                # The model is the base (the user's rule of 2026-12-24): the new text is written in its file only. A component with a copy
+                # of its own in the assembly does not hear of it, so its link to the model is put back here. Only when КОМПАС refuses
+                # that is the text written by hand, and the user is told.
                 # The rebuild first: a new section would otherwise fix the former name.
                 renamed200=defaultdict(dict)
                 for r in rows:
@@ -198,12 +202,20 @@ def apply_changes(params):
                     parent=rows[r['parent']]
                     if Path(parent['filename'])!=p or not parent['file']:continue
                     text={k:v for k,v in edits.get(Path(r['filename']),{}).get(r['emb'] or 0,{}).items() if k in ('name','mark')}
-                    if text:renamed200[parent['emb'] or 0][Path(r['filename']),r['emb'] or 0]=text
+                    if not text:continue
+                    # The other property is linked again too, when nothing is seen to change by it.
+                    same=[k for k in ('name','mark') if k not in text and (r.get('src200') or {}).get(k) is False and r[k] and (r.get('own200') or {}).get(k)==r[k]]
+                    renamed200[parent['emb'] or 0][Path(r['filename']),r['emb'] or 0]=(text,same)
                 if renamed200:require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
+                props=props_by_id200(d) if renamed200 else {}
                 for num,models in renamed200.items():
                     for c in components46(useemb(d,num)):
                         origin=Path(c.FileName or '')
-                        text=next((v for (f,e),v in models.items() if origin in (f,after(f)) and e==CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex),{})
+                        text=next((v for (f,e),v in models.items() if origin in (f,after(f)) and e==CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex),None)
+                        if not text:continue
+                        text,same=text
+                        # An excluded component does not tell its ticks: nothing to put back there.
+                        if not CastTo(c,'IFeature7').Excluded:tie200(c,props,[*text,*same],[k for k,v in text.items() if not v])
                         if all((c.Name if k=='name' else c.Marking)==v for k,v in text.items()):continue
                         if 'name' in text:c.Name=text['name']
                         if 'mark' in text:c.Marking=text['mark']
@@ -223,13 +235,17 @@ def apply_changes(params):
                         elif filename!=r['filename']:continue
                         if CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex!=r['emb'] or bool(CastTo(c,'IFeature7').Excluded)!=r['excluded']:continue
                         if layerno(c)!=layer:continue
-                        if c.Name not in (r['name'],edits_for_model.get('name')) or c.Marking not in (r['mark'],edits_for_model.get('mark')):continue
+                        if (c.Name or (r['name'] if r.get('noName200') else '')) not in (r['name'],edits_for_model.get('name')) or c.Marking not in (r['mark'],edits_for_model.get('mark')):continue
                         items.append(c)
                     require(len(items)==r['qty'],'Не найдены вхождения позиции: '+r['name'])
+                    # «Создавать объекты спецификации»: on before the rest, the section and the note need the row; off after it.
+                    if patch.get('spec200')=='1':
+                        spec_flag200(items,True,r['name'])
+                        if set(patch)-{'spec200','tie200'}:require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
                     sd=CastTo(d,'IKompasDocument').SpecificationDescriptions.Active
                     require(sd or section is None,'В сборке нет описания спецификации')
                     # The note of a usual component is its property; КОМПАС takes it into the row by itself.
-                    alone='note200' in patch and len(patch)==1 and all(x.CreateSpcObjects for x in items)
+                    alone=set(patch)<={'tie200','spec200'} or 'note200' in patch and set(patch)<={'note200','tie200','spec200'} and all(x.CreateSpcObjects for x in items)
                     related=[sd.GetSpecificationObjectsForGeom(x,0,0) or () for x in items] if sd and not alone else []
                     fallback=not any(related) and r.get('virtual46') and section is not None
                     if not fallback and (any(related) or section is not None):
@@ -239,6 +255,10 @@ def apply_changes(params):
                     others={x.Reference for x in components46(t)}-selected
                     new_name=patch.get('name',r['name'])
                     new_mark=patch.get('mark',r['mark'])
+                    # A new section pins the name and the designation of the component in the assembly. What followed the model
+                    # before follows it again, and so does what the user has asked for.
+                    props=props_by_id200(d) if r['file'] and (section is not None or 'tie200' in patch) else {}
+                    linked=[[k for k,on in ticks200(x,props,('name','mark')).items() if on] for x in items] if section is not None and props else [[]]*len(items)
                     for obj in objects.values():
                         require(not any(g.Reference in others for g in sequence46(obj.Geometry)),
                                 'Объект спецификации связан с другими вхождениями: '+r['name'])
@@ -265,6 +285,13 @@ def apply_changes(params):
                     if 'note200' in patch:note_write200(d,items,objects.values(),patch['note200'],r['name'])
                     if fallback:
                         section46(d,items,new_name,new_mark,r['qty'],section)
+                    asked=patch.get('tie200','').split(',') if patch.get('tie200') else []
+                    for x,keys in zip(items,linked):
+                        left=set(tie200(x,props,list(dict.fromkeys(keys+asked)))).intersection(asked) if keys or asked else ()
+                        # Many links at once: the component КОМПАС refuses keeps its text and is named, the others are written.
+                        if left and params.get('tieSoft200'):refused200.setdefault(uid,set()).update(left);continue
+                        require(not left,'КОМПАС не вернул связь с моделью: '+r['name']+'. Проверьте, вписано ли '+' и '.join({'name':'наименование','mark':'обозначение'}[k] for k in sorted(left))+' в файле детали')
+                    if patch.get('spec200')=='0':spec_flag200(items,False,r['name'])
                     actual_positions[uid]=patch
                 useemb(d,start)
                 require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
@@ -343,6 +370,7 @@ def apply_changes(params):
             if not check and p not in renames:continue
             matches=[x for x in newrows if Path(x['filename'])==after(p) and x['emb']==r['emb'] and x['excluded']==r['excluded'] and (r['parent']==None or (x['parent']!=None and Path(newrows[x['parent']]['filename'])==after(Path(rows[r['parent']]['filename']))))]
             require(any(all(str(x[k]).casefold()==v.casefold() for k,v in check.items()) for x in matches),'Проверка после записи не прошла: '+p.name+' · '+', '.join({'name':'наименование','mark':'обозначение','mat':'материал','color':'цвет','layer':'слой'}.get(k,k) for k in check if not any(str(x[k]).casefold()==check[k].casefold() for x in matches)))
+        torn200=torn_after200(newrows,{(after(Path(r['filename'])),r['emb'] or 0):[k for k in ('name','mark') if k in edits.get(Path(r['filename']),{}).get(r['emb'] or 0,{})] for r in rows if r['file']})
         for r,n in zip(rows,newrows):
             if after(Path(r['filename']))==Path(n['filename']) and r['emb']==n['emb']:mapping[r['uid']]=n['uid']
         for uid,patch in actual_positions.items():
@@ -356,11 +384,12 @@ def apply_changes(params):
                         and newrows[x['parent']]['emb']==parent['emb']]
             expected={k:patch[k] for k in ('name','mark','section130') if k in patch}
             wanted_mass=patch.get('virtualMass46')
-            require(any(all(x.get(k)==v for k,v in expected.items()) and
+            require(any(all(x.get(k)==v for k,v in expected.items()) and all((x.get('src200') or {}).get(k) for k in filter(None,patch.get('tie200','').split(',')) if k not in refused200.get(uid,())) and
+                        ('spec200' not in patch or bool(x.get('noSpec200'))==(patch['spec200']=='0')) and
                         (wanted_mass is None or x.get('mass') is not None and same46([x['mass']],[float(wanted_mass.replace(',','.'))]))
                         for x in candidates),'Свойства позиции не прошли проверку после сохранения: '+row['name'])
         # The specifications and the stamps belong to the same writing: when one of them fails, the models come back too.
-        synced=set();followed=[];paper_notes=[]
+        synced=set();followed=[];paper_notes=torn200+['КОМПАС не вернул связь с моделью, текст прежний: '+Path(byid[u]['filename']).name+' в сборке '+Path(rows[byid[u]['parent']]['filename']).name for u in refused200]+[f'Поз. {byid[u]["pos130"]} убрана из спецификации, выноска на сборочном чертеже могла остаться: '+byid[u]['name'] for u,x in actual_positions.items() if x.get('spec200')=='0' and byid[u].get('pos130') and rows[byid[u]['parent']].get('docs')]
         # The files that are still the ones the table was read from. A SPW that is saved writes its assembly too.
         same={p for p,v in {Path(r['filename']):r.get('version') for r in newrows if r['file']}.items() if v and pathstat(p)==v}
         if noted:
@@ -396,10 +425,12 @@ def apply_changes(params):
     except Exception as e:warnings.append('Документы записаны. Не удалось повторно открыть документ в КОМПАСе. '+str(e))
     step=''
     try:
-        log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k']=='note200' else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
+        log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k'] in ('note200','spec200') else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
         if rename_request:log.append(dict(file=source.name,field='idx',before=source.name,after=target.name))
         record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths|synced,renames,log,oldaliases);step=backup.name
     except Exception as e:warnings.append('История не записана. '+str(e))
+    try:datasheet_moved200(rows,fresh,mapping)
+    except Exception as e:warnings.append('Привязки PDF не перенесены на новое имя. '+str(e))
     message=copy_notes(rows,fresh,mapping)
     if message:warnings.append(message)
     return dict(step=step,followed=followed,noteWarning=' · '.join(warnings),snapshot=fresh,backup=str(backup),count=len(affected),mapping=mapping,seconds=round(time.perf_counter()-started_at,1),hits=hits)

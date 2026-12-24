@@ -15,6 +15,17 @@ def spec_owner170(key):
     sb=[Path(files[k]) for k in owner.get('docs') or [] if k in files and SB170.search(Path(files[k]).stem)]
     return spw,owner,sb
 
+def sb_other200(p,owner,rows):
+    """The assembly a drawing is of when it is not this one: the drawing of an assembly refers to the models of its parts too.
+    Read from the name before «СБ»; '' when it is this assembly or the name does not tell."""
+    stem=Path(p).stem;at=SB170.search(stem);head=stem[:at.start()].strip(' -_.').casefold() if at else ''
+    def of(r):
+        names=(Path(r.get('filename') or '').stem.casefold(),str(r.get('mark') or '').strip().casefold())
+        return any(n==head or n.startswith(head) and n[len(head)] in ' -_' for n in names)
+    if not head or of(owner):return ''
+    r=next((r for r in rows if r.get('a') and r.get('filename') and of(r)),None)
+    return Path(r['filename']).stem if r else ''
+
 def attached170(d):
     a=CastTo(d,'ISpecificationDocument').AttachedDocuments
     return a,[Path(str(a.Item(i).Name or '')) for i in range(a.Count)]
@@ -58,6 +69,11 @@ def card_file200(p,spw):
     q=spw.parent/p
     return dict(name=q.name,path=str(q),exists=q.is_file())
 
+def pdf_older200(pdf,spw):
+    """The PDF was written before the last saving of the SPW; a few seconds apart are one and the same release."""
+    try:return Path(pdf).stat().st_mtime+5<Path(spw).stat().st_mtime
+    except OSError:return False
+
 def card_more200(spw,owner,facts):
     files=snapshot.get('files') or {};key=next((k for k in owner.get('spw') or [] if same_path170(files.get(k,''),spw)),'')
     form=stamp_form200(spw);used=next((s['form'] for s in facts['sheets'] if s['form']),'')
@@ -73,7 +89,7 @@ def card_more200(spw,owner,facts):
         sheets=[dict(format=s['format'],kind=pages[i] if pages else '') for i,s in enumerate(facts['sheets'])],
         # The user's own form the file was saved with, and the one КОМПАС has really taken.
         form=dict(path=form or used,own=bool(form),found=Path(form or used).is_file() if form or used else False,used=used),
-        pdf=dict(path=pdf,exists=Path(pdf).is_file()) if pdf else None,path=str(spw))
+        pdf=dict(path=pdf,exists=Path(pdf).is_file(),old=pdf_older200(pdf,spw)) if pdf else None,path=str(spw))
 
 def spec_card170(params):
     spw,owner,sb=spec_owner170(str(params.get('spw') or ''))
@@ -125,8 +141,8 @@ def spec_card170(params):
     if action!='info':
         linked=any(same_path170(p,cdw) for p in names)
         require(linked==(action=='attach'),'После сохранения связь не подтвердилась. Резервная копия · '+backup)
-    links=[dict(path=str(p),name=p.name,kind=p.suffix.lower().lstrip('.'),exists=p.is_file(),sb=any(same_path170(p,x) for x in sb)) for p in names]
-    candidates=[dict(path=str(p),name=p.name,linked=any(same_path170(p,x) for x in names)) for p in sb]
+    links=[dict(path=str(p),name=p.name,kind=p.suffix.lower().lstrip('.'),exists=p.is_file(),sb=any(same_path170(p,x) for x in sb),other=sb_other200(p,owner,snapshot.get('rows') or []) if p.suffix.lower()=='.cdw' else '') for p in names]
+    candidates=[dict(path=str(p),name=p.name,linked=any(same_path170(p,x) for x in names),other=sb_other200(p,owner,snapshot.get('rows') or [])) for p in sb]
     return dict(spw=str(spw),name=spw.name,assembly=dict(mark=owner.get('mark') or '',name=owner.get('name') or '',file=owner.get('filename') or ''),
         cells=spw_stamp200(dict(spw=str(params.get('spw') or '')))['cells'],parent=next((r.get('mark') or '' for r in snapshot.get('rows') or [] if r.get('id')==owner.get('parent')),''),
         links=links,candidates=candidates,backup=backup,live=live,**card_more200(spw,owner,facts))

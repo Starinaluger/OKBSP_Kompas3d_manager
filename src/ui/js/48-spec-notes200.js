@@ -89,13 +89,15 @@ function headerRoot200(which,view){
 // brings the whole scope back with the search and the filters as they were. The click does not fold the branch
 // (selection skips buttons) and does not select the row.
 // On the head assembly it folds all its subassemblies and leaves the rest; the second click brings back the branches as they were.
+// The sign: a spotlight over one part (the user chose it out of six, 2026-12-24). The beam is paler than the lamp and the part.
+const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2H15L16 5H8Z"/><path opacity=".45" d="M8 5 3 21M16 5 21 21"/><path d="M12 11 16 13.2V17.8L12 20 8 17.8V13.2ZM8 13.2 12 15.4 16 13.2M12 15.4V20"/></svg>'
 function isoBadge200(r){
  if(!r.a||specMode||outside||buy||flat)return ''
  const head=r.id===root.id
  if(head?!headParts200().length:look.openAll200)return ''
  const on=head?headAlone200():treeArea200()?.id===r.id
  const tip=head?on?'Раскрыть подсборки, как было':'Изолировать: свернуть все подсборки':on?'Показать все сборки':'Изолировать: оставить только эту ветку'
- return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+tip+'">'+(on?'⊟':'⊞')+'</button>'
+ return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+tip+'" aria-label="'+tip+'">'+isoSign200+'</button>'
 }
 function headParts200(){return data.filter(r=>r.a&&r.parent===root.id)}
 function headAlone200(){return !foldSet.structure&&!foldSet.has(root.id)&&headParts200().every(r=>foldSet.has(r.id))}

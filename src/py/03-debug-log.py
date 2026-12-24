@@ -3,7 +3,7 @@
 import threading,traceback
 LOG_DAYS200=14
 # Requests that write files or make documents. The others are logged only when they fail or take long.
-LOGGED200=('/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/projection','/cdw','/remove','/trash','/restore','/excel','/export','/print','/update')
+LOGGED200=('/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/projection','/cdw','/datasheet200','/remove','/trash','/restore','/excel','/export','/print','/update')
 log_lock200=threading.Lock()
 log_now200=threading.local()
 log_last200={}

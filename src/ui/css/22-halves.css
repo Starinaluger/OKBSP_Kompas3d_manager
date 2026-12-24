@@ -99,7 +99,6 @@ body[data-side42=left] .halfBar190{flex-direction:row-reverse}
 .halfHead190.active190{box-shadow:inset 0 2px var(--ui-accent)}
 .halfHead190 :is(button,select){min-height:0;height:28px;flex:none}
 .halfHead190 button{padding:0 8px}
-.halfHead190 .halfView190{width:112px;font-weight:600;color:var(--ui-accent)}
 .halfHead190 .halfRoot190{flex:1 1 0;min-width:0}
 .mid190{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
 .mid190 button{width:28px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
@@ -137,9 +136,9 @@ body[data-view190] .halves190>.half200{display:none!important}
 .halfHead190 .halfFiles200 svg{width:17px;height:17px}
 .halfHead190 .halfFiles200[aria-pressed=true]{background:var(--ui-sel);box-shadow:inset 0 -2px var(--ui-accent)}
 .halfHead190 [hidden]{display:none}
-/* A narrow half: the wheel over the view and its list replace ‹ ›, so the name of the assembly keeps its place. */
+/* A narrow half: the name of the assembly keeps its place. */
 .halfHead190{container-type:inline-size}
-@container (max-width:430px){.halfHead190 [data-step190]{display:none}.halfHead190 .halfView190{width:96px}.halfHead190 button{padding:0 6px}}
+@container (max-width:430px){.halfHead190 button{padding:0 6px}}
 /* The list of the views with their ticks. */
 #views200{position:fixed;inset:auto;margin:0;padding:5px;min-width:215px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 8px 28px #0005}
 #views200 .row200{display:flex;align-items:center;gap:8px;padding:0 8px;border-radius:5px}
@@ -165,15 +164,25 @@ main .rail72 .retired200,main .retired200{display:none!important}
 /* «Свернуть всё» is off the bar, its ÷ takes no more than its own width. */
 main .rail72.rail72 .group72.sized75>.item72:has(>.retired200){flex:none}
 #rows tr[data-spw42] .branch .indexText63{flex:0 1 auto;text-align:left}
-/* The headers are mirrored about the border: ⛶ сборка Внутр. 📁 ‹ вид › | ‹ вид › 📁 Внутр. сборка ⛶. The side decides, not the
+/* The headers are mirrored about the border: ⛶ сборка Слои Дерево Внутр. 📁 | 📁 Внутр. Дерево Слои сборка ⛶. The side decides, not the
    view. Only the list of the assemblies stretches. */
 .halfHead190 .halfCode190{width:66px}
 .halfHead190 button:disabled{opacity:.4}
 body[data-side42=left] .halves190:not(.one190)>.halfBar190>[data-half190=main],body[data-side42=right] .halves190:not(.one190)>.halfBar190>[data-half190=other]{flex-direction:row-reverse}
-body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>*,body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>*{order:3}
-body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>[data-step190="1"],body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>[data-step190="1"]{order:0}
-body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>.halfView190,body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>.halfView190{order:1}
-body[data-side42=left] .halves190:not(.one190) .halfHead190[data-half190=main]>[data-step190="-1"],body[data-side42=right] .halves190:not(.one190) .halfHead190[data-half190=other]>[data-step190="-1"]{order:2}
+/* «Дерево | ⇕ | Слои» of a half (drawHalfTools200, 72-tools200.js). */
+.halfTools200{flex:none;display:flex;align-items:center;gap:2px;padding:0 4px;border-inline:1px solid var(--ui-edge)}
+.halfTools200 button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 7px;border-color:transparent;background:transparent;font-weight:500}
+.halfTools200 button svg{width:16px;height:16px;flex:none}
+.halfTools200 button:hover:not(:disabled){background:var(--ui-sel)}
+.halfTools200 [data-tool200=flat],.halfTools200 [data-tool200=dwGrouping]{min-width:82px}
+body[data-palette] .halfTools200 button[aria-pressed=true]{color:var(--ui-accent)!important;background:color-mix(in srgb,var(--ui-accent) 20%,transparent)!important}
+@container (max-width:640px){.halfTools200 button>span{display:none}.halfHead190 .halfTools200 button[data-tool200]{min-width:0;padding:0 5px}}
+@container (max-width:330px){.halfHead190 .halfTools200{display:none}}
+body.ownTools200 .squeeze104{display:none}
+/* The left half is the mirror of the right one: the buttons, the words of the assembly and of the search go from the border. */
+body[data-side42=left] .halves190:not(.one190) [data-half190=main] :is(.halfTools200,.findField200),body[data-side42=right] .halves190:not(.one190) [data-half190=other] :is(.halfTools200,.findField200){flex-direction:row-reverse}
+body[data-side42=left] .halves190:not(.one190) [data-half190=main] :is(.halfRoot190,.findField200 input),body[data-side42=right] .halves190:not(.one190) [data-half190=other] :is(.halfRoot190,.findField200 input){text-align:right;text-align-last:right}
+.halfRoot190 option{text-align:left;text-align-last:left}
 /* The words of the path keep their order, only the side is mirrored. */
 body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main],body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]{flex-direction:row;justify-content:flex-end}
 body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main]>.more200,body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]>.more200{order:-1;margin:0 auto 0 0}
@@ -234,6 +243,9 @@ body[data-view190] .halves190>.find200{display:none!important}
 .viewChips200 .there200{color:var(--ui-muted)}
 body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-pressed=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--actionInk,#fff);font-weight:600}
 .findCell200:has(.viewChips200) .findField200{min-width:110px}
+/* The frame the wheel moves along the chips; the filled one is the view on the screen (aimView200, 49-find200.js). */
+body .halfBar190 .findCell200 .viewChips200 button.aim200{border-color:var(--ui-accent)!important;box-shadow:inset 0 0 0 1.5px var(--ui-accent)!important;color:var(--ui-text)}
+body .halfBar190 .findCell200 .viewChips200 button.aim200[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--actionInk,#fff);color:var(--actionInk,#fff)}
 /* A copy of the block «PDF … Печать» on the border, on trial. */
 .mid190 .output200{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
 .mid190>button{flex:none}
@@ -246,6 +258,22 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 #rowMenu button{display:flex;align-items:center;gap:9px;height:auto;min-height:29px;padding-block:4px;text-align:left}
 #rowMenu button span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 #rowMenu button small{display:block;font-weight:400;font-size:12px;color:var(--ui-muted)}
+#rowMenu strong:has(.menuGear200){display:flex;align-items:center;gap:8px;justify-content:space-between}
+#rowMenu .menuGear200{width:24px;min-height:0;height:24px;padding:4px;flex:none;color:var(--ui-muted)}
+#rowMenu .menuGear200 svg{width:16px;height:16px}
+/* Настройки → «Контекстное меню» (96-menus200.js). */
+#menuList200 h5{margin:12px 0 2px;font:600 12px "Segoe UI";color:var(--ui-muted)}
+#dlg .menuRow200{display:flex;align-items:center;gap:2px;min-height:30px;border-radius:5px}
+#dlg .menuRow200[draggable]{cursor:grab}
+#dlg .menuRow200.before200{box-shadow:0 -2px var(--ui-accent,#4fa777)}
+#dlg .menuRow200.after200{box-shadow:0 2px var(--ui-accent,#4fa777)}
+#dlg .menuLine200{display:flex;align-items:center;gap:8px;flex:1;padding:4px 6px;color:var(--ui-muted)}
+#dlg .menuLine200:after{content:'';flex:1;border-top:1px solid currentColor}
+#dlg .menuRow200:hover{background:var(--ui-sel)}
+#dlg .menuRow200 label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:4px 6px;cursor:pointer}
+#dlg .menuRow200 button{width:26px;height:26px;min-height:0;padding:5px;display:flex}
+#dlg .menuRow200 button svg{width:16px;height:16px}
+#dlg .menuRow200 button:disabled{opacity:.3}
 .menuIcon200{flex:0 0 16px;width:16px;height:16px;display:flex;color:var(--ui-muted)}
 .menuIcon200 svg{width:16px;height:16px}
 #rowMenu button:hover .menuIcon200{color:var(--ui-accent)}
@@ -260,6 +288,8 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 #dlg .template200 input{width:100%;min-width:0}
 #dlg .template200.only200{grid-template-columns:auto minmax(0,1fr) auto}
 :is(#specEditor150,.dock36) .spPaper150 .spBad200{background:color-mix(in srgb,var(--state-bad) 38%,transparent);box-shadow:inset 0 0 0 1.5px var(--state-bad)}
+:is(#specEditor150,.dock36) .spPaper150 .spSrc200{box-shadow:inset 0 0 0 1.5px var(--state-bad)}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spSrc200{box-shadow:inset 0 0 0 1.5px var(--state-bad),inset 0 -4px var(--sp-will)}
 :is(#specEditor150,.dock36) .spPaper150 .spWarn200{background:color-mix(in srgb,var(--state-warn) 32%,transparent);box-shadow:inset 0 0 0 1.5px var(--state-warn)}
 .spIssues200{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;padding:0}
 .spIssues200[hidden]{display:none}
@@ -432,7 +462,6 @@ body .strip190.dark200 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-b
 .findCell200{container-type:inline-size}
 .viewChips200 button>i{display:none;font-style:normal}
 @container (max-width:510px){.viewChips200 button>span{display:none}.viewChips200 button>i{display:inline}.viewChips200 button{padding:0 5px}.findCell200:has(.viewChips200) .findField200{min-width:78px;padding:0 5px}}
-@container (max-width:352px){.findCell200 .viewChips200{display:none}}
 #views200 .pages200{margin-top:6px;padding-top:7px;border-top:1px solid var(--ui-edge)}
 #buyBack200{margin-right:10px}
 /* The commands of a table in its half (72-tools200.js), docs/MAP-SPACES.md, stage 2. A half without them keeps its height. */
@@ -572,6 +601,7 @@ body[data-view190] .openSp200.spSide200{display:none}
 .dotKey200>span{display:inline-flex;align-items:center;gap:6px}
 .dotKey200 i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--dot200);display:inline-flex;align-items:center;justify-content:center;font:800 7px/1 'Segoe UI',sans-serif}
 .dotKey200 i.none200{background:none;box-shadow:inset 0 0 0 1.5px var(--dot200)}
+.dotKey200 i.torn200{background:none;border-radius:2px;width:14px;box-shadow:inset 0 0 0 1.5px var(--state-bad)}
 .dotKey200 i.ok200::before{content:'✓';color:var(--state-ok-sign)}
 .dotKey200 i.warn200::before{content:'!';color:var(--state-warn-sign)}
 .dotKey200 i.bad200::before{content:'✕';color:var(--state-bad-sign)}

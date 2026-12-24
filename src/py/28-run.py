@@ -6,10 +6,49 @@ class Server(HTTPServer):
         self.socket.setsockopt(socket.SOL_SOCKET,socket.SO_EXCLUSIVEADDRUSE,1)
         super().server_bind()
     def serve_forever(self,poll_interval=.3):
-        """One thread answers everything, as КОМПАС needs it. WebView2 opens connections in advance and says nothing on them:
-        such a one is kept aside until its request comes. Read at once, it held every other request for 3 seconds."""
+        """The thread that calls this one answers everything that needs КОМПАС, one request after another, as КОМПАС needs it.
+        Two more threads stand beside it: accept200 takes the connections, look200 gives the ready pictures, PDFs and the graph,
+        so they are seen while a long writing goes on (docs/MAP-SPACES.md, «Просмотр во время записи»)."""
+        import queue
+        self.stopping200=threading.Event();self.stopped200=threading.Event()
+        self.slow200=queue.Queue();self.fast200=queue.Queue()
+        self.quick200=threading.Thread(target=self.look200,args=(poll_interval,),daemon=True)
+        beside=[threading.Thread(target=self.accept200,args=(poll_interval,),daemon=True),self.quick200]
+        for t in beside:t.start()
+        try:
+            while not self.stopping200.is_set():
+                try:conn,address=self.slow200.get(timeout=poll_interval)
+                except queue.Empty:continue
+                hold_files200(True)
+                try:self.answer200(conn,address)
+                finally:hold_files200(False)
+        finally:
+            self.stopping200.set()
+            for t in beside:t.join(5)
+            for line in (self.slow200,self.fast200):
+                while not line.empty():self.shutdown_request(line.get()[0])
+            self.stopped200.set()
+    def answer200(self,conn,address):
+        try:self.process_request(conn,address)
+        except Exception:self.shutdown_request(conn)
+    def look200(self,poll_interval):
+        import queue
+        while not self.stopping200.is_set():
+            try:conn,address=self.fast200.get(timeout=poll_interval)
+            except queue.Empty:continue
+            self.answer200(conn,address)
+    def line200(self,conn):
+        """Which thread answers. Pictures and PDFs always go beside; the graph and the sign of life only while the first thread is at work."""
+        import socket
+        start=conn.recv(64,socket.MSG_PEEK)
+        if start.startswith((b'GET /preview/',b'GET /file111/',b'GET /pdf/')):return self.fast200
+        if start.startswith((b'POST /graph200 ',b'POST /ping ')) and (filesHold200.is_set() or not self.slow200.empty()):return self.fast200
+        return self.slow200
+    def accept200(self,poll_interval):
+        """WebView2 opens connections in advance and says nothing on them: such a one is kept aside until its request comes.
+        Read at once, it held every other request for 3 seconds."""
         import select
-        self.stopping200=threading.Event();self.stopped200=threading.Event();quiet={}
+        quiet={}
         try:
             while not self.stopping200.is_set():
                 ready,_,_=select.select([self.socket,*quiet],[],[],poll_interval)
@@ -20,15 +59,14 @@ class Server(HTTPServer):
                 for conn in ready:
                     if conn is self.socket:continue
                     address,_=quiet.pop(conn)
-                    try:self.process_request(conn,address)
-                    except Exception:self.shutdown_request(conn)
+                    try:self.line200(conn).put((conn,address))
+                    except OSError:self.shutdown_request(conn)
                 for conn in [c for c,(_,since) in quiet.items() if time.monotonic()-since>120]:
                     quiet.pop(conn);self.shutdown_request(conn)
                 while len(quiet)>200:
                     conn=next(iter(quiet));quiet.pop(conn);self.shutdown_request(conn)
         finally:
             for conn in quiet:self.shutdown_request(conn)
-            self.stopped200.set()
     def shutdown(self):
         self.stopping200.set();self.stopped200.wait()
 def page_version(page):

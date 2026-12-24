@@ -25,7 +25,8 @@ def read_drawing77(p,docs,item):
         step('масса в штампе');mass=stamp_mass(d)
         step('листы продолжения');continued=cdw_continued(d)
         step('выноски');leaders=leaders130(d)
-        data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued,leaders130=leaders)
+        ticks=ticks200(d,props_by_id200(d))
+        data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued,leaders130=leaders,src200=ticks)
         whole=not data['rough'].get('error') and data['locals35']['complete'] and leaders['complete'] and '?' not in data['sheetFormat']
         step('ссылки на модели')
         try:data['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
@@ -52,7 +53,14 @@ def list_drawings77(known,docs,folder,params,offline):
         try:
             require(p.is_file() and p.suffix.lower()=='.cdw','Файл не найден')
             saved=drawing_cache_entry130(cache,p)
-            if p not in docs and not params.get('fresh') and item['version'] and saved.get('version')==item['version']:item.update(saved['data'])
+            if p not in docs and not params.get('fresh') and item['version'] and saved.get('version')==item['version']:
+                item.update(saved['data'])
+                # Read by an older version of the program: only the ticks are added, the sheet is not read again.
+                if 'src200' not in item and not offline and not (done and deadline and time.monotonic()>deadline):
+                    done+=1
+                    with document(p,docs) as d:ticks=ticks200(d,props_by_id200(d))
+                    if pathstat(p)==item['version']:
+                        item['src200']=ticks;cache[str(p)]=dict(version=item['version'],data=dict(saved['data'],src200=ticks));changed=True
             else:
                 if done and deadline and time.monotonic()>deadline:
                     rest.append(key);continue
@@ -150,10 +158,13 @@ def cdw_action(params):
                 docs[p].Close(0)
                 require(p not in opened(),'Окно чертежа осталось открытым')
             require(p.is_file() and os.access(p,os.W_OK) and pathstat(p)==edit['version'],'Файл изменён или защищён. Перечитайте чертежи.')
-            patch=edit['patch']
+            patch=edit['patch'];ties=[k for k in edit.get('tie200') or [] if k=='mat' or k in DRAW_TIES200] if plans is None else [];tie=bool(ties);inside=[k for k in ties if k!='mat']
+            masses=sorted({r['mass'] for r in snapshot['rows'] if key in r['docs'] and r['file'] and r.get('mass')})
+            asm=any(r['a'] for r in snapshot['rows'] if key in r['docs'])
+            require('mass' not in ties or masses,'В модели нет массы')
             if plans is not None:
                 require(isinstance(plans,dict) and set(plans)==set(patch) and all(changes for changes in plans.values()),'Неверный план замены')
-            require(p not in saved and patch and all((k in (*stamp_fields,'tt','ra') or re.fullmatch(r'(stamp|text):\d+:\d+',k)) and isinstance(v,str) and len(v)<=50000 and '\0' not in v for k,v in patch.items()),'Некорректная правка')
+            require(p not in saved and (patch or tie) and all((k in (*stamp_fields,'tt','ra') or re.fullmatch(r'(stamp|text):\d+:\d+',k)) and isinstance(v,str) and len(v)<=50000 and '\0' not in v for k,v in patch.items()),'Некорректная правка')
             dest=backup/p.relative_to(folder)
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(p,dest)
@@ -163,15 +174,41 @@ def cdw_action(params):
                 started=True
                 if plans is None:form=cdw_code200(d,patch,edit.get('form'))
                 else:apply_formatted_replacements(d,old,patch,plans,spec)
+                # The text of the stamp first: writing it takes the tick off. A new text is worth keeping without the tick too.
+                if 'mat' in patch and not ties and plans is None:
+                    # A text typed in the stamp that is the material of the model follows it again; the look of the text stays as typed.
+                    own={flat200(r['mat']).casefold() for r in snapshot['rows'] if key in r['docs'] and r['file'] and r.get('mat')}
+                    if flat200(patch['mat']).casefold() in own and tie_mat200(d):
+                        stamp_=d.LayoutSheets.Item(0).Stamp;cell_=stamp_.Text(stamp_fields['mat'])
+                        if (cell_.Str or '')!=patch['mat']:cell_.Str=patch['mat'];stamp_.Update()
+                if 'mat' in ties:require(tie_mat200(d) or patch or inside,'КОМПАС не вернул связь материала с моделью. Проверьте, что у модели задан материал')
+                # An assembly drawing is rebuilt for minutes: its mass is written first, the tick comes after it.
+                if 'mass' in ties and asm:
+                    prop_=props_by_id200(d).get(TICKS200['mass'])
+                    require(prop_ is not None and len(masses)==1 and CastTo(d,'IPropertyKeeper').SetPropertyValue(prop_,masses[0]/1000,False),'Масса не записана в чертёж')
+            if inside:
+                tie_file200(p,inside)
+                if 'mass' in ties and not asm:
+                    with writing(p) as d:CastTo(d,'IKompasDocument2D1').RebuildDocument()
             with document(p,{}) as d:
                 actual=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:require(local_marks35(d)==old_marks35,'Набор местных обозначений изменился')
                 continued=[] if spec else cdw_continued(d)
                 stampMass='' if spec else stamp_mass(d)
-            require(same_fields200(actual,{**old,**patch},form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
+                props_=props_by_id200(d);ticks={} if spec else ticks200(d,props_)
+                values={k:get_prop200(CastTo(d,'IPropertyKeeper'),props_[TICKS200[k]])[1] for k in inside if TICKS200[k] in props_}
+            wrong=tie_wrong200(values,ticks,actual,masses,inside);require(not wrong,wrong)
+            # The same for the name and the designation: the tick comes back by itself where the model gives this very text.
+            again=[k for k in ('name','mark') if k in patch and k not in ties and ticks.get(k) is False] if plans is None and not spec else []
+            if again and follow_tie200(p,again,{},ticks)[0]:
+                now_,actual_,_=follow_ticks200(p,list(TICKS200))
+                ticks={**ticks,**now_};actual=actual_
+            wanted_={**old,**patch}
+            if 'mass' in ties:wanted_.update({k:v for k,v in actual.items() if re.fullmatch(r'stamp:\d+:5',k)})
+            require(same_fields200(actual,wanted_,form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
             if plans is None and any(k.endswith(':'+str(CODE_CELL200)) and v for k,v in patch.items()):code_place200(p,dest)
-            saved[p]={k:[old.get(k,''),v] for k,v in patch.items()}
-            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass))
+            saved[p]={k:[old.get(k,''),v] for k,v in patch.items()} or {'mat':[old.get('mat',''),old.get('mat','')]}
+            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass,src200=ticks))
         except Exception as e:
             reason=str(e)
             if started:

@@ -107,6 +107,8 @@ async function recordAsk200(){
   if(z.project!==project){z.seen=new Set();z.asked=new Set();z.off='';unfinished200()}
   if(fresh){z.actual=new Map();z.project=project;z.stamp=stamp}
   if(!res.same)recordTake200(res)
+  // A graph that was drawn before these facts came has bare lines: no quantity, no position, no names.
+  if(fresh)for(const w of new Set([web200,$('graphPanel200')?.web200]))if(w&&!w.busy&&!w.typed)w.again?.()
   await recordCatchUp200()
  }catch(error){if(error instanceof TypeError||error instanceof ReferenceError)console.error(error)}
  finally{z.going=false}
@@ -246,12 +248,12 @@ function recordGo200(r,changes,typed,partial=false){
 }
 // The only way the page writes the properties of models. changes: [{uid, k, value, old}]; typed: {key: {1: the name, 2: the
 // designation}}, the texts of the stamps the user has typed there. The other edits of the table wait on.
-async function applyModels200({changes,typed={},partial=false,before=null}){
+async function applyModels200({changes,typed={},partial=false,before=null,soft=false}){
  const shared=['name','mark','mat','color','finish'],id=(r,k)=>k==='idx'?r.file+'|idx':shared.includes(k)&&r.file?r.file+'|'+(r.emb||0)+'|'+k:r.uid+'|'+k
  const byUid=new Map(data.map(r=>[r.uid,r])),own=new Set(changes.map(x=>byUid.has(x.uid)?id(byUid.get(x.uid),x.k):''))
  const rest=diffs().filter(({r,k})=>!own.has(id(r,k))).map(({r,k})=>({uid:r.uid,k,value:r[k]}))
  const pack=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:{uid,k,value}
- const result=await request('/apply',{stamp:snapshot.stamp,root:root.filename,changes:changes.map(pack),...Object.keys(typed).length?{typed200:typed}:{},...partial?{partial200:true}:{}})
+ const result=await request('/apply',{stamp:snapshot.stamp,root:root.filename,changes:changes.map(pack),...Object.keys(typed).length?{typed200:typed}:{},...partial?{partial200:true}:{},...soft?{tieSoft200:true}:{}})
  const to=uid=>result.mapping?.[uid]||uid
  for(const x of changes)if(x.k==='note200')notes200.map.set(to(x.uid),x.value)
  before?.(result,to)
@@ -291,7 +293,16 @@ function stampOwn200(row){
   const core=stampCore200(row.draft[k],row.original[k],m[k],k)
   if(core&&plainText200(core)!==plainText200(m[k]))out[k]=core
  }
+ // The material of a part: the model takes only a known one, КОМПАС needs its density.
+ const mat=!m.a&&(row.draft.mat||'')!==(row.original.mat||'')&&plainText200(row.draft.mat),known=mat&&mats.find(x=>plainText200(x)===mat)
+ if(known&&mat!==plainText200(m.mat))out.mat=known
  return out
+}
+// A material typed in the stamp that no library knows: the model cannot take it, the user is told before the writing.
+function stampLone200(row){
+ const v=oneLine200(row.draft.mat),m=row.model
+ if(!v||!m?.uid||!m.file||m.a||(row.draft.mat||'')===(row.original.mat||'')||plainText200(v)===plainText200(m.mat)||stampOwn200(row).mat)return ''
+ return '<br><span class="muted">Материал останется только в штампе: в библиотеке его нет, модель его не примет, связь с ней порвётся.</span>'
 }
 function stampOwnHtml200(row,own){
  return Object.entries(own).map(([k,v])=>'<br><span class="own200">'+(row.model.a?'Сборка':'Деталь')+' · '+esc(labels[k])+': '+esc(row.model[k]||'—')+' → <b>'+esc(v)+'</b></span>').join('')
@@ -304,7 +315,7 @@ async function stampModels200(rows,own,partial=false){
   if(!mine)continue
   for(const [k,value] of Object.entries(mine)){
    changes.push({uid:row.model.uid,k,value,old:row.model[k]||''})
-   ;(typed[row.key]??={})[k==='name'?1:2]=row.draft[k]
+   ;(typed[row.key]??={})[k==='name'?1:k==='mat'?3:2]=row.draft[k]
   }
  }
  return applyModels200({changes,typed,partial,before:()=>{for(const row of rows)for(const k of Object.keys(own.get(row.key)||{}))row.original[k]=row.draft[k]}})

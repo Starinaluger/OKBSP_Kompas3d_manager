@@ -2,7 +2,7 @@
 // (80-sheet-state200.js, 81-picture-marks200.js) and the leaders of a drawing (36-sb-drawing.js). The line keeps its height on
 // every sheet, so nothing moves when the pages are turned.
 const dotNames200={
- rows:[['bad','ошибка'],['warn','проверить'],['ok','в порядке'],['own','только в СП, это нормально'],['none','проверено не всё']],
+ rows:[['bad','ошибка'],['warn','проверить'],['ok','в порядке'],['own','только в СП, это нормально'],['none','проверено не всё'],['torn','без связи с моделью']],
  leads:[['bad','ошибка или нет в СП'],['warn','номер вручную, устарел или проверить'],['ok','в порядке']]
 }
 const dotHtml200=kind=>kind?dotNames200[kind].map(([k,t])=>'<span><i class="'+k+'200"></i>'+t+'</span>').join(''):''

@@ -331,8 +331,8 @@ function zoneSave200(form='',only=null){
  const table=new Set((drawingDrafts.get(snapshot.project)?.rows||[]).filter(r=>Object.keys(drawPatch(r)).length).map(r=>r.key))
  const all=only||zonePending200(),rows=all.filter(r=>!table.has(r.key)),busy200=all.filter(r=>table.has(r.key))
  const show=(k,v)=>esc(zoneText200(k,v)||'пусто'),own=new Map(rows.map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
- const html=rows.map(r=>'<p><b>'+esc(r.file)+'</b>'+(r.opened?' <span class="muted">открыт в КОМПАСе, будет закрыт</span>':'')+Object.entries(drawPatch(r)).map(([k,v])=>'<br>'+esc(zoneNames200[k]||k)+': '+show(k,r.original[k])+' → <b>'+show(k,v)+'</b>').join('')+(own.has(r.key)?stampOwnHtml200(r,own.get(r.key)):'')+'</p>').join('')+
-  (own.size?'<label class="option"><input type="checkbox" id="own200" checked> Изменить и сами модели: сборки, СП и штампы других их документов обновятся вместе с ними</label>':'')+
+ const html=rows.map(r=>'<p><b>'+esc(r.file)+'</b>'+(r.opened?' <span class="muted">открыт в КОМПАСе, будет закрыт</span>':'')+Object.entries(drawPatch(r)).map(([k,v])=>'<br>'+esc(zoneNames200[k]||k)+': '+show(k,r.original[k])+' → <b>'+show(k,v)+'</b>').join('')+(own.has(r.key)?stampOwnHtml200(r,own.get(r.key)):'')+stampLone200(r)+'</p>').join('')+
+  (own.size?'<label class="option"><input type="checkbox" id="own200" checked> Изменить и сами модели: сборки, СП и штампы других их документов обновятся вместе с ними. Без галочки текст останется только в штампе и связь с моделью порвётся</label>':'')+
   (form?'<p>Будет поставлен бланк '+esc(form)+'. Тексты штампа сохранятся. На копии чертежа проверено: код проекта встаёт на лист.'+(look.templates200?.drawForm!==form?' Этот бланк запомнится в настройках.':'')+'</p>':'')+
   busy200.map(r=>'<p class="muted">'+esc(r.file)+' · сначала запишите его правки в «Чертежах»</p>').join('')
  modal(form?'Сменить бланк и записать':'Записать в чертежи · '+rows.length,'<div class="review">'+html+'</div><p class="muted">Перед записью программа сделает резервную копию. После записи сразу выпустит PDF, прежние уйдут в папку Old.</p>',rows.length?()=>{
@@ -343,7 +343,8 @@ function zoneSave200(form='',only=null){
 async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
  const z=zones200,mine=r=>fresh200.get(r.key)||{}
  // A new name of a model goes to all its files at once (89-record200.js), the rest is of this drawing alone.
- const edits=rows.map(r=>({key:r.key,version:r.version,patch:Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r)))),closeClean:!!r.opened,...form?{form}:{}})).filter(x=>Object.keys(x.patch).length)
+ const edits=rows.map(r=>({key:r.key,version:r.version,patch:Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r)))),closeClean:!!r.opened,...form?{form}:{},...r.tie200?.length?{tie200:r.tie200}:{}})).filter(x=>x.tie200||Object.keys(x.patch).length)
+ for(const r of rows)r.tie200=false
  const result=edits.length?await request('/cdw',{edits,quiet:true}):{items:[]}
  if(result.step)z.step=result.step
  let own='',lateStep=''
@@ -354,9 +355,9 @@ async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
   const stale=z.stale.get(r.key)||new Set()
   for(const k of Object.keys(drawPatch(r)))stale.add(k)
   z.stale.set(r.key,stale);fresh.push(r.key)
-  Object.assign(r,{failed:'',opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,original:{...x.fields},draft:{...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}})
+  Object.assign(r,{failed:'',opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,src200:x.src200,original:{...x.fields},draft:{...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}})
   const item=view?.items?.find(y=>y.key===r.key)
-  if(item)Object.assign(item,{opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,fields:{...x.fields}})
+  if(item)Object.assign(item,{opened:false,version:x.version,stampMass:x.stampMass,continued:x.continued,src200:x.src200,fields:{...x.fields}})
  }
  if(fresh200.size){
   busy('Записываю модели и их документы…')

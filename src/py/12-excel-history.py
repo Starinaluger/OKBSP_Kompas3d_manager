@@ -197,7 +197,7 @@ def preflight(params):
     for ch in params['changes']:
         r=byid[ch['uid']]
         k=ch['k']
-        if (k in ('layer','section130','note200') or r.get('virtual46') and k in ('name','mark','virtualMass46')) and r['parent'] is not None:
+        if (k in ('layer','section130','note200','tie200','spec200') or r.get('virtual46') and k in ('name','mark','virtualMass46')) and r['parent'] is not None:
             r=snapshot['rows'][r['parent']]
         p=Path(r['filename'])
         reason=''

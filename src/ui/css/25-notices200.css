@@ -96,8 +96,8 @@ body.dark{--edit-mark:#7cb8ff;--edit-name:#c9a4ff;--edit-idx:#ff9ccb;--edit-mat:
 :is(#graphWin200 #web200,#graphPanel200) .node200>.head200>:is(b,[data-web200=see],[data-web200=go]){flex:1;min-width:0;font-weight:600;text-align:left;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .node200 button{min-height:0;height:auto;line-height:inherit;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;padding:0}
 /* The dots of the types. */
-:root{--dot-part:#1f8a5b;--dot-sub:#2a6fb5;--dot-fastener:#a040b0;--dot-bought:#a87000;--dot-other:#6f767d;--dot-virtual:#c2476a;--dot-spec:#12807a;--dot-draw:#7a4fc0}
-body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-bought:#e0b24a;--dot-other:#a0a8b4;--dot-virtual:#f08aa8;--dot-spec:#5cc8c2;--dot-draw:#b79cf0}
+:root{--dot-part:#1f8a5b;--dot-sub:#2a6fb5;--dot-fastener:#a040b0;--dot-bought:#a87000;--dot-other:#6f767d;--dot-virtual:#c2476a;--dot-spec:#12807a;--dot-draw:#7a4fc0;--dot-doc:#b0463c}
+body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-bought:#e0b24a;--dot-other:#a0a8b4;--dot-virtual:#f08aa8;--dot-spec:#5cc8c2;--dot-draw:#b79cf0;--dot-doc:#f0917f}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=part]{background:var(--dot-part)}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=sub]{background:var(--dot-sub)}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=fastener]{background:var(--dot-fastener)}
@@ -106,6 +106,7 @@ body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-boug
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=virtual]{background:var(--dot-virtual)}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=spec]{background:var(--dot-spec)}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=draw]{background:var(--dot-draw)}
+:is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=doc]{background:var(--dot-doc)}
 :is(#graphWin200 #web200,#graphPanel200) .dot200{flex:none;display:inline-block;width:9px;height:9px;border-radius:50%}
 :is(#graphWin200 #web200,#graphPanel200) .dot200[data-type200=sub]{border-radius:2px}
 :is(#graphWin200 #web200,#graphPanel200) .head200>.dot200{margin-top:4px}
@@ -122,27 +123,45 @@ body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-boug
 :is(#graphWin200 #web200,#graphPanel200) .node200 .open200:hover{color:var(--ui-accent);background:var(--ui-sel)}
 :is(#graphWin200 #web200,#graphPanel200) .say200{display:block;margin-bottom:3px;font-size:12px;color:var(--ui-muted)}
 /* A line of a file: the property, its text, its sign. A line that can be repaired is a button. */
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200{display:grid;grid-template-columns:92px minmax(0,1fr) 16px;align-items:center;gap:6px;width:calc(100% + 8px);height:21px;margin:0 -4px;padding:0 4px;text-align:left;font-size:12.5px;border-radius:4px}
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 :is(i,u){font-style:normal;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:6px;width:calc(100% + 8px);min-height:21px;margin:0 -4px;padding:1px 4px;text-align:left;font-size:12.5px;border-radius:4px}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 :is(i,u){font-style:normal;text-decoration:none;white-space:normal;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 i{color:var(--ui-muted)}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200+.fact200{border-top:1px solid color-mix(in srgb,var(--ui-muted) 24%,transparent);border-radius:0}
 :is(#graphWin200 #web200,#graphPanel200) .node200 button.fact200:hover{background:var(--ui-sel)}
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 em{display:flex}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 em{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:16px}
+:is(#graphWin200 #web200,#graphPanel200) .tick200{flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:15px;height:15px;color:var(--state-ok)}
+:is(#graphWin200 #web200,#graphPanel200) .tick200.off{color:var(--state-warn)}
+:is(#graphWin200 #web200,#graphPanel200) .in200:has([data-web200=mat]){position:relative}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button[data-web200=mat]{visibility:hidden;position:absolute;right:21px;top:0;background:var(--ui-sel)}
+:is(#graphWin200 #web200,#graphPanel200) .in200:has([data-web200=mat]):focus-within input{padding-right:30px}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200:is(:hover,:focus-within) button[data-web200=mat]{visibility:visible}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .tick200 svg{width:13px;height:13px;margin:0}
+:is(#graphWin200 #web200,#graphPanel200) .flat200{min-height:26px;padding-left:7px}
+:is(#graphWin200 #web200,#graphPanel200) .flat200>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 em svg{width:14px;height:14px;margin:0}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .fact200.new200 em{color:var(--edit)}
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200.new200 u{display:flex;gap:7px}
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 s{flex:0 2 auto;max-width:46%;overflow:hidden;text-overflow:ellipsis;color:var(--ui-muted)}
-:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--edit)}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200.new200 u{display:flex;flex-wrap:wrap;gap:0 7px}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 s{flex:0 1 auto;min-width:0;color:var(--ui-muted)}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200 b{flex:0 1 auto;min-width:0;font-weight:600;color:var(--edit)}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .read200{color:var(--ui-accent);font-size:12.5px}
 /* The fields of the object. */
-:is(#graphWin200 #web200,#graphPanel200) .fields200{display:grid;grid-template-columns:98px minmax(0,1fr);align-items:center;gap:6px 8px;margin-top:6px}
+:is(#graphWin200 #web200,#graphPanel200) .fields200{display:grid;grid-template-columns:94px minmax(0,1fr);align-items:stretch;gap:0;margin-top:6px}
+:is(#graphWin200 #web200,#graphPanel200) .fields200>*{padding-block:1px}
+:is(#graphWin200 #web200,#graphPanel200) .fields200>:nth-child(n+3){border-top:1px solid color-mix(in srgb,var(--ui-muted) 24%,transparent)}
+:is(#graphWin200 #web200,#graphPanel200) .fields200>:nth-child(odd){display:flex;align-items:center}
+:is(#graphWin200 #web200,#graphPanel200) .fields200>:nth-child(even):not(.in200){padding-left:7px}
 :is(#graphWin200 #web200,#graphPanel200) .fields200>:nth-child(odd){margin:0;color:var(--ui-muted);font-size:13px}
 :is(#graphWin200 #web200,#graphPanel200) .in200{display:flex;align-items:center;gap:6px;min-width:0}
-:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input[type=text],select,textarea){flex:1;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:28px;padding:2px 7px;font:inherit;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:4px}
+:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input[type=text],select,textarea){flex:1;box-sizing:border-box;width:100%;min-width:0;min-height:0;height:26px;padding:2px 6px;font:inherit;color:var(--ui-text);background:transparent;border:1px solid transparent;border-radius:4px;text-overflow:ellipsis}
+:is(#graphWin200 #web200,#graphPanel200) .in200 select{appearance:none;cursor:pointer}
+:is(#graphWin200 #web200,#graphPanel200) .in200 select option{color:var(--ui-text);background:var(--ui-bg)}
 :is(#graphWin200 #web200,#graphPanel200) .in200 textarea{height:auto;resize:vertical}
-:is(#graphWin200 #web200,#graphPanel200) .in200 input[type=text]:read-only{border-color:transparent;background:transparent;padding-inline:0}
-:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input,select,textarea):not(:read-only):hover{border-color:var(--ui-muted)}
-:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input,select,textarea):focus{outline:2px solid var(--ui-accent);outline-offset:-1px;border-color:transparent}
-:is(#graphWin200 #web200,#graphPanel200) .in200.new200 :is(input,select){border-color:var(--edit,var(--ui-accent));color:var(--edit,var(--ui-accent))}
+:is(#graphWin200 #web200,#graphPanel200) .in200 input[type=text]:read-only{cursor:default}
+:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input[type=text],textarea):not(:read-only):hover,:is(#graphWin200 #web200,#graphPanel200) .in200 select:not(:disabled):hover{background:var(--ui-sel)}
+:is(#graphWin200 #web200,#graphPanel200) .in200 :is(input[type=text],select,textarea):focus{outline:none;background:var(--ui-bg)}
+:is(#graphWin200 #web200,#graphPanel200) .in200 input:read-only:focus{background:transparent}
+:is(#graphWin200 #web200,#graphPanel200) .in200 input[type=color]:focus-visible{outline:2px solid var(--ui-accent)}
+:is(#graphWin200 #web200,#graphPanel200) .in200.new200 :is(input,select){color:var(--edit,var(--ui-accent));font-weight:600}
 :is(#graphWin200 #web200,#graphPanel200) .in200 [aria-invalid]{border-color:var(--state-bad)!important}
 :is(#graphWin200 #web200,#graphPanel200) .in200 input[type=color]{flex:none;width:40px;height:26px}
 :is(#graphWin200 #web200,#graphPanel200) .in200 i{font-style:normal;color:var(--ui-muted)}
@@ -163,7 +182,7 @@ body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-boug
 :is(#graphWin200 #web200,#graphPanel200) .webBar200 p.bad{color:var(--state-bad-ink)}
 :is(#graphWin200 #web200,#graphPanel200) .webBar200 button{flex:none}
 :is(#graphWin200 #web200,#graphPanel200) .webBar200 [data-web200=write]{min-width:168px;justify-content:center}
-:is(#graphWin200 #web200,#graphPanel200) .webBar200 [data-web200=back] svg{width:17px;height:17px}
+:is(#graphWin200 #web200,#graphPanel200) [data-web200=back] svg{width:17px;height:17px;margin:0}
 :is(#graphWin200 #web200,#graphPanel200) .off200{visibility:hidden}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .kids200 svg{width:14px;height:14px;margin:0;flex:none}
 :is(#graphWin200 #web200,#graphPanel200) .node200>details{margin-top:2px}
@@ -174,22 +193,109 @@ body.dark{--dot-part:#5fd0a0;--dot-sub:#6fb0f0;--dot-fastener:#d58be0;--dot-boug
 /* The same graph as a view of a half. */
 #graphPanel200:not([hidden]){display:flex;position:relative;background:var(--ui-bg)}
 :is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .web200{position:absolute;inset:0;display:flex;flex-direction:column}
+/* The way gone and «Назад» have a strip of their own above: the graph moves under it, never below them. */
 :is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .webBox200{flex:1;height:auto;min-height:0;padding:10px}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:4px;height:34px;padding:2px 10px 2px 6px;border-bottom:1px solid var(--ui-edge);font-size:13px;white-space:nowrap}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>button{display:block;flex:0 1 auto;min-width:36px;min-height:0;height:26px;padding:0 5px;border:0;border-radius:4px;background:transparent;color:var(--ui-muted);font:inherit;overflow:hidden;text-overflow:ellipsis}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>button:hover{color:var(--ui-text);background:var(--ui-sel)}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>b{flex:0 1 auto;min-width:60px;padding:0 5px;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>svg{flex:none;width:12px;height:12px;margin:0;color:var(--ui-muted)}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>[data-web200=back]{display:flex;align-items:center;justify-content:center;flex:none;width:30px;min-width:30px;padding:0;color:var(--ui-text)}
+:is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .trail200>.mid200{flex:none;min-width:28px}
 :is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .webBar200{margin:0;padding:8px 10px;border-top:1px solid var(--ui-edge)}
 :is(#graphPanel200#graphPanel200,#graphWin200#graphWin200) .kids200{max-height:none}
 #graphPanel200>p{padding:20px}
 /* What the graph has taken from the cards: the remarks, the specification. */
 :is(#graphWin200 #web200,#graphPanel200) .wrong200{margin:6px 0 2px;padding:6px 8px;border:1px solid var(--state-bad);border-radius:6px;font-size:12.5px}
-:is(#graphWin200 #web200,#graphPanel200) .wrong200 ul{margin:0 0 3px;padding:0 0 0 16px}
-:is(#graphWin200 #web200,#graphPanel200) .wrong200 li{overflow-wrap:anywhere}
+/* A file that is not there is red everywhere. */
+:is(#graphWin200 #web200,#graphPanel200) .node200 .bad,.cardFile200 .bad{color:var(--state-bad-ink)}
+:is(#graphWin200 #web200,#graphPanel200) .outer200{flex:none;color:var(--state-warn-ink,var(--state-warn));font-size:12px;font-weight:600}
+:is(#graphWin200 #web200,#graphPanel200) .node200>.path200{display:block;margin-bottom:3px;font-size:12px;color:var(--ui-muted)}
+/* The whole text of a field is seen: a wrapped copy lies over the field until it is edited. */
+:is(#graphWin200 #web200,#graphPanel200) .txt200{flex:1;display:grid;min-width:0}
+:is(#graphWin200 #web200,#graphPanel200) .txt200>*{grid-area:1/1}
+:is(#graphWin200 #web200,#graphPanel200) .in200 .txt200 input[type=text]{height:100%;min-height:26px}
+:is(#graphWin200 #web200,#graphPanel200) .in200 .txt200 input[type=text]:not(:focus,:placeholder-shown){color:transparent}
+:is(#graphWin200 #web200,#graphPanel200) .in200 .txt200 input::placeholder{color:var(--ui-muted);opacity:1}
+:is(#graphWin200 #web200,#graphPanel200) .full200{align-self:center;padding:3px 7px;line-height:1.35;overflow-wrap:anywhere;pointer-events:none}
+:is(#graphWin200 #web200,#graphPanel200) .txt200 input:focus+.full200{visibility:hidden}
+:is(#graphWin200 #web200,#graphPanel200) .in200.new200 .full200{color:var(--edit,var(--ui-accent));font-weight:600}
+/* A field that breaks a rule is red; its sign stands in the place of the tick, so nothing moves. A click opens the variants. */
+:is(#graphWin200 #web200,#graphPanel200) .in200.odd200:not(.new200) .full200{color:var(--state-bad-ink)}
+:is(#graphWin200 #web200,#graphPanel200) .in200.odd200 .txt200 input[type=text]::placeholder{color:var(--state-bad-ink)!important}
+:is(#graphWin200 #web200,#graphPanel200) .in200.odd200 .txt200 input:not(:focus){cursor:pointer}
+:is(#graphWin200 #web200,#graphPanel200) .in200.odd200>.tick200{display:none}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button.why200{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:15px;height:15px;min-width:0;min-height:0;padding:0;border:0;background:transparent;color:var(--state-bad-ink);overflow:visible}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button.why200[hidden]{display:none}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button.why200 svg{width:13px;height:13px;margin:0}
+:is(#graphWin200 #web200,#graphPanel200) .in200 button.why200::after{content:'';position:absolute;inset:-6px}
+/* The sign of a trouble is a button of its own. */
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button.tick200{position:relative;width:15px;height:15px;color:var(--ui-accent);overflow:visible}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .in200 button.tick200.off{color:var(--state-warn)}
+:is(#graphWin200 #web200,#graphPanel200) .in200 button.tick200::after{content:'';position:absolute;inset:-6px}
+:is(#graphWin200 #web200,#graphPanel200) .fact200 em.quick200{align-self:stretch;margin-right:-4px;padding:0 4px;border-radius:4px;cursor:pointer}
+:is(#graphWin200 #web200,#graphPanel200) .fact200 em.quick200:hover{background:color-mix(in srgb,var(--ui-accent) 22%,transparent)}
 :is(#graphWin200 #web200,#graphPanel200) .node200 .link200,:is(#graphWin200 #web200,#graphPanel200) .node200 .acts200 button,:is(#graphWin200 #web200,#graphPanel200) .node200 .file200{display:inline;color:var(--ui-accent);text-align:left;white-space:normal;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .node200 :is(.link200,.acts200 button,.file200,.row200):hover{text-decoration:underline}
 :is(#graphWin200 #web200,#graphPanel200) .acts200{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:12.5px}
 :is(#graphWin200 #web200,#graphPanel200) .path200{overflow-wrap:anywhere;font-size:12.5px}
 :is(#graphWin200 #web200,#graphPanel200) .warn200{margin:6px 0;color:var(--state-warn)}
-:is(#graphWin200 #web200,#graphPanel200) .specLines200{margin-top:8px}
+:is(#graphWin200 #web200,#graphPanel200) .sums200{margin-top:10px;padding:5px 0;border-top:1px solid var(--ui-edge)}
+/* What is in order is quiet, a trouble has its colour; the order of the lines never changes. */
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200[data-state200=ok] u{color:var(--ui-muted)}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200[data-state200=bad] u{color:var(--state-bad)}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .fact200[data-state200=warn] u{color:var(--state-warn)}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200{border-top:1px solid var(--ui-edge)}
+:is(#graphWin200 #web200,#graphPanel200) :is(.fields200,.say200,.acts200)+.specPart200{margin-top:10px}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200+.acts200{padding-top:8px;border-top:1px solid var(--ui-edge);margin-top:0}
+:is(#graphWin200 #web200,#graphPanel200) .node200>.specPart200>summary{padding:5px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200>summary b{margin-right:6px;font-weight:600;color:var(--ui-ink)}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200>summary svg{width:14px;height:14px;margin:0 2px 0 0;vertical-align:-2px}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200>div{padding:0 0 8px 14px;font-size:12.5px}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200 p{margin:2px 0 4px}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200 :is([data-attach200],[data-detach200],[data-cardform200]){display:inline;color:var(--ui-accent)}
+:is(#graphWin200 #web200,#graphPanel200) .specPart200 :is([data-attach200],[data-detach200],[data-cardform200]):hover{text-decoration:underline}
 :is(#graphWin200 #web200,#graphPanel200) .specRows200>div{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--ui-edge)}
 :is(#graphWin200 #web200,#graphPanel200) .specRows200>div:last-child{border-bottom:0}
 :is(#graphWin200 #web200,#graphPanel200) .specRows200 i{font-style:normal;text-align:right;color:var(--ui-muted)}
 :is(#graphWin200 #web200,#graphPanel200) .specRows200 .row200{display:inline;text-align:left;white-space:normal;overflow-wrap:anywhere}
 :is(#graphWin200 #web200,#graphPanel200) .specRows200 small{display:block;font-size:12px;color:var(--ui-muted)}
+/* A PDF over a bought part. */
+.node200.pdfDrop200.pdfDrop200,tr.pdfDrop200>td{outline:2px dashed var(--ui-accent);outline-offset:-2px}
+/* A drawing that is not there: its empty place. */
+:is(#graphWin200 #web200,#graphPanel200) .node200.ghost200{border-style:dashed;border-color:var(--state-bad);background:transparent}
+:is(#graphWin200 #web200,#graphPanel200) .node200.ghost200>.head200>button{flex:1;justify-content:flex-start;text-align:left;font-weight:600;color:var(--state-bad-ink)}
+:is(#graphWin200 #web200,#graphPanel200) .node200.ghost200>.head200>button:hover{text-decoration:underline}
+:is(#graphWin200 #web200,#graphPanel200) .node200.ghost200.noSheet200{border-color:var(--ui-muted)}
+:is(#graphWin200 #web200,#graphPanel200) .node200.ghost200.noSheet200>.head200>button{color:var(--ui-accent)}
+:is(#graphWin200 #web200,#graphPanel200) .ghost200>p{margin:2px 0 0;font-size:12px;color:var(--ui-muted);overflow-wrap:anywhere}
+/* The list before «PDF на входящие». */
+/* «Включить в спецификацию»: the whole text is the target of the click. */
+.inSpec200>label{display:flex;align-items:center;gap:7px;width:100%;min-height:24px;padding-left:7px;cursor:pointer}
+.inSpec200 input{flex:none;margin:0}
+.inSpec200 input:disabled{cursor:default}
+/* All the torn links in one window. */
+#tieAll200{min-width:0;max-width:100%}
+#tieAll200 h4{margin:12px 0 4px}
+#tieAll200 h4 small{margin-left:6px;font-weight:400;color:var(--ui-muted)}
+#tieAll200 .option{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:start;margin:0;padding:4px 6px;border-radius:5px;cursor:pointer}
+#tieAll200 .option:hover{background:var(--ui-sel)}
+#tieAll200 .option input{margin:3px 0 0}
+#tieAll200 .option span{min-width:0;overflow-wrap:anywhere}
+#tieAll200 .option small{display:block;font-size:13px;color:var(--ui-muted)}
+#pdfAsk200{min-width:0;max-width:100%}
+#pdfAsk200 .list200{max-height:min(52vh,460px);overflow:auto;margin-top:4px;padding-top:4px;border-top:1px solid var(--ui-edge)}
+/* «Просмотр во время записи»: the word stands in the free end of the name, the row keeps its height (95-watch200.js). */
+body.busy :is(#rows,#rows2) :is(td[data-key$="-name"],td[data-key$="-idx"] .branch)::after{margin-left:8px;color:var(--ui-muted);font-size:12px;font-weight:400;white-space:nowrap}
+/* The card opened during a writing: the words say why, what does not answer is dimmed. The class matters only while the card is there. */
+#dlg.watch200:has(#card105) #heading::after{content:" · только просмотр, идёт запись";color:var(--ui-muted);font-size:14px;font-weight:400}
+#dlg.watch200 #card105 :is(button:not(.view105 *,[data-part105],[data-where180],[data-act105=path]),input,select,textarea){opacity:.55;cursor:default}
+#pdfAsk200 .list200 small{display:block;padding:8px 6px 2px}
+#pdfAsk200 .option{display:flex;align-items:center;gap:8px;margin:0;padding:4px 6px;border-radius:5px;cursor:pointer}
+#pdfAsk200 .option:hover{background:var(--ui-sel)}
+#pdfAsk200 .option input{flex:none;margin:0}
+#pdfAsk200 .option span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* A PDF older than its document: the sign makes it anew. */
+:is(#graphWin200 #web200,#graphPanel200) .redo200{display:flex;color:var(--state-warn)}
+:is(#graphWin200 #web200,#graphPanel200) .redo200.info{color:var(--ui-muted)}
+:is(#graphWin200 #web200,#graphPanel200) .fact200:hover .redo200{color:var(--ui-accent)}

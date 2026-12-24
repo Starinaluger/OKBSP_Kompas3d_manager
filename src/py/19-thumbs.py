@@ -21,8 +21,8 @@ def file_thumb(handler):
     ext=p.suffix.lower();large=args.get('hq')=='1'
     page=int(args['page']) if args.get('page','').isdigit() and len(args['page'])<6 else 0
     if ext=='.pdf':make=lambda:pdf_thumb(p,large,page)
-    elif ext in ('.m3d','.a3d','.cdw','.spw','.frw'):make=lambda:model_thumb(p)
-    elif ext in ('.png','.jpg','.jpeg','.bmp','.gif','.webp','.tif','.tiff'):make=lambda:picture_thumb(p,large)
+    elif ext in ('.m3d','.a3d','.cdw','.spw','.frw'):make=own_file200(lambda:model_thumb(p))
+    elif ext in ('.png','.jpg','.jpeg','.bmp','.gif','.webp','.tif','.tiff'):make=own_file200(lambda:picture_thumb(p,large))
     else:return handler.reply(204,'')
     send_thumb(handler,('file111',p,pathstat(p),large,page),make,large and ext=='.pdf')
 

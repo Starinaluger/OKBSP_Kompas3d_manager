@@ -13,7 +13,7 @@ const chipsWork200=view=>['tree','tree2','dw','sp','sb','strip','strip2'].includ
 // The remarks of the program about a row, as its red button shows them (issues80 and notes88 are filled by render).
 function remarkText200(r,drawn=drawings88()){
  if(r.parent==null||unchecked113(r))return ''
- return [issues80.get(r.id)?.tip,notes88.get(r.id),lostDocs88(r,drawn).length?'Виды чертежа построены не из этой модели · нарушена связь':''].filter(Boolean).join(' · ')
+ return [issues80.get(r.id)?.tip,notes88.get(r.id),...tornBad200(r),lostDocs88(r,drawn).length?'Виды чертежа построены не из этой модели · нарушена связь':''].filter(Boolean).join(' · ')
 }
 const ownText200=r=>[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentNumber(r),parentLabel(r),modifiedLabel(r)].join(' ').toLowerCase()
 // The row holds the text: 'own' in its columns, else the place that is not seen in the table.
@@ -54,7 +54,7 @@ function drawWhere200(item,tr,models,q){
 
 // The bar under the headers.
 {
- const h=halves190,cell=w=>'<div class="findCell200" data-half190="'+w+'"><span class="viewChips200" role="group" aria-label="Вид этой половины"></span><label class="findField200">'+icon('search')+'<input type="search" autocomplete="off" spellcheck="false" aria-label="Поиск в этой половине"><span class="chipTags200"></span></label>'+
+ const h=halves190,cell=w=>'<div class="findCell200" data-half190="'+w+'"><span class="viewChips200" role="group" aria-label="Вид этой половины · колесо выбирает, правая кнопка открывает все виды"></span><label class="findField200">'+icon('search')+'<input type="search" autocomplete="off" spellcheck="false" aria-label="Поиск в этой половине"><span class="chipTags200"></span></label>'+
   '<button type="button" class="findClear200" title="Снять поиск, чипсы и фильтры этой половины" aria-label="Снять поиск, чипсы и фильтры">×</button><span class="findCount200" aria-live="polite"></span></div>'
  h.find=document.createElement('div')
  h.find.className='halfBar190 find200'
@@ -69,10 +69,20 @@ function drawWhere200(item,tr,models,q){
   const w=half(e),view=w&&halfView200(w),tag=e.target.closest('[data-tag200]')
   if(!w)return
   const chip=e.target.closest('[data-viewchip200]')
-  if(chip)return pickView200(w,chip.dataset.viewchip200)
+  if(chip){dropAim200();return pickView200(w,chip.dataset.viewchip200)}
   if(tag){e.preventDefault();return pickChip200(view,tag.dataset.tag200)}
   if(e.target.closest('.findClear200'))return clearFind200(view)
   if(e.target.closest('.findField200'))showChips200(w)
+ })
+ h.find.addEventListener('wheel',e=>{
+  const views=e.target.closest('.viewChips200')
+  if(!views||e.ctrlKey||!e.deltaY)return
+  e.preventDefault();aimView200(half(e),views,Math.sign(e.deltaY),e.timeStamp)
+ },{passive:false})
+ h.find.addEventListener('contextmenu',e=>{
+  const views=e.target.closest('.viewChips200')
+  if(!views)return
+  e.preventDefault();e.stopPropagation();dropAim200();openViews200(half(e),e.target.closest('button')||views)
  })
  h.find.addEventListener('keydown',e=>{
   if(!e.target.matches('input'))return
@@ -85,6 +95,28 @@ function drawWhere200(item,tr,models,q){
   }else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();nextFind200(view,e.shiftKey?-1:1)}
  })
 }
+// The wheel over the chips of the views moves a frame along them, one chip a notch; the view changes once, when the wheel has
+// stopped (the user's request 2026-12-24): a half is laid out again only for the view that was wanted. Esc and a click drop the frame.
+const AIM_WAIT200=250
+let aim200=null
+function dropAim200(){
+ if(!aim200)return
+ clearTimeout(aim200.timer);aim200.views.querySelector('.aim200')?.classList.remove('aim200');aim200=null
+}
+function aimView200(w,views,dir,at){
+ if(aim200&&aim200.w!==w)dropAim200()
+ if(aim200&&at-aim200.at<40)return
+ const taken=look.dock36?halfView200(w==='main'?'other':'main'):'',now=homeView200(halfView200(w))
+ // The views the other half has taken and, while КОМПАС writes, the tables that have to wait are passed over.
+ const keys=[...views.children].map(b=>b.dataset.viewchip200).filter(k=>k===now||!(k===taken&&k!=='tree'&&k!=='strip')&&!(watchOn200&&(k==='dw'||k==='files')))
+ const from=aim200?.key||now,key=keys[Math.max(0,Math.min(keys.length-1,(keys.includes(from)?keys.indexOf(from):dir>0?-1:keys.length)+dir))]
+ clearTimeout(aim200?.timer)
+ views.querySelector('.aim200')?.classList.remove('aim200')
+ const chip=views.querySelector('[data-viewchip200="'+key+'"]')
+ chip.classList.add('aim200');chip.scrollIntoView({block:'nearest',inline:'nearest'})
+ aim200={w,views,key,at,timer:setTimeout(()=>{dropAim200();if(key!==homeView200(halfView200(w))&&!locked200())pickView200(w,key)},AIM_WAIT200)}
+}
+window.addEventListener('keydown',e=>{if(aim200&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dropAim200()}},true)
 // The chips open under the field while the cursor is in it (user's decision 2026-12-22: «как раньше, внутри поиска»).
 // The strip lies in <body>: the halves clip what sticks out of them. A press on it does not take the cursor away.
 const chipPop200=document.createElement('div')
@@ -251,8 +283,8 @@ function syncFinds200(){
   if(row.html200!==tags){row.html200=tags;row.innerHTML=tags}
   // The views themselves, as in the list of the header; those without a tick there are left out. «СП» and the filter «СБ» have buttons of their own
   // beside the sheet number (spButton200).
-  const now=homeView200(view),there=look.dock36?halfView200(el.dataset.half190==='main'?'other':'main'):'',views=el.querySelector('.viewChips200')
-  const html=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k&&k!=='sp'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there&&k!=='strip'&&k!=='tree'?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?k==='strip'||k==='tree'?' · откроется второй, со своим поиском':' · уже открыт в другой половине':''))+'"><span>'+name+'</span><i>'+(viewShort200[k]||name)+'</i></button>').join('')
+  const now=homeView200(view),there=look.dock36?halfView200(el.dataset.half190==='main'?'other':'main'):'',views=el.querySelector('.viewChips200'),dirty=drawingDrafts.get(snapshot.project)?.dirty
+  const html=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k&&k!=='sp'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there&&k!=='strip'&&k!=='tree'?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?k==='strip'||k==='tree'?' · откроется второй, со своим поиском':' · уже открыт в другой половине':''))+'"><span>'+name+(k==='dw'&&dirty?' ●':'')+'</span><i>'+(viewShort200[k]||name)+(k==='dw'&&dirty?' ●':'')+'</i></button>').join('')
   if(views.html200!==html){views.html200=html;views.innerHTML=html}
  }
  spButton200()

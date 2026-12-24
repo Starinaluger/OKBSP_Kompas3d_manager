@@ -70,6 +70,8 @@
   // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
   const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190
   for(const id of ['preview55','search73','clear','dwClear'])nodes.get(id)?.classList.toggle('retired200',over200)
+  // «Дерево | ⇕ | Слои» stand in the header of each half (drawHalfTools200, 72-tools200.js).
+  for(const id of ['flat','fold','layers98','dwGrouping'])nodes.get(id)?.classList.toggle('retired200',over200&&look.split200===false)
   for(const [id,n] of nodes){
    if(n.matches('.mode72'))continue
    const idle=n.firstElementChild.hidden||outside&&id==='fold'||shop&&(n.matches('.export72')||['fold','clear','more','status','fill'].includes(id))

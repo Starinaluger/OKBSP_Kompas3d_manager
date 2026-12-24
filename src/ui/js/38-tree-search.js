@@ -69,7 +69,7 @@ function outMenu200(e,id){
  openMenu(e,name,[
   [kompas?'Открыть в КОМПАСе':'Открыть',()=>task('Открываю…',()=>ask('open'))],
   ['Показать в проводнике Windows',()=>task('Открываю папку…',()=>ask('show'))],
-  ['Показать в «Проводнике» программы',()=>task('Открываю папку…',()=>revealFile111(path))],
+  ['Показать в папке проекта',()=>task('Открываю папку…',()=>revealFile111(path))],
   ['Копировать путь',()=>copyPaths90([path])],null,
   ...(model?[[why?'В Trash проекта · нельзя: '+why:'В Trash проекта…',()=>modal('Перенести в Trash проекта?','<p><b>'+esc(name)+'</b></p><p>'+esc(outReport182.folder)+'\\Trash</p><p>Перед переносом связи проверятся ещё раз. Вернуть файл: правая кнопка в этом списке → «Вернуть последнее из Trash…».</p>',()=>{setTimeout(()=>task('Повторная проверка и перенос…',async()=>{await request('/trash',{ids:[x.id]});await again()}),0)},'В Trash'),!!why]]:[]),
   ['Удалить в корзину Windows…',()=>task('Проверяю связи…',async()=>{
@@ -82,7 +82,7 @@ function outMenu200(e,id){
   }),false,'danger'],null,
   ['Отметить несколько…',()=>$('otherTab').click()],
   ['Вернуть последнее из Trash…',()=>modal('Вернуть последнее перемещение?','<p>Файлы из последней партии вернутся на свои места без перезаписи существующих файлов.</p>',()=>{setTimeout(()=>task('Возвращаю модели…',async()=>{await request('/restore');await again()}),0)},'Вернуть')]
- ])
+ ],'out')
 }
 function toggleOut182(on){
  if(on===undefined)on=!out182

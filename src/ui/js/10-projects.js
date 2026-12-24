@@ -228,13 +228,15 @@ $('pickFile').title='Новая вкладка · домашняя страни�
 // The built-in explorer replaces the Windows dialog; that one stays as a button inside it.
 $('browseFile').onclick=async()=>{const path=await pickAssembly113();if(path)addProject(false,'',path)}
 const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files')
-function dragOff(){document.body.classList.remove('dragFile')}
+function dragOff(){pdfLight200(null);document.body.classList.remove('dragFile')}
 window.addEventListener('dragover',e=>{
 if(!hasFiles(e)||e.target.closest?.('#tileDrop121'))return
 e.preventDefault()
 // Our own files dragged out of «Папка проекта» (dragOut130) are not taken back by the window.
 if(window.dragOut130){e.dataTransfer.dropEffect='none';return}
 if($('dlg').open||document.body.classList.contains('busy')){e.dataTransfer.dropEffect='none';return}
+// A PDF goes to a bought part (93-datasheet200.js).
+if(pdfOnly200(e)){const at=pdfTarget200(e);pdfLight200(at?.el||null);e.dataTransfer.dropEffect=at?'copy':'none';return}
 e.dataTransfer.dropEffect='copy'
 document.body.classList.add('dragFile')
 },true)
@@ -248,6 +250,7 @@ if(!hasFiles(e)&&!e.dataTransfer?.files?.length)return
 e.preventDefault();e.stopPropagation()
 if($('dlg').open||document.body.classList.contains('busy'))return
 const files=e.dataTransfer.files
+if(files.length&&[...files].every(f=>/[.]pdf$/i.test(f.name)))return dropDatasheet200(pdfTarget200(e),files)
 if(files.length!==1||!/[.]a3d$/i.test(files[0].name))return modal('Выберите сборку','<p>Перетащите один файл сборки КОМПАС с расширением .a3d.</p>')
 try{
 window.chrome.webview.postMessageWithAdditionalObjects('FilesDropped',files)

@@ -4,7 +4,7 @@
 // этот объект» (unchecked113). Keys without «sb:» are the checks of the structure (excluded71, 07-requests-files.js);
 // keys with «sb:» are the kinds of «СП ↔ СБ» (18-sb-check.py), filtered in «Замечания» (37-remarks.js).
 const rules190={
- own:[['name','Наименование и имя файла'],['mark','Обозначение и имя файла'],['idx','Внутренний индекс в имени файла'],['dup','Возможный дубль'],['link','Связь чертежа с моделью']],
+ own:[['name','Наименование и имя файла'],['mark','Обозначение и имя файла'],['idx','Внутренний индекс в имени файла'],['src','Вписанное в сборке вместо модели'],['dup','Возможный дубль'],['link','Связь чертежа с моделью']],
  part:[['docs','Нет чертежа']],
  asm:[['docs','Нет сборочного чертежа'],['spw','Нет спецификации']],
  // As a component: the line of its position in the specification of the parent assembly.

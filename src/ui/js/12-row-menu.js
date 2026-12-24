@@ -9,11 +9,12 @@ Object.assign(paths,{
  mPlus200:'M12 4v16M4 12h16',mEye200:'M2 12c3-5 6.5-7.5 10-7.5S19 7 22 12c-3 5-6.5 7.5-10 7.5S5 17 2 12zM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',mHide200:'M4 4l16 16M9 5.2C13.500 3.500 18 6 22 12c-1 1.700-2 3-3.200 4.200M6 7.500C4.500 8.700 3.200 10.200 2 12c4 6.500 9 8.800 14 6.500',
  mFilter200:'M3 5h18l-7 8v6l-4 2v-8z',mPrint200:'M7 8V3h10v5M7 17H4V8h16v9h-3M7 14h10v7H7z',mZip200:'M4 4h16v5H4zM5.500 9v11h13V9M10 13h4',mPin200:'M9 3h6l-1 7 3.500 3h-11L10 10zM12 13v8',
  mWidth200:'M3 5v14M21 5v14M6 12h12M9 9l-3 3 3 3M15 9l3 3-3 3',mSort200:'M7 4v16M3.500 16.500 7 20l3.500-3.500M17 20V4M13.500 7.500 17 4l3.500 3.500',mText200:'M5 5h14M12 5v15M9 20h6',mWarn200:'M12 3 2 20.500h20zM12 10v5M12 17.500v.500',
+ mUp200:'M12 19V5M6 11l6-6 6 6',mDown200:'M12 5v14M6 13l6 6 6-6',
  mSwap200:'M4 8h15M15.500 4.500 19 8l-3.500 3.500M20 16H5M8.500 12.500 5 16l3.500 3.500',mStop200:'M6 6h12v12H6z',mCube200:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10'
 })
 const menuSigns200=[
  [/^‹/,'back105'],[/^Удалить|в корзину|Trash/,'mTrash200'],[/^Убрать из избранного|^В избранное/,'star'],[/^Вернуть|^Сбросить ширину|^Как (у всех|по умолчанию)|^Восстановить|^Снять/,'undo'],
- [/замечани|Проверить|проверк|проверять/i,'mWarn200'],[/^Карточка/,'card105'],[/шаблон СП/,'doc'],[/Копировать/,'mCopy200'],[/^Вырезать/,'mCut200'],[/^Вставить/,'mPaste200'],
+ [/замечани|Проверить|проверк|проверять/i,'mWarn200'],[/^Карточка/,'card105'],[/^Показать граф/,'graph200'],[/^Привязать даташит|^Брать из модели/,'link'],[/^Вписать вручную/,'edit'],[/^Из (модели|имени файла|обозначения|наименования)$|^Как сейчас на диске/,'mPaste200'],[/^PDF на /,'doc'],[/шаблон СП/,'doc'],[/Копировать/,'mCopy200'],[/^Вырезать/,'mCut200'],[/^Вставить/,'mPaste200'],
  [/^Цвет сборки|^Заливка/,'mColor200'],[/слой/,'mLayers200'],[/[Вв]одян/,'mColor200'],[/^Печать|Напечатать/,'mPrint200'],[/^Экспорт|^Папки экспорта|этот документ|весь список/,'mOut200'],
  [/ZIP|[Аа]рхив|Распаковать|Комплектовщик/,'mZip200'],[/^Остановить/,'mStop200'],[/^Новая папка/,'mPlus200'],
  [/^(Открыть|Показать) (папку|в папке|в [«]?Проводник|в проводник)|Папка проекта|^Выбрать в окне|домашн/i,'folder'],[/спецификаци|^Открыть (чертёж|PDF)|^Штамп|^Перв/i,'doc'],
@@ -33,12 +34,16 @@ const byArchive200=(a,b)=>archived200(a)-archived200(b)
 function menuIcon200(name){const k=menuSigns200.find(([re])=>re.test(name))?.[1];return k&&paths[k]?icon(k):''}
 let menuFrom200=null
 function dismiss(){if(pop.matches(':popover-open'))pop.hidePopover();pop.hidden=true;pop.replaceChildren();menuFrom200=null}
-function openMenu(e,title,actions){
+// kind: a menu of an object, built and set up as the others of them (96-menus200.js).
+function openMenu(e,title,actions,kind=menuKind200(e)){
+if(kind)actions=menuTidy200(kind,actions)
 e.preventDefault();dismiss();menuFrom200={path:new Set(e.composedPath?.()||[]),at:performance.now()}
  for(let x=e.target;x;x=x.parentNode)menuFrom200.path.add(x)
 // Dialogs and popups lie above the page and take the clicks, so the menu opens inside them.
 ;(e.target?.closest?.(':popover-open,dialog[open]')||document.body).append(pop)
 let heading=document.createElement('strong');heading.textContent=title;pop.append(heading)
+// The settings are a window of their own and would take the place of the one that is open.
+if(kind&&!$('dlg').open)heading.append(menuGear200(kind))
 for(let action of actions){
 // Never two lines in a row, nor one at an end.
 if(!action){if(pop.lastChild!==heading&&pop.lastChild.tagName!=='HR')pop.append(document.createElement('hr'));continue}
@@ -81,6 +86,8 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('scroll',e=>{if(e.target!==pop&&(!menuFrom200||menuFrom200.path.has(e.target)&&performance.now()-menuFrom200.at>400))dismiss()},true)
 window.addEventListener('blur',dismiss)
 window.addEventListener('resize',dismiss)
+// The folder of a file in Explorer of Windows with the file chosen in it.
+function showFile200(key){task('Открываю папку…',()=>request('/folder43',{key,select:true}))}
 function exportMenu(fmt){
 $('export').click()
 for(let i=0;i<4;i++)$('format42'+i).checked=fmt==='pdf'?i===0:i>=2
@@ -94,10 +101,10 @@ function fileMenu200(e,keys,row){
  const k0=list[0],own=data[row?.dataset.id]?.file&&!row.closest('#dwBody')?data[row.dataset.id]:data.find(r=>r.file===k0||r.docs?.includes(k0)||r.pdf?.includes(k0)||r.spw?.includes(k0))
  openMenu(e,list.length>1?'Файлов · '+list.length:name(list[0]),[
   ...(own?[...fixMenu200(own),null]:[]),
-  ...list.filter(isDrawing200).map(k=>['Просмотр чертежа'+tail(k),()=>drawingWindow200(k)]),...each('Открыть',openFile),...graphAct200(own,k0),null,
+  ...list.filter(isDrawing200).map(k=>['Просмотр чертежа'+tail(k),()=>drawingWindow200(k)]),...each('Открыть',openFile),...graphAct200(own,k0),null,...pdfMenu200(own),null,
   ...each('Показать в папке проекта',k=>task('Ищу файл в папке проекта…',()=>revealFile111(snapshot.files[k])),k=>!inside(k)),
-  ...each('Показать в проводнике Windows',k=>task('Открываю папку…',()=>request('/folder43',{key:k,select:true}))),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
-  ...(row?[null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))]]:[])])
+  ...each('Показать в проводнике Windows',showFile200),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
+  ...(row?[null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))]]:[])],'file')
  return true
 }
 document.addEventListener('contextmenu',e=>{
@@ -111,13 +118,13 @@ document.addEventListener('contextmenu',e=>{
 },true)
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
-if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[...(data[tr.dataset.owner42]?[['Исправить связи…',()=>links200(data[tr.dataset.owner42])]]:[]),['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть спецификацию',()=>openFile(tr.dataset.spw42)],['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],...graphAct200(data[tr.dataset.owner42],tr.dataset.spw42),null,['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[...(data[tr.dataset.owner42]?[['Исправить связи…',()=>links200(data[tr.dataset.owner42])]]:[]),['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть спецификацию',()=>openFile(tr.dataset.spw42)],['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],...graphAct200(data[tr.dataset.owner42],tr.dataset.spw42),null,['Показать в проводнике Windows',()=>showFile200(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]],'spw')
 if(!tr||e.target.matches('input.note'))return
 if(out182&&+tr.dataset.id<-1)return outMenu200(e,+tr.dataset.id)
 let r=data[+tr.dataset.id]
  if(!r)return
 let corrections=nameActions(r,e.target.closest('td.nameMismatch'))
-if(tr.classList.contains('context'))return openMenu(e,r.name,[...corrections,['Открыть папку',()=>folder43(r.file),!r.file],['Копировать путь',()=>copyPaths90([r.filename]),!r.file],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file],['Снять фильтры',()=>$('clear').click()]])
+if(tr.classList.contains('context'))return openMenu(e,r.name,[...corrections,['Показать в проводнике Windows',()=>showFile200(r.file),!r.file],['Копировать путь',()=>copyPaths90([r.filename]),!r.file],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file],['Снять фильтры',()=>$('clear').click()]],'row')
 if(!selected.has(r.id)){
 clearSelection();selected.add(r.id);anchor=r.id
 let cell=e.target.closest('[data-key]')
@@ -142,7 +149,7 @@ if(r.pdf.length)actions.push(['Открыть PDF',()=>showLinked(r,'pdf')])
 if(r.spw?.length)actions.push(['Открыть спецификацию',()=>showLinked(r,'spw')])
 else if(r.a&&r.file&&inProject83(r))actions.push(['Создать спецификацию…',()=>newSpec130(r)])
 actions.push(null)
-if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Открыть папку',()=>folder43(r.file)],['Копировать путь',()=>copyPaths90([r.filename])])
+if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Показать в проводнике Windows',()=>showFile200(r.file)],['Копировать путь',()=>copyPaths90([r.filename])])
 if(r.docs.length)actions.push(['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
 else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
@@ -159,7 +166,7 @@ if(rows.some(x=>x.spw?.length&&inProject83(x)))actions.push(['Применить
 if(rows.some(x=>x.a))actions.push(['Цвет сборки…',()=>askAsmColor200(rows)])
 actions.push(['Заливка ячеек…',()=>$('fill').click()],['Цвет и слой модели…',()=>$('more').click()])
 rowTrashActions(actions,rows)
-openMenu(e,single&&corrections.length?'Исправить · '+r.name:single?r.name:'Выбрано строк · '+rows.length,actions)
+openMenu(e,single&&corrections.length?'Исправить · '+r.name:single?r.name:'Выбрано строк · '+rows.length,actions,'row')
 }
 $('candidates').oncontextmenu=e=>{
 let tr=e.target.closest('tr'),box=tr?.querySelector('input')

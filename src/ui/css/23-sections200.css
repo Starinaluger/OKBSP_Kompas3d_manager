@@ -10,7 +10,8 @@ body .sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important
 /* In a narrow column the count gives way to the name. */
 body .sections200 #rows tr.asm .indexText63{flex:1 1 auto}
 body .sections200 #rows .count200{flex:0 99999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:6px;font-size:12px;font-weight:400;color:var(--ui-muted)}
-.iso200{margin-left:6px;padding:0 6px;min-height:18px;line-height:16px;font-size:12px;border:1px solid var(--ui-edge);border-radius:3px;color:var(--ui-ink-dim);background:var(--ui-surface)}
+.iso200{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:6px;padding:0 4px;height:22px;min-height:0;border:1px solid var(--ui-edge);border-radius:3px;color:var(--ui-ink-dim);background:var(--ui-surface)}
+.iso200 svg{width:18px;height:18px}
 .iso200:hover{border-color:var(--mode-spec);color:var(--mode-spec)}
 .iso200[aria-pressed=true]{border-color:var(--mode-spec);color:var(--mode-spec);background:color-mix(in srgb,var(--mode-spec) 10%,transparent)}
 body .sections200 #rows tr:not(.asm) .indexName63{opacity:1;font-size:1em!important}

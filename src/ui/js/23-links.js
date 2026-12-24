@@ -21,15 +21,15 @@ function fixed95(r){
  return {issue,note:was||''}
 }
 function marks88(r,drawn){
- const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,clash=clashes200(r),bad=(issue?.fields.length||0)+Number(!!note)+lost+clash.length,links=linkCount88(r),fixed=fixed95(r)&&!bad,tip=clashTip200(clash)
+ const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,clash=clashes200(r),torn=tornBad200(r),bad=(issue?.fields.length||0)+Number(!!note)+lost+clash.length+torn.length,links=linkCount88(r),fixed=fixed95(r)&&!bad,tip=clashTip200(clash)
  // An object out of the checks keeps a grey mark: through it the checks are turned on again.
  const off=unchecked113(r)?'<button type="button" class="plain count85 off113" data-problems88 title="Не проверяется · исключён вручную&#10;Щелчок — включить проверку">⊘</button>':''
- const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
+ const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,...torn,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
  return '<span class="marks88"'+(tip?' data-clash200="'+esc(tip)+'"':'')+'>'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать граф"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
 }
 // The file name is an index and a title. Only the title is compared with the name.
 function splitTitle88(stem){
- const code=shortIndex({idx:stem}),title=code?stem.slice(code.length).replace(sepStrip77(),''):stem.replace(/^\[ПРОЧИЕ\]\s*/iu,'')
+ const code=shortIndex({idx:stem}),title=code?stem.slice(code.length).replace(sepStrip77(),''):stem.replace(/^\[(?:ПРОЧИЕ|СТАНДАРТ)\]\s*/iu,'')
  return [stem.slice(0,stem.length-title.length),title]
 }
 // The differences are drawn behind the text of a field, so it can be edited as usual.
@@ -61,8 +61,9 @@ function problems88(r){
  const dups=dupActions33(r)
  const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div>'+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
+ const torn=torn200(r).filter(x=>x.bad),source200=torn.length?'<section class="fix87"><h4>Связь с моделью<small class="bad">Вписано вручную</small></h4>'+torn.map(x=>'<div class="line"><span class="grow">'+esc(x.text)+'</span>'+(x.fix?'<button type="button" data-tieback200="'+x.k+'">Брать из модели…</button>':'')+'</div>').join('')+'</section>':''
  const off=unchecked113(r)
- modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+info+broken+recordBox200(r,true)||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
+ modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+source200+info+broken+recordBox200(r,true)||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
   try{
    const changes={}
    for(const k of fields){const v=value(k);if(v!==r[k])changes[k]=validateEdit60(r,k,v,false)}
@@ -108,6 +109,8 @@ function problems88(r){
  panel.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('textarea')){e.preventDefault();$('form').requestSubmit()}}
  panel.onclick=e=>{
   const link=e.target.closest('[data-relink88]')
+  const tie=e.target.closest('[data-tieback200]')
+  if(tie){again();$('dlg').close();tieAsk200([r.uid],tie.dataset.tieback200);return}
   if(link){again();$('dlg').close();relink88(link.dataset.relink88,r);return}
   const take=e.target.closest('[data-take83]')?.dataset.take83
   if(take==='name'){input('name').value=source.name;input('idx').value=splitTitle88(source.idx)[0]+source.name.trim()}
@@ -332,8 +335,8 @@ function openLayers200(view,button){
  const panel=$('layersMenu98')
  if(panel.matches(':popover-open')||panel.from200===button&&performance.now()-(panel.closed200||0)<250)return panel.hidePopover()
  panel.view200=view;panel.from200=button
- const title={tree:'Слои · Структура',tree2:'Слои · вторая Структура',dw:'Слои · Чертежи'}[view]
- panel.innerHTML='<b>'+title+'</b>'+layerItems200.filter(([k])=>view!=='dw'||k==='check'||k==='block200').map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')+'<hr><label title="Подсветка замечаний на листах чертежей и СП, точки у строк и выносок. Общее для всех окон"><input type="checkbox" data-layer98="errors200"> Контроль ошибок на листах</label>'
+ const title={tree:'Слои · Структура',tree2:'Слои · вторая Структура',dw:'Слои · Чертежи'}[view]||'Слои · Просмотр',rows=['tree','tree2','dw'].includes(view)
+ panel.innerHTML='<b>'+title+'</b>'+layerItems200.filter(([k])=>rows&&(view!=='dw'||k==='check'||k==='block200')).map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')+(rows?'<hr>':'')+'<label title="Подсветка замечаний на листах чертежей и СП, точки у строк и выносок. Общее для всех окон"><input type="checkbox" data-layer98="errors200"> Контроль ошибок на листах</label>'
  drawLayers200()
  panel.showPopover()
  const r=button.getBoundingClientRect()

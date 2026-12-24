@@ -88,7 +88,7 @@ function mainSpecs42(fold){
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
  if(only)el.classList.add('onlySpec200')
  // «Лист» opens the editable SPW sheet of the assembly in the preview panel (sheetButton150 in 33-spec-editor.js).
- let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button><button type="button" class="plain open modelSlot64" data-specgraph200 title="Граф спецификации · карточка по правой кнопке" aria-label="Граф спецификации">'+icon('graph200')+'</button><span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
+ let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button><button type="button" class="plain open modelSlot64" data-specgraph200 title="Граф спецификации рядом · правая кнопка — граф в окне, карточка" aria-label="Граф спецификации">'+icon('graph200')+'</button><span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
  if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-specgraph200]'))local?showSpecGraph200(key):specCard170(key);else if(e.target.closest('[data-first200]'))specCard170(key);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))specCard170(key)}
@@ -97,11 +97,12 @@ function mainSpecs42(fold){
  }
  if(only)for(const tr of nodes)tr.remove()
 }
-function scope42(all){
+// draws: the table of the drawings is asked, not the tree (a half may ask while the other one is active).
+function scope42(all,draws=drawingsOpen){
  if(outside)return {ids:[],specs:[],drawKeys:[],outsideIds:eligible().filter(x=>all||x.checked).map(x=>x.value)}
  let docs,sp,rs
  let keys=id=>[...$(id).querySelectorAll('[data-sp42]'+(all?'':':checked'))].map(b=>b.value)
- if(drawingsOpen){
+ if(draws){
  docs=$('dwBody').scope42?.(all)||[]
  rs=data.filter(r=>r.docs?.some(k=>docs.includes(k)))
  }else if(specMode){
@@ -114,20 +115,22 @@ function scope42(all){
 }
 function export42(quick=false,wm=false,preview=null){
  if(buy)return
- let one=preview||scope42(false),many=scope42(true),has=one.ids.length||one.specs.length||one.outsideIds?.length
+ // all200: what the half shows besides (99-half-export200.js); null: one object, there is nothing to choose from.
+ const single=preview?.all200===null
+ let one=preview||scope42(false),many=single?one:preview?.all200||scope42(true),has=one.ids.length||one.specs.length||one.outsideIds?.length
  if(wm&&!preview&&!has&&!outside){
  let dock=docks36.get($(drawingsOpen?'dwBody':specMode?'specRows':'rows'))
  if(dock&&!dock.hidden)preview=scopePreview46(dock.row45)
  if(preview)one=preview
  }
- if(preview&&!one.ids.length&&!one.specs.length)return modal('PDF','Нет чертежа для этой строки')
+ if(preview&&preview.all200===undefined&&!one.ids.length&&!one.specs.length)return modal('PDF','Нет чертежа для этой строки')
  function run(s,draw,spec,part,asm){
  let formats=[],stepTypes=[]
  if(part)stepTypes.push('part')
  if(asm)stepTypes.push('assembly')
  if(stepTypes.length)formats.push('step')
  if(draw)formats.push('pdf')
- let payload={...s,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null,stay130:true}
+ let payload={...s,all200:undefined,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},outsideSpec:spec,specs:spec?s.specs:[],formats,stepTypes,watermark:wm?(look.water42||{text:'ОБРАЗЕЦ',opacity:12}):null,stay130:true}
  if(!(s.outsideIds?.length&&(draw||spec||stepTypes.length))&&!payload.specs.length&&!(draw&&s.drawKeys.length)&&(!stepTypes.length||!s.ids.length)){
  if(quick)modal('PDF','Выберите строки с документами.')
  else $('error').textContent='Выберите формат и подходящие строки'
@@ -150,7 +153,7 @@ function export42(quick=false,wm=false,preview=null){
  })
  }
  if(quick)return preview?run(one,!!one.drawKeys.length,!!one.specs.length,false,false):run(one,!specMode,!drawingsOpen,false,false)
- modal('Экспорт файлов','<label class="option"><input type="radio" name="scope" id="one42" '+(has?'checked':'disabled')+'>Выделенные</label><label class="option"><input type="radio" name="scope" '+(has?'':'checked')+'>Все видимые</label><hr>'+['PDF из чертежей','PDF из спецификаций','STEP из деталей','STEP из сборок'].map((x,i)=>'<label class="option"><input type="checkbox" id="format42'+i+'" '+((!specMode&&!drawingsOpen||i===(specMode?1:0))?'checked':'')+'>'+x+'</label>').join('')+'<p>Папки экспорта · '+esc(Object.values(paths43()).join(' · '))+' . ПКМ по кнопке экспорта — настройки. Прежние версии → Old.</p>',()=>run($('one42').checked?one:many,...[0,1,2,3].map(i=>$('format42'+i).checked)),'Экспортировать')
+ modal('Экспорт файлов','<div'+(single?' hidden':'')+'><label class="option"><input type="radio" name="scope" id="one42" '+(has?'checked':'disabled')+'>Выделенные</label><label class="option"><input type="radio" name="scope" '+(has?'':'checked')+'>Все видимые</label><hr></div>'+['PDF из чертежей','PDF из спецификаций','STEP из деталей','STEP из сборок'].map((x,i)=>'<label class="option"><input type="checkbox" id="format42'+i+'" '+((!specMode&&!drawingsOpen||i===(specMode?1:0))?'checked':'')+'>'+x+'</label>').join('')+'<p>Папки экспорта · '+esc(Object.values(paths43()).join(' · '))+' . ПКМ по кнопке экспорта — настройки. Прежние версии → Old.</p>',()=>run($('one42').checked?one:many,...[0,1,2,3].map(i=>$('format42'+i).checked)),'Экспортировать')
 }
 $('drawingTab').closest('nav').insertAdjacentHTML('afterend','<nav id="move42"></nav><nav id="actions42"><button id="quick42" title="Выделенные в PDF · Shift+Enter">PDF</button><button id="water42" title="PDF с водяным знаком · ПКМ — текст и прозрачность">PDF + знак</button><button id="step130" title="Выделенные детали и сборки в STEP — сразу, без окна. Потом папка STEP в «Папке проекта», новые файлы выделены">STEP</button><button id="formats42">Экспорт</button></nav>')
 $('settings').before($('move42'))
@@ -161,9 +164,8 @@ $('water42').onclick=()=>export42(true,true)
 $('step130').onclick=()=>step130()
 // «STEP»: the chosen parts and assemblies to STEP without questions, then their folder in «Папка проекта» with the new files chosen.
 // stay130: the server does not open the Explorer of Windows, our own explorer shows the files.
-function step130(){
+function step130(s=scope42(false)){
  if(buy)return
- const s=scope42(false)
  if(!s.ids.length)return modal('STEP','Выделите детали или сборки.')
  setTimeout(()=>task('Экспорт STEP…',async()=>{
   const res=await request('/export',{...s,specs:[],outsideSpec:false,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:['step'],stepTypes:['part','assembly'],watermark:null,stay130:true})
@@ -173,8 +175,16 @@ function step130(){
  }),0)
 }
 // New files in «Папка проекта»: the folder of the first one, all of them chosen, the first on the top line.
+// The explorer comes in a window of its own (97-view-window200.js): the halves keep what the user works with. One that already stands
+// in a half is used there.
+function filesWin200(){
+ if(free111||window.small200||!halves190||document.body.dataset.view190)return
+ if(outside||specMode||buy)$('tree').click()
+ if(halves190.split.offsetWidth&&hostOf200('files')in{'':1,win:1})openViewWin200('files')
+}
 async function showNew130(folder,done){
  const abs=done.map(p=>folder+'\\'+p)
+ filesWin200()
  await revealFile111(abs[0])
  const here=new Set(files111.items.map(x=>x.path)),rel=abs.map(p=>relPath111(p)?.path).filter(p=>here.has(p))
  if(!rel.length)return

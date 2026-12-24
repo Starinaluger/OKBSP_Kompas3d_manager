@@ -177,6 +177,7 @@ function specPaint200(el,p){
  if(rows&&p===strip190.pages[strip190.current])stateAges200(e.s)
 }
 function zonesPaint200(){
+ drawGraphs200()
  const s=strip190
  if(!s.scroll)return
  for(const el of s.scroll.querySelectorAll('[data-page190]'))if(el.painted190)zonePage200(el)
@@ -199,8 +200,8 @@ function zoneBar200(){
  const on=zonesOn200(),wrong=on?zoneWrong200():[],n=zonePending200().length,unread=on?[...zones200.rows.values()].filter(r=>r.unread200).length+specsUnread200().length:0
  const now=s.bare200?undefined:s.pages[s.current],sheet=livePage200(now),marks=marksOn200(),spec=(on||marks)&&now?liveEntry200(now)||specEntry200(now):null,row=spec||!now?null:zoneRow200(now),at=wrong.findIndex(i=>spec?s.pages[i].key===spec.key:!!row&&zoneRow200(s.pages[i])===row)
  // Every button of this row keeps its place: what does not apply is off or unseen, not taken away.
- b.innerHTML='<button type="button" class="chip200" data-zoneact200="on" aria-pressed="'+on+'" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, синее — ваша правка">Контроль<span> ошибок</span></button>'+
-  '<span class="zoneNav200'+(on?'':' off200')+'"><button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>‹</button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей и СП с замечаниями в этом списке">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'>›</button></span>'
+ b.innerHTML='<label class="zoneTick200" title="Подсветить проверки на листах: красное — замечание, жёлтое — проверить, синее — ваша правка"><input type="checkbox" data-zoneact200="on"'+(on?' checked':'')+'><span>Контроль<i> ошибок</i></span></label>'+
+  '<span class="zoneNav200'+(on?'':' off200')+'"><button type="button" data-zoneact200="back" title="Предыдущий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3.5 5 7l3.5 3.5"/></svg></button><span class="'+(wrong.length?'bad':'muted')+'" title="Чертежей и СП с замечаниями в этом списке">'+(wrong.length?(at>=0?(at+1)+' из ':'')+wrong.length:'нет')+'</span><button type="button" data-zoneact200="next" title="Следующий чертёж с замечаниями"'+(wrong.length?'':' disabled')+'><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 3.5 9 7l-3.5 3.5"/></svg></button></span>'
  // What comes and goes stands at the end of the second row.
  s.box.querySelector('.zoneActs200').innerHTML=sheet&&local?liveActs200(sheet):(unread?'<button type="button" data-zoneact200="read" title="Эти чертежи и СП ещё не прочитаны, замечаний по ним нет. Нужен запущенный КОМПАС">Прочитать · '+unread+'</button>':'')+
   (n?'<button type="button" class="primary" data-zoneact200="save" title="Показать список правок и записать их в чертежи">Записать · '+n+'</button>':'')+
@@ -241,10 +242,10 @@ function zoneSet200(row,k,v){
  row.failed='';zones200.issues=null
  zonesPaint200()
  // An edit is seen over the sheet of the file, not over the issued PDF. The requirements are never drawn over the sheet.
- if(k!=='tt'&&!look.stripCdw200&&v!==(row.original[k]||'')){lookChip200('cdw');noteStatus('Правка видна в «CDW», в «PDF» прежний лист')}
+ if(k!=='tt'&&strip190.box&&!strip190.box.hidden&&!look.stripCdw200&&v!==(row.original[k]||'')){lookChip200('cdw');noteStatus('Правка видна в «CDW», в «PDF» прежний лист')}
 }
 function zonePlace200(pop,from){
- zones200.popTop=strip190.scroll?.scrollTop||0
+ zones200.popTop=strip190.scroll?.scrollTop||0;zones200.popRow=0
  const a=from.getBoundingClientRect(),b=pop.getBoundingClientRect()
  pop.style.left=Math.max(8,Math.min(innerWidth-b.width-8,a.left))+'px'
  pop.style.top=Math.max(8,a.top-b.height-6>=8?a.top-b.height-6:Math.min(innerHeight-b.height-8,a.bottom+6))+'px'
@@ -451,7 +452,7 @@ function zoneSwitch200(on){
 function zoneMount200(box,scroll){
  const b=document.createElement('span')
  b.className='zoneBar200'
- box.querySelector('.sbBar180 .grow').before(b)
+ box.querySelector('.viewMenu200').before(b)
  const acts=document.createElement('span'),line=document.createElement('div')
  acts.className='zoneActs200';line.className='zoneLine200'
  b.onclick=acts.onclick=e=>{
@@ -465,8 +466,9 @@ function zoneMount200(box,scroll){
   else if(act)liveAct200(act,e)
  }
  const count=box.querySelector('.sbCount200'),say=document.createElement('div')
- say.className='zoneSay200';line.append(say,count,acts)
- box.querySelector('.sbBar180').after(line)
+ say.className='zoneSay200';line.append(say,box.querySelector('.sbSummary180'),count,acts)
+ // Under the sheet: what is said about it changes, and the bar over it stays one line.
+ scroll.after(line)
  say.addEventListener('wheel',e=>{if(!e.ctrlKey&&say.scrollWidth>say.clientWidth){e.preventDefault();say.scrollLeft+=e.deltaY||e.deltaX}},{passive:false})
  say.onclick=e=>{
   if(e.target.closest('.sayAll200'))return sayAll200(e)
@@ -492,7 +494,7 @@ function zoneMount200(box,scroll){
  // A picture of a sheet has come: now it is known how the sheet lies.
  scroll.addEventListener('load',e=>{const el=e.target.closest?.('[data-page190]');if(el)zonePage200(el)},true)
  // The event of a scroll made before the window opened may come later.
- scroll.addEventListener('scroll',()=>{if(Math.abs(scroll.scrollTop-(zones200.popTop||0))>3)zoneClose200()})
+ scroll.addEventListener('scroll',e=>{if(Math.abs(scroll.scrollTop-(zones200.popTop||0))>3||e.target.matches?.('.docRow200'))zoneClose200()},true)
  zoneBar200()
 }
 function zoneCurrent200(){if(zonesOn200()||marksOn200()){zonesLoad200();zoneSure200()}zoneBar200()}

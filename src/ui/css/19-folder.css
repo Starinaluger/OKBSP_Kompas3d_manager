@@ -16,7 +16,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fCrumbs111{display:flex;align-items:center;flex:1 1 220px;min-width:160px;overflow:hidden;cursor:text}
 #fCrumbs111[hidden]{display:none}
 /* The typed path in place of the buttons of the path (26-files-jump.js). */
-.pathBox111{flex:1 1 220px;min-width:160px;height:28px;font:13px "Segoe UI";padding:0 8px}
+.pathBox111{flex:1 1 220px;min-width:160px;height:28px;font:13px var(--font200,"Segoe UI");padding:0 8px}
 #fCrumbs111 button{display:block;min-height:0;min-width:0;height:28px;padding:0 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fCrumbs111 button:last-child{font-weight:600}
 #fCrumbs111 button:hover{background:var(--ui-sel)}
@@ -31,7 +31,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fTree111{display:block;flex:1 1 auto;min-height:0;overflow:auto;padding:8px}
 #fLeft111>#fChips111{display:flex;flex-wrap:wrap;gap:4px;padding:7px 8px;border-top:1px solid var(--ui-edge)}
 #folderView111.look111 #fLeft111{display:contents}
-#fTree111 h4{display:flex;align-items:center;gap:7px;margin:10px 6px 5px;font:600 12px "Segoe UI";color:var(--ui-muted)}
+#fTree111 h4{display:flex;align-items:center;gap:7px;margin:10px 6px 5px;font:600 12px var(--font200,"Segoe UI");color:var(--ui-muted)}
 #fTree111 h4:first-child{margin-top:2px}
 #fTree111 h4 svg{width:14px;height:14px}
 #fTree111 p{margin:4px 8px 8px;font-size:12px;white-space:normal}
@@ -52,7 +52,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 .sheet111 .page111{fill:color-mix(in srgb,var(--kind111) 10%,var(--ui-surface));stroke:color-mix(in srgb,var(--kind111) 65%,var(--ui-edge));stroke-width:1.6}
 .sheet111 .corner111{fill:none;stroke:color-mix(in srgb,var(--kind111) 65%,var(--ui-edge));stroke-width:1.6}
 .sheet111 rect{fill:var(--kind111)}
-.sheet111 text{fill:#fff;font:700 10px "Segoe UI"}
+.sheet111 text{fill:#fff;font:700 10px var(--font200,"Segoe UI")}
 #fileList111 table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse}
 #fileList111 th{position:sticky;top:0;z-index:2;height:34px;text-align:left;padding:0 10px;background:var(--ui-surface);border:0;border-bottom:1px solid var(--ui-edge);font-weight:600;color:var(--ui-muted);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #fileList111 td{height:36px;padding:0 10px;border:0;white-space:nowrap;text-align:left}
@@ -164,3 +164,7 @@ div.fItem111:is(.fresh130,.today130),tr.fItem111:is(.fresh130,.today130)>td:firs
 .dragChip130.to130{border-color:var(--ui-accent);box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 2px color-mix(in srgb,var(--ui-accent) 35%,transparent)}
 body.dragging130,body.dragging130 *{cursor:grabbing!important}
 #fileList111 .drop130>td,#fileList111 div.drop130,#fTree111 .drop130{background:color-mix(in srgb,var(--ui-accent) 28%,transparent)!important;outline:1px solid var(--ui-accent);outline-offset:-1px}
+/* The explorer in a window of its own (97-view-window200.js): the preview needs 200 px beside the tree and the columns, or its text stood in a column of letters. */
+#folderView111.win200 .fBody111{container-type:inline-size}
+#folderView111.win200 #fileList111{min-width:0}
+@container (max-width:1040px){#folderView111.win200:not(.look111) :is(#fInfo111,#fSplit111){display:none}}

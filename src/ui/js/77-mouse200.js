@@ -125,7 +125,7 @@ function rowSheet200(step){
  const rows=arrowRows200(body),at=arrowAt200(body,rows)
  let i=at+step
  if(body===$('rows'))while(rows[i]&&!rows[i].dataset.spw42&&!hasSheet200(data[+rows[i].dataset.id]||{}))i+=step
- return rows[i]?wheelRows200(i-at):none()
+ return rows[i]?wheelRows200(i-at):leaveArea200(step,r=>hasSheet200(r))||none()
 }
 // The document before or after.
 function stripNext200(at,step){
@@ -136,7 +136,7 @@ function stripNext200(at,step){
  if(!st.all200&&(next<0||next>=st.pages.length))next=stripDoc200(stripWiden200(at),step)
  const n=st.pages.length
  if(next<0)next=firstOf200(n-1);else if(next>=n)next=0
- stripRowFirst200(st.pages[next]);stripMove200(next,next*stripPageHeight190())
+ stripRowFirst200(st.pages[next]);stripMove200(next,stripTop200(next))
 }
 // A click on a free place. The one that ended the typing or moved the sheet does nothing more.
 function freeClick200(e){
@@ -156,7 +156,7 @@ function mouseMount200(scroll){
   if(e.button||e.target.closest('input,.spGrip150,[draggable=true],.specLive200 button'))return
   const r=scroll.getBoundingClientRect()
   if(e.clientX>r.left+scroll.clientWidth||e.clientY>r.top+scroll.clientHeight)return
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:scroll.scrollLeft,top:scroll.scrollTop}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:scroll.scrollLeft,top:scroll.scrollTop,row:e.target.closest('.docRow200'),rowLeft:e.target.closest('.docRow200')?.scrollLeft}
  })
  scroll.addEventListener('pointermove',e=>{
   if(!drag){mouseCursor200(e);return}
@@ -168,8 +168,10 @@ function mouseMount200(scroll){
    if(e.isTrusted)scroll.setPointerCapture(drag.id)
    scroll.classList.add('drag200')
   }
-  // A whole sheet has nowhere to go; an enlarged one follows the hand.
-  if(strip190.zoom>1){scroll.scrollLeft=drag.left-dx;scroll.scrollTop=drag.top-dy}
+  // A whole sheet has nowhere to go; an enlarged one and the small ones follow the hand.
+  if(strip190.zoom!==1){if(!drag.row)scroll.scrollLeft=drag.left-dx;scroll.scrollTop=drag.top-dy}
+  // The sheets of one document side by side (99-view-row200.js) follow the hand sideways at any scale.
+  if(drag.row)drag.row.scrollLeft=drag.rowLeft-dx
  })
  for(const type of ['pointerup','pointercancel','lostpointercapture'])scroll.addEventListener(type,()=>{drag=null;scroll.classList.remove('drag200')})
  scroll.addEventListener('dragstart',e=>{if(e.target.closest('.sheet190'))e.preventDefault()})

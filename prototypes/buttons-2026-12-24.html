@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Макет: размеры и форма кнопок</title>
+<style>
+:root{--bg:#141b19;--surface:#1d2525;--btn:#293636;--line:#3a4948;--text:#e5f2ee;--muted:#abc7be;--accent:#75cf9f;--ink:#101316}
+*{box-sizing:border-box}
+body{margin:0;padding:20px 24px 32px;background:var(--bg);color:var(--text);font:14px/1.35 "Segoe UI",sans-serif;min-width:1300px}
+h1{font-size:18px;font-weight:600;margin:0 0 4px}
+.lead{margin:0 0 20px;color:var(--muted);max-width:75ch}
+h2{font-size:15px;font-weight:600;margin:28px 0 2px}
+section p{margin:0 0 10px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr)}
+.axis{justify-self:center;width:1px;background:var(--accent);opacity:.55}
+.half{display:grid;gap:8px;align-content:start;min-width:0}
+.row{display:flex;align-items:center;min-width:0}
+.left .row{flex-direction:row-reverse}
+button,.sel,.find{font:inherit;color:var(--text);margin:0;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;position:relative;z-index:1}
+button:disabled{color:#7d918b;cursor:default}
+svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sel,.find{flex:1;min-width:0;justify-content:space-between}
+.find{justify-content:flex-start;color:var(--muted)}
+.left .sel,.left .find{flex-direction:row-reverse}
+.group{display:inline-flex}
+.num{color:var(--muted);font-variant-numeric:tabular-nums}
+.sheet{height:46px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;color:var(--muted);font-size:12px}
+.tick{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:3px;background:var(--accent);color:var(--ink)}
+.tick svg{width:12px;height:12px;stroke-width:2.4}
+.left .check{flex-direction:row-reverse}
+
+/* сейчас */
+.now .row{gap:4px}
+.now .r1{border:1px solid var(--line);border-radius:6px;padding:4px;gap:4px}
+.now button,.now .sel{height:28px;border:1px solid var(--line);border-radius:5px;background:var(--btn);padding:0 9px;font-size:14px;font-weight:500}
+.now .sel{font-size:16px;font-weight:700;background:var(--surface)}
+.now .views .group{gap:3px}
+.now .views button{height:26px;border-radius:13px;font-size:12px;font-weight:400}
+.now .views button[aria-pressed=true]{font-weight:600}
+.now .find{height:28px;border:1px solid var(--line);border-radius:5px;padding:0 8px}
+.now .r3{gap:10px}
+
+.now .r3 button{border-radius:0;font-size:12px;font-weight:600;padding:0 7px}
+.now .check,.now .num{font-size:12px}
+.now [aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.now .compact{background:#2b4840;color:var(--accent)}
+
+/* вариант 1 и 2: общие размеры */
+.v .row{gap:12px}
+.v :is(button,.sel,.find){height:28px;font-size:13px;font-weight:600;border:0;background:none;padding:0 10px}
+.v .find{font-weight:400}
+.v .ico{width:30px;padding:0}
+.v .sel{font-size:15px}
+.v .num{font-size:13px;min-width:44px;text-align:center}
+.v .check{padding:0 10px;font-size:13px;font-weight:600}
+
+/* вариант 1 «Блоки»: рамка у группы, не у кнопки */
+.v1 :is(.group,.sel,.find){border-radius:6px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.v1 .group>*+*{border-left:1px solid var(--line)}
+.v1 button:not(:disabled):hover{background:var(--btn)}
+.v1 button[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.v1 button.on{color:var(--accent);background:#24382f}
+
+/* вариант 2 «Тихий»: рамок нет, видно только выбранное */
+.v2 .row{gap:8px}
+.v2 .group{gap:2px}
+.v2 .group+.group{position:relative}
+.v2 .row{gap:16px}
+.v2 .group+.group::before{content:"";position:absolute;top:6px;bottom:6px;width:1px;background:var(--line)}
+.v2 .right .group+.group::before,.v2 .group+.group::before{left:-8px}
+.v2 .left .group+.group::before{left:auto;right:-8px}
+.v2 :is(button,.sel){border-radius:6px;padding:0 7px}
+.v2 .ico{width:28px;padding:0}
+.v2 .find{border-radius:6px;background:var(--surface)}
+.v2 .sel{background:var(--surface)}
+.v2 button:not(:disabled):hover{background:var(--btn)}
+.v2 button[aria-pressed=true]{background:#2b4840;color:var(--accent)}
+.v2 button.on{color:var(--accent)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="folder" viewBox="0 0 16 16"><path d="M1.8 12.5v-9h4l1.6 1.8h6.8v7.2z"/></symbol>
+<symbol id="tree" viewBox="0 0 16 16"><path d="M2 2h4v3H2zM10 6.500h4v3h-4zM10 11.500h4v3h-4zM4 5v8h6M4 8h6"/></symbol>
+<symbol id="compact" viewBox="0 0 16 16"><path d="M2.500 8h11M8 1.500v4M6 3.800l2 2 2-2M8 14.500v-4M6 12.200l2-2 2 2"/></symbol>
+<symbol id="layers" viewBox="0 0 16 16"><path d="M8 2l6 3-6 3-6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></symbol>
+<symbol id="down" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></symbol>
+<symbol id="max" viewBox="0 0 16 16"><path d="M2.500 6V2.500H6M10 2.500h3.500V6M13.500 10v3.500H10M6 13.500H2.500V10"/></symbol>
+<symbol id="find" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="M10.500 10.500L14 14"/></symbol>
+<symbol id="arrow-left" viewBox="0 0 16 16"><path d="M14 8H2.500M6.500 4l-4 4 4 4"/></symbol>
+<symbol id="arrow-right" viewBox="0 0 16 16"><path d="M2 8h11.500M9.500 4l4 4-4 4"/></symbol>
+<symbol id="prev" viewBox="0 0 16 16"><path d="M10 4L6 8l4 4"/></symbol>
+<symbol id="next" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></symbol>
+<symbol id="minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+<symbol id="plus" viewBox="0 0 16 16"><path d="M3 8h10M8 3v10"/></symbol>
+<symbol id="tick" viewBox="0 0 16 16"><path d="M3 8.500l3.500 3.500L13 4.500"/></symbol>
+</defs></svg>
+<h1>Размеры и форма кнопок</h1>
+<p class="lead">Кнопки те же и делают то же самое. Виды, «СБ | СП» и «PDF | CDW» здесь нажимаются. Зелёная линия посередине — линия раздела.</p>
+<main></main>
+<script>
+const i=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`
+const ico=(n,t,c='')=>`<button class="ico ${c}" title="${t}" aria-label="${t}">${i(n)}</button>`
+const pick=(names,on)=>names.map((n,k)=>`<button aria-pressed="${k===on}">${n}</button>`).join('')
+const g=(html,c='')=>`<span class="group ${c}">${html}</span>`
+// In the left half a group of icons is mirrored too; words that are read in order are not.
+const half=side=>{const left=side==='left',m=a=>(left?[...a].reverse():a).join('')
+ const to=left?n=>n+i('arrow-right'):n=>i('arrow-left')+n
+ return `<div class="half ${side}">
+ <div class="row r1">${g(m([ico('folder','Проводник'),'<button title="Внутренние или децимальные номера">Внутр.</button>']))}
+ ${g(m([`<button>${i('tree')}Дерево</button>`,ico('compact','Компактные строки','compact on'),`<button>${i('layers')}Слои</button>`]))}
+ <button class="sel">АШСД.09.00.00 · Блок крышки${i('down')}</button>${g(ico('max','Во весь экран'))}</div>
+ <div class="row views">${g(pick(['Структура','Граф','Чертежи','Просмотр','Проводник'],3),'pick')}<span class="find">${i('find')}Найти на чертеже</span></div>
+ <div class="row r3">${g(pick(['СБ','СП'],0)+`<button>${to('СП')}</button><button>${to('Черт.')}</button>`,'pick two')}
+ ${g(pick(['PDF','CDW'],1),'pick')}
+ ${g(m([`<button class="check"><span class="tick">${i('tick')}</span>Контроль</button>`,ico('prev','Предыдущая ошибка'),ico('next','Следующая ошибка')].map((x,k,a)=>left&&k?a[3-k]:x)))}
+ ${g(`<button>Вид${i('down')}</button>`)}
+ ${g(ico('minus','Мельче')+ico('max','Целиком')+ico('plus','Крупнее'))}</div>
+ <div class="sheet">лист чертежа</div></div>`}
+const show=(cls,name,note)=>`<section class="${cls}"><h2>${name}</h2><p>${note}</p><div class="pair">${half('left')}<span class="axis"></span>${half('right')}</div></section>`
+document.querySelector('main').innerHTML=show('now','Сейчас','Две высоты, четыре размера шрифта, «таблетки» рядом с прямоугольниками, рамка внутри рамки.')
+ +show('v v1','Вариант 1. Блоки','Одна высота 28, все кнопки шрифтом 13 (выбор сборки 15), угол 6. Рамка у группы, внутри тонкие разделители. Залито только выбранное.')
+ +show('v v2','Вариант 2. Тихий','Те же размеры, рамок нет совсем. Группы разделены чёрточкой, выбранное выделено мягко.')
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('.pick button[aria-pressed]');if(!b)return
+ for(const x of b.parentElement.querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',x===b)})
+</script></body></html>

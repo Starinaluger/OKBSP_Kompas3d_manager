@@ -82,7 +82,12 @@ function whyOf200(r){
  for(const x of torn200(r))if(x.bad)out[x.k]=[out[x.k],x.text].filter(Boolean).join('\n')
  return out
 }
-function graphAct200(r,key){if(local&&/\.spw$/i.test(snapshot.files[key]||''))return [['Показать граф…',()=>showSpecGraph200(key)]];return local&&r&&(r.file||r.parent!=null)?[['Показать граф…',()=>showGraph200(r,key)],...(sheetable200(r)?[['Привязать даташит…',()=>pickDatasheet200(r)]]:[])]:[]}
+// A specification and a drawing have graphs of their own; any other file is shown on the graph of its object.
+function graphAct200(r,key){
+ if(!local)return []
+ const file=snapshot.files[key]||'',x=/\.spw$/i.test(file)?specObject200(key):/\.cdw$/i.test(file)?drawObject200(key):r&&(r.file||r.parent!=null)?r:null
+ return x?[['Показать граф',()=>openGraph200(x,key)],['Граф в окне…',()=>showGraph200(x,key)],...(x===r&&sheetable200(r)?[['Привязать даташит…',()=>pickDatasheet200(r)]]:[])]:[]
+}
 
 // «PDF на объект» — its drawings and its specification; «PDF на сборку с входящими» — the same with everything inside.
 function pdfMenu200(r){
@@ -95,18 +100,23 @@ function pdfMenu200(r){
 // Its own specification and drawings stand first.
 function pdfAsk200(r,list){
  const keys=[...new Set([...(r.spw||[]),...(r.docs||[]),...list.flatMap(x=>[...(x.docs||[]),...(x.spw||[])])])].filter(k=>snapshot.files[k])
- const mine=keys.filter(k=>r.spw?.includes(k)||r.docs?.includes(k)),inner=keys.filter(k=>!mine.includes(k))
- const lines=(name,part)=>part.length?'<small class="muted">'+name+'</small>'+part.map(k=>'<label class="option" title="'+esc(snapshot.files[k])+'"><input type="checkbox" value="'+esc(k)+'" checked><span>'+esc(baseName77(snapshot.files[k]))+'</span></label>').join(''):''
+ const mine=new Set([...(r.spw||[]),...(r.docs||[])])
+ // By the kind of the document (the user's request of 2026-12-24); each kind has a tick for all of its files.
+ const kindOf=k=>/\.spw$/i.test(snapshot.files[k])?'spec':isSb200(k)?'sb':list.some(x=>!x.a&&x.docs?.includes(k))?'part':list.some(x=>x.a&&x.docs?.includes(k)&&!x.docs.some(isSb200))?'sb':'more'
+ const groups=[['spec','Спецификации'],['sb','Сборочные чертежи'],['part','Чертежи деталей'],['more','Схемы и другие чертежи']].map(([id,name])=>({id,name,keys:keys.filter(k=>kindOf(k)===id)})).filter(g=>g.keys.length)
+ const lines=g=>'<fieldset data-kind200="'+g.id+'"><label class="option"><input type="checkbox" data-group200 checked><b>'+g.name+'</b><small class="muted"></small></label>'+g.keys.map(k=>'<label class="option" title="'+esc(snapshot.files[k])+'"><input type="checkbox" value="'+esc(k)+'" checked><span>'+esc(baseName77(snapshot.files[k]))+(mine.has(k)?' <small class="muted">сама сборка</small>':'')+'</span></label>').join('')+'</fieldset>'
  modal('PDF на сборку с входящими · '+webName200(r),'<div id="pdfAsk200"><label class="option"><input type="checkbox" data-all200 checked><b>Все документы</b></label><div class="list200">'+
-  lines('Сама сборка',mine)+lines('Входящие',inner)+'</div></div>',()=>{
+  groups.map(lines).join('')+'</div></div>',()=>{
   const on=new Set(ticks.filter(b=>b.checked).map(b=>b.value)),rows=list.filter(x=>x.docs?.some(k=>on.has(k)))
   const s={ids:rows.map(x=>x.uid),specs:[...on].filter(k=>list.some(x=>x.spw?.includes(k))),drawKeys:[...on].filter(k=>rows.some(x=>x.docs.includes(k)))}
   // The export may ask something in the same window, so it starts when this one is closed.
   setTimeout(()=>export42(true,false,s),0)
  },'Выпустить PDF')
- const box=$('pdfAsk200'),all=box.querySelector('[data-all200]'),ticks=[...box.querySelectorAll('.list200 input')]
- const count=()=>{const n=ticks.filter(b=>b.checked).length;all.checked=n===ticks.length;all.indeterminate=n>0&&n<ticks.length;$('ok').disabled=!n;$('ok').textContent='Выпустить PDF · '+n}
- box.onchange=e=>{if(e.target===all)for(const b of ticks)b.checked=all.checked;count()}
+ const box=$('pdfAsk200'),all=box.querySelector('[data-all200]'),ticks=[...box.querySelectorAll('.list200 input[value]')]
+ const count=()=>{
+  for(const g of box.querySelectorAll('fieldset')){const own=[...g.querySelectorAll('input[value]')],m=own.filter(b=>b.checked).length,head=g.querySelector('[data-group200]');head.checked=m===own.length;head.indeterminate=m>0&&m<own.length;g.querySelector('small').textContent=m<own.length?m+' из '+own.length:own.length}
+  const n=ticks.filter(b=>b.checked).length;all.checked=n===ticks.length;all.indeterminate=n>0&&n<ticks.length;$('ok').disabled=!n;$('ok').textContent='Выпустить PDF · '+n}
+ box.onchange=e=>{const part=e.target===all?box:'group200' in e.target.dataset?e.target.closest('fieldset'):null;if(part)for(const b of part.querySelectorAll('input[value]'))b.checked=e.target.checked;count()}
  count()
 }
 // How a file is bound to the object and which of its properties it carries. {say, own, facts: [{k, title, now, raw, state, tip, fix}]}.
@@ -161,12 +171,13 @@ function graphLegend200(rows){
  return '<div class="legend200">'+Object.keys(graphTypes200).filter(k=>k!=='root'&&have.has(k)).map(k=>'<span><span class="dot200" data-type200="'+k+'"></span>'+graphTypes200[k]+'</span>').join('')+'</div>'
 }
 // The window of the graph stands over the page and blocks nothing (the user's request of 2026-12-24). It is dragged by its head, folded
-// to it, resized by its corner; × or Esc inside closes it. Without the pin it follows the row chosen in the table, with the pin it keeps
-// its object. Its place, the fold and the pin are look.graphWin200. Another project hides it, coming back shows it again.
+// to it, resized by its corner; × or Esc inside closes it. It follows the row chosen in the table while the link 🔗 is pressed, let go it keeps
+// its object. The sign is that of the linked halves: a pin was taken for «keep the window» (2026-12-24). Its place, the fold and the
+// link (still: let go) are look.graphWin200. Another project hides it, coming back shows it again.
 Object.assign(paths,{winFold200:'M5 18h14',winOpen200:'M5 5h14v14H5z',winClose200:'M6 6l12 12M18 6L6 18'})
 const graphWin200=document.createElement('section')
 graphWin200.id='graphWin200';graphWin200.hidden=true;graphWin200.tabIndex=-1;graphWin200.setAttribute('role','dialog')
-graphWin200.innerHTML='<header><b></b><button type="button" data-win200="pin">'+icon('mPin200')+'</button><button type="button" data-win200="fold"></button><button type="button" data-win200="close" title="Закрыть · Esc" aria-label="Закрыть">'+icon('winClose200')+'</button></header><div class="graphBody200"></div>'
+graphWin200.innerHTML='<header><b></b><button type="button" data-win200="pin">'+icon('link')+'</button><button type="button" data-win200="fold"></button><button type="button" data-win200="close" title="Закрыть · Esc" aria-label="Закрыть">'+icon('winClose200')+'</button></header><div class="graphBody200"></div>'
 document.body.append(graphWin200)
 const graphAt200=()=>look.graphWin200??={}
 function placeGraph200(){
@@ -176,11 +187,11 @@ function placeGraph200(){
  el.style.left=Math.max(4,Math.min(at.x??14,innerWidth-(fold?Math.min(w,400):w)-4))+'px'
  el.style.top=Math.max(4,Math.min(at.y??innerHeight-h-44,innerHeight-(fold?42:h)-4))+'px'
  const say=(k,title,on)=>{const b=el.querySelector('[data-win200='+k+']');b.title=title;b.setAttribute('aria-label',title);if(on!==undefined)b.setAttribute('aria-pressed',String(on));return b}
- say('pin',at.pin?'Закреплено на этом объекте · щёлкните, чтобы окно следило за выбранной строкой':'Закрепить на этом объекте · сейчас окно следит за выбранной строкой',!!at.pin)
+ say('pin',at.still?'Граф стоит на этом объекте · щёлкните, чтобы он следил за выбранной строкой':'Граф следит за выбранной строкой · щёлкните, чтобы оставить его на этом объекте',!at.still)
  say('fold',fold?'Развернуть':'Свернуть до заголовка').innerHTML=icon(fold?'winOpen200':'winFold200')
 }
 function foldGraph200(on){graphAt200().fold=on;savePrefs();placeGraph200();if(!on)web200?.place()}
-function closeGraph200(){graphWin200.hidden=true;graphWin200.on200='';graphWin200.sign200='';graphWin200.turn200=(graphWin200.turn200||0)+1;web200=null;graphWin200.lastChild.replaceChildren()}
+function closeGraph200(){graphWin200.hidden=true;graphWin200.way200=null;graphWin200.on200='';graphWin200.sign200='';graphWin200.turn200=(graphWin200.turn200||0)+1;web200=null;graphWin200.lastChild.replaceChildren()}
 {
  const el=graphWin200,head=el.querySelector('header')
  head.addEventListener('pointerdown',e=>{
@@ -203,7 +214,7 @@ function closeGraph200(){graphWin200.hidden=true;graphWin200.on200='';graphWin20
   const k=e.target.closest('[data-win200]')?.dataset.win200
   if(k==='close')closeGraph200()
   else if(k==='fold')foldGraph200(!graphAt200().fold)
-  else if(k==='pin'){graphAt200().pin=!graphAt200().pin;savePrefs();placeGraph200();webWinSync200()}
+  else if(k==='pin'){graphAt200().still=!graphAt200().still;savePrefs();placeGraph200();webWinSync200()}
  })
  // The one touched last lies above: this window or «Замечания».
  el.addEventListener('pointerdown',()=>{el.size200=[el.offsetWidth,el.offsetHeight];el.style.zIndex=56},true)
@@ -217,15 +228,15 @@ function closeGraph200(){graphWin200.hidden=true;graphWin200.on200='';graphWin20
  new ResizeObserver(()=>{if(!el.hidden&&!graphAt200().fold)web200?.place()}).observe(el)
 }
 // back: the objects gone through before, for the arrow.
-function showGraph200(r,key,back=[],error=''){
+function showGraph200(r,key,back,error=''){
  if($('dlg').open)$('dlg').close()
  graphLast200='win'
  graphAt200().fold=false;graphWin200.hidden=false;graphWin200.on200=snapshot.project;graphWin200.style.zIndex=56
  placeGraph200();webWinLoad200(r,key,back,error);graphWin200.focus({preventScroll:true})
 }
 // A name for the arrow back; what stands there now: a row of the table or a specification (91-spec-graph200.js).
-const webName200=x=>!x?'':x.spec200?x.name:[shortIndex(x),plain150(x.name||'')].filter(Boolean).join(' ')
-const webAt200=b=>b?.spec200?b:data.find(y=>y.uid===b?.uid),webBack200=back=>webAt200(back.at(-1))
+const webName200=x=>!x?'':x.paper200?x.name:[shortIndex(x),plain150(x.name||'')].filter(Boolean).join(' ')
+const webAt200=b=>b?.paper200?b:data.find(y=>y.uid===b?.uid),webBack200=back=>webAt200(back.at(-1))
 // The way gone over the graph, beside the arrow back. Not the place in the assembly: the hint says so. A long one keeps its beginning and
 // its last step, the rest is under «…»; the strip is always there, so nothing below it moves.
 function trail200(back,x){
@@ -253,12 +264,51 @@ document.addEventListener('keydown',e=>{
  if(graphBack200())e.preventDefault()
 })
 addEventListener('mouseup',e=>{if(e.button===3&&(graphWin200.contains(e.target)||$('graphPanel200').contains(e.target))&&graphBack200())e.preventDefault()})
+// The way of one place of the graph (the window or the half) outlives a new reading of the project and a refusal: el.way200={uid,back,at}.
+// A row chosen in the table is a step too, as a folder chosen in the tree of «Проводник»; a graph passed in a moment by the arrows is not.
+function way200(el,r,back){
+ const was=el.way200?.project===snapshot.project?el.way200:null
+ if(!back){
+  back=!was?[]:was.uid===r.uid?was.back:Date.now()-was.at<1500?was.back:[...was.back,was.x].slice(-20)
+  // The object left just now and chosen again is a step back, not a new one.
+  if(was&&was.uid!==r.uid&&was.back.at(-1)?.uid===r.uid)back=was.back.slice(0,-1)
+ }
+ el.way200={project:snapshot.project,uid:r.uid,x:r,back,at:was?.uid===r.uid?was.at:Date.now()}
+ return back
+}
+// No graph came: the way stays over the reason, so that there is where to go from here.
+function lostGraph200(body,x,back,message,show){
+ const box=document.createElement('div')
+ box.className='web200';box.innerHTML=trail200(back,x)+'<p class="bad">'+esc(message)+'</p>'
+ box.addEventListener('click',e=>{
+  const b=e.target.closest('[data-web200]'),act=b?.dataset.web200
+  if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
+  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
+ })
+ body.replaceChildren(box)
+}
+// The sign of a row and «Показать граф» open the graph in a half (the user's request of 2026-12-24): the one where «Граф» stands already,
+// else the one next to the half that was clicked. The window is «Граф в окне…» of the menus and the middle button on the chip.
+function openGraph200(r,key){
+ const el=$('graphPanel200')
+ if(!halves190)return showGraph200(r,key)
+ if($('dlg').open)$('dlg').close()
+ const v=halfViews190(),at=look.dock36&&['main','other'].find(w=>v[w]==='graph')
+ if(!at)chooseView190(!look.dock36||halves190.active!=='main'?'main':'other','graph')
+ // Hidden behind the other half spread over the window.
+ else if(!el.offsetWidth)chooseView190(at==='main'?'other':'main','graph')
+ if(!hosted200(el))return showGraph200(r,key)
+ graphLast200='half'
+ webCenter200(r,key,way200(el,r))
+}
 const graphPick200=()=>{const r=anchor!=null&&data[anchor];return r&&(r.file||r.parent!=null)&&!r.out182?r:null}
-async function webWinLoad200(r,key,back=[],error=''){
- const el=graphWin200,body=el.lastChild,turn=el.turn200=(el.turn200||0)+1,title=r.spec200?r.name:r.file?baseName77(r.filename):plain150(r.name||'Без имени')
+async function webWinLoad200(r,key,back,error=''){
+ back=way200(graphWin200,r,back)
+ const el=graphWin200,body=el.lastChild,turn=el.turn200=(el.turn200||0)+1,title=r.paper200?r.name:r.file?baseName77(r.filename):plain150(r.name||'Без имени')
  el.sign200=[snapshot.project,snapshot.stamp,r.uid].join('|');el.pick200=graphPick200()?.uid
  el.querySelector('header b').textContent=title;el.querySelector('header').title=title+'\nПеретащите за заголовок · двойной щелчок — свернуть';el.setAttribute('aria-label','Граф · '+title)
  if(r.spec200)return specWinLoad200(r,back,error,turn)
+ if(r.draw200)return drawWinLoad200(r,back,error,turn)
  if(!body.firstChild||!body.querySelector('.webBox200'))body.innerHTML='<p class="muted">Собираю связи…</p>'
  try{
   const net=await request('/graph200',{uid:r.uid})
@@ -271,7 +321,7 @@ async function webWinLoad200(r,key,back=[],error=''){
   web200=webMount200(box,row,net,{key,back,error,id:'web200-',show:webWinLoad200,hold:x=>{el.pick200=x.uid}})
   for(const x of [...body.children])if(x!==box)x.remove()
   if(at)box.querySelector('.webBox200').scrollTo(...at)
- }catch(e){if(el.turn200===turn){web200=null;body.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+ }catch(e){if(el.turn200===turn){web200=null;lostGraph200(body,r,back,e.message,webWinLoad200)}}
 }
 // After every change of the table and of the chosen row.
 function webWinSync200(){
@@ -281,13 +331,13 @@ function webWinSync200(){
  if(el.hidden){el.sign200='';return}
  if(web200?.busy||web200?.typed)return
  const pick=graphPick200(),uid=el.sign200.split('|').slice(2).join('|')||web200?.uid
- if(!graphAt200().pin&&pick&&pick.uid!==el.pick200){
+ if(!graphAt200().still&&pick&&pick.uid!==el.pick200){
   // The arrows run over the rows: only the row they stop at is drawn.
   clearTimeout(el.timer200)
-  el.timer200=setTimeout(()=>{const now=graphPick200();if(now&&el.on200===snapshot?.project&&!graphAt200().pin&&!web200?.busy&&!web200?.typed&&now.uid!==el.pick200)webWinLoad200(now)},120)
+  el.timer200=setTimeout(()=>{const now=graphPick200();if(now&&el.on200===snapshot?.project&&!graphAt200().still&&!web200?.busy&&!web200?.typed&&now.uid!==el.pick200)webWinLoad200(now)},120)
   return
  }
- const r=uid.startsWith('spw|')?snapshot.files[uid.slice(4)]&&specObject200(uid.slice(4)):data.find(x=>x.uid===uid)
+ const r=isPaper200(uid)?paperOf200(uid):data.find(x=>x.uid===uid)
  if(!r){web200=null;el.lastChild.innerHTML='<p class="muted">Этого объекта больше нет в сборке. Выберите строку в «Структуре».</p>';return}
  if(el.sign200!==[snapshot.project,snapshot.stamp,r.uid].join('|'))webWinLoad200(r)
  else web200?.refresh()
@@ -303,6 +353,8 @@ function webMount200(box,r,net,host){
  // No drawing where the program expects one: an empty card stands in its place, its name attaches a file (the user's idea).
  const lacks=!!r.file&&['part','sub','root'].includes(typeKey64(r))&&(quickMatch(r,4)||quickMatch(r,5))
  if(lacks){const n={id:net.nodes.length,file:'',name:'',kind:'draw',col:1,does:{},ghost:true,bond:{say:r.a?'сборочный чертёж':'чертёж детали',own:true,facts:[]}};net.nodes.push(n);rest.push(n);edges.push([me.id,n.id])}
+ const lacksSpec=local&&r.a&&quickMatch(r,6)&&inProject83(r)
+ if(lacksSpec){const n={id:net.nodes.length,file:'',name:'',kind:'spec',col:1,does:{},ghost:true,bond:{say:'спецификация',own:true,facts:[]}};net.nodes.push(n);rest.push(n);edges.push([me.id,n.id])}
  // The datasheets of a bought part; without one a place to drop a PDF.
  const papers=sheetable200(r)?r.own_pdf200||[]:null
  if(papers)for(const d of papers.length?papers:[null]){
@@ -422,8 +474,9 @@ function webMount200(box,r,net,host){
  const paperHtml=n=>'<section class="node200'+(n.ghost?' ghost200 noSheet200':'')+'" data-node200="'+n.id+'"'+(n.doc?' title="'+esc(n.doc.path)+'"':'')+'><div class="head200">'+graphBadge200('pdf')+(n.ghost?'<button type="button" data-web200="pickpdf" title="Перетащите PDF сюда или на карточку изделия, щелчок — выбрать файл. Программа положит его в папку «Даташит» проекта">перетащите PDF или выберите…</button>':'<button type="button" data-web200="see" title="Открыть PDF">'+esc(n.name)+'</button>')+'</div><span class="say200"></span>'+
   (n.doc&&local?'<div class="acts200"><button type="button" data-web200="unpdf" title="Файл останется в папке">Отвязать</button></div>':'')+'</section>'
  const ghostHtml=n=>{
+  if(n.kind==='spec')return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('spec')+'<button type="button" data-web200="newspec" title="Создать спецификацию этой сборки">файла нет · создать…</button></div><span class="say200"></span></section>'
   const listed=places200(r).find(p=>p.kind==='spec'&&p.now?.docs?.length)?.now.docs[0],twin=!listed&&r.mark&&data.find(x=>x.file&&x.file!==r.file&&x.docs.length&&drawCompare(x.mark)===drawCompare(r.mark))
-  return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('draw')+'<button type="button" data-web200="attach" title="Выбрать файл чертежа для этого объекта">файла нет · подключить…</button></div><span class="say200"></span>'+
+  return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('draw')+'<button type="button" data-web200="attach" title="Выбрать файл чертежа для этого объекта">файла нет · подключить…</button></div><span class="say200"></span>'+(canDraw200(r)?'<div class="acts200"><button type="button" data-web200="newdraw">Создать чертёж…</button></div>':'')+
    (listed||twin?'<p>'+(listed?'В строке СП стоит «'+esc(listed)+'», но этой модели программа в нём не видит':'То же обозначение у «'+esc(baseName77(twin.filename))+'», его чертёж «'+esc(baseName77(snapshot.files[twin.docs[0]]||''))+'»')+'</p>':'')+'</section>'
  }
  const meHtml=()=>{
@@ -448,7 +501,7 @@ function webMount200(box,r,net,host){
   // of КОМПАС: its mass and material are looked for even when they agree.
   const fold=host.fold&&n.bond.facts.length>1,line=(f,i)=>{const on=['bad','warn','wait'].includes(f.state)||oldPdf(n,f)||n.bond.own&&n.kind==='draw'&&(f.k==='mat'||f.src===false),tag=on?'button':'span';return '<'+tag+(on?' type="button"':'')+' class="fact200" data-fact200="'+i+'"><i>'+esc(f.title)+'</i><u></u><em></em></'+tag+'>'}
   const lines=n.bond.facts.map((f,i)=>({html:line(f,i),calm:!f.main&&!['bad','warn','wait'].includes(f.state)})),calm=lines.filter(x=>x.calm)
-  return '<section class="node200'+(key&&n.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+n.id+'" title="'+esc(n.file+'\n\nЩелчок — показать в «Просмотре»'+(row&&row!==r||n.kind==='spec'&&n.key?', двойной — граф этого объекта':''))+'"><div class="head200">'+graphBadge200(n.kind,n.kind==='draw'||n.kind==='spec'?null:row)+'<button type="button" data-web200="see">'+name+'</button>'+(outer?outerHtml200:'')+open(n)+'</div><span class="say200"></span>'+(outer||at.inside&&dir(n.file)!==dir(own?r.filename:up?.filename||'')?'<span class="path200">'+esc(at.text)+'</span>':'')+
+  return '<section class="node200'+(key&&n.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+n.id+'" title="'+esc(n.file+'\n\nЩелчок — показать в «Просмотре»'+(row&&row!==r||['spec','draw'].includes(n.kind)&&n.key?', двойной — граф этого объекта':''))+'"><div class="head200">'+graphBadge200(n.kind,n.kind==='draw'||n.kind==='spec'?null:row)+'<button type="button" data-web200="see">'+name+'</button>'+(outer?outerHtml200:'')+open(n)+'</div><span class="say200"></span>'+(outer||at.inside&&dir(n.file)!==dir(own?r.filename:up?.filename||'')?'<span class="path200">'+esc(at.text)+'</span>':'')+
    (n.bond.note?'<button type="button" class="read200" data-web200="read">Прочитать</button>':'')+
    (fold&&calm.length>1?lines.filter(x=>!x.calm).map(x=>x.html).join('')+'<details data-fold200="'+esc(n.file)+'"'+(w.open.has(n.file)?' open':'')+'><summary>'+(hot?'Остальное сходится':'Сходится')+' · '+calm.length+'</summary>'+calm.map(x=>x.html).join('')+'</details>':lines.map(x=>x.html).join(''))+'</section>'
  }
@@ -707,7 +760,7 @@ function webMount200(box,r,net,host){
  const attach=()=>away(()=>links200(r,lacks&&up?.spw?.length?{owner:up,attach:true}:{}))
  const seeNode=(node,n)=>{
   if(n.kind==='pdf')return n.ghost?pickDatasheet200(r):n.key&&openFile(n.key)
-  if(n.ghost)return attach()
+  if(n.ghost)return n.kind==='spec'?away(()=>newSpec130(r)):attach()
   if(['draw','spec'].includes(n.kind)){
    const has=x=>(n.kind==='draw'?x.docs:x.spw)?.includes(n.key),x=n.key&&(has(r)?r:data.find(x=>has(x)&&!x.excluded)||data.find(has))
    return see(node,x,n.key,false,'Этого файла нет в составе сборки. Правая кнопка — просмотр и другие действия')
@@ -718,7 +771,7 @@ function webMount200(box,r,net,host){
   if(w.busy||e.target.closest('input,select,textarea,summary,button[data-fact200],[data-web200]:not([data-web200=see])'))return
   if(e.target.closest('[data-kid200]'))return
   const node=e.target.closest('[data-node200]'),n=node&&net.nodes[+node.dataset.node200],x=n&&rowOf(n)
-  if(n?.kind==='spec'&&n.key)return showSpecGraph200(n.key,[...back,r])
+  if(['spec','draw'].includes(n?.kind)&&n.key)return host.show(n.kind==='spec'?specObject200(n.key):drawObject200(n.key),undefined,[...back,r])
   if(x&&x!==r)host.show(x,undefined,[...back,r])
  })
  // The field is not entered by a click on its red text: the menu comes instead. Tab and «Вписать вручную» enter it.
@@ -747,6 +800,8 @@ function webMount200(box,r,net,host){
   else if(act==='read')read()
   else if(act==='names')away(()=>problems88(r))
   else if(act==='attach')attach()
+  else if(act==='newdraw')away(()=>newDraw200(r))
+  else if(act==='newspec')away(()=>newSpec130(r))
   else if(act==='pickpdf')pickDatasheet200(r)
   else if(act==='unpdf')datasheet200(r,{action:'detach',key:n.doc.key})
   else if(act==='undo'){const back200=Object.fromEntries(edited().map(k=>[k,was()[k]]));if(Object.keys(back200).length)applyEdit60([r],back200);w.heal.clear();w.stamps.clear();w.keep.clear();w.draws.clear();w.ties.delete(r.uid);w.spec.delete(r.uid);w.typed=null;w.error='';refill();paint()}
@@ -755,7 +810,7 @@ function webMount200(box,r,net,host){
  box.addEventListener('contextmenu',e=>{
   const node=e.target.closest('[data-node200]'),n=node&&net.nodes[+node.dataset.node200]
   if(!n||e.target.matches('input,textarea'))return
-  if(n===me)return openMenu(e,own?baseName77(r.filename):plain150(r.name||''),[['Открыть в КОМПАСе',()=>openFile(r.file),!own],null,['Сверить с КОМПАСом',read],['Карточка объекта…',()=>card105(r)],['Исправить связи…',()=>links200(r)],null,...pdfMenu200(r),null,['Показать в проводнике Windows',()=>folder43(r.file),!own],['Копировать путь',()=>copyPaths90([r.filename]),!own]])
+  if(n===me)return openMenu(e,own?baseName77(r.filename):plain150(r.name||''),[['Открыть в КОМПАСе',()=>openFile(r.file),!own],null,['Сверить с КОМПАСом',read],['Карточка объекта…',()=>card105(r)],['Исправить связи…',()=>links200(r)],null,...pdfMenu200(r),null,['Показать в проводнике Windows',()=>folder43(r.file),!own],['Копировать путь',()=>copyPaths90([r.filename]),!own]],'graph',{r,key:r.file})
   if(n.key)fileMenu200(e,[n.key],null)
  })
  box.addEventListener('toggle',e=>{const k=e.target.dataset?.fold200;if(!k)return;if(k in w)w[k]=e.target.open;else e.target.open?w.open.add(k):w.open.delete(k);if(k==='more'&&look.webMore200!==w.more){look.webMore200=w.more;savePrefs()}place()},true)
@@ -771,36 +826,58 @@ function webMount200(box,r,net,host){
 }
 // The view «Граф» of a half (46-equal190.js, 47-panels200.js): the graph of the chosen row. A row chosen anywhere brings its graph,
 // an object pressed in the graph becomes the chosen row, so the other half follows it.
+// from: the row chosen till now. The table is drawn once more before the new choice comes, and that must not let the centre go.
+function holdGraph200(pick,center){$('graphPanel200').hold200={pick,center,from:anchor!=null?data[anchor]?.uid:undefined}}
 function webPanel200(force){
  webWinSync200()
  const el=$('graphPanel200')
  if(!halves190||!snapshot?.project||!root||!el||!hosted200(el)||side200!==1&&!force)return
+ // A stamp typed on the graph of a specification waits for «Записать в СП», as in the window.
+ if(!force&&el.project200===snapshot.project&&el.web200?.typed&&el.web200.uid.startsWith('spw|'))return
  const pick=anchor!=null&&data[anchor],hold=el.hold200
  // An object only looked at does not take the centre.
- if(hold&&hold.pick!==pick?.uid)el.hold200=null
- const r=el.hold200&&data.find(x=>x.uid===hold.center)||(pick&&(pick.file||pick.parent!=null)&&!pick.out182?pick:root),sign=[snapshot.project,snapshot.stamp,r.uid].join('|')
+ if(hold&&hold.pick===pick?.uid)hold.from=null
+ else if(hold&&hold.from!==pick?.uid)el.hold200=null
+ const r=el.hold200&&(isPaper200(hold.center)?paperOf200(hold.center):data.find(x=>x.uid===hold.center))||(pick&&(pick.file||pick.parent!=null)&&!pick.out182?pick:root),sign=[snapshot.project,snapshot.stamp,r.uid].join('|')
  if(el.sign200===sign&&!force)return el.web200?.refresh()
  if(el.web200?.busy)return
  el.sign200=sign
- const next=el.next200?.uid===r.uid?el.next200:null,project=snapshot.project
+ const next=el.next200?.uid===r.uid?el.next200:null,project=snapshot.project,back=way200(el,r,next?.back)
  if(el.project200!==project){el.project200=project;el.open200=new Set()}
  clearTimeout(el.timer200)
  // The arrows run over the rows: only the row they stop at is drawn.
  el.timer200=setTimeout(async()=>{
   try{
+   if(r.paper200){
+    const info=r.draw200?await drawRead200(r):await request('/specCard170',{spw:r.spec200,action:'info',cdw:'',stamp:snapshot.stamp})
+    if(el.sign200!==sign||!hosted200(el))return
+    const box=document.createElement('div'),same=el.web200?.uid===r.uid?el.web200.open:undefined
+    el.next200=null;box.className='web200';box.style.visibility='hidden';el.append(box)
+    el.web200=(r.draw200?drawMount200:specMount200)(box,r,info,{back,error:next?.error||'',open:same,id:'webHalf200-',show:webCenter200,hold:(x,center)=>holdGraph200(x.uid,center.uid),alive:w=>el.web200===w&&hosted200(el)})
+    for(const x of [...el.children])if(x!==box)x.remove()
+    box.style.visibility=''
+    return
+   }
    const net=await request('/graph200',{uid:r.uid})
    if(r.docs?.some(k=>!zones200.rows.has(k)))await zonesLoad200()
    if(el.sign200!==sign||!hosted200(el))return
    const row=data.find(x=>x.uid===r.uid),old=el.firstElementChild,box=document.createElement('div')
    if(!row)return
    el.next200=null;box.className='web200';box.style.visibility='hidden';el.append(box)
-   el.web200=webMount200(box,row,net,{id:'webHalf200-',fold:true,open:el.open200,back:next?.back||[],error:next?.error||'',show:webCenter200,hold:(x,center)=>{el.hold200={pick:x.uid,center:center.uid}}})
+   el.web200=webMount200(box,row,net,{id:'webHalf200-',fold:true,open:el.open200,back,error:next?.error||'',show:webCenter200,hold:(x,center)=>holdGraph200(x.uid,center.uid)})
    old?.remove();box.style.visibility=''
-  }catch(e){if(el.sign200===sign){el.sign200='';el.web200=null;el.innerHTML='<p class="muted">'+esc(e.message)+'</p>'}}
+  }catch(e){if(el.sign200===sign){el.sign200='';el.next200=null;el.web200=null;lostGraph200(el,r,back,e.message,webCenter200)}}
  },force?0:120)
 }
 function webCenter200(r,key,back=[],error=''){
  $('graphPanel200').next200={uid:r.uid,back,error}
+ if(r.paper200){
+  // A specification and a drawing have no row of their own: their object is chosen in the table, the graph keeps the document.
+  const has=paperHas200(r),pick=anchor!=null&&data[anchor],owner=pick&&has(pick)?pick:data.find(d=>has(d)&&!d.excluded)||data.find(has)
+  holdGraph200((owner||pick||undefined)?.uid,r.uid)
+  if(owner&&anchor!==owner.id)selectInTree180(owner)
+  return webPanel200(true)
+ }
  if($('graphPanel200').hold200?.center!==r.uid)$('graphPanel200').hold200=null
  if(anchor!==r.id)selectInTree180(r)
  webPanel200(true)

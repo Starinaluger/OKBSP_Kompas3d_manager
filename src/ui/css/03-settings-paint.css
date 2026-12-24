@@ -21,7 +21,7 @@
 body[data-thumb=edge] :is(#hover33:not(.paper33),.modelThumb img,#bigThumb canvas){filter:contrast(1.45) saturate(1.15) url(#line33)}
 #rows tr td,#specRows tr td,#buyRows tr td,#drawingPanel #dwBody tr[data-copy] td{height:var(--row33)!important}
 #rows td.pos33{box-shadow:inset 4px 0 var(--state-warn)!important;background-image:linear-gradient(color-mix(in srgb,var(--state-warn) 14%,transparent),color-mix(in srgb,var(--state-warn) 14%,transparent))!important}
-#heads th:is([data-col=modified],[data-col=comment],[data-col=type],[data-col=qty],[data-col=total],[data-col=mass]) *,#drawingPanel #dwHead th:is([data-col=modified],[data-col=stampMass]) *{font:600 12px "Segoe UI",sans-serif!important}
+#heads th:is([data-col=modified],[data-col=comment],[data-col=type],[data-col=qty],[data-col=total],[data-col=mass]) *,#drawingPanel #dwHead th:is([data-col=modified],[data-col=stampMass]) *{font:600 12px var(--font200,"Segoe UI"),sans-serif!important}
 #dwBody .raWarn{color:var(--state-warn);font-weight:bold}
 #drawingPanel #dwBody tr.filled33 td{background-color:color-mix(in srgb,var(--fill33) 32%,var(--ui-surface))!important}
 #drawingPanel #dwBody tr.filled33 .dwCheck{box-shadow:inset 5px 0 var(--fill33)}

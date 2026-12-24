@@ -4,7 +4,7 @@
 // Returns what to say in the bar of the graph when there is nothing to show it with.
 function graphSee200(r,key,model){
  const v=halfViews190(),full=!!document.body.dataset.view190
- const n=!look.dock36||full?0:twoStrips200()?activeStrip200:stripOf200(v.main)||stripOf200(v.other),apart=apart200(),was=once200
+ const n=winDock200()&&!full?1:!look.dock36||full?0:twoStrips200()?activeStrip200:stripOf200(v.main)||stripOf200(v.other),apart=apart200(),was=once200
  if(n)strips200[n].force200={uid:r.uid,key:model?'':key,model}
  once200=true
  try{

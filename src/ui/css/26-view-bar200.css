@@ -1,0 +1,94 @@
+/* The bar over a sheet in «Просмотр» and over the sheet «СП». One look for everything in it, the same as in the header of the half:
+   28 px, a corner of 5 px, what belongs together is one box with thin dividers. All of it stands at the left in one line, the
+   documents first, so that they are in one place in both views. */
+.strip190,.dockSheet150{container-type:inline-size}
+:is(.strip190 .sbBar180,.halves190 .spDockBar150){display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:28px;padding:0}
+.strip190 .sbBar180 .grow{display:none}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) button{height:28px;min-height:0;margin:0;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--ui-edge);border-radius:5px;background:var(--ui-surface);color:var(--ui-text);font-size:13px;font-weight:500;white-space:nowrap;box-shadow:none}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) button:hover:not(:disabled){background:var(--ui-sel)}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) button:disabled{opacity:.45}
+:is(.sbBar180,.spDockBar150) svg{flex:none;margin:0}
+/* One box: the documents, the file, the remarks, the scale. */
+:is(.docSide200,.docSwitch200,.fileSwitch200,.zoneNav200,.seg200){display:inline-flex;flex:none;align-items:center;gap:0}
+.docSide200,.fileSwitch200,.zoneNav200,.seg200{height:28px;box-sizing:border-box;border:1px solid var(--ui-edge);border-radius:5px;overflow:hidden;background:var(--ui-surface)}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button{height:26px;border:0;border-radius:0;background:transparent}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button:hover:not(:disabled){background:var(--ui-sel)}
+:is(.sbBar180,.spDockBar150) :is(.docSwitch200 button+button,.spSide200,.fileSwitch200 button+button,.seg200 button+button){box-shadow:inset 1px 0 var(--ui-edge)!important}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.lookChips200) button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important;font-weight:600}
+body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) .docSide200 .openSp200{box-sizing:border-box;font-weight:600}
+body .docSwitch200 .openSp200.openSp200{width:42px;padding:0!important}
+body .docSide200 .openSp200.spSide200{width:62px;padding:0!important}
+body .docSide200 .openSp200.sbSide200{width:92px}
+.sbSide200 i{display:none;font-style:normal}
+.docSide200 .left200{flex-direction:row-reverse}
+.fileSwitch200 button{width:48px;padding:0!important}
+.seg200 button{width:30px;padding:0!important}
+/* The wheel over the documents moves a frame along them (84-dot-key200.js). */
+body :is(.sbBar180,.spDockBar150) .docSide200 .openSp200.aim200{box-shadow:inset 0 0 0 2px var(--ui-accent)!important}
+body :is(.sbBar180,.spDockBar150) .docSide200 .openSp200.aim200[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--actionInk,#fff)!important}
+.lookChips200{display:inline-flex;gap:6px}
+body:not([data-view190]) .strip190 .lookChips200 [data-look200=marks]{display:none!important}
+/* «Контроль ошибок» with its arrows. */
+.zoneBar200{display:inline-flex;flex:none;gap:8px;align-items:center}
+.zoneTick200{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;cursor:pointer}
+.zoneTick200 input{margin:0}
+.zoneTick200 i{font-style:normal}
+.strip190 .zoneNav200 button{width:24px;padding:0!important}
+.zoneNav200>span{min-width:50px;padding:0 2px;text-align:center;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
+/* The scale. */
+.zoomSide200{display:inline-flex;flex:none;gap:8px;align-items:center}
+.strip190 .count190{min-width:46px;text-align:right;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* «Вид»: a list of switches. */
+.viewPop200{position:fixed;inset:auto;margin:0;width:250px;box-sizing:border-box;padding:5px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 10px 28px #0005}
+.viewPop200:popover-open{display:grid;gap:1px}
+body[data-palette] .strip190 .sbBar180 .viewPop200 button{height:32px;justify-content:flex-start;gap:9px;padding:0 9px;border:0;background:transparent!important;color:var(--ui-text)!important}
+body[data-palette] .strip190 .sbBar180 .viewPop200 button:hover:not(:disabled){background:var(--ui-sel)!important}
+.viewPop200 button:not(.more200)::before{content:'';flex:none;box-sizing:border-box;width:15px;height:15px;border:1.5px solid var(--ui-muted);border-radius:3px}
+.viewPop200 button[aria-pressed=true]::before{border-color:var(--ui-accent);background:var(--ui-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23101316' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3 5 8.7l4.5-5'/%3E%3C/svg%3E") center/12px no-repeat}
+body[data-palette] .strip190 .sbBar180 .viewPop200 .more200{height:36px;margin-top:4px;padding-left:33px;border-top:1px solid var(--ui-edge);border-radius:0 0 5px 5px}
+body[data-view190] .viewPop200 :is([data-look200=all],[data-look200=model],.more200){display:none}
+/* The name of the sheet is in the choice of the assembly and on the sheet itself. */
+body:not([data-view190]) .halves190>.dock36:is([data-half190view=strip],[data-half190view=strip2],[data-half190view=sb],[data-half190view=sp])>.dockHeader134{display:none}
+/* What is said about the sheet stands under it. */
+.strip190 .sbSummary180{flex:none;font-size:12px;white-space:nowrap}
+.spActs200{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+@container (max-width:890px){
+ :is(.strip190 .sbBar180,.halves190 .spDockBar150){gap:6px 10px}
+ .sbSide200 span,.zoneTick200 i{display:none}
+ .sbSide200 i{display:inline}
+ body .docSide200 .openSp200.sbSide200{width:74px}
+ body .docSide200 .openSp200.spSide200:not(.sbSide200){width:56px}
+}
+@container (max-width:785px){
+ :is(.strip190 .sbBar180,.halves190 .spDockBar150){gap:6px}
+ body .docSwitch200 .openSp200.openSp200{width:36px}
+ body .docSide200 .openSp200.spSide200:not(.sbSide200){width:50px;gap:4px}
+ body .docSide200 .openSp200.sbSide200{width:66px;gap:4px}
+ .fileSwitch200 button{width:42px}
+ .zoneNav200>span{min-width:38px}
+ .strip190 .count190{min-width:34px}
+ .seg200 button{width:26px}
+}
+/* The number of the sheet is on the sheet itself too: here it gives its place to the scale. */
+@container (max-width:675px){
+ :is(.strip190 .sbBar180,.halves190 .spDockBar150){column-gap:4px}
+ .strip190 .count190{display:none}
+ .fileSwitch200 button{width:38px}
+ .zoneBar200{gap:4px}
+ .strip190 .zoneNav200 button{width:20px}
+ body[data-palette] .strip190 .sbBar180 .viewMenu200{padding:0 6px;gap:3px}
+}
+@container (max-width:670px){.halves190 .spDockBar150 #spNumber150{display:none}}
+body[data-view190] .docSide200{display:none}
+.win200 .docSide200 .spSide200,.win200>.panelGrip39{display:none!important}
+body .halves190.halves190>.dock36.win200{border:0;padding:8px}
+/* The half on the left of the screen is the mirror of the right one: everything begins at the border between them, and the groups
+   go away from it in the same order. The words inside a group keep their order, as the chips of the views do. */
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) :is(.sbBar180,.spDockBar150,.zoneBar200,.zoneTick200,.zoomSide200,.spActs200,.zoneLine200){flex-direction:row-reverse}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .strip190 .count190{text-align:left}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) :is(.zoneSay200,.fileLine200,.dotKey200)>:first-child{margin-left:auto}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .strip190 .label190{left:auto;right:8px}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .strip190 .specHint200{left:auto;right:22px;text-align:right}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .spDockState200{flex-direction:row-reverse}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .spDockState200 #spNote200{text-align:right}
+:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .spIssues200,:is(body[data-side42=left]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200),body[data-side42=right]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200)) .spIssues200>*{justify-content:flex-end}

@@ -1,9 +1,10 @@
 
 
 def pin_window(params):
-    if native is not None:
-        if params.get('toggle'):native.on_top=not native.on_top
-        return dict(pinned=native.on_top)
+    window=mini_window200 if params.get('small') else native
+    if window is not None:
+        if params.get('toggle'):window.on_top=not window.on_top
+        return dict(pinned=window.on_top)
     import win32gui,win32con
     token=params['token']
     require(re.fullmatch('[a-f0-9]{16}',token),'Неизвестный идентификатор окна')

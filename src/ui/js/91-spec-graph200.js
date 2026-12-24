@@ -1,8 +1,8 @@
 // The graph of a specification in the window of the graph (90-graph200.js): everything its card (35-spec-card.js) shows, from the same
 // answer of /specCard170. At the left the SPW with its stamp, form, sheets and PDF; at the right the assembly, the documents attached to
 // the whole SPW and the rows by sections with their files. The stamp is written by «Записать в СП», a drawing by its own button.
-const specObject200=key=>({spec200:key,uid:'spw|'+key,name:baseName77(snapshot.files[key]||'')})
-function showSpecGraph200(key,back=[]){showGraph200(specObject200(key),undefined,back)}
+const specObject200=key=>({spec200:key,paper200:true,uid:'spw|'+key,name:baseName77(snapshot.files[key]||'')})
+function showSpecGraph200(key){openGraph200(specObject200(key))}
 async function specWinLoad200(x,back,error,turn){
  const el=graphWin200,body=el.lastChild
  if(web200?.uid!==x.uid){web200=null;body.innerHTML='<p class="muted">Читаю спецификацию…</p>'}
@@ -11,12 +11,13 @@ async function specWinLoad200(x,back,error,turn){
   if(el.turn200!==turn)return
   const old=body.querySelector('#web200 .webBox200'),at=old?[old.scrollLeft,old.scrollTop]:null,open=web200?.open,box=document.createElement('div')
   box.id='web200';box.className='web200';body.append(box)
-  web200=specMount200(box,x,info,{back,error,open})
+  web200=specMount200(box,x,info,{back,error,open,id:'web200-',show:webWinLoad200,hold:to=>{graphWin200.pick200=to.uid},alive:w=>graphWin200.on200&&web200===w})
   for(const n of [...body.children])if(n!==box)n.remove()
   if(at)box.querySelector('.webBox200').scrollTo(...at)
- }catch(e){if(el.turn200===turn){web200=null;body.innerHTML='<p class="bad">'+esc(e.message)+'</p>'}}
+ }catch(e){if(el.turn200===turn){web200=null;lostGraph200(body,x,back,e.message,webWinLoad200)}}
 }
-function specMount200(box,x,r,{back,error,open}){
+// host as in webMount200: show, hold, id; alive(w) — this graph is still the one on the screen.
+function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  const key=x.spec200,owner=data.find(d=>d.spw?.includes(key)),byPath=new Map(data.filter(d=>d.file).map(d=>[d.filename.toLowerCase(),d]))
  const w={box,uid:x.uid,busy:'',typed:null,error,open:open||new Map()}
  const own=r.links.find(l=>l.kind==='a3d'),same=own&&own.path.toLowerCase()===(r.assembly.file||'').toLowerCase()
@@ -54,7 +55,7 @@ function specMount200(box,x,r,{back,error,open}){
  for(const l of cdw.values())node(!l.exists?'bad':l.other?'warn':'calm',l.name,where(l.other?'чертёж другой сборки · '+l.other:l.sb?'сборочный чертёж':'чертёж',l.path),
   line('Связь с СП',...tieOf(l),l.path)+
   '<div class="acts200">'+file(l).replace(esc(l.name)+'</button>','Файл…</button>')+'<button type="button" data-'+(l.linked?'detach':'attach')+'200="'+esc(l.path)+'">'+(l.linked?'Отвязать':'Привязать')+'</button></div>','',l.path,l===sbMain?'sb':'')
- if(!ownSb.length)nodes.push('<section class="node200 ghost200"'+(sbMain?'':' data-at200="sb"')+' data-act200="bad"><div class="head200">'+graphBadge200('draw')+(owner?'<button type="button" data-web200="links" title="Выбрать файл сборочного чертежа">файла нет · подключить…</button>':'<b class="bad">файла нет</b>')+'</div><span class="say200">сборочный чертёж</span><p>Рядом с моделью сборки нет CDW с «СБ» в имени</p></section>')
+ if(!ownSb.length)nodes.push('<section class="node200 ghost200"'+(sbMain?'':' data-at200="sb"')+' data-act200="bad"><div class="head200">'+graphBadge200('draw')+(owner?'<button type="button" data-web200="links" title="Выбрать файл сборочного чертежа">файла нет · подключить…</button>':'<b class="bad">файла нет</b>')+'</div><span class="say200">сборочный чертёж</span><p>Рядом с моделью сборки нет CDW с «СБ» в имени</p>'+(canDraw200(owner)?'<div class="acts200"><button type="button" data-web200="newdraw">Создать чертёж…</button></div>':'')+'</section>')
  for(const l of r.links)if(!['a3d','cdw'].includes(l.kind))node(l.exists?'calm':'bad',l.name,where('документ, подключён ко всей СП',l.path),'<div class="acts200">'+file(l).replace(esc(l.name)+'</button>','Файл…</button>')+'</div>')
  // The rows by sections, as in the SPW, in one node: a section is not a file and needs no line of its own.
  const rowHtml=y=>{
@@ -69,7 +70,7 @@ function specMount200(box,x,r,{back,error,open}){
    return part('row'+n,title,gone?'bad':'',rows.length+(files?' · файлов '+files:'')+(gone?' · нет на месте '+gone:''),'<div class="specRows200">'+rows.map(rowHtml).join('')+'</div>',!rows.length)
   }).join('')+(owner?'<div class="acts200"><button type="button" data-web200="links">Исправить связи…</button></div>':''),'','','rows')
  const f=r.form
- const field=(k,label)=>'<label for="web200-spec'+k+'">'+label+'</label><span class="in200"><input type="text" id="web200-spec'+k+'" data-cell200="'+k+'" maxlength="250" autocomplete="off" spellcheck="false" value="'+esc(r.cells[k]||'')+'"'+(local?' placeholder="вписать…"':' readonly')+'></span>'
+ const field=(k,label)=>'<label for="'+id+'spec'+k+'">'+label+'</label><span class="in200"><input type="text" id="'+id+'spec'+k+'" data-cell200="'+k+'" maxlength="250" autocomplete="off" spellcheck="false" value="'+esc(r.cells[k]||'')+'"'+(local?' placeholder="вписать…"':' readonly')+'></span>'
  // A line of the sum leads to its place at the right.
  const sum=(k,title,text,state)=>'<button type="button" class="fact200" data-sum200="'+k+'" data-state200="'+state+'" title="'+esc(title+' · '+text)+' · показать справа"><i>'+esc(title)+'</i><u>'+esc(text)+'</u><em>'+(state?signSvg200(state):'')+'</em></button>'
  const sums='<div class="sums200">'+sum('asm','Сборка',...asm)+sum('sb','Чертёж СБ',...sbMain?sbMain.other?['подключён от другой сборки','warn']:tieOf(sbMain):['файла нет','bad'])+
@@ -107,7 +108,7 @@ function specMount200(box,x,r,{back,error,open}){
   say.textContent=w.busy||w.error||(n?'':w.see)||(n?'Запишется в штамп СП, перед записью делается копия файла':'Щелчок по строке — граф детали, по файлу — меню')
   say.title=say.textContent
  }
- const again=(error='')=>{if(graphWin200.on200&&web200===w)webWinLoad200(x,undefined,back,error)}
+ const again=(error='')=>{if(alive(w))show(x,undefined,back,error)}
  const run=async(text,fn)=>{
   w.busy=text;w.error='';box.inert=true;paint();busy(text)
   let error=''
@@ -136,13 +137,14 @@ function specMount200(box,x,r,{back,error,open}){
  const see=(el,to,cdw,model)=>{
   for(const y of box.querySelectorAll('[aria-current]'))y.removeAttribute('aria-current')
   el.setAttribute('aria-current','true')
-  if(to){graphWin200.pick200=to.uid;w.see=graphSee200(to,cdw,model)}
+  if(to){hold(to,x);w.see=graphSee200(to,cdw,model)}
   else w.see='Этого файла нет в составе сборки, «Просмотр» его не покажет'
   paint()
  }
  box.addEventListener('dblclick',e=>{
-  const b=e.target.closest('.head200 [data-web200=go]'),to=b&&data[+b.dataset.go200]
-  if(to&&!w.busy)webWinLoad200(to,undefined,[...back,x])
+  const b=e.target.closest('.head200 [data-web200=go]'),node=e.target.closest('.node200'),path=!b&&!e.target.closest('button:not(.head200 *),summary,input')&&node?.dataset.path200?.toLowerCase()
+  const cdw=path&&Object.keys(snapshot.files).find(k=>/\.cdw$/i.test(snapshot.files[k])&&snapshot.files[k].toLowerCase()===path),to=b?data[+b.dataset.go200]:cdw&&drawObject200(cdw)
+  if(to&&!w.busy)show(to,undefined,[...back,x])
  })
  box.addEventListener('click',e=>{
   const b=e.target.closest('button'),node=e.target.closest('.node200')
@@ -166,12 +168,13 @@ function specMount200(box,x,r,{back,error,open}){
   if(b.dataset.attach200)return link('attach',b.dataset.attach200)
   if(b.dataset.detach200)return link('detach',b.dataset.detach200)
   const act=b.dataset.web200
-  if(act==='go'){const to=data[+b.dataset.go200];if(to&&b.matches('.row200'))webWinLoad200(to,undefined,[...back,x]);else see(b.closest('.node200'),to,'',true)}
-  else if(act==='back'){const to=webBack200(back);if(to)webWinLoad200(to,undefined,back.slice(0,-1))}
-  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>webWinLoad200(to,undefined,way))
+  if(act==='go'){const to=data[+b.dataset.go200];if(to&&b.matches('.row200'))show(to,undefined,[...back,x]);else see(b.closest('.node200'),to,'',true)}
+  else if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
+  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
   else if(act==='open')openFile(key)
   else if(act==='pdf')pdf()
   else if('cardform200' in b.dataset){fixFrom200(()=>again());askForm200([key])}
+  else if(act==='newdraw'){fixFrom200(()=>again());newDraw200(owner)}
   else if(act==='links'){fixFrom200(()=>again());links200(owner)}
   else if(act==='parent'){box.querySelector('[data-cell200="25"]').value=r.parent;w.error='';paint()}
   else if(act==='undo'){for(const c of cells)c.value=r.cells[c.dataset.cell200]||'';w.error='';paint()}

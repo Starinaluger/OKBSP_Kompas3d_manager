@@ -10,10 +10,13 @@ body .sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important
 /* In a narrow column the count gives way to the name. */
 body .sections200 #rows tr.asm .indexText63{flex:1 1 auto}
 body .sections200 #rows .count200{flex:0 99999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:6px;font-size:12px;font-weight:400;color:var(--ui-muted)}
-.iso200{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:6px;padding:0 4px;height:22px;min-height:0;border:1px solid var(--ui-edge);border-radius:3px;color:var(--ui-ink-dim);background:var(--ui-surface)}
-.iso200 svg{width:18px;height:18px}
-.iso200:hover{border-color:var(--mode-spec);color:var(--mode-spec)}
-.iso200[aria-pressed=true]{border-color:var(--mode-spec);color:var(--mode-spec);background:color-mix(in srgb,var(--mode-spec) 10%,transparent)}
+.iso200{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:6px;padding:0 4px;height:22px;min-height:0;border:1px solid transparent;border-radius:3px;color:var(--ui-ink-dim);background:none}
+.iso200 svg{width:20px;height:20px}
+.iso200 .ray200{fill:none}
+.iso200:is(:hover,:focus-visible){border-color:var(--ui-edge);background:var(--ui-surface);color:var(--ui-ink)}
+/* The torch shines while the branch stands alone. */
+.iso200[aria-pressed=true]{color:var(--ui-ink)}
+.iso200[aria-pressed=true] .ray200{fill:#f5bd2e}
 body .sections200 #rows tr:not(.asm) .indexName63{opacity:1;font-size:1em!important}
 /* Fasteners and bought items stand back. */
 body .sections200 #rows tr:is([data-font=fastener],[data-font=bought]):not(.sel,.cursor40)>td:not(.changed,.painted){color:var(--ui-muted)}

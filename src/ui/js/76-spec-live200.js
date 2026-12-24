@@ -57,6 +57,7 @@ function specHint200(){
  if(!st.box)return
  actsPlace200();dotKey200()
  let el=st.box.querySelector('.specHint200')
+ if(rowOf200(st.current))return el?.remove()
  const room=(st.scroll.clientWidth-Math.max(80,st.scroll.clientHeight-6)*210/297)/2-14,lines=p&&!st.model&&livePage200(p)?hintLines200(p):[],on=lines.length&&st.zoom===1&&room>=74
  if(!on)return el?.remove()
  if(!el){el=document.createElement('div');el.className='specHint200';st.box.append(el)}
@@ -68,9 +69,10 @@ function livePlace200(){
  const st=strip190,l=live200,p=st.pages[st.current]
  if(!l.s||livePage200(p)?.r!==l.s.assembly)return
  l.first=st.current-p.page
- if(l.box.parentNode!==st.scroll)st.scroll.append(l.box)
- const el=st.scroll.querySelector('[data-page190="'+l.first+'"]'),h=Math.max(80,st.scroll.clientHeight-6)*st.zoom,w=Math.max(80,st.scroll.clientWidth)*st.zoom
- l.box.style.top=el.offsetTop+'px'
+ const row=rowOf200(l.first),host=row||st.scroll
+ if(l.box.parentNode!==host)host.append(l.box)
+ const el=st.scroll.querySelector('[data-page190="'+l.first+'"]'),h=Math.max(80,st.scroll.clientHeight-6)*st.zoom-(row?rowBar200:0),w=row?h:Math.max(80,st.scroll.clientWidth)*Math.max(1,st.zoom)
+ l.box.style.top=el.offsetTop+'px';l.box.style.left=row?el.offsetLeft+'px':''
  const mm=Math.min(h/297,w/210)
  l.box.style.setProperty('--mm',mm.toFixed(4)+'px')
  liveLabel200('из файла SPW')

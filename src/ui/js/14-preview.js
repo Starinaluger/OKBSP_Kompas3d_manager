@@ -318,7 +318,8 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  if(body.id==='rows'&&dock===docks36.get(body))window.pairFollow190?.(tr,force)
  // A row of the drawings in a half leads the other half (47-panels200.js).
  if(body.id==='dwBody'&&hosted200(dwPanel))return followDraw200(tr)
- if(dock.view190==='panel')return
+ // In «Просмотр» (F) it shows the sheets whatever stands in its half.
+ if(dock.view190==='panel'&&!document.body.dataset.view190)return
  // A position was clicked on the sheet of this half (68-places200.js): it keeps the sheet.
  if(dock.hold200)return
  // An unlinked half keeps its own row (59-link200.js).
@@ -423,7 +424,7 @@ function linkedMenu200(e,r,shown='',first=[]){
   ['Карточка объекта…',()=>card105(r)],...graphAct200(r,shown),null,
   ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown,first)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
   null,
-  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]],'linked')
+  ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]],'linked',{r,key:shown||r.file})
 }
 // «Открыть в спецификации»: the lines of the specifications the component stands in, the assembly of the drawing first.
 // By the texts, not by the file: one standard screw comes to its assemblies from different files.

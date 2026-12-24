@@ -37,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(content)
             return
         if self.path=='/clipboard-window':return self.reply(200,(assets/'ui'/'clipboard.html').read_text('utf8'),'text/html')
-        if self.path!='/':return self.reply(404,'')
+        if self.path!='/' and not self.path.startswith('/?small='):return self.reply(404,'')
 
         prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
         page=ui_page()
@@ -55,6 +55,13 @@ class Handler(BaseHTTPRequestHandler):
                 require(0<=size<=8192,'Слишком большой запрос')
                 params=json.loads(self.rfile.read(size) or '{}')
                 self.reply(200,json.dumps(clipboard_action131(params),ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/mini200':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4096,'Слишком большой запрос')
+                self.reply(200,json.dumps(mini_action200(json.loads(self.rfile.read(size) or '{}'))),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
         if self.path=='/library130':

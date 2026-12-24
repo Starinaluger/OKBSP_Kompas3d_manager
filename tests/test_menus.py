@@ -19,5 +19,5 @@ class Menus(unittest.TestCase):
             self.assertFalse(set(re.findall(r"'(\w+)'",ids))-set(KINDS[kind]))
     def test_every_menu_says_its_kind(self):
         code=''.join(p.read_text(encoding='utf-8') for p in JS.glob('*.js') if p.name!='96-menus200.js')
-        for kind in set(KINDS)-{'graph'}:self.assertIn("],'%s')"%kind if kind!='row' else "actions,'row')",code,kind)
+        for kind in set(KINDS)-{'graph'}:self.assertRegex(code,(r"\],'%s'[,)]"%kind) if kind!='row' else r"actions,'row'[,)]",kind)
 if __name__=='__main__':unittest.main()

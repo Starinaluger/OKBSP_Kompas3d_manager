@@ -47,8 +47,8 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  const bar=document.createElement('div')
  bar.className='halfBar190'
  const head=which=>'<div class="halfHead190" data-half190="'+which+'" title="Двойной щелчок — на весь экран и обратно">'+
-  '<button type="button" class="halfFiles200" title="Проводник в этой половине · ещё раз — вернуть прежний вид" aria-label="Проводник">'+folderIcon76+'</button>'+
-  '<button type="button" class="halfCode190" title="Внутренний индекс или децимальный номер · только в этой половине"></button>'+
+  '<span class="pair200"><button type="button" class="halfFiles200" title="Проводник в этой половине · ещё раз — вернуть прежний вид" aria-label="Проводник">'+folderIcon76+'</button>'+
+  '<button type="button" class="halfCode190" title="Внутренний индекс или децимальный номер · только в этой половине"></button></span>'+
   '<span class="halfTools200" role="group" aria-label="Дерево и слои этой половины" hidden></span>'+'<select class="halfRoot190" title="Сборка · колесо переключает" aria-label="Сборка"></select>'+
   '<button type="button" class="halfMax190" title="На весь экран и обратно · Esc возвращает" aria-label="На весь экран">⛶</button></div>'
  bar.innerHTML=head('other')+'<i></i>'+head('main')
@@ -103,13 +103,16 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
   if(next>=0&&next<list.options.length){list.selectedIndex=next;chooseHalf200(w,list.value)}
  },{passive:false})
  split.addEventListener('pointerdown',e=>{
-  const w=which(e)||e.target.closest('.half200')?.dataset.half200||(main.contains(e.target)?'main':panel.contains(e.target)||dock2.contains(e.target)?'other':'')
+  const w=which(e)||(e.target.closest('.win200')?'win':'')||e.target.closest('.half200')?.dataset.half200||(main.contains(e.target)?'main':panel.classList.contains('win200')&&panel.contains(e.target)?'win':panel.contains(e.target)||dock2.contains(e.target)?'other':'')
   if(w)activeHalf190(w)
  },true)
  // The preview is shown and hidden from several places (its ×, the button of the toolbar, the settings).
  new MutationObserver(layoutHalves190).observe(main,{attributes:true,attributeFilter:['hidden']})
 }
 function activeHalf190(which){
+ // The window of a view has the keys, the halves stay as they are.
+ halves190.winOn200=which==='win'
+ if(which==='win')return focus200()
  const old=halves190.active
  halves190.active=which
  for(const el of halves190.bar.querySelectorAll('[data-half190]'))el.classList.toggle('active190',el.dataset.half190===which)
@@ -133,6 +136,9 @@ function layoutHalves190(){
  const side=h.mid.querySelector('.side200')
  side.setAttribute('aria-pressed',String(!one));side.title=one?'Показать вторую половину':'Скрыть вторую половину'
  h.main.dataset.half190view=v.main;h.dock2.dataset.half190view=two?v.other:''
+ // «Просмотр» in a window of its own takes the preview that no half needs (97-view-window200.js).
+ const win=winDock200()
+ if(win){win.view190='strip';win.dataset.half190view='strip';win.hidden=false}
  hostPanels200()
  syncHalves190()
 }
@@ -182,7 +188,7 @@ const calm200=matchMedia('(prefers-reduced-motion:reduce)')
 function shownViews200(){
  const h=halves190,out=new Map()
  for(const w of look.dock36?['main','other']:['other']){
-  const el=h.split.querySelector('.half200[data-half200="'+w+'"]')||(w==='main'?h.main:h.dock2.hidden?h.panel:h.dock2)
+  const el=h.split.querySelector('.half200[data-half200="'+w+'"]')||(w==='main'?h.main:h.dock2.hidden||h.dock2===winDock200()?h.panel:h.dock2)
   if(el.offsetWidth)out.set(halfView200(w),{el,left:el.getBoundingClientRect().left})
  }
  return out
@@ -217,6 +223,7 @@ function mirrorShare200(){
 function chooseView190(which,view,dir){
  const v=halfViews190(),rest=which==='main'?'other':'main'
  if(!halfNames190[view])return
+ if(homeView200(view)===viewWinView200())closeViewWin200()
  // «Структура» for a half next to «Структура» is the second table (51-two200.js).
  if(view==='tree'||view==='tree2'){
   if(look.dock36&&/^tree/.test(v[which]))return

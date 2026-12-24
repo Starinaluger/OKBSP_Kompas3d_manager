@@ -262,6 +262,7 @@ def change46(params):
     global snapshot
     if params.get('action')=='take':return take_in46(params)
     if params.get('action')=='spec':return new_spec130(params)
+    if params.get('action')=='draw':return new_draw200(params)
     connect()
     prev=snapshot
     root=rootfile()

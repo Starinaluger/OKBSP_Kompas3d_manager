@@ -90,7 +90,7 @@ function headerRoot200(which,view){
 // (selection skips buttons) and does not select the row.
 // On the head assembly it folds all its subassemblies and leaves the rest; the second click brings back the branches as they were.
 // The sign: a spotlight over one part (the user chose it out of six, 2026-12-24). The beam is paler than the lamp and the part.
-const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2H15L16 5H8Z"/><path opacity=".45" d="M8 5 3 21M16 5 21 21"/><path d="M12 11 16 13.2V17.8L12 20 8 17.8V13.2ZM8 13.2 12 15.4 16 13.2M12 15.4V20"/></svg>'
+const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ray200" stroke="none" d="M12.500 8 23 3V21L12.500 16Z"/><path d="M1.500 9.500H7L11.500 7V17L7 14.500H1.500ZM3.800 12H5"/></svg>'
 function isoBadge200(r){
  if(!r.a||specMode||outside||buy||flat)return ''
  const head=r.id===root.id

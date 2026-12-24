@@ -40,6 +40,46 @@ function sideTurn200(view,half,owner){
  if(owner)takeOwn200(owner)
  chooseView190(half,view)
 }
+// The wheel over «СБ | СП | СП → | Чертёж →» moves a frame along them and round, as over the chips of the views (aimView200,
+// 49-find200.js); the document opens once, when the wheel has stopped. One of the four is open then: the one before it closes.
+const docKey200=b=>b.dataset.doc200||b.dataset.side200+'>'
+const docRest200=w=>w==='main'?'other':'main'
+function docNow200(w){
+ const own=halfView200(w),there=look.dock36?halfView200(docRest200(w)):''
+ return ['sb','sp'].includes(own)?own:['sb','sp'].includes(there)?there+'>':''
+}
+function docGo200(w,key){
+ // The two halves may be exchanged on the way (pairFits190): the place on the screen stays.
+ const left=(w==='main')===!look.swap190,here=()=>left===!look.swap190?'main':'other',view=key.replace('>','')
+ const owner=halfView200(w)==='sp'?session150?.assembly:livePage200(strip190.pages[strip190.current])?.r
+ const there=halfView200(docRest200(here()))
+ if(look.dock36&&['sb','sp'].includes(there)&&there+'>'!==key)sideTurn200(there,docRest200(here()))
+ if(key.endsWith('>')){
+  const own=halfView200(here())
+  if(own==='sb')sbFilter200(here());else if(own==='sp')chooseView190(here(),'strip')
+  if(halfView200(docRest200(here()))!==view)sideTurn200(view,docRest200(here()),owner)
+ }else if(view==='sb'&&homeView200(halfView200(here()))==='strip')sbFilter200(here())
+ else{find200.two=twoStrips200();chooseView190(here(),view)}
+}
+let docAim200=null
+function dropDocAim200(){
+ if(!docAim200)return
+ clearTimeout(docAim200.timer);docAim200.bar.querySelector('.aim200')?.classList.remove('aim200');docAim200=null
+}
+document.addEventListener('wheel',e=>{
+ const bar=e.target.closest?.('.docSide200')
+ if(!bar||!e.target.closest('.openSp200,.docSwitch200')||e.ctrlKey||!e.deltaY||document.body.dataset.view190)return
+ e.preventDefault();e.stopPropagation()
+ if(bar.closest('.win200'))return winTurn200(e)
+ if(docAim200&&docAim200.bar!==bar)dropDocAim200()
+ if(docAim200&&e.timeStamp-docAim200.at<40)return
+ const w=halves190.main.contains(bar)?'main':'other',list=[...bar.querySelectorAll('.openSp200')],now=docNow200(w),dir=Math.sign(e.deltaY)
+ const from=list.findIndex(b=>docKey200(b)===(docAim200?.key||now)),to=list[((from<0&&dir<0?0:from)+dir+list.length)%list.length],key=docKey200(to)
+ dropDocAim200();to.classList.add('aim200')
+ docAim200={bar,key,at:e.timeStamp,timer:setTimeout(()=>{dropDocAim200();if(key!==docNow200(w)&&!locked200())docGo200(w,key)},AIM_WAIT200)}
+},{passive:false,capture:true})
+window.addEventListener('keydown',e=>{if(docAim200&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();dropDocAim200()}},true)
+document.addEventListener('pointerdown',dropDocAim200,true)
 // A click on the row «Сборочный чертёж» of a specification: the same as «Чертёж →», the drawing of that very assembly. False when
 // there is no such drawing or no other half (the window of the specification, F); then the row opens its preview (71-spec-documents200.js).
 function docSb200(ref){

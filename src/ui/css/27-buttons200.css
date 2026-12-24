@@ -1,0 +1,69 @@
+/* The look of the buttons of a half (look.buttons200, chosen with the theme): without the attribute the usual one, blocks — a frame round
+   a group with thin dividers, quiet — no frames, only the chosen one is tinted. Here are the sizes and the shape only; the places, the
+   heights of the lines and what a button does are the same in all three. */
+.pair200{display:contents}
+body[data-buttons200] .halfHead190{padding:3px 0;border-color:transparent;border-radius:0;gap:10px}
+body[data-buttons200] .pair200{display:flex;flex:none}
+body[data-side42=left][data-buttons200] .halves190:not(.one190) [data-half190=main] .pair200,body[data-side42=right][data-buttons200] .halves190:not(.one190) [data-half190=other] .pair200{flex-direction:row-reverse}
+body[data-palette][data-buttons200] .halfBar190 :is(.halfHead190,.viewChips200) button{font-size:13px;font-weight:600}
+body[data-palette][data-buttons200] .halfHead190 .halfRoot190{font-size:15px;border-radius:6px;padding-inline:9px}
+body[data-buttons200] .halfHead190 .halfTools200{padding:0;border:0}
+body[data-buttons200] .halfHead190 .halfTools200 button{padding:0 9px}
+body[data-buttons200] .halfHead190 .halfTools200 [data-tool200]{min-width:30px}
+body[data-buttons200] .halfHead190 .halfFiles200{width:32px;padding:0;justify-content:center}
+body[data-buttons200] .halfFiles200 .folder76 path{fill:none;fill-opacity:1;stroke:currentColor;stroke-width:4}
+body[data-buttons200] .halfFiles200 .folder76>:not(:first-child){display:none}
+body[data-buttons200] .viewChips200 button{height:28px;padding:0 9px}
+body[data-buttons200] .findCell200 .viewChips200 button[data-viewchip200][aria-pressed=true]{font-weight:600}
+body[data-buttons200] :is(.findField200,.findClear200){border-radius:6px}
+body[data-palette][data-buttons200] :is(.strip190 .sbBar180,.halves190 .spDockBar150) button{font-weight:600}
+body[data-buttons200] .zoneTick200{font-weight:600}
+@container (max-width:640px){body[data-buttons200] .halfHead190{gap:7px}body[data-buttons200] .halfHead190 .halfTools200 button[data-tool200]{padding:0 6px}}
+@container (max-width:560px){
+ body[data-buttons200] .viewChips200 button>span{display:none}
+ body[data-buttons200] .viewChips200 button>i{display:inline}
+ body[data-buttons200] .viewChips200 button{padding:0 6px}
+}
+
+/* Blocks. The dividers are the edge seen through a gap of 1 px, so they need no side of their own in the mirrored half. */
+body[data-buttons200=blocks] :is(.pair200,.halfHead190 .halfTools200,.viewChips200,.strip190 .zoneBar200){box-sizing:border-box;height:28px;gap:1px;border:1px solid var(--ui-edge);border-radius:6px;background:var(--ui-edge)}
+body[data-buttons200=blocks] :is(.pair200,.halfHead190 .halfTools200,.strip190 .zoneBar200){overflow:hidden}
+body[data-palette][data-buttons200=blocks] :is(.pair200,.halfTools200,.viewChips200) button:not(#_){height:26px;border:0;border-radius:0;background:var(--ui-surface)}
+body[data-palette][data-buttons200=blocks] :is(.pair200,.halfTools200,.viewChips200) button:not(#_):hover:not(:disabled,[aria-pressed=true]){background:var(--ui-sel)}
+body[data-palette][data-buttons200=blocks] :is(.halfFiles200,.viewChips200 button)[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
+body[data-palette][data-buttons200=blocks] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button:not(#_,:hover){background:var(--ui-surface)}
+body[data-palette][data-buttons200=blocks] .halfTools200 button[aria-pressed=true]{background:color-mix(in srgb,var(--ui-accent) 20%,var(--ui-surface))!important}
+body[data-palette][data-buttons200=blocks] .halfHead190 button:disabled{opacity:1;color:color-mix(in srgb,var(--ui-text) 45%,var(--ui-surface))}
+body[data-palette][data-buttons200=blocks] .halfHead190 .halfMax190:not(#_){border:1px solid var(--ui-edge);border-radius:6px;background:var(--ui-surface)}
+body[data-palette][data-buttons200=blocks] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(button,.docSide200,.fileSwitch200,.seg200){border-radius:6px}
+body[data-palette][data-buttons200=blocks] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button{border-radius:0}
+body[data-buttons200=blocks] .strip190 .zoneBar200>*{height:26px;background:var(--ui-surface)}
+body[data-buttons200=blocks] .strip190 .zoneTick200{padding:0 8px}
+body[data-buttons200=blocks] .strip190 .zoneNav200{border:0;border-radius:0}
+@container (max-width:675px){body[data-buttons200=blocks] .strip190 .zoneTick200{padding:0 4px;gap:4px}body[data-buttons200=blocks] .strip190 .zoneNav200>span{min-width:30px}}
+
+/* Quiet. A thin line between the groups of the sheet; the chosen one is tinted instead of filled. */
+body[data-palette][data-buttons200=quiet] :is(.halfHead190,.viewChips200) button:not(#_){border:0;border-radius:6px;background:transparent}
+body[data-buttons200=quiet] .pair200{gap:2px}
+body[data-palette][data-buttons200=quiet] .halfHead190 .halfRoot190{border-color:transparent}
+body[data-palette][data-buttons200=quiet] .findField200{border-color:transparent;background:var(--ui-surface)}
+body[data-palette][data-buttons200=quiet] .findClear200:not(#_){border-color:transparent;background:transparent}
+body[data-palette][data-buttons200=quiet] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(button,.docSide200,.fileSwitch200,.zoneNav200,.seg200):not(#_,.viewPop200 *){border:0;border-radius:6px;background:transparent}
+body[data-palette][data-buttons200=quiet] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button{height:28px;border-radius:6px}
+body[data-buttons200=quiet] :is(.sbBar180,.spDockBar150) :is(.docSwitch200 button+button,.spSide200,.fileSwitch200 button+button,.seg200 button+button):not(.aim200){box-shadow:none!important}
+body[data-palette][data-buttons200=quiet] :is(.halfHead190,.viewChips200,.sbBar180,.spDockBar150) button:not(#_):hover:not(:disabled,[aria-pressed=true]){background:var(--ui-sel)}
+body[data-palette][data-buttons200=quiet] .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-pressed=true],
+body[data-palette][data-buttons200=quiet] .halfHead190 .halfFiles200[aria-pressed=true],
+body[data-palette][data-buttons200=quiet] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.lookChips200) button[aria-pressed=true]{background:color-mix(in srgb,var(--ui-accent) 24%,transparent)!important;color:color-mix(in srgb,var(--ui-accent) 80%,var(--ui-text))!important}
+body[data-palette][data-buttons200=quiet] .halfTools200 button[aria-pressed=true]{background:transparent!important}
+body[data-buttons200=quiet] :is(.docSide200,.viewChips200) button.aim200[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ui-accent)!important}
+body[data-buttons200=quiet] .strip190 .sbBar180>:is(.lookChips200,.zoneBar200,.viewMenu200,.zoomSide200){position:relative}
+body[data-buttons200=quiet] .strip190 .sbBar180>:is(.lookChips200,.zoneBar200,.viewMenu200,.zoomSide200)::before{content:'';position:absolute;top:6px;bottom:6px;inset-inline-start:-7px;width:1px;background:var(--ui-edge)}
+body[data-side42=left][data-buttons200=quiet]:not([data-view190]) .halves190:not(.one190)>.dock36:not(.dock2190,.win200) .sbBar180>*::before,body[data-side42=right][data-buttons200=quiet]:not([data-view190]) .halves190:not(.one190)>.dock2190:not(.win200) .sbBar180>*::before{inset-inline:auto -7px!important}
+@container (max-width:890px){body[data-buttons200=quiet] .strip190 .sbBar180>:is(.lookChips200,.zoneBar200,.viewMenu200,.zoomSide200)::before{display:none}}
+
+/* The choice in the menu of the themes. */
+#paletteMenu .shapes200{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--ui-edge)}
+#paletteMenu .shapes200>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#paletteMenu .shapes200 button{text-align:center;justify-content:center;border:1px solid var(--ui-edge)}
+body[data-palette] #paletteMenu .shapes200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent);color:var(--actionInk,#fff)!important}

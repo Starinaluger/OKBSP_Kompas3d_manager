@@ -1,5 +1,7 @@
 // Two tables of the structure (51-two200.js): side200 tells which one $('rows'), $('heads')… stand for.
 var side200=1,mute200=false,dumb200=false
+// The project of the small window with «Структура» alone (98-small200.js), '' in the main window.
+const small200=new URLSearchParams(location.search).get('small')||''
 const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
 const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
 // Before everything else: while КОМПАС writes, only looking goes on (95-watch200.js).
@@ -93,6 +95,7 @@ function savePrefs(){
 if(side200!==1)return inSide200(1,savePrefs)
 if(strip190.n!==1)return inStrip200(1,savePrefs)
 if(!local)return
+if(small200){try{localStorage.okbspSmall200=JSON.stringify({order,width,hidden:[...hidden],folded:look.foldedCols38?.main,snaps:smallSnaps200||undefined})}catch{}return}
 let prefs={okbsp3:{autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile},okbspThemes:schemes,okbspLook:look,'okbsp.tree.order':{order:groupOrder,native:nativeOrder,nameTypes:[...nameTypes]}}
 let key=JSON.stringify(prefs)
 if(key===lastPrefs)return
@@ -119,6 +122,13 @@ for(const [legacy,key] of Object.entries(aliases)){
  hidden.delete(legacy)
 }
 if(typeof p.dark==='boolean')dark=p.dark;fullFile=p.fullFile===true;parentMode=["idx","name"].includes(p.parentMode)?p.parentMode:"mark"}}catch{}
+// smallSnaps200: the views the user has kept in the small window, {items:[{id,name,kept}],active}.
+let smallCols200=null,smallSnaps200=null
+if(small200)try{
+ const p=JSON.parse(localStorage.okbspSmall200)
+ if(Array.isArray(p.snaps?.items))smallSnaps200=p.snaps
+ if(Array.isArray(p.order)&&Array.isArray(p.hidden)){smallCols200=p;order=[...new Set([...p.order,...order])].filter(k=>order.includes(k));width={...width,...p.width};hidden=new Set(p.hidden)}
+}catch{}
 function persist(){
 savePrefs()
 try{localStorage.okbsp3=JSON.stringify({autoWidth:true,order,width,hidden:[...hidden],dark,parentMode,fullFile})
@@ -134,26 +144,30 @@ for(let r of data)for(let k in cols)if(saved[r.uid+'-'+k])paint[r.id+'-'+k]=save
 const paletteDefs={
 excelLight:['Эксель светлый',0,'#eef4f1','#ffffff','#e5efeb','#cddbd6','#142e2a','#42665c','#14704a','#78c1d9','#bfe6f5','#d7eff8','#bfe4d2'],
 excelDark:['Эксель тёмный',1,'#141b19','#1d2525','#293636','#3a4948','#e5f2ee','#abc7be','#75cf9f','#185641','#224457','#263d49','#305446'],
-mint:['Мята',0,'#e5f2eb','#fbfffc','#edf8ef','#bfd9cd','#16372d','#46695a','#147349','#195d42','#caead7','#e0f2db','#b6e4cc'],
-lilac:['Сирень',0,'#efebf7','#fffdff','#f5effb','#d9cce9','#312443','#66537b','#7341a7','#60368c','#e4d6fa','#f1e3f6','#d9c3f6'],
-peach:['Персик',0,'#f9eee9','#fffcfa','#fff2eb','#e9cfc5','#402927','#77574d','#a5402d','#883e35','#f8dbd0','#f6e8d7','#facdbd'],
-pine:['Хвоя',1,'#0e1c19','#162722','#20372e','#345047','#e2f5ea','#aacabd','#7ae7a5','#196141','#214938','#283f39','#325943'],
-copper:['Медь',1,'#211b18','#2a2320','#392f29','#554337','#f7ece4','#d4b8a8','#ffa772','#804528','#553929','#483631','#634331'],
-ocean:['Океан',1,'#081921','#10252e','#183440','#2c4b5a','#def6fa','#a2c6d3','#59dbef','#106379','#174559','#1c394b','#21576a'],
+mint:['Мята',0,'#edf3f0','#fdfefd','#f2f7f5','#d4dcd8','#16241e','#4f6159','#077649','#1b4730','#d9efe1','#e8f4ec','#c6ebd4'],
+lilac:['Сирень',0,'#f2f0f5','#fefdff','#f6f5f9','#dbd9e0','#221e2a','#5e5969','#6f41c1','#422f6d','#e9e5fb','#f1effb','#e2dbfe'],
+peach:['Персик',0,'#f6f0ed','#fffdfd','#faf4f2','#e1d8d4','#2b1d16','#6a584f','#ab3918','#622a1b','#fce2db','#fcede9','#ffd6cb'],
+pine:['Хвоя',1,'#0d1511','#141d19','#1d2824','#2d3a35','#e8efec','#abbab3','#6adfa6','#175439','#1c3a2b','#1e3026','#214b36'],
+copper:['Медь',1,'#16110f','#1f1916','#2a2420','#3d3530','#f0ece9','#bdb4af','#f8a568','#673b19','#452c1b','#37281d','#593820'],
+ocean:['Океан',1,'#081519','#0f1d22','#17282e','#263a41','#e5eff3','#a5bac2','#56d9e7','#015259','#0f3a3e','#183032','#0a4a50'],
 graphite:['Графит',1,'#191919','#222222','#2d2d2d','#3b3b3b','#ececec','#bababa','#79cbbd','#195e55','#2b4946','#303f49','#2e4541'],
-midnight:['Полночь',1,'#0e1625','#152237','#1f314a','#31455e','#e3edf8','#a7bbd0','#86c4ff','#185481','#213f62','#243d4c','#274867'],
-plum:['Слива',1,'#1d1924','#27212f','#342c41','#493c59','#eee8fa','#c8b9d6','#ccadff','#674090','#45345f','#38344f','#513b65'],
-paper:['Бумага',0,'#edf1f4','#ffffff','#f1f5f7','#d7e0e6','#172733','#4c6270','#087b70','#126358','#d6ede9','#e2f2ef','#caebe5'],
-sky:['Небо',0,'#eaf0f9','#ffffff','#eff5fd','#cad9eb','#1b334d','#526985','#1369bd','#154b78','#d3e8fc','#d8f1ef','#c6dffc'],
-sand:['Песок',0,'#f3efe5','#fffdf8','#f7f2e7','#e2d9c6','#342e27','#6b6052','#936029','#76502b','#ebdfc6','#eae7d7','#f0dfc0'],
-fog:['Туман',0,'#eceef1','#fcfcfd','#f1f2f5','#d5d8df','#23272f','#59606d','#4b569f','#3d4674','#dde0ee','#e8e9ef','#d0d5ec'],
-olive:['Олива',0,'#f0f1e6','#fdfdf8','#f3f4e9','#d8dbc4','#2a2e1c','#5e6448','#5d6b1f','#4c5724','#e0e5c6','#ebeddb','#d5dfae'],
-rose:['Роза',0,'#f7edef','#fffcfd','#fbf1f3','#e8cfd5','#3b2229','#75545d','#a0395a','#7c3048','#f4d9df','#f5e6e4','#f3c9d4'],
-contrast:['Контраст',0,'#f2f2f2','#ffffff','#e9e9e9','#b4b4b4','#000000','#404040','#0049b0','#0b2f66','#d6e4fa','#e9eef6','#b9d3fb'],
-blueprint:['Синька',1,'#0b2140','#102c54','#193a69','#2f5488','#eaf3ff','#b2c8e6','#9ad4ff','#1f5fa3','#234b80','#1f4170','#2d5c99'],
-moss:['Мох',1,'#171a12','#1f2319','#2b3022','#424935','#eef0e2','#bcc2a6','#bccf7c','#4d5c24','#3a4428','#343a2c','#46522d'],
-cherry:['Вишня',1,'#201519','#2a1c21','#39272e','#563c45','#f8e9ed','#d5b4be','#f5a0b5','#7c2c45','#532f3b','#443038','#633646'],
-coal:['Уголь',1,'#0f0f10','#161718','#222426','#35383b','#e6e7e8','#a9adb1','#a6c3dc','#34495c','#28323b','#23282d','#31404d']}
+midnight:['Полночь',1,'#0e121e','#151a28','#1e2535','#2e364a','#e9edf7','#adb6ca','#87b1fe','#304772','#26334a','#232b3a','#2f4161'],
+plum:['Слива',1,'#141119','#1d1822','#28232e','#3a3441','#eeebf3','#b9b2c2','#d2a3fb','#533b68','#392c45','#2f2737','#4a385a'],
+paper:['Бумага',0,'#eff2f2','#fdfefe','#f4f6f7','#d7dbdc','#192225','#535e62','#067067','#1c4540','#d3f0eb','#e5f5f2','#bcece5'],
+sky:['Небо',0,'#edf2f6','#fdfeff','#f3f6fa','#d4dbe2','#17212d','#515e6c','#0060c8','#143c71','#dceafd','#eaf1fd','#cfe2fe'],
+sand:['Песок',0,'#f5f0ea','#fffefc','#f9f5f0','#dfd9cf','#281f0f','#665a47','#895618','#51371c','#f7e5d4','#f9efe5','#f8dbbe'],
+fog:['Туман',0,'#eff1f5','#fdfeff','#f4f6f8','#d8dadf','#1c2029','#575c68','#4556bf','#2d386c','#e2e8fa','#edf0fb','#d6e0fe'],
+olive:['Олива',0,'#f1f2eb','#fefefc','#f6f6f1','#dadbd1','#212212','#5c5e4a','#576315','#3a411e','#e6ecd5','#eff3e6','#dde6c1'],
+rose:['Роза',0,'#f5eff0','#fffdfe','#f9f4f5','#e0d8d9','#291c1f','#68575a','#b22251','#662233','#fce1e5','#fcecee','#fed4da'],
+contrast:['Контраст',0,'#f4f4f5','#ffffff','#ebebed','#a9a9ae','#000000','#3a3a3f','#0047c2','#0a1b3d','#dde8fc','#edf3fd','#c6d9fc'],
+blueprint:['Синька',1,'#082041','#0e284e','#143360','#22467a','#e7edf6','#aab7c9','#a3d8ff','#2c5c9b','#1d3c65','#183459','#224777'],
+moss:['Мох',1,'#12130d','#1a1b15','#24261e','#36382e','#ecede8','#b5b7ac','#b9d571','#414e19','#2f371b','#292e1d','#3c4620'],
+cherry:['Вишня',1,'#1a0f11','#231719','#2f2123','#433134','#f4eaeb','#c4b0b3','#fa8b9a','#6b343c','#47292d','#392527','#5c3338'],
+coal:['Уголь',1,'#0b0b0c','#121314','#1c1d1e','#2d2e2f','#eceded','#b5b6b7','#b4d6ef','#2d404d','#222c33','#1d2428','#2c3a44']}
+// The font of a theme; «Графит» and both «Эксель» are not here: they keep the look the user has approved. The font chosen in the settings
+// comes first. «Small» of Segoe UI Variable is cut for small text: wider and more open, so light letters on a dark ground stay clear.
+const themeFonts200={text:'"Segoe UI Variable Text","Segoe UI"',small:'"Segoe UI Variable Small","Segoe UI"',din:'Bahnschrift,"Segoe UI"'}
+const themeFont200={paper:'text',fog:'text',sky:'text',mint:'text',olive:'text',sand:'text',peach:'text',rose:'text',lilac:'text',contrast:'small',pine:'small',ocean:'small',midnight:'small',plum:'small',cherry:'small',copper:'din',moss:'din',coal:'din',blueprint:'din'}
 let schemes={light:'paper',dark:'graphite'}
 try{let p=JSON.parse(localStorage.okbspThemes);if(p&&paletteDefs[p.light]?.[1]===0&&paletteDefs[p.dark]?.[1]===1)schemes=p}catch{}
 const faces=['Segoe UI','Arial','Calibri','Verdana','Tahoma','Consolas','Times New Roman','GOST type A','GOST type B']
@@ -167,6 +181,7 @@ try{
   Object.assign(look,stored)
  }
 }catch{}
+if(small200){look.dock36=false;look.halfViews190={main:'strip',other:'tree'};delete look.viewWin200;if(smallCols200?.folded)look.foldedCols38={...look.foldedCols38,main:smallCols200.folded}}
 // "Вне сборки" took the place of "Прочие"; the setting brings the latter back.
 if(!look.outside75){look.hideOther38=true;look.outside75=true}
 // Swapping the preview and the table used to push a narrow table away from the preview.
@@ -207,7 +222,7 @@ let row='body[data-palette] main table tbody tr[data-font="'+k+'"]'
 let cell=row+' td'+fontScope38()
 return cell+','+cell+' :is(.txt,.tag,b,button,.note,span,a,textarea){'+
 (size?'font-size:'+size+'px!important;':'')+
-'font-weight:'+(f.bold?700:400)+'!important;font-style:'+(f.italic?'italic':'normal')+'!important}'+
+'font-weight:'+(f.bold?'var(--bold200,700)':400)+'!important;font-style:'+(f.italic?'italic':'normal')+'!important}'+
 (size?cell+'{height:max('+(k==='main'?43:k==='sub'?38:33)+'px,'+(size+16)+'px)!important}':'')
 }).join('')
 }
@@ -255,11 +270,14 @@ $('italic_'+k).checked=!!f?.italic
 rowExamples()
 }
 
+// The look of the buttons of a half, 27-buttons200.css.
+const buttons200={'':'Обычный',blocks:'Блоки',quiet:'Тихий'}
 function theme(){
 applyRowFonts();appearance38()
 document.body.classList.toggle('allBold',!!look.bold);document.body.classList.toggle('allItalic',!!look.italic)
 let key=schemes[dark?'dark':'light'],def=paletteDefs[key]
 document.body.classList.toggle('dark',dark);document.body.dataset.palette=key
+if(look.buttons200&&buttons200[look.buttons200])document.body.dataset.buttons200=look.buttons200;else delete document.body.dataset.buttons200
 const body=document.body
 Object.keys(tones).forEach((v,i)=>body.style.setProperty('--ui-'+v,look.colors[key]?.[v]||def[i+2]))
 try{
@@ -273,6 +291,8 @@ try{
   const colors=look.typeColors64?.[dark?'dark':'light']?.[type]||fallback
   for(const field of ['fg','bg'])body.style.setProperty('--type-'+type+'-'+field+'64',safeColor64(colors[field],fallback[field]))
  }
+body.classList.toggle('modern200',key in themeFont200)
+if(key in themeFont200&&!look.font)body.style.setProperty('--font200',themeFonts200[themeFont200[key]]);else body.style.removeProperty('--font200')
 body.classList.toggle('userfont',faces.includes(look.font))
 body.classList.toggle('usersize',!!look.size)
 body.style.setProperty('--face','"'+(look.font||'Segoe UI')+'"')
@@ -282,12 +302,14 @@ tintCells76()
 $('theme').textContent=dark?'☀':'☾'
 $('theme').title=def[0]+' · Левый клик — сменить яркость, правый — выбрать тему'
 $('theme').setAttribute('aria-label',$('theme').title)
-$('paletteMenu').innerHTML=[0,1].map(n=>'<section><b>'+(n?'Тёмные':'Светлые')+'</b>'+Object.entries(paletteDefs).filter(([,v])=>v[1]===n).map(([k,v])=>'<button data-palette="'+k+'"><i style="background:linear-gradient(115deg,'+v[2]+' 49%,'+v[8]+' 50%)"></i>'+v[0]+'<span class="grow"></span>'+(k===key?'✓':'')+'</button>').join('')+'</section>').join('')
+$('paletteMenu').innerHTML=[0,1].map(n=>'<section><b>'+(n?'Тёмные':'Светлые')+'</b>'+Object.entries(paletteDefs).filter(([,v])=>v[1]===n).map(([k,v])=>'<button data-palette="'+k+'"><i style="background:linear-gradient(115deg,'+v[2]+' 49%,'+v[8]+' 50%)"></i>'+v[0]+'<span class="grow"></span>'+(k===key?'✓':'')+'</button>').join('')+'</section>').join('')+'<section class="shapes200"><b>Вид кнопок</b><div>'+Object.entries(buttons200).map(([k,label])=>'<button data-shape200="'+k+'" aria-pressed="'+(k===(document.body.dataset.buttons200||''))+'">'+label+'</button>').join('')+'</div></section>'
 }
 $('theme').onclick=()=>{dark=!dark;theme();persist();$('paletteMenu').hidden=true}
 $('theme').oncontextmenu=e=>{e.preventDefault();$('paletteMenu').hidden=!$('paletteMenu').hidden}
 $('paletteMenu').onclick=e=>{
 let btn=e.target.closest('button');if(!btn)return
+// The menu stays open: the three looks are compared one after another.
+if('shape200' in btn.dataset){const k=btn.dataset.shape200;look.buttons200=k;theme();savePrefs();$('paletteMenu').querySelector('[data-shape200="'+k+'"]').focus();return}
 let key=btn.dataset.palette;dark=!!paletteDefs[key][1];schemes[dark?'dark':'light']=key
 theme();persist();$('paletteMenu').hidden=true
 try{localStorage.okbspThemes=JSON.stringify(schemes)}catch{}
@@ -299,7 +321,7 @@ let old=document.title,token=Array.from(crypto.getRandomValues(new Uint8Array(8)
 $('pin').disabled=true
 try{
 document.title='ОКБСП-'+token+' · '+old
-let res=await request('/pin',{token,toggle})
+let res=await request('/pin',{token,toggle,small:!!small200})
 $('pin').setAttribute('aria-pressed',String(res.pinned));$('pin').title=res.pinned?'Снять закрепление':'Поверх окон'
 }catch(e){if(toggle)modal('Поверх окон','<p>'+esc(e.message)+'</p>')}
 finally{if(document.title.includes(token))document.title=old;$('pin').disabled=false}

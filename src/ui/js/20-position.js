@@ -67,6 +67,8 @@
   // presses #tree and reads their state. To bring the block back, take their names out of this list.
   for(const id of ['owner44','more','folder111','tree','specTab','specEditorTab150','drawingTab','fast','pki','otherTab','other33'])nodes.get(id)?.classList.add('retired200')
   $('fold').classList.toggle('retired200',!specMode)
+  // The window with «Структура» alone does without the issue of files and the counters (the user's request of 2026-12-24).
+  if(small200)for(const id of [...exports,'status','nameCheck','excel','designationsButton121'])nodes.get(id)?.classList.add('retired200')
   // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
   const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190
   for(const id of ['preview55','search73','clear','dwClear'])nodes.get(id)?.classList.toggle('retired200',over200)

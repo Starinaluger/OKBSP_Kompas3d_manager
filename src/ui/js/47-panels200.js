@@ -3,7 +3,18 @@
 // there as they do over the whole window. Their old modes (drawingsOpen, main.folderMode111) now mean «the keys and the
 // toolbars belong to this panel»: they follow the active half (focus200).
 function hosted200(el){return el.classList.contains('half200')}
+// The view that stands in a window of its own (97-view-window200.js).
+function viewWinView200(){return look.viewWin200?.view||''}
+// The preview for «Просмотр» in that window: one of the two that stands in no half now. While a half shows «Просмотр» there is none.
+function winDock200(){
+ if(viewWinView200()!=='strip'||!halves190||small200)return null
+ const v=halfViews190(),h=halves190
+ if(!look.dock36)return h.dock2
+ if([v.main,v.other].some(x=>homeView200(x)==='strip'))return null
+ return !halfModes190[v.other]?h.dock2:!halfModes190[v.main]?h.main:null
+}
 function hostOf200(view){
+ if(halves190&&!free111&&view!=='tree'&&view!=='strip'&&viewWinView200()===view)return 'win'
  if(!halves190||!look.dock36||free111)return ''
  const v=halfViews190()
  return v.main===view?'main':v.other===view?'other':''
@@ -56,7 +67,7 @@ function focus200(){
  const dw=homes200[0].el,files=homes200[1].el
  if(!hosted200(dw)&&!hosted200(files)){h.split.style.marginTop='';h.top200=0;return}
  if(specMode||outside||buy||!editor150.hidden||!h.split.offsetWidth)return
- const view=halfView200(h.active),draw=hosted200(dw)&&view==='dw',folder=hosted200(files)&&view==='files'
+ const view=h.winOn200&&viewWinView200()||halfView200(h.active),draw=hosted200(dw)&&view==='dw',folder=hosted200(files)&&view==='files'
  if(drawingsOpen===draw&&inFolder111()===folder)return
  const top=()=>h.split.getBoundingClientRect().top-(parseFloat(h.split.style.marginTop)||0)
  h.top200=Math.max(h.top200||0,top())
@@ -95,6 +106,7 @@ function loadPanels200(){
 function wholePanel200(view){
  const half=hostOf200(view)
  activeHalf190(half)
+ if(half==='win')return
  maximize190(half==='main'?'left':'right')
 }
 // The folder in the header of a half: the explorer there and, pressed again, what the half showed before.
@@ -169,17 +181,6 @@ onSelect180((hook,row)=>{
  markDraw200(tr);$('dwBody').follow200?.(tr)
  if(tr&&dwGrid.offsetWidth)centerRow200(tr)
 })
-// A copy of the block «PDF · PDF + знак · STEP · Экспорт · Печать» on the border (user's trial 2026-12-22): it presses the
-// buttons of the toolbar, so both work the same.
-{
- const box=document.createElement('div'),list=[['quick42','PDF','PDF выделенных'],['water42','PDF©','PDF + знак'],['step130','STEP','STEP выделенных'],['formats42','Эксп.','Экспорт'],['print112','Печ.','Печать · Ctrl+P']]
- box.className='output200';box.setAttribute('role','group');box.setAttribute('aria-label','Выпуск документов')
- box.innerHTML=list.map(([id,text,tip])=>'<button type="button" data-output200="'+id+'" title="'+tip+'" aria-label="'+tip+'">'+text+'</button>').join('')
- box.addEventListener('click',e=>{const id=e.target.closest('[data-output200]')?.dataset.output200;if(id)$(id)?.click()})
- // The right button opens the settings of the mark, as on the button of the toolbar.
- box.addEventListener('contextmenu',e=>{const id=e.target.closest('[data-output200]')?.dataset.output200;if(!id)return;e.preventDefault();$(id)?.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))})
- halves190.mid.append(box)
-}
 // The column between the halves is a border too: «Чертежи» and «Структура» side by side have no preview to drag.
 halves190.mid.title='Потяните, чтобы изменить ширину половин'
 halves190.mid.addEventListener('pointerdown',e=>{

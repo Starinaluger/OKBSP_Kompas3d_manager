@@ -4,7 +4,7 @@
 // - An event in a half works in the strip of that half (stripEvent200, the first listener of the window, 01-core.js). A press, a
 //   turn of the wheel or a key makes this strip the active one; the rest of the window works with the active one.
 // - Timers, frames and answers of the server remember the strip they were ordered in.
-// - Common: the data, the edits, the marks. Own: also find200.*.strip and the three chips of look (stripLook200).
+// - Common: the data, the edits, the marks. Own: also find200.*.strip and the four chips of look (stripLook200).
 // - The second view is 'strip2', it exists only next to 'strip'. Left alone it becomes 'strip' (aloneStrip200).
 // - The live sheet of a specification is one for the window (session150): liveStrip200 tells whose it is, a click on a text of
 //   the other one takes it over (liveTake200).
@@ -13,7 +13,7 @@
 //   «СБ» shows (the search, 🔗, the walk over the remarks).
 // Included right after 42-strip190.js: the halves are laid out while the script is still being loaded.
 var strips200={1:strip190,2:newStrip200(2)},activeStrip200=1,liveStrip200=1,bothNow200=false,stripEventNow200=null
-const stripLook200=['stripCdw200','stripOne200','stripModel200']
+const stripLook200=['stripCdw200','stripOne200','stripModel200','halfRow200']
 const stripOf200=view=>view==='strip2'?2:view==='strip'?1:0
 const baseView200=view=>view==='tree2'?'tree':view==='strip2'?'strip':view
 // «СБ» is «Просмотр» with the filter on (sbFilter200): in the lists and in the headers it is not a view of its own.
@@ -35,7 +35,7 @@ function sbMode200(on){
  if(old)Object.assign(s,old)
  else Object.assign(s,{look:look[keepLook200(s)]||(on?[true,false,false]:null),find:null,root:null,rootUid:null,all200:true,one:null,pages:[],current:-1,lastStrip:null})
  s.sign='';s.leaves=new Map();sbChips200(s)
- if(s.zoom>1&&s.box){s.zoom=1;s.scroll.style.setProperty('--z190',1);s.scroll.classList.remove('zoomed200')}
+ if(s.zoom!==1&&s.box){s.zoom=1;s.scroll.style.setProperty('--z190',1);s.scroll.classList.remove('zoomed200','far200')}
  setStrip200(was)
 }
 // The chips that choose the rows wait while the filter is on; they keep their places, so nothing jumps.
@@ -46,6 +46,7 @@ function sbChips200(s){
 }
 // The button «СБ» of «Просмотр»: only the assembly drawings, a second press brings all the sheets back. PDF | CDW stays as it was.
 function sbFilter200(which){
+ rowWalk200=false
  const on=halfView200(which)!=='sb',cdw=!!look.stripCdw200,rest=halfView200(which==='main'?'other':'main')
  if(on&&look.dock36&&rest==='sb')return noteStatus('«СБ» уже включён в соседнем «Просмотре»')
  chooseView190(which,on?'sb':'strip')

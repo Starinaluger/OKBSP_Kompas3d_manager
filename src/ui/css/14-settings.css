@@ -1,7 +1,7 @@
 /* Settings dialog. Every section has one scroll area, a pinned title and cards with rows "label - control". */
-#dlg#dlg:has(#advanced33){width:min(1060px,96vw);max-width:96vw;height:min(800px,93vh);overflow:hidden;border-radius:8px;box-shadow:none;padding:16px;background:var(--ui-surface);color:var(--ui-text);font:13px/1.45 "Segoe UI",sans-serif}
+#dlg#dlg:has(#advanced33){width:min(1060px,96vw);max-width:96vw;height:min(800px,93vh);overflow:hidden;border-radius:8px;box-shadow:none;padding:16px;background:var(--ui-surface);color:var(--ui-text);font:13px/1.45 var(--font200,"Segoe UI"),sans-serif}
 #dlg:has(#advanced33) #form{display:flex;flex-direction:column;height:100%;min-height:0}
-#dlg:has(#advanced33) #heading{font:600 16px "Segoe UI";margin:0 0 12px;flex:none}
+#dlg:has(#advanced33) #heading{font:600 16px var(--font200,"Segoe UI");margin:0 0 12px;flex:none}
 #dlg:has(#advanced33) #error:empty{display:none}
 #dlg:has(#advanced33) #form>.line{flex:none;justify-content:flex-end;margin:0;padding-top:12px}
 #dlg #body:has(#advanced33){flex:1;min-height:0;display:grid;grid-template-columns:clamp(150px,18vw,188px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);border-block:1px solid var(--ui-edge);padding:0;margin:0;overflow:hidden}
@@ -10,11 +10,11 @@
 #dlg #body:has(#advanced33)>nav button:is(.active,:hover){background:var(--ui-sub);color:var(--ui-text)}
 #dlg #body:has(#advanced33)>nav button.active{box-shadow:inset 3px 0 var(--ui-accent);color:var(--ui-accent)}
 #dlg #body:has(#advanced33)>section:not([hidden]){grid-area:1/2;position:relative;display:block;overflow:hidden auto;min-width:0;max-height:none;margin:0;padding:0 12px 16px 16px;scrollbar-gutter:stable}
-#dlg #body:has(#advanced33)>section>.section71{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:12px 0 10px;font:600 15px "Segoe UI";background:var(--ui-surface);border-bottom:1px solid var(--ui-edge)}
+#dlg #body:has(#advanced33)>section>.section71{position:sticky;top:0;z-index:5;margin:0 0 12px;padding:12px 0 10px;font:600 15px var(--font200,"Segoe UI");background:var(--ui-surface);border-bottom:1px solid var(--ui-edge)}
 #dlg:has(#advanced33) svg{width:16px;height:16px}
 
 #dlg .card74{margin:0 0 12px;padding:10px 14px;border:1px solid var(--ui-edge);border-radius:8px;background:color-mix(in srgb,var(--ui-shade) 45%,var(--ui-surface))}
-#dlg .card74>h4,#dlg .card74>summary{margin:0 0 6px;font:600 13px "Segoe UI";color:var(--ui-text)}
+#dlg .card74>h4,#dlg .card74>summary{margin:0 0 6px;font:600 13px var(--font200,"Segoe UI");color:var(--ui-text)}
 #dlg details.card74:not([open])>summary{margin:0}
 #dlg .card74 summary{cursor:pointer}
 #dlg .card74 p{margin:4px 0 8px}
@@ -85,7 +85,7 @@
 .set74 input[name=fillSet76]{margin:0 6px 0 0;vertical-align:middle}
 
 /* Group titles are captions, not buttons: small, dim, a line above, nothing on hover; the tabs under them are indented. */
-#dlg #body:has(#advanced33)>nav>.group71{display:flex;align-items:center;justify-content:flex-start;align-self:stretch;gap:6px;margin:14px 0 2px;padding:8px 10px 0;border-top:1px solid var(--ui-edge);font:600 10.5px "Segoe UI";letter-spacing:.06em;text-transform:uppercase;text-align:left;color:color-mix(in srgb,var(--ui-muted) 70%,transparent);cursor:default;user-select:none;pointer-events:none}
+#dlg #body:has(#advanced33)>nav>.group71{display:flex;align-items:center;justify-content:flex-start;align-self:stretch;gap:6px;margin:14px 0 2px;padding:8px 10px 0;border-top:1px solid var(--ui-edge);font:600 10.5px var(--font200,"Segoe UI");letter-spacing:.06em;text-transform:uppercase;text-align:left;color:color-mix(in srgb,var(--ui-muted) 70%,transparent);cursor:default;user-select:none;pointer-events:none}
 #dlg #body:has(#advanced33)>nav>.group71:first-child{margin-top:0;border-top:0;padding-top:2px}
 #dlg #body:has(#advanced33)>nav>button{padding-left:18px;height:30px}
 /* «Порядок групп»: a row is dragged by the mouse (06-order-colors.js). */

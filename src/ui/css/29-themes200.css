@@ -1,0 +1,16 @@
+/* The themes other than «Графит» and both «Эксель» (01-core.js: paletteDefs, themeFont200). The greys that are common to all themes
+   take the tone of the theme here, the marks of files are a step stronger so that they read on a chosen row too. */
+body.modern200{--bold200:600;--ui-panel:var(--ui-surface);--ui-pop:var(--ui-surface);--ui-raised:color-mix(in srgb,var(--ui-surface) 50%,var(--ui-shade));
+ --ui-edge-strong:color-mix(in srgb,var(--ui-edge) 72%,var(--ui-muted));--ui-ink-dim:var(--ui-muted);--ui-focus:var(--ui-accent);
+ --ui-hover:color-mix(in srgb,var(--ui-sel) 35%,var(--ui-surface));--ui-accent-ink:var(--actionInk);
+ --doc-model:#2f5a82;--doc-drawing:#5f4482;--doc-pdf:#6b5028;--doc-spec:#1b625c;--doc-missing:#54595f;
+ scrollbar-color:color-mix(in srgb,var(--ui-muted) 55%,var(--ui-surface)) transparent;caret-color:var(--ui-accent)}
+body.modern200.dark{--edge:var(--ui-edge);--doc-model:#9dbde0;--doc-drawing:#c8b6e2;--doc-pdf:#d3bf9d;--doc-spec:#98d3cc;--doc-missing:#bfc4ca;
+ background:var(--ui-bg);color:var(--ui-text)}
+body.modern200 ::selection{background:color-mix(in srgb,var(--ui-accent) 32%,var(--ui-surface));color:var(--ui-text)}
+/* Figures of one width: columns of masses and quantities stand even. */
+body.modern200 :is(#rows,#specRows,#buyRows,#dwBody){font-variant-numeric:tabular-nums}
+/* Small letters on a tinted ground: a step darker than the accent itself. */
+body.modern200:not(.dark) :is(#heads,#heads2,#specHeaders,#dwHead,#keyGuide) .modes80 button[aria-pressed=true]{color:color-mix(in srgb,var(--ui-accent) 78%,var(--ui-text))}
+body.modern200:not(.dark) #projects .project:not(.current) :is(.tabText200,button):not(#z200){color:color-mix(in srgb,var(--ui-muted) 75%,var(--ui-text))}
+#dlg #body:has(#advanced33)>nav>.group71:is(body.modern200 *){color:var(--ui-text);opacity:1}

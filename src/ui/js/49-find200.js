@@ -54,7 +54,7 @@ function drawWhere200(item,tr,models,q){
 
 // The bar under the headers.
 {
- const h=halves190,cell=w=>'<div class="findCell200" data-half190="'+w+'"><span class="viewChips200" role="group" aria-label="Вид этой половины · колесо выбирает, правая кнопка открывает все виды"></span><label class="findField200">'+icon('search')+'<input type="search" autocomplete="off" spellcheck="false" aria-label="Поиск в этой половине"><span class="chipTags200"></span></label>'+
+ const h=halves190,cell=w=>'<div class="findCell200" data-half190="'+w+'"><span class="viewChips200" role="group" aria-label="Вид этой половины · колесо выбирает, щелчок колёсиком — в отдельном окне, правая кнопка открывает все виды"></span><label class="findField200">'+icon('search')+'<input type="search" autocomplete="off" spellcheck="false" aria-label="Поиск в этой половине"><span class="chipTags200"></span></label>'+
   '<button type="button" class="findClear200" title="Снять поиск, чипсы и фильтры этой половины" aria-label="Снять поиск, чипсы и фильтры">×</button><span class="findCount200" aria-live="polite"></span></div>'
  h.find=document.createElement('div')
  h.find.className='halfBar190 find200'
@@ -95,7 +95,7 @@ function drawWhere200(item,tr,models,q){
   }else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();nextFind200(view,e.shiftKey?-1:1)}
  })
 }
-// The wheel over the chips of the views moves a frame along them, one chip a notch; the view changes once, when the wheel has
+// The wheel over the chips of the views moves a frame along them and round, one chip a notch; the view changes once, when the wheel has
 // stopped (the user's request 2026-12-24): a half is laid out again only for the view that was wanted. Esc and a click drop the frame.
 const AIM_WAIT200=250
 let aim200=null
@@ -109,7 +109,7 @@ function aimView200(w,views,dir,at){
  const taken=look.dock36?halfView200(w==='main'?'other':'main'):'',now=homeView200(halfView200(w))
  // The views the other half has taken and, while КОМПАС writes, the tables that have to wait are passed over.
  const keys=[...views.children].map(b=>b.dataset.viewchip200).filter(k=>k===now||!(k===taken&&k!=='tree'&&k!=='strip')&&!(watchOn200&&(k==='dw'||k==='files')))
- const from=aim200?.key||now,key=keys[Math.max(0,Math.min(keys.length-1,(keys.includes(from)?keys.indexOf(from):dir>0?-1:keys.length)+dir))]
+ const from=aim200?.key||now,key=keys[((keys.includes(from)?keys.indexOf(from):dir>0?-1:keys.length)+dir+keys.length)%keys.length]
  clearTimeout(aim200?.timer)
  views.querySelector('.aim200')?.classList.remove('aim200')
  const chip=views.querySelector('[data-viewchip200="'+key+'"]')
@@ -313,6 +313,7 @@ function spButton200(){
   b.setAttribute('aria-pressed',String(!!which))
   b.title=docTips200[view][which?1:0]+(near?' в соседней половине':'')
  }
+ window.winDocs200?.()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-doc200]')

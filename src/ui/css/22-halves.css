@@ -13,7 +13,7 @@ body[data-max190=left] .split36>.dock2190{display:none}
 /* The place of the vertical bar is always kept and a sheet that is not enlarged has no horizontal one: see stripHeight190. */
 .strip190 .scroll190{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;--z190:1;overscroll-behavior:contain}
 .strip190 .scroll190:not(.zoomed200){overflow-x:hidden}
-.strip190 .page190{position:relative;height:calc(var(--h190,600px)*var(--z190));width:calc(var(--w190,100%)*var(--z190));margin-bottom:6px}
+.strip190 .page190{position:relative;height:calc(var(--h190,600px)*var(--z190));width:calc(var(--w190,100%)*max(1,var(--z190)));margin-bottom:6px}
 .strip190 .sheet190{display:flex;height:100%;width:100%;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:var(--ui-muted);cursor:default}
 .strip190 .sheet190 img{height:100%;width:100%;max-width:none;object-fit:contain;display:block}
 .strip190 .label190{position:absolute;left:6px;top:4px;margin:0;float:none;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--ui-surface) 85%,transparent);color:var(--ui-muted);pointer-events:none}
@@ -99,7 +99,8 @@ body[data-side42=left] .halfBar190{flex-direction:row-reverse}
 .halfHead190.active190{box-shadow:inset 0 2px var(--ui-accent)}
 .halfHead190 :is(button,select){min-height:0;height:28px;flex:none}
 .halfHead190 button{padding:0 8px}
-.halfHead190 .halfRoot190{flex:1 1 0;min-width:0}
+.halfHead190 .halfRoot190{flex:1 1 0;min-width:0;font-size:16px;font-weight:700}
+.halfRoot190 option{font-size:14px;font-weight:400}
 .mid190{display:flex;flex-direction:column;justify-content:flex-start;gap:6px}
 .mid190 button{width:28px;height:30px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
 .mid190 .link190:disabled{opacity:1;color:var(--ui-accent);cursor:default}
@@ -127,7 +128,7 @@ body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!im
 /* The current row looks the same in «Структура» and in «Чертежи»: a fill and a frame over the whole width. */
 body #rows tr.cursor40>td,body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
 body #rows tr.cursor40>td:first-child,body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
-.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files],.halves190>.dock36[data-half190view=tree2],.halves190>.dock36[data-half190view=graph]{display:none!important}
+body:not([data-view190]) .halves190>.dock36:is([data-half190view=dw],[data-half190view=files],[data-half190view=tree2],[data-half190view=graph]){display:none!important}
 body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]{display:none!important}
 body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]:not([hidden]){flex:1 1 0}
 body[data-view190] .halves190>.half200{display:none!important}
@@ -246,12 +247,7 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 /* The frame the wheel moves along the chips; the filled one is the view on the screen (aimView200, 49-find200.js). */
 body .halfBar190 .findCell200 .viewChips200 button.aim200{border-color:var(--ui-accent)!important;box-shadow:inset 0 0 0 1.5px var(--ui-accent)!important;color:var(--ui-text)}
 body .halfBar190 .findCell200 .viewChips200 button.aim200[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--actionInk,#fff);color:var(--actionInk,#fff)}
-/* A copy of the block «PDF … Печать» on the border, on trial. */
-.mid190 .output200{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
 .mid190>button{flex:none}
-/* A low window: these five stand in the common bar, too. */
-@media (max-height:600px){.mid190 .output200{display:none}}
-.mid190 .output200 button{font-size:10px;font-weight:600;letter-spacing:-.2px}
 /* As wide as its longest item: the names of files are never cut, a very long one goes on to the next line. */
 #rowMenu{width:max-content;min-width:min(300px,95vw);max-width:min(640px,95vw)}
 #rowMenu strong{white-space:normal;overflow-wrap:anywhere}
@@ -261,8 +257,26 @@ body .halfBar190 .findCell200 .viewChips200 button.aim200[aria-pressed=true]{box
 #rowMenu strong:has(.menuGear200){display:flex;align-items:center;gap:8px;justify-content:space-between}
 #rowMenu .menuGear200{width:24px;min-height:0;height:24px;padding:4px;flex:none;color:var(--ui-muted)}
 #rowMenu .menuGear200 svg{width:16px;height:16px}
+/* A view in a window of its own (97-view-window200.js): the frame with its head and, over it, the view itself. */
+#viewFrame200{position:fixed;z-index:52;box-sizing:border-box;overflow:hidden;resize:both;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-bg);color:var(--ui-text);box-shadow:0 12px 36px #0006}
+#viewFrame200[hidden]{display:none}
+#viewFrame200.fold200{resize:none}
+#viewFrame200>header{display:flex;align-items:center;height:40px;box-sizing:border-box;padding:0 6px 0 12px;gap:4px;background:var(--ui-surface);border-bottom:1px solid var(--ui-edge);cursor:move;user-select:none;touch-action:none}
+#viewFrame200>header b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewFrame200>header input{width:200px;min-width:0;height:28px;min-height:0;padding:0 9px}
+#viewFrame200>header button{flex:none;display:grid;place-items:center;width:30px;height:28px;min-height:0;padding:0;border:0;background:none;color:var(--ui-text)}
+#viewFrame200>header button:hover{background:var(--ui-sel)}
+#viewFrame200>header button[aria-pressed=true]{color:var(--ui-accent);background:var(--ui-sel)}
+#viewFrame200>header svg{width:16px;height:16px;margin:0}
+body .halves190.halves190>.win200:is(.panel,.half200,.dock36):not([hidden]){position:fixed!important;z-index:53;inset:auto!important;left:var(--winX)!important;top:var(--winY)!important;width:var(--winW)!important;height:var(--winH)!important;min-width:0;max-width:none;margin:0!important;box-sizing:border-box;flex:none;visibility:visible;pointer-events:auto;background:var(--ui-bg);border-radius:0}
+body .halves190.halves190>.win200.fold200.fold200:not([hidden]){visibility:hidden;pointer-events:none}
 /* Настройки → «Контекстное меню» (96-menus200.js). */
-#menuList200 h5{margin:12px 0 2px;font:600 12px "Segoe UI";color:var(--ui-muted)}
+#menuList200 h5{flex:1;margin:0;font:600 12px var(--font200,"Segoe UI");color:var(--ui-muted)}
+#dlg .menuHead200{display:flex;align-items:center;gap:2px;margin-top:8px;padding-left:6px;min-height:28px;border-radius:5px;cursor:grab}
+#dlg .menuHead200:hover{background:var(--ui-sel)}
+#dlg :is(.menuGroup200.before200){box-shadow:0 -2px var(--ui-accent,#4fa777)}
+#dlg :is(.menuGroup200.after200){box-shadow:0 2px var(--ui-accent,#4fa777)}
+#dlg #menuAdd200{width:auto;min-width:210px}
 #dlg .menuRow200{display:flex;align-items:center;gap:2px;min-height:30px;border-radius:5px}
 #dlg .menuRow200[draggable]{cursor:grab}
 #dlg .menuRow200.before200{box-shadow:0 -2px var(--ui-accent,#4fa777)}
@@ -271,9 +285,9 @@ body .halfBar190 .findCell200 .viewChips200 button.aim200[aria-pressed=true]{box
 #dlg .menuLine200:after{content:'';flex:1;border-top:1px solid currentColor}
 #dlg .menuRow200:hover{background:var(--ui-sel)}
 #dlg .menuRow200 label{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:4px 6px;cursor:pointer}
-#dlg .menuRow200 button{width:26px;height:26px;min-height:0;padding:5px;display:flex}
-#dlg .menuRow200 button svg{width:16px;height:16px}
-#dlg .menuRow200 button:disabled{opacity:.3}
+#dlg :is(.menuRow200,.menuHead200) button{width:26px;height:26px;min-height:0;padding:5px;display:flex}
+#dlg :is(.menuRow200,.menuHead200) button svg{width:16px;height:16px}
+#dlg :is(.menuRow200,.menuHead200) button:disabled{opacity:.3}
 .menuIcon200{flex:0 0 16px;width:16px;height:16px;display:flex;color:var(--ui-muted)}
 .menuIcon200 svg{width:16px;height:16px}
 #rowMenu button:hover .menuIcon200{color:var(--ui-accent)}
@@ -365,7 +379,6 @@ body .strip190 .zones200 .zone200.zone200.zone200.new{background:color-mix(in sr
 .strip190 .zoneSay200>.muted{border:0;background:none}
 .strip190 .zoneSay200>.bad{border-color:var(--state-bad);color:var(--state-bad-ink)}
 .strip190 .zoneSay200>.warn{border-color:var(--state-warn);color:var(--state-warn-ink)}
-.zoneBar200{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
 .zoneBar200 [aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
 .zoneBar200 .bad{color:var(--state-bad-ink);font-weight:600}
 .zonePop200{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);display:grid;gap:6px;padding:10px;background:var(--ui-surface);color:var(--ui-text,inherit);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 10px 30px #0005}
@@ -416,20 +429,9 @@ body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[
 /* Under the picture: why the model is shown instead of the drawing (sourceNote200, 14-preview.js). */
 .srcNote200{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0;font-size:12px;color:var(--ui-muted)}
 .srcNote200[hidden],.halves190>.dock36:not([data-half190view=auto])>.srcNote200{display:none}
-/* The bar of «Просмотр»: round chips switch, square buttons act. Nothing in it moves when a chip is pressed. */
-.lookChips200{display:inline-flex;gap:4px}
-body[data-view190] .lookChips200 :is([data-look200=all],[data-look200=model]){display:none}
-body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){border:1px solid var(--ui-edge);border-radius:13px;padding:2px 11px}
-/* «PDF | CDW» is one switch of two parts (74-paper200.js). */
-.fileSwitch200{display:inline-flex}
-body .strip190 .sbBar180 .fileSwitch200 button{min-width:48px;border-radius:13px 0 0 13px}
-body .strip190 .sbBar180 .fileSwitch200 button+button{margin-left:-1px;border-radius:0 13px 13px 0}
 .strip190.pdf200 .zone200>span{visibility:hidden}
 .strip190 .leaf190 img.paper33{background:none}
 .strip190 .page190 .label190.old200{color:var(--state-warn-ink);font-weight:600}
-body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
-.zoneNav200{display:inline-flex;align-items:center;gap:2px}
-.zoneNav200>span{min-width:64px;text-align:center;white-space:nowrap}
 .zoneNav200.off200{visibility:hidden}
 .zoneLine200{flex:none;display:flex;gap:6px;align-items:center;height:28px}
 .zoneLine200>.zoneSay200{flex:1;min-width:0}
@@ -551,7 +553,7 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 /* The live sheets of a specification over the pages of the strip (76-spec-live200.js). Paper and ink are those of the picture
    it replaces: white in both themes, dark with the chip «Чёрный». */
 .strip190 .scroll190{position:relative}
-.strip190 .spPaperScroll150.specLive200{position:absolute;left:0;z-index:3;width:calc(var(--w190,100%)*var(--z190));display:grid;grid-auto-rows:calc(var(--h190,600px)*var(--z190));gap:6px;place-items:center;padding:0;border:0;background:none;overflow:visible;
+.strip190 .spPaperScroll150.specLive200{position:absolute;left:0;z-index:3;width:calc(var(--w190,100%)*max(1,var(--z190)));display:grid;grid-auto-rows:calc(var(--h190,600px)*var(--z190));gap:6px;place-items:center;padding:0;border:0;background:none;overflow:visible;
  --sp-paper:#fff;--sp-ink:#15191c;--sp-rule:#3b4247;--sp-bold:#0d1012;--sp-hint:#6b7378;--sp-focus:#147f7826;--sp-accent:#147f78;--sp-drop:#147f781f;--sp-will:#2f7fd6}
 body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
 .strip190 .page190 .label190{z-index:4}
@@ -564,7 +566,7 @@ body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink
 .zoneActs200 .undo200{display:inline-flex;align-items:center}
 .zoneActs200 .undo200 svg{width:17px;height:17px}
 .strip190{position:relative}
-.strip190 .specHint200{position:absolute;left:8px;bottom:56px;z-index:4;display:grid;gap:4px;color:var(--ui-muted);font-size:11px;line-height:1.3;pointer-events:none}
+.strip190 .specHint200{position:absolute;left:8px;bottom:90px;z-index:4;display:grid;gap:4px;color:var(--ui-muted);font-size:11px;line-height:1.3;pointer-events:none}
 .strip190 .specHint200 b{display:block;font-weight:600}
 
 /* The mouse over the sheets (77-mouse200.js): the arrow says where the click on the free place leads */
@@ -586,16 +588,9 @@ body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink
 .fault200 summary{cursor:pointer;color:var(--ui-muted)}
 .fault200 small{overflow-wrap:anywhere}
 :is(input,textarea):not(.note)::placeholder{color:color-mix(in srgb,currentColor 72%,transparent)!important;opacity:1}
-/* «СБ» and «СП» beside the sheet number: larger than the chips, in one place in «Просмотр» and on the sheet. */
-body :is(.sbBar180,.spDockBar150) .openSp200{min-height:32px;min-width:46px;padding:2px 10px;border:1px solid var(--ui-accent);border-radius:16px 0 0 16px;font-size:15px;font-weight:600}
-body :is(.sbBar180,.spDockBar150) .openSp200+.openSp200{margin-left:-1px;border-radius:0}
-body :is(.sbBar180,.spDockBar150) .openSp200:last-child{border-radius:0 16px 16px 0}
-/* «Чертёж →» and «СП →»: the sheet in the other half. */
-body :is(.sbBar180,.spDockBar150) .openSp200.spSide200{box-sizing:border-box;width:63px;min-width:0;margin-left:0;justify-content:center;padding:2px 4px;border-radius:16px;display:inline-flex;gap:6px;align-items:center}
-body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:92px}
-body :is(.sbBar180,.spDockBar150) .openSp200.left200{flex-direction:row-reverse}
 .openSp200.left200 svg{transform:scaleX(-1)}
 body[data-view190] .openSp200.spSide200{display:none}
+/* The wheel over these buttons moves a frame along them (84-dot-key200.js). */
 /* What the colours of the dots mean, under the sheet (84-dot-key200.js). */
 .dotKey200{flex:none;height:22px;display:flex;align-items:center;gap:4px 16px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--ui-text,inherit)}
 .dotKey200>span{display:inline-flex;align-items:center;gap:6px}
@@ -606,21 +601,8 @@ body[data-view190] .openSp200.spSide200{display:none}
 .dotKey200 i.warn200::before{content:'!';color:var(--state-warn-sign)}
 .dotKey200 i.bad200::before{content:'✕';color:var(--state-bad-sign)}
 body[data-view190].clean200 .dotKey200{visibility:hidden}
-.docSwitch200{display:inline-flex;flex:none}
-body :is(.sbBar180,.spDockBar150) .openSp200[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
-/* The place of «СП →» and of the zoom in «Просмотр», so that «СБ | СП» and «Чертёж →» stand still. */
-.halves190 .spDockBar150 .sbSide200{margin-right:233px!important}
 #spApplyNumber200{min-width:118px;justify-content:center}
-.sbSide200 i{display:none;font-style:normal}
 .dockSheet150{container-type:inline-size}
-/* «СБ | СП» with what stands to the right of them has one width in «Просмотр» and over the sheet, so they stand still. */
-.docSide200{flex:none;display:flex;gap:6px;align-items:center}
-.zoomSide200{width:158px;display:flex;gap:4px;align-items:center;justify-content:flex-end}
-.zoomSide200 .count190{flex:1}
-.strip190 .sbBar180{flex-wrap:nowrap;align-items:flex-start}
-/* The buttons on the left take a second line when the half is narrow; «СБ | СП» on the right stay where they are. */
-.halves190 .spDockBar150{flex-wrap:nowrap;align-items:flex-start}
-.spActs200{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .zoneLine200>.sbCount200{flex:none}
 .zoneLine200>.sbCount200 button{min-height:24px;padding:0 8px}
 /* The technical requirements: a long text, read and edited at the size of the drawing text. */
@@ -635,42 +617,12 @@ body :is(.sbBar180,.spDockBar150) .openSp200[aria-pressed=true]{background:var(-
 #lookList190 .tick200 svg{width:14px;height:14px}
 .lookPdf200 button[data-pdf200]{min-width:84px}
 .lookPdf200 button[data-pdf200=wm]{min-width:134px}
-.strip190 .count190{min-width:46px;text-align:right}
-/* A narrow half: the buttons stand closer, so that «+» does not go to a line of its own and the sheet does not jump. */
 .strip190{container-type:inline-size}
-.lookSide200{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .ownerText.outer200{color:var(--state-warn-ink,var(--state-warn));font-weight:600}
 /* The filter «СБ»: the numbers of the leaders in the bar. The chips that choose the rows wait in their places. */
 .strip190:not(.sb200) :is(.sbSummary180,.sbCount200){display:none}
-.strip190 .lookChips200 button:disabled{opacity:.46}
-.strip190.sb200 .sbSummary180{flex:100 1 0;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
-@container (max-width:1040px){.rowMarks200 i{display:none}body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 7px}.strip190 .sbBar180,.lookSide200{gap:4px}}
-@container (max-width:1010px){.zoneBar200 [data-zoneact200=on] span{display:none}body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 5px}.strip190 .sbBar180{gap:3px}.strip190 .sbBar180 .grow{padding:0;margin:0;min-width:0}.lookSide200{gap:3px}}
-.sbBar180 .docGap200{flex:none;width:52px}
-/* An ordinary half: the buttons are closer, so the chips on the left keep their one line. The widths are the same in both views. */
-@container (max-width:1190px){
- .sbSide200 span{display:none}.sbSide200 i{display:inline}
- .docSide200{gap:4px}
- body :is(.sbBar180,.spDockBar150) .docSwitch200 .openSp200{min-width:42px;padding:2px 6px}
- body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:72px}
- body :is(.sbBar180,.spDockBar150) .openSp200.spSide200:not(.sbSide200){width:56px}
- .zoomSide200{width:144px}
- .halves190 .spDockBar150 .sbSide200{margin-right:208px!important}
-}
-@container (max-width:1000px){
- body :is(.sbBar180,.spDockBar150) .openSp200.openSp200{font-size:14px}
- body :is(.sbBar180,.spDockBar150) .docSwitch200 .openSp200{min-width:37px;padding:2px 4px}
- body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:64px;gap:2px}
- body :is(.sbBar180,.spDockBar150) .openSp200.spSide200:not(.sbSide200){width:49px;gap:3px}
- .zoomSide200{width:138px}
- .halves190 .spDockBar150 .sbSide200{margin-right:195px!important}
-}
-/* The two groups of buttons do not fit side by side: the right one goes under the left, never over it. */
-@container (max-width:670px){.halves190 .spDockBar150 #spNumber150{display:none}.strip190 .sbBar180{flex-wrap:wrap}.strip190 .sbBar180>.lookSide200{flex-basis:100%}.strip190 .sbBar180>.docSide200{margin-left:auto}}
 body[data-view190] .openSp200{display:none}
 /* «Разметка» of the F mode: a clean sheet. The texts that are not written yet are the contents and stay. */
-body:not([data-view190]) .lookChips200 [data-look200=marks]{display:none}
-@container (max-width:720px){.rowMarks200>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 body[data-view190].clean200 .strip190 :is(.sbLead180,.spDot200,.rowActs200,.label190:not(.old200),.zone200:not(:has(>span))){visibility:hidden}
 
 /* The state of the sheet «СП» (80-sheet-state200.js): the dot of a row, its window, the two buttons outside of the sheet, the line. */
@@ -705,9 +657,6 @@ body.actsNear200 :is(.spRow150,.picRow200):not(.on200,.now200,.spHl150,:hover,:f
 .picRow200{position:absolute;left:calc(20*var(--mm));width:calc(185*var(--mm));height:calc(8*var(--mm))}
 .strip190 .picRow200 .spDot200{border:0!important;background:none!important;min-width:0;min-height:0;pointer-events:auto}
 .picRow200>.rowActs200{pointer-events:auto}
-.rowMarks200{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
-.rowMarks200 i{font-style:normal}
-.rowMarks200:has(input:disabled){opacity:.5;cursor:default}
 .spPaperScroll150.acts200{padding-left:62px}
 .rowWin200{position:fixed;z-index:57;width:380px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:var(--ui-surface);color:var(--ui-text,inherit);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 10px 28px #0005;font-size:13px;line-height:1.35}
 .rowWin200:focus{outline:none}

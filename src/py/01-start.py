@@ -10,13 +10,13 @@ assets=Path(getattr(sys,'_MEIPASS',here))
 import os
 storage=Path(os.environ['LOCALAPPDATA'])/'OKBSP'/'ProjectManager'
 storage.mkdir(exist_ok=True,parents=True)
-if frozen:
-    import win32com,win32com.gen_py
-    gen=str(storage/'gen_py_36')
-    Path(gen).mkdir(exist_ok=True)
-    win32com.__gen_path__=gen
-    # Keep generated parents and on-demand children in the same private cache.
-    win32com.gen_py.__path__=[gen]
+import win32com,win32com.gen_py
+# Never the shared one in Temp: a cleaning of Temp takes a part of its files away and КОМПАС looks closed for ever.
+gen=str(storage/('gen_py_36' if frozen else 'gen_py_dev%d%d'%sys.version_info[:2]))
+Path(gen).mkdir(exist_ok=True)
+win32com.__gen_path__=gen
+# Keep generated parents and on-demand children in the same private cache.
+win32com.gen_py.__path__=[gen]
 from win32com.client import gencache,GetActiveObject
 if frozen:
     gencache.is_readonly=False

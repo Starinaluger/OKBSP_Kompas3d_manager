@@ -1,0 +1,13 @@
+/* «Листы документа слева направо» in mode F (99-view-row200.js): the row of a document with several sheets. It is as high as one sheet and
+   the bar under it, and stands still while an enlarged drawing below is moved sideways. */
+.lookRow200{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;cursor:pointer}
+.lookRow200 input{margin:0}
+.strip190 .docRow200{position:sticky;left:0;display:flex;gap:12px;justify-content:safe center;box-sizing:border-box;width:var(--w190,100%);height:calc(var(--h190,600px)*var(--z190));margin-bottom:6px;overflow-x:auto;overflow-y:hidden}
+.strip190 .docRow200>.page190{--h200:calc(var(--h190,600px)*var(--z190) - 14px);flex:none;height:var(--h200);width:calc(var(--h200)*var(--k200,.7071));margin:0}
+.strip190 .docRow200>.page190:not(.current190) .sheet190{cursor:pointer}
+/* Several sheets stand side by side: the one in place has a frame. */
+.strip190 .docRow200>.current190{outline:2px solid var(--ui-accent);outline-offset:-2px}
+.strip190 .docRow200>.specLive200.specLive200{--h200:calc(var(--h190,600px)*var(--z190) - 14px);width:auto;grid-auto-flow:column;grid-auto-rows:auto;grid-template-rows:var(--h200);grid-auto-columns:calc(var(--h200)*.7071);gap:12px}
+/* Several documents at once (zoom<1): the one in place has the frame too. */
+.strip190 .far200>.page190 .sheet190 img:not(.leaf190 img){width:auto;max-width:100%}
+.strip190 .far200>.current190 :is(.leaf190,.sheet190 img:not(.leaf190 img)){outline:2px solid var(--ui-accent)}

@@ -268,6 +268,11 @@ catch(e){
  setTimeout(()=>noteStatus('Открытые проекты не прочитаны. '+fault200(e).text+' Откройте проект на домашней странице.'),0)
 }
 nativeClient=state.native
+if(small200){
+ const s=state.items.find(x=>x.project===small200)||state.items.find(x=>x.project===state.active)
+ projectReady=true
+ return s?activate(s):noteStatus('Проект закрыт. Откройте его в главном окне')
+}
 freeTab111=!!look.freeTab111
 let ord=look.tabOrder||[]
 state.items.slice().sort((a,b)=>(ord.indexOf(a.project)+1||1e6)-(ord.indexOf(b.project)+1||1e6)).forEach(s=>tabs.set(s.project,s))

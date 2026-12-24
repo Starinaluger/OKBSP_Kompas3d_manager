@@ -136,6 +136,7 @@ function recordQuick200([key,v]){
 // One file at a time, only while the window of the program is in front and nobody touches it: the user who works in КОМПАС is not
 // disturbed there, and КОМПАС answers one question after another.
 async function recordCatchUp200(){
+ if(small200)return
  const z=record200,idle=performance.now()-z.touched
  if(z.off===z.facts?.sig||!z.facts||!document.hasFocus()||$('dlg').open)return
  const next=recordStale200().filter(x=>!z.asked.has(x[0]+x[1])&&recordQuick200(x)).sort((a,b)=>b[2]-a[2])[0]

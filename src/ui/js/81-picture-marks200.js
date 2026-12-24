@@ -16,8 +16,8 @@ function marksShow200(){
  for(const s of Object.values(window.strips200||{1:strip190})){
   const box=s.box?.querySelector('[data-look200=rows]'),p=s.pages?.[s.current]
   if(!box)continue
-  box.checked=marksOn200();box.disabled=!livePage200(p)
-  box.parentElement.title=box.disabled?'Пометки строк есть на листах спецификаций':'Точки состояния у строк СП, их окна, значки «Карточка» и «Связи» и строка состояния над листом. Видны на любом листе СП: и на PDF, и на SPW'
+  box.setAttribute('aria-pressed',String(marksOn200()));box.disabled=!livePage200(p)
+  box.title=box.disabled?'Пометки строк есть на листах спецификаций':'Точки состояния у строк СП, их окна, значки «Карточка» и «Связи» и строка состояния над листом. Видны на любом листе СП: и на PDF, и на SPW'
   s.box.classList.toggle('noMarks200',!marksOn200())
  }
  dotKey200()
@@ -28,7 +28,7 @@ function marksShow200(){
 function actsPlace200(){
  const st=strip190
  if(!st.box||!st.scroll.clientHeight)return
- const w=Math.max(80,st.scroll.clientWidth)*st.zoom,h=Math.max(80,st.scroll.clientHeight-6)*st.zoom,mm=Math.min(h/297,w/210),room=(w-210*mm)/2,over=room<30
+ const row=rowOf200(st.current),h=Math.max(80,st.scroll.clientHeight-6)*st.zoom-(row?rowBar200:0),w=row?h*210/297:Math.max(80,st.scroll.clientWidth)*Math.max(1,st.zoom),mm=Math.min(h/297,w/210),room=(w-210*mm)/2,over=room<30
  const free=over?room+5*mm-1:room-(room<64?4:8),pair=free>=30
  st.box.classList.toggle('tight200',!pair);st.box.classList.toggle('over200',over)
  st.box.style.setProperty('--actW200',Math.floor(pair?Math.min(24,(free-2)/2):Math.max(14,Math.min(24,free)))+'px')

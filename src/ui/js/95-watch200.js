@@ -5,10 +5,10 @@
 const WATCH_CONTROLS200=[
  ':is(#rows,#rows2) :is([data-fold],[data-doc],[data-pdf],[data-spw110],[data-graph200],[data-links88],[data-branch60],[data-iso200],input[type=checkbox])',
  '#query,#query2,#lookFind190,.findField200 input,#clear,#fold,#allRows43','.findClear200,[data-tag200],#chipPop200 button',
- '.halfBar190 :is([data-viewchip200=tree],[data-viewchip200=tree2],[data-viewchip200=graph],[data-viewchip200=strip],[data-viewchip200=strip2],[data-viewchip200=sp],.halfCode190,.halfRoot190,.halfMax190)',
- '.mid190 button','.halfTools200 button,#layersMenu98 label,#layersMenu98 input','.sbBar180 :is([data-look200],[data-zoom190],[data-doc200],[data-side200],label,input)','.strip190 .sheet190,.strip190 .zoneLess200',
- '#look190,#lookWork190,[data-code190],[data-look190],#lookRoot190',
- '#graphWin200 header button','[data-web200=see],[data-web200=back],[data-web200=crumb],[data-web200=mid],[data-web200=group],[data-kid200]','.graphBody200 summary,#graphPanel200 summary',
+ '#dwBody [data-drawgraph200]','.halfBar190 :is([data-viewchip200=tree],[data-viewchip200=tree2],[data-viewchip200=graph],[data-viewchip200=strip],[data-viewchip200=strip2],[data-viewchip200=sp],.halfCode190,.halfRoot190,.halfMax190)',
+ '.mid190 button','.halfTools200 button,#layersMenu98 label,#layersMenu98 input','.sbBar180 :is(.viewMenu200,[data-look200],[data-zoom190],[data-doc200],[data-side200],label,input)','.strip190 .sheet190,.strip190 .zoneLess200',
+ '#look190,#lookWork190,#lookRow200,.lookRow200,[data-code190],[data-look190],#lookRoot190',
+ '#graphWin200 header button','#viewFrame200 header :is(button,input)','[data-web200=see],[data-web200=back],[data-web200=crumb],[data-web200=mid],[data-web200=group],[data-kid200]','.graphBody200 summary,#graphPanel200 summary',
  '#viewer45 .picture36','#rowMenu button,#pop button'].join(',')
 // What the open card lets do: look further and close.
 const WATCH_CARD200='#cancel,[data-part105],[data-where180],[data-act105=path],.view105,.view105 *,summary'
@@ -55,7 +55,7 @@ function watchStop200(e){
  if(type==='dblclick'){
   const tr=t.closest(':is(#rows,#rows2) tr[data-id]')
   if(tr&&!control){const r=data[+tr.dataset.id];if(r)watchOpen200(r);return true}
-  return !t.closest('.halfHead190,.dockHeader134,#graphWin200,#graphPanel200')
+  return !t.closest('.halfHead190,.dockHeader134,#graphWin200,#viewFrame200,#graphPanel200')
  }
  return false
 }

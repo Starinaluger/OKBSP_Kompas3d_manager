@@ -1,0 +1,12 @@
+/* «Структура» in a window of its own over КОМПАС (98-small200.js): the table with its tools, the rest of the program is hidden. */
+.small200>header,.small200>#tabs,.small200.small200 #spaces200,.small200 .mid190,.small200 .viewChips200,.small200 :is(.halfFiles200,.halfMax190){display:none!important}
+.small200 main{padding:6px 8px 0}
+.small200 #pin{flex:none;width:34px;padding:0;font-size:0;gap:0;justify-content:center}
+body.small200{min-width:0}
+/* A row of tools with nothing in it gives its height to the table. */
+.small200.small200 main :is(.rail72.rail72,#modeBar55#modeBar55,#tools65 #toolbar#toolbar):not(:has(.group72:not(.empty72))){display:none!important}
+.snaps200{flex:none;display:flex;align-items:center;gap:2px}
+.snaps200 select{width:170px;height:28px;min-height:0}
+.snaps200 button{display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0}
+.snaps200 button:disabled{opacity:.4}
+.snaps200 svg{width:16px;height:16px;margin:0}

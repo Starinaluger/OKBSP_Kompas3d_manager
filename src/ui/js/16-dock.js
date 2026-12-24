@@ -102,7 +102,30 @@ window.addEventListener('wheel',e=>{
 // (jumpRows200), or a fast turn would queue up and the table would go on after the hand has stopped.
 // A touchpad sends many small steps: they are summed up to one row for every 100 px.
 let dockWheel130={sum:0,time:0},jumpRows200=1
+// The wheel goes over the rows of «Структура». «СБ» holds the wheel in its drawing (42-strip190.js), but not a walk that began before
+// it: an assembly met on the way would stop it for good. A press of a button or a key ends the walk.
+var rowWalk200=false
+// The table narrowed to one assembly (⊟, the path over it) ends sooner than the product: from its last or first row the wheel goes to
+// the next row of the whole tree. With a search or a filter the table is what the user asked for, and its end is the end.
+function leaveArea200(step,fits=null){
+ const body=cursorBody76()
+ if(body!==$('rows')||!body.offsetWidth||$('query').value.trim()||Object.values(filters).some(v=>v?.size??v))return false
+ const rows=arrowRows200(body),at=arrowAt200(body,rows),row=rows[at]
+ if(!row||!fits&&rows[at+Math.sign(step)])return false
+ const list=[data[root.id],...treeInside200(data[root.id])],from=list.findIndex(r=>r.id===+(row.dataset.id??row.dataset.owner42))
+ if(from<0)return false
+ if(!treeArea200()){if(!fits)noteStatus(step>0?'Это последняя строка таблицы':'Это первая строка таблицы');return !fits}
+ const next=(step>0?list.slice(from+1):list.slice(0,from).reverse()).find(r=>!r.excluded&&(!fits||fits(r)))
+ if(next){
+  const tr=selectInTree180(next)
+  // The table was drawn anew before the choice: the halves get the new row now, as from the arrows.
+  if(tr&&docks36.has(body)&&!docks36.get(body).hidden)showDock36(body,tr)
+ }else noteStatus(step>0?'Это последняя строка изделия':'Это первая строка изделия')
+ return true
+}
+for(const type of ['pointerdown','keydown'])window.addEventListener(type,e=>{if(e.isTrusted&&!['Shift','Control','Alt'].includes(e.key))rowWalk200=false},true)
 function wheelRows200(steps){
+ rowWalk200=true
  const w=dockWheel130
  w.rows=(w.rows||0)+steps
  if(w.wait)return
@@ -111,7 +134,7 @@ function wheelRows200(steps){
   if(!w.wait)return
   const n=w.rows
   w.wait=false;w.rows=0
-  if(!n)return
+  if(!n||leaveArea200(n))return
   jumpRows200=Math.abs(n)
   // On the body, not on the document: the handler of the arrows reads event.target.closest.
   try{document.body.dispatchEvent(new KeyboardEvent('keydown',{key:n>0?'ArrowDown':'ArrowUp',bubbles:true,cancelable:true}))}finally{jumpRows200=1}

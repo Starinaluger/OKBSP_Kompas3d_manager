@@ -194,8 +194,10 @@ def run():
                     return False
                 save_place130(native,'main')
                 if clipboard_window131:save_place130(clipboard_window131,'clipboard')
+                if mini_window200:save_place130(mini_window200,'mini')
             native.events.closing+=closing
             native.events.closed+=close_clipboard131
+            native.events.closed+=close_mini200
             webview.start(gui='edgechromium',private_mode=False,storage_path=str(storage/'WebView'))
         else:
             subprocess.Popen([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe','--app='+url])

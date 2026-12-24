@@ -94,6 +94,30 @@ function newSpec130(r){
   return false
  },'Создать')
 }
+// «Создать чертёж»: a new CDW next to the model with its front view; the title block is filled by КОМПАС from the model
+// (new_draw200 in 17-take-in.py). The name of the file is that of the model, with «СБ» for an assembly.
+const canDraw200=r=>local&&!!r?.file&&!r.docs.length&&inProject83(r)&&(quickMatch(r,4)||quickMatch(r,5))
+const drawName200=r=>{const n=baseName77(r.filename).replace(/\.[am]3d$/i,'');return (r.a?/^\S*\d\s+\S/.test(n)?n.replace(/\s+/,'СБ '):n+' СБ':n)+'.cdw'}
+function newDraw200(r){
+ let running=false
+ modal('Создать чертёж · '+(plain150(r.name||'')||baseName77(r.filename)),'<p>Чертёж ляжет рядом с моделью:</p><p class="muted">'+esc(drawName200(r))+'</p><label class="set74"><span>Формат</span><select id="drawFormat200">'+['A4','A3','A2','A1'].map(x=>'<option'+(x===(r.a?'A3':'A4')?' selected':'')+'>'+x+'</option>').join('')+'</select></label><p>На листе будет вид спереди в подходящем масштабе. Штамп КОМПАС заполнит из модели. Остальные виды и размеры добавите сами.'+(r.a?' Строку «Сборочный чертёж» под наименованием впишите в КОМПАСе.':'')+'</p>',()=>{
+  if(running)return false
+  const format=$('drawFormat200').value
+  running=true;$('ok').disabled=true;$('error').textContent='';busy('Создаю чертёж…')
+  ;(async()=>{
+   try{
+    await flushNotes()
+    const res=await request('/change46',{action:'draw',uid:r.uid,format,stamp:snapshot.stamp,root:root.filename})
+    views.delete(snapshot.project);loadSnapshot(res.snapshot)
+    modal('Чертёж создан','<p>'+esc(res.draw)+'</p><p class="muted">Он открыт в КОМПАСе.</p>')
+   }catch(e){
+    if($('dlg').open){$('error').textContent=e.message;$('ok').textContent='Повторить';$('ok').disabled=false}
+    else modal('Не удалось создать чертёж','<p>'+esc(e.message)+'</p>')
+   }finally{running=false;busy('')}
+  })()
+  return false
+ },'Создать')
+}
 // «Забрать в проект»: an outside model is copied into the project and the assemblies use the copy (take_in46 in 17-take-in.py).
 function outside46(r){return !!r?.file&&!inProject83(r)&&!/\\(PolynomLib|PLib_)/i.test(r.filename||'')&&/\.(m3d|a3d)$/i.test(r.filename||'')}
 const projectFolder200=()=>String(snapshot.projectBase||root.filename.slice(0,root.filename.lastIndexOf('\\'))).replace(/[\\/]+$/,'')

@@ -1,0 +1,39 @@
+/* The export in the header of a half (99-half-export200.js). It stands right after the assembly, so near the border; the free room of a
+   wide half is left at the outer end, before «⛶». In the left half it is turned over like the other groups. A narrow half has one button
+   with a menu instead of six. */
+.halfOut200{flex:none;display:flex;align-items:center;gap:2px}
+.halfHead190 .halfRoot190{flex:0 1 420px}
+.halfHead190 .halfMax190{margin-left:auto}
+:is(body[data-side42=left] .halves190:not(.one190) [data-half190=main],body[data-side42=right] .halves190:not(.one190) [data-half190=other]) .halfMax190.halfMax190{margin-left:0;margin-right:auto}
+/* The buttons of the header are 32 px high in the same line of 36 px: easier to hit, nothing below moves. */
+.halfHead190{padding:1px 4px}
+body[data-buttons200] .halfHead190{padding:1px 0}
+.halfHead190 :is(button,select){height:32px}
+.halfHead190 .halfFiles200 svg{width:19px;height:19px}
+.halfTools200 button svg{width:18px;height:18px}
+.halfHead190 .halfMax190{min-width:34px}
+.halfHead190 .halfOut200 button{display:grid;place-items:center;width:36px;padding:0;border-color:transparent;background:transparent}
+.halfOut200 svg{width:20px;height:20px;margin:0}
+.halfHead190 .halfOut200 button:hover{background:var(--ui-sel)}
+.halfHead190 .halfOut200 .outMore200{display:none}
+body[data-side42=left] .halves190:not(.one190) [data-half190=main] .halfOut200,body[data-side42=right] .halves190:not(.one190) [data-half190=other] .halfOut200{flex-direction:row-reverse}
+@container (max-width:800px){.halfTools200 button>span{display:none}.halfHead190 .halfTools200 button[data-tool200]{min-width:0;padding:0 6px}}
+@container (max-width:700px){.halfHead190 .halfOut200 button{width:30px}.halfHead190 .halfOut200{gap:0}}
+@container (max-width:590px){.halfHead190 .halfOut200 button{display:none}.halfHead190 .halfOut200 .outMore200{display:grid;width:36px}}
+.small200 .halfOut200{display:none!important}
+.small200 .halfHead190 .halfRoot190{flex:1 1 0}
+body[data-buttons200=blocks] .halfOut200{box-sizing:border-box;gap:1px;border:1px solid var(--ui-edge);border-radius:6px;background:var(--ui-edge);overflow:hidden}
+body[data-buttons200=blocks] .halfHead190 :is(.pair200,.halfTools200,.halfOut200){height:32px}
+body[data-palette][data-buttons200=blocks] .halfHead190 :is(.pair200,.halfTools200,.halfOut200) button:not(#_){height:30px}
+body[data-palette][data-buttons200=blocks] .halfOut200 button:not(#_){border:0;border-radius:0;background:var(--ui-surface)}
+body[data-palette][data-buttons200=blocks] .halfOut200 button:not(#_):hover{background:var(--ui-sel)}
+/* Quiet: the halves lie on the same tone as the toolbars above. On the darkest tone of the theme the header was a black strip between
+   two lighter ones. The fields are one step lighter, so they are still seen. */
+body[data-buttons200=quiet] main{background:var(--ui-surface)}
+body[data-palette][data-buttons200=quiet] .halfHead190 .halfRoot190,body[data-palette][data-buttons200=quiet] .findField200{background:var(--ui-shade)}
+/* The graph of a drawing (99-draw-graph200.js) and the kinds in «PDF на сборку с входящими» (90-graph200.js). */
+:is(#graphWin200 #web200,#graphPanel200) .drawTt200{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .kids200 button:disabled{opacity:1;cursor:default}
+#pdfAsk200 fieldset{min-width:0;margin:12px 0 0;padding:0;border:0}
+#pdfAsk200 .list200 .option small{display:inline;padding:0;margin-left:8px}
+#pdfAsk200 fieldset>.option:not(:first-child){margin-left:22px}

@@ -69,12 +69,13 @@ function chipMatch182(r,set){
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],first200:['Перв. примен.',140],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],first200:['Перв. примен.',140],izm200:['Изм.',58],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
 const factoryPrefs132=/*FACTORY_PREFS*/{}
 const factoryGrid132=factoryPrefs132.okbsp3||{},factoryLook132=factoryPrefs132.okbspLook||{}
 // «Прим.» came later than the saved orders: it takes the place it has in a specification, after the quantity.
-const noteOrder200=(list,had)=>{list=noteOnly200(list,had);if(had?.includes('first200'))return list;list=list.filter(k=>k!=='first200');list.splice(list.indexOf('note200')+1,0,'first200');return list}
+const noteOrder200=(list,had)=>{list=noteFirst200(list,had);if(had?.includes('izm200'))return list;list=list.filter(k=>k!=='izm200');const at=list.indexOf('docs');list.splice(at<0?list.length:at,0,'izm200');return list}
+const noteFirst200=(list,had)=>{list=noteOnly200(list,had);if(had?.includes('first200'))return list;list=list.filter(k=>k!=='first200');list.splice(list.indexOf('note200')+1,0,'first200');return list}
 const noteOnly200=(list,had)=>{if(had?.includes('note200'))return list;list=list.filter(k=>k!=='note200');list.splice(Math.max(list.indexOf('qty'),list.indexOf('total'))+1,0,'note200');return list}
 const defaultOrder132=()=>noteOrder200([...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k)),factoryGrid132.order)
 const defaults=()=>({...factoryGrid132.width})
@@ -444,7 +445,7 @@ if(r&&e.target.closest('[data-doc]'))return showLinked(r,'docs')
 if(r&&e.target.closest('[data-pdf]'))return showLinked(r,'pdf')
 let row=e.target.closest('[data-spec]');if(row&&e.target.closest('[data-sopen]'))openFile(row.dataset.spec)
 }
-$('specRows').ondblclick=e=>{let row=e.target.closest('[data-spec]');if(row&&!e.target.closest('button,input'))openFile(row.dataset.spec)}
+$('specRows').ondblclick=e=>{let row=e.target.closest('[data-spec]');if(row&&!e.target.closest('button,input'))specCard170(row.dataset.spec)}
 $('specTab').onclick=()=>{buy='';specSwitch(!specMode||outside);setOutside(false);render()}
 
 

@@ -12,9 +12,15 @@ function norm200(k){const v=look.norm200?.[k];return Number.isFinite(v)?v:normFi
 function normSheet200(el){
  const i=+el.dataset.page190,p=strip190.pages[i],leaf=strip190.leaves?.get(i),img=el.querySelector('.sheet190 img')
  if(leaf)return {p,w:leaf.sheet.width,h:leaf.sheet.height}
- if(!p?.pdf||!img?.naturalWidth)return null
- const name=(snapshot.pdfFormats?.[p.key]||'').trim().split(/\s+/)[p.page]||'',size=normSizes200[name]||name.split('×').map(Number)
- if(size.length!==2||!size.every(n=>n>0))return null
+ if(!p||!img?.naturalWidth)return null
+ // The print of a SPW: every sheet of it is A4.
+ if(p.file200)return img.naturalWidth<img.naturalHeight?{p,w:210,h:297}:null
+ // The size of the picture that is shown: of the file when it was printed from it, else of the PDF; a drawing without a PDF
+ // has it in its own data. A size of another shape than the picture belongs to an older print.
+ const ratio=Math.max(img.naturalWidth,img.naturalHeight)/Math.min(img.naturalWidth,img.naturalHeight),at=v=>String(v||'').trim().split(/\s+/)[p.page]||''
+ const known=[el.fresh200&&el.formats200,snapshot.pdfFormats?.[p.key],p.spec?'':zoneRow200(p)?.sheetFormat].map(at).map(n=>normSizes200[n.replace('A','А')]||n.split('×').map(Number)).filter(s=>s.length===2&&s.every(n=>n>0))
+ const size=known.find(s=>Math.abs(Math.max(...s)/Math.min(...s)/ratio-1)<.03)||known[0]
+ if(!size)return null
  return img.naturalWidth>img.naturalHeight?{p,w:size[1],h:size[0]}:{p,w:size[0],h:size[1]}
 }
 // The PDF of a specification may stand among the drawings of its assembly: sheets of A4 only and no «СБ» in the name

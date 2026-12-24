@@ -20,8 +20,8 @@ def layerid(d,text):
 @contextmanager
 def writing(p):
     require(p not in opened(),'Файл уже открыт в КОМПАСе: '+p.name)
-    d=app.Documents.Open(str(p),False,False)
-    require(d and Path(d.PathName)==p,'Ошибка открытия '+p.name)
+    log_file200(p,'пишу')
+    d=open_sure200(p,False,False)
     try:
         require(not d.ReadOnly,'Только чтение: '+p.name)
         yield d

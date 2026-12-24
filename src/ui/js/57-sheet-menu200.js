@@ -1,5 +1,5 @@
 // The menu of a line of the sheet: the work with the rows of a specification that КОМПАС has (add, empty lines, move, delete).
-// All of it changes the sheet only and is taken back by the undo arrow. «Записать в СП…» writes it (55-number200.js).
+// All of it changes the sheet only and is taken back by the undo arrow. «Записать» writes it (55-number200.js).
 let copiedRow200=null
 const sectionTitle200=n=>sections150.find(([x])=>x===n)?.[1]||''
 // Where a line stands: the rows of its section above and below it and the empty lines between them.
@@ -52,37 +52,44 @@ function sectionMenu200(e,row,back){
   const [own]=d.rows.splice(index,1);delete own.gap;d.rows.push({...own,section:n})
  }),n===row.section])])
 }
+// A section the sheet does not have yet: КОМПАС makes its heading itself with the first row, so a row is added and gets the cursor.
+function noSections200(s){return sections150.filter(([n])=>!s.draft.rows.some(r=>r.section===n))}
+function newSection200(e,back){
+ openMenu(e,'Добавить раздел',[...(back?[['‹ Назад',back],null]:[]),...noSections200(session150).map(([n,t])=>[t,()=>addRow200({section:n,after:'',count:0,next:'',left:''})])])
+}
 // Components that stand in the assembly and give no row: «Создавать объекты спецификации» is off.
 function backMenu200(e,off,place,back){
- openMenu(e,'Вернуть в СП',[['‹ Назад',back],null,...off.map(r=>[plain150([r.mark,r.name].filter(Boolean).join(' ')),()=>{insert150(r,sectionNo150(section130(r)));noteStatus('Строка вернётся в СП после «Записать в СП…»')}])])
+ openMenu(e,'Вернуть в СП',[['‹ Назад',back],null,...off.map(r=>[plain150([r.mark,r.name].filter(Boolean).join(' ')),()=>{insert150(r,sectionNo150(section130(r)));noteStatus('Строка вернётся в СП после «Записать»')}])])
 }
 function removeRow200(id){
  const s=session150,row=s.draft.rows.find(r=>r.id===id),from=row&&!handRow200(s,row)&&s.layout?.printed.some(r=>r.id===id)
  mutate150(d=>{d.rows=d.rows.filter(r=>r.id!==id)})
- if(from)noteStatus('Строка убрана с листа. «Записать в СП…» уберёт её из СП, деталь останется в сборке')
+ if(from)noteStatus('Строка убрана с листа. «Записать» уберёт её из СП, деталь останется в сборке')
 }
 function lineMenu200(e,line){
  const s=session150,p=linePlace200(line)
  if(!p)return
  const {row,section}=p,own=row&&componentOf200({assembly:s.assembly},[...(s.links.byRow.get(row.id)||[])]),short=v=>v.length>40?v.slice(0,39)+'…':v
  const paste=copiedRow200&&['Вставить строку · '+short(factText200(copiedRow200.name||copiedRow200.mark)),()=>addRow200(p.after,copiedRow200)]
- const write=['Записать в СП…',askNumber200,!s.form||!local]
- const off=data.filter(r=>r.parent===s.assembly.id&&!r.excluded&&r.noSpec200&&!s.links.byUid.has(r.uid)),back=off.length?[['Вернуть в СП · '+off.length+'…',()=>backMenu200(e,off,p.after,()=>lineMenu200(e,line))]]:[]
+ const write=['Записать…',askNumber200,!s.form||!local]
+ const off=data.filter(r=>r.parent===s.assembly.id&&!r.excluded&&r.noSpec200&&!s.links.byUid.has(r.uid)),lack=noSections200(s).length?[['Добавить раздел…',()=>newSection200(e,()=>lineMenu200(e,line))]]:[],back=off.length?[['Вернуть в СП · '+off.length+'…',()=>backMenu200(e,off,p.after,()=>lineMenu200(e,line))]]:[]
  if(!row)return openMenu(e,p.head?sectionTitle200(section):'Пустая строка · '+sectionTitle200(section),[
-  ['Добавить строку сюда',()=>addRow200(p.after)],...(paste?[paste]:[]),null,
+  ['Добавить строку сюда',()=>addRow200(p.after)],...(paste?[paste]:[]),...lack,null,
   ...(p.head?[]:[['Добавить пустую строку',()=>setGap200(p.blank.id,1),!p.blank],['Убрать пустую строку',()=>setGap200(p.blank.id,-1),!p.blank]]),null,...back,write])
  const gap=gaps200(s).get(row.id),under=p.below&&gaps200(s).get(p.below.id)
  const has=x=>x.rows.some(r=>r.id===row.id),spw=s.assembly.spw?.[0],checks=spw?skipItems200(spw,(s.shownIssues||[]).filter(has),(s.skipped200||[]).filter(has).map(x=>({s:x.sign,k:x.field||'format',t:x.label}))):[]
  const actions=[
-  ...checks,null,['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],null,
+  ...(row.section===5?[]:own?[...fixMenu200(own,undefined,s.assembly),null,
+   ...[['модель',own.file],...own.docs.map(k=>['чертёж',k])].filter(([,k])=>snapshot.files[k]).map(([what,k])=>['Открыть '+(own.a&&what==='модель'?'сборку':what)+' · '+short(baseName77(snapshot.files[k])),()=>openFile(k)]),
+   ['Карточка…',()=>card105(own)],...graphAct200(own),['Показать в структуре',()=>{ctrl200=true;sheetPick200(own)}],null]:[['Исправить связи · у строки нет детали в сборке',()=>{},true],null]),
+  ['Добавить строку выше',()=>addRow200(p.before)],['Добавить строку ниже',()=>addRow200(p.after)],...lack,null,
   ['Добавить пустую строку выше',()=>setGap200(row.id,1),!gap],['Добавить пустую строку ниже',()=>setGap200(p.below.id,1),!under],
   ['Убрать пустую строку выше',()=>setGap200(row.id,-1),!gap?.now],null,
   ['Поднять строку',()=>shiftRow200(row.id,-1),!p.above],['Опустить строку',()=>shiftRow200(row.id,1),!p.below],
   ['Перенести в раздел…',()=>sectionMenu200(e,row,()=>lineMenu200(e,line))],null,
   ['Копировать строку',()=>{const {format,mark,name,quantity,note}=row;copiedRow200={format,mark,name,quantity,note};noteStatus('Строка скопирована · '+factText200(name||mark))}],
   ...(paste?[[paste[0]+' ниже',paste[1]]]:[]),null,
-  ...(row.section===5?[]:[['Карточка…',()=>card105(own),!own],['Связи…',()=>links200(own,{owner:s.assembly}),!own],['Показать в структуре',()=>{ctrl200=true;sheetPick200(own)},!own],null]),
-  ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad']]
+  ...back,write,['Удалить строку',()=>removeRow200(row.id),false,'bad'],null,...checks]
  if(row.section===5)return specDocActions200(e,sheetDocRef200(s,row,line),'menu',actions)
  openMenu(e,(row.position?'Поз. '+row.position+' · ':'')+short(factText200(row.name||row.mark)),actions)
 }

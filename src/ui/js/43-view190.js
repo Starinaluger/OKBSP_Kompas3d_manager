@@ -3,7 +3,7 @@
 // the drawings of the strip (42-strip190.js) with the current one lit. No columns, toolbars or «Замечания».
 // The button «Просмотр» over the table or the key F switches it on and off; the assembly and the sheet stay.
 // The left half always shows «Лента чертежей» in it (dockPreference134, 14-preview.js).
-const view190={aside:null}
+const view190={aside:null,ticks:new Set()}
 function viewMount190(){
  if(view190.aside)return
  const wrap=$('rows').closest('.split36'),aside=document.createElement('aside')
@@ -22,14 +22,14 @@ function viewMount190(){
  const pdf=aside.querySelector('.lookPdf200')
  pdf.onclick=e=>{
   const b=e.target.closest('[data-pdf200]')
-  if(b)lookExport200([strip190.pages[strip190.current]],!!b.dataset.pdf200)
+  if(b)lookExport200(lookTicked200().length?lookTicked200():[strip190.pages[strip190.current]],!!b.dataset.pdf200)
   else if(e.target.closest('[data-folder200]'))showLookPdf200()
  }
  pdf.oncontextmenu=e=>{
   const b=e.target.closest('[data-pdf200]')
   if(!b)return
-  const wm=!!b.dataset.pdf200,name=wm?'PDF + знак':'PDF',list=lookListed200()
-  openMenu(e,name,[[name+' · этот документ',()=>lookExport200([strip190.pages[strip190.current]],wm)],[name+' · весь список · '+list.length,()=>lookExport200(list,wm),!list.length],...(wm?[null,['Водяной знак…',()=>watermark43(e)]]:[])])
+  const wm=!!b.dataset.pdf200,name=wm?'PDF + знак':'PDF',list=lookListed200(),ticked=lookTicked200()
+  openMenu(e,name,[...(ticked.length?[[name+' · отмеченные · '+ticked.length,()=>lookExport200(ticked,wm)]]:[]),[name+' · этот документ',()=>lookExport200([strip190.pages[strip190.current]],wm)],[name+' · весь список · '+list.length,()=>lookExport200(list,wm),!list.length],null,['Отметить весь список',()=>{for(const p of list)view190.ticks.add(p.key);lookTicks200()},!list.length],['Снять отметки',()=>{view190.ticks.clear();lookTicks200()},!ticked.length],...(wm?[null,['Водяной знак…',()=>watermark43(e)]]:[])])
  }
  const root=$('lookRoot190')
  root.onchange=()=>{
@@ -61,8 +61,25 @@ function viewMount190(){
   const item=e.target.closest('[data-look190]')
   if(!item)return
   const i=+item.dataset.look190
+  if(e.target.closest('.tick200'))return lookTick200(i)
   stripGo190(i);stripTree190(strip190.pages[i])
  }
+}
+// The ticks of the list: Space puts one on the document in place, a click on the box on its own. «PDF» makes the ticked ones.
+function lookTick200(i){
+ const p=strip190.pages[i]
+ if(!p)return
+ if(!view190.ticks.delete(p.key))view190.ticks.add(p.key)
+ lookTicks200()
+}
+function lookTicked200(){return [...new Map(strip190.pages.filter(p=>p.page===0&&view190.ticks.has(p.key)).map(p=>[p.key,p])).values()]}
+function lookTicks200(){
+ for(const b of $('lookList190').querySelectorAll('[data-look190]')){
+  const on=view190.ticks.has(strip190.pages[+b.dataset.look190]?.key)
+  b.classList.toggle('ticked200',on);b.querySelector('.tick200').innerHTML=on?icon('mCheck200'):''
+ }
+ const n=lookTicked200().length
+ for(const b of view190.aside.querySelectorAll('[data-pdf200]'))b.textContent=(b.dataset.pdf200?'PDF + знак':'PDF')+(n?' · '+n:'')
 }
 // «PDF» and «PDF + знак» from here: the same export as on the toolbar (export42, 17-export.js), for the sheet in place or
 // for the documents left in the list by the search. «Просмотр» stays open; the new PDF takes the place of the old picture.
@@ -126,11 +143,12 @@ function viewList190(){
  if(!list||!document.body.dataset.view190)return
  const s=strip190,lines=[]
  s.pages.forEach((p,i)=>{if(p.page===0)lines.push({i,p})})
- list.innerHTML=lines.length?lines.map(({i,p})=>'<button type="button" role="option" class="plain'+(p.r.a?' asm190':'')+'" data-look190="'+i+'" title="'+esc([shortIndex(p.r),p.r.mark,p.r.name].filter(Boolean).join(' · '))+'"><span>'+esc(code190(p.r))+'</span><b>'+esc(p.r.name||'')+'</b>'+(p.spec?'<small>СП</small>':'')+(p.count>1?'<small>'+p.count+' л.</small>':'')+'</button>').join(''):'<p class="muted">Чертежей нет</p>'
+ list.innerHTML=lines.length?lines.map(({i,p})=>'<button type="button" role="option" class="plain'+(p.r.a?' asm190':'')+'" data-look190="'+i+'" title="'+esc([shortIndex(p.r),p.r.mark,p.r.name].filter(Boolean).join(' · '))+'"><i class="tick200" title="Отметить · Пробел"></i><span>'+esc(code190(p.r))+'</span><b>'+esc(p.r.name||'')+'</b>'+(p.spec?'<small>СП</small>':'')+(p.count>1?'<small>'+p.count+' л.</small>':'')+'</button>').join(''):'<p class="muted">Чертежей нет</p>'
  const root=$('lookRoot190')
  if(root&&s.root&&root.value!==String(s.root.id))root.value=String(s.root.id)
  viewFilter190(true)
  viewMark190(s.current)
+ lookTicks200()
  for(const b of view190.aside?.querySelectorAll('[data-code190]')||[])b.setAttribute('aria-pressed',String((b.dataset.code190==='mark')===!!look.decimal60))
 }
 // The text of the search, without spaces, dots and case, is looked for in the internal index, the decimal number,
@@ -171,11 +189,13 @@ function view190Toggle(on=!document.body.dataset.view190){
   const now=twoStrips200()&&strip190.pages[strip190.current]?.r
   if(now)tr=$('rows').querySelector('tr[data-id="'+now.id+'"]')||{dataset:{id:String(now.id)}}
   document.body.dataset.view190='on';delete document.body.dataset.max190
+  if(!twoStrips200()){activeStrip200=1;setStrip200(1)}
   view190.aside.hidden=false
   if(!look.dock36){view190.dockOff=true;look.dock36=true}
  }else{
   delete document.body.dataset.view190
   view190.aside.hidden=true
+  settleStrips200()
   if(view190.dockOff){view190.dockOff=false;look.dock36=false}
  }
  $('look190')?.setAttribute('aria-pressed',String(on))
@@ -197,6 +217,12 @@ document.addEventListener('keydown',e=>{
  if(e.code==='KeyF'&&!e.shiftKey){e.preventDefault();view190Toggle();return}
  // Ctrl+F in «Просмотр» goes to its own search, not to the search of the tree (handled before the modifiers are left out).
  if(!lookOn)return
+ // Space ticks the document in place. A button reached with Tab keeps its own Space.
+ if(e.code==='Space'&&!e.shiftKey&&!(e.target.matches('button:focus-visible')&&!e.target.closest('#lookList190'))){
+  e.preventDefault();e.stopImmediatePropagation()
+  if(!e.repeat)lookTick200(strip190.current)
+  return
+ }
  // In «Просмотр» the arrows go through the drawings of the strip, Esc goes back to work.
  if(e.key==='Escape'){e.preventDefault();view190Toggle(false);return}
  if(e.key==='ArrowDown'||e.key==='ArrowUp'){

@@ -1,4 +1,30 @@
 const lostText88='Проверьте связь с моделью'
+// What the views of a drawing are built from, against the model the drawing was found for by its name.
+function linkTale200(item,r){
+ const links=item?.links||[],same=links.some(x=>baseName77(x).toLowerCase()===baseName77(r?.filename||'').toLowerCase())
+ // Two files of one name are told apart by their folders.
+ const say=x=>'«'+(same?x:baseName77(x))+'»',gone=x=>item.lost200?.includes(x)?' (файла нет)':''
+ if(!links.length)return {short:'Виды чертежа не связаны ни с одной моделью',full:'Виды чертежа не связаны ни с одной моделью. Модель найдена по имени файла.'}
+ const from=links.map(x=>say(x)+gone(x)).join(', ')
+ return {short:'Виды чертежа построены из '+from+(r?.filename?', а не из '+say(r.filename):''),full:'Виды чертежа построены из:\n'+links.map(x=>x+gone(x)).join('\n')+(r?.filename?'\nМодель, найденная по имени:\n'+r.filename:'')}
+}
+// The reading of a drawing by which its links may be judged: null when it was never read or the file has been written since.
+function linkRead200(key,drawn=drawings88()){
+ const z=zones200.rows.get(key)
+ return drawn.get(key)||(z&&!z.unread200&&!z.old200?z:null)
+}
+// The model whose drawing this is, though its views do not lead to it.
+function linkOwner200(key){return data.find(r=>r.file&&r.docs?.includes(key))}
+function unlinked200(key){
+ const r=linkOwner200(key),item=drawings88().get(key)
+ return r&&item&&!item.error&&!linkedTo88(item,r)?{r,item}:null
+}
+// The views take the model found by name. КОМПАС can only change a link that is there; views without one are tied by hand.
+function linkFix200(key){
+ const x=unlinked200(key)
+ if(!x||!local)return null
+ return x.item.links?.length?['Перепривязать виды к этой модели…',()=>repairLinks88({key,model:x.r.filename})]:['Перепривязать виды · их привязывают в КОМПАСе вручную',()=>{},true]
+}
 function drawingRows(items){
  return items.map(item=>{
   let owners=initial.filter(r=>r.docs.includes(item.key))
@@ -21,7 +47,7 @@ function drawingRows(items){
   const specs=new Set(refs.flatMap(x=>(x.spw||[]).map(s=>stem(snapshot.files[s]||'.spw'))))
   const a4=k=>refs.some(x=>x.a)&&specs.has(stem(snapshot.files[k]||''))&&(()=>{const p=(snapshot.pdfFormats?.[k]||'').split(/\s+/).filter(Boolean);return p.length>0&&p.every(v=>v==='А4')})()
   let pdfs=[...new Set(refs.flatMap(x=>x.pdf||[]))].filter(k=>!/ — Спецификация/i.test(snapshot.files[k])&&!a4(k))
-  let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file)&&!a4(k))||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
+  let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file)&&!a4(k))||archivePdf200(item.key)||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
   const linked=links.size?initial.filter(x=>links.has(x.filename.toLowerCase())):owners
   if(links.size>new Set(linked.map(x=>x.filename.toLowerCase())).size)linked.push({id:-1})
   return {...item,owners71:linked.map(x=>x.id),pdf33,previewModel:model?.file?model:sameFile?refs[0]:null,model,reason,canFill:!!(exact.length&&model),original:{...item.fields},draft:{...item.fields},error:item.error||''}
@@ -57,8 +83,12 @@ function drawFlagAll200(row,k){
 // A drawing read before leaders130 existed has no data: nothing is said until it is read again.
 function posMiss130(r){
  if(r.error||!r.leaders130||off130('dw:pos'))return []
- const owners=new Set(r.owners71||[]),free=new Set(r.leaders130.free.map(String))
- const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130))&&!skipOn200(r.key,posSign200(x)))
+ // Only the assembly whose document this drawing is: its views name the subassemblies too, and their positions are not here.
+ const of=initial.filter(x=>x.a&&x.docs.includes(r.key)&&(isSb200(r.key)||!x.docs.some(isSb200)))
+ const owners=new Set(of.map(x=>x.id)),free=new Set(r.leaders130.free.map(String))
+ // Once the pair «СБ + СП» has been compared (85-pair200.js), its answer is the one that counts here too.
+ const c=stateCheck200(of[0]?.spw?.[0]),loud=x=>!c?.issues||c.issues.some(i=>i.kind==='lead_none'&&i.level!=='info'&&i.pos===String(x.pos130))
+ const own=initial.filter(x=>x.virtual46&&x.pos130&&owners.has(x.parent)&&!free.has(String(x.pos130))&&loud(x)&&!skipOn200(r.key,posSign200(x)))
  return [...new Map(own.map(x=>[x.pos130+'|'+x.name,x])).values()]
 }
 function posText130(x,free){return 'Поз. '+x.pos130+' · '+x.name+' · на чертеже нет выноски с этим номером'+(free.length?' · вписаны вручную: '+free.join(', '):'')}
@@ -341,6 +371,7 @@ if(view77?.items){
 }
 const before=initial,marked=new Set(selected),folded=new Set(closed),structure=closed.structure
 const panel=table.parentNode,top=panel.scrollTop,left=panel.scrollLeft
+sheetMapped200(result)
 loadSnapshot(result.snapshot)
 let next=new Map(data.map(r=>[r.uid,r.id]))
 for(let r of oldRows){

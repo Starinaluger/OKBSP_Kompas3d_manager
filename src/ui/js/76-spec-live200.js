@@ -3,7 +3,8 @@
 // - One draft for the window (session150): the former view «СП» and the strip never show it both, the view «СП» goes first.
 // - The sheets lie inside the scroll of the strip, over the pages of the same specification, so the wheel, the zoom and the
 //   turning of the pages are those of the strip. «PDF» shows the issued sheet, no edits; a click on a text there comes here.
-// - Left of a row: ⠿ (drag, a click opens the menu) and + (a row below). Right of it: the card of the component.
+// - Left of a row: ⠿ (drag, a click opens the menu) and + (a row below); outside of the sheet the card and the links of the
+//   component; right of it the dot of its state (80-sheet-state200.js).
 // - «Записать · N» writes the rows and the stamp together and issues the PDF; what was not written stays on the sheet.
 // counts: {spw: how many sheets its draft takes}; stale: the specifications written without a new PDF.
 var live200={box:null,s:null,spw:'',first:0,page:0,hold:false,aim:null,wait:0,turn:0,error:'',counts:new Map(),stale:new Set()}
@@ -17,6 +18,8 @@ function liveOn200(){return !!live200.s&&strip190.n===liveStrip200&&session150==
 function liveSheets200(spw,pdf=true){return strip190.n===liveStrip200&&look.stripCdw200||!pdf?live200?.counts.get(spw)||0:0}
 // Called whenever the sheet in place, the switch or the halves change.
 function specLive200(){
+ // The half that had the view «СП» was given to the table: nobody else closes the sheet left in it, and it would keep the draft.
+ if(!dockBox150.hidden&&!Object.values(halfViews190()).includes('sp'))closeDock150()
  const st=strip190,l=live200,p=st.pages[st.current],q=liveWant200(p)
  specHint200()
  if(st.n!==liveStrip200)return
@@ -52,6 +55,7 @@ async function liveMount200(q){
 function specHint200(){
  const st=strip190,p=st.pages[st.current]
  if(!st.box)return
+ actsPlace200();dotKey200()
  let el=st.box.querySelector('.specHint200')
  const room=(st.scroll.clientWidth-Math.max(80,st.scroll.clientHeight-6)*210/297)/2-14,lines=p&&!st.model&&livePage200(p)?hintLines200(p):[],on=lines.length&&st.zoom===1&&room>=74
  if(!on)return el?.remove()
@@ -67,7 +71,8 @@ function livePlace200(){
  if(l.box.parentNode!==st.scroll)st.scroll.append(l.box)
  const el=st.scroll.querySelector('[data-page190="'+l.first+'"]'),h=Math.max(80,st.scroll.clientHeight-6)*st.zoom,w=Math.max(80,st.scroll.clientWidth)*st.zoom
  l.box.style.top=el.offsetTop+'px'
- l.box.style.setProperty('--mm',Math.min(h/297,w/210).toFixed(4)+'px')
+ const mm=Math.min(h/297,w/210)
+ l.box.style.setProperty('--mm',mm.toFixed(4)+'px')
  liveLabel200('из файла SPW')
 }
 function liveCommit200(){
@@ -153,9 +158,10 @@ async function liveOpen200(then){
 }
 // A click on the issued PDF: the row or the cell of the stamp under it is edited on «SPW». A moment is left for a double click.
 function liveFromPdf200(e){
- const aim=liveAim200(e)
+ const reg=e.shiftKey?null:regPrint200(e)
+ const aim=reg?{stamp:reg.key}:liveAim200(e)
  if(!aim&&!liveOther200(e))return false
- clearTimeout(live200.turn);live200.turn=setTimeout(()=>liveOpen200(()=>{if(aim)liveFocus200(aim)}),260)
+ clearTimeout(live200.turn);live200.turn=setTimeout(()=>liveOpen200(()=>{if(reg)regType200(reg.key);else if(aim)liveFocus200(aim)}),260)
  return true
 }
 function liveAim200(e){
@@ -183,6 +189,7 @@ function liveAim200(e){
 function livePass200(e){
  if(!e.target.closest('.specLive200'))return false
  if(e.target.closest('input,button,[data-sprow150]'))return true
+ if(regLive200(e)){e.preventDefault();e.stopPropagation();return true}
  // A click past the texts ends the typing; without any it does what is chosen in the settings (77-mouse200.js).
  e.preventDefault();e.stopPropagation();freeClick200(e)
  return true
@@ -225,7 +232,6 @@ function liveBind200(){
   const line=e.target.closest('.specLive200 [data-sprow150]'),s=session150
   if(!line||!s?.strip)return
   if(e.target.closest('[data-liveadd200]'))return addRow200(linePlace200(line).after)
-  if(e.target.closest('[data-livecard200]')){const row=liveRow200(line);return row?card105(row):noteStatus('У этой строки СП нет детали в сборке')}
   if(e.target.closest('.spGrip150'))return lineMenu200(e,line)
   const cell=e.target.closest('.spBad200,.spWarn200'),k=cell?.dataset.spfield150,x=k&&(s.shownIssues||[]).find(x=>(x.field||'format')===k&&x.rows.some(r=>r.id===line.dataset.sprow150))
   if(x)livePop200(x,cell)
@@ -243,11 +249,11 @@ function liveBind200(){
 document.addEventListener('pointerdown',e=>{
  const l=live200
  if(!l.s||!e.target.closest)return
- l.hold=!!e.target.closest('.specLive200,.zoneLine200,dialog,#rowMenu,.zonePop200')
+ l.hold=!!e.target.closest('.specLive200,.zoneLine200,dialog,#rowMenu,.zonePop200,.rowWin200')
  const field=e.button?null:e.target.closest('.specLive200 input'),cell=field&&liveCell200(field)
  l.aim=cell?{...cell,at:performance.now()}:null
 },true)
-document.addEventListener('keydown',e=>{if(live200.s&&!e.target.closest?.('.specLive200,.zoneLine200,dialog,#rowMenu,.zonePop200'))live200.hold=false},true)
+document.addEventListener('keydown',e=>{if(live200.s&&!e.target.closest?.('.specLive200,.zoneLine200,dialog,#rowMenu,.zonePop200,.rowWin200'))live200.hold=false},true)
 // ---- the remarks
 function livePop200(x,from){
  zoneClose200()
@@ -276,14 +282,14 @@ function liveIssue200(x){
 // The checks of the strip (64-spec-zones200.js) read the live sheet as they read a PDF.
 function liveEntry200(p){return liveOn200()&&livePage200(p)?.r===live200.s.assembly?{key:p.key,spw:live200.spw,r:live200.s.assembly,s:live200.s,sheet:live200.s.form,state:'ready',live:true}:null}
 // ---- the buttons of the sheet
-// What «Записать» will put into the SPW. The cells of components wait in «Структура», they are not counted.
+// What «Записать» will put into the SPW and into the models of its rows.
 function liveEdits200(s){
  if(!s?.form||!s.layout)return 0
  const c=changes200(s),byId=new Map(s.draft.rows.map(r=>[r.id,r])),hand=id=>{const r=byId.get(id);return !!r&&handRow200(s,r)},off=uid=>data.find(r=>r.uid===uid)?.noSpec200
  let n=c.spaced.size+c.moved.size+c.gone+Object.keys(c.stamp).length
  for(const k of c.cells.keys())if(hand(k.split('|')[0]))n++
  for(const [id,from] of c.fresh)if(from?hand(id):!byId.get(id).src?.length||byId.get(id).src.some(off))n++
- return n
+ return n+partEdits200(s).length
 }
 function liveMissing200(s){const by=s.links?.byUid;return by?data.filter(r=>needsRow200(s,r)&&!by.has(r.uid)&&!dropped200(s,r.uid)).length:0}
 function liveActs200(q){
@@ -306,20 +312,59 @@ function liveAct200(act,e){
  else if(act==='spnumber')renumber200()
  else if(act==='spmissing')addMissing150()
  else if(act==='sppend')acceptPending150()
- else if(act==='spmore')openMenu(e,'Лист СП',[
+ else if(act==='spmore')openMenu(e,'Лист СП',[...(regHere200()?[...regActs200(e),null]:[]),
   ['Взять из сборки',()=>fillSheet200(s)],['Вернуть как в СП',takePrint200,asPrinted200(s)&&sameStamp200(s)],null,
+  ['Добавить раздел…',()=>setTimeout(()=>newSection200(e),0),!noSections200(s).length],null,
   ['Сравнить со сборкой',()=>{noteStatus('Читаю сборку в КОМПАСе…');loadOrigin200(s,false).then(()=>noteStatus(s.origin?.error?'Со сборкой не сравнено · '+s.origin.error:'СП сверена со сборкой'))}],['Обновить лист',refreshSheet200],null,
   ['PDF без записи в СП',sheetPdf200],null,['Применить шаблон СП…',()=>askForm200([q.spw])],['Карточка спецификации…',()=>specCard170(q.spw)]])
+}
+// ---- the parts of the rows: a name, a designation, a note or a section typed on the sheet belongs to the model or to the assembly.
+const PART_KEYS200=['name','mark','note200','section130']
+function partEdits200(s){
+ const seen=new Set()
+ return diffs().filter(({r,k})=>PART_KEYS200.includes(k)&&r.parent===s.assembly.id).filter(({r,k})=>{
+  const id=(['name','mark'].includes(k)&&r.file?r.file+'|'+r.emb:r.uid)+'|'+k
+  return !seen.has(id)&&seen.add(id)
+ }).map(({r,k,old})=>({uid:r.uid,k,old:k==='note200'?notes200.map.get(r.uid)||'':old,value:r[k],r}))
+}
+const packPart200=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:{uid,k,value}
+function partText200(parts,errors){
+ if(!parts.length)return ''
+ const models=parts.filter(x=>['name','mark'].includes(x.k)&&!errors[x.uid+':'+x.k])
+ return '<p><b>Детали и сборки</b></p><table class="stampDiff200"><tr><th>Файл</th><th>Свойство</th><th>Сейчас</th><th>Станет</th></tr>'+parts.map(x=>{const bad=errors[x.uid+':'+x.k];return '<tr><td>'+esc(x.r.filename?baseName77(x.r.filename):x.r.name)+'</td><td>'+labels[x.k]+'</td><td>'+esc(plain150(x.old)||'—')+'</td><td>'+(bad?'<span class="bad">Пропуск · '+esc(bad)+'</span>':'<b>'+esc(plain150(x.value)||'—')+'</b>')+'</td></tr>'}).join('')+'</table>'+
+  '<div id="graph200"></div>'+(models.length?'<p>Имена файлов останутся прежними.</p>':'')
+}
+async function writeParts200(s,parts,{typed={},partial=false}={}){
+ const names=parts.filter(x=>['name','mark'].includes(x.k))
+ let result
+ const specs=new Set([...names.flatMap(x=>x.r.spw||[]),...data.filter(r=>names.some(x=>data.some(y=>y.parent===r.id&&(y===x.r||x.r.file&&y.file===x.r.file)))).flatMap(r=>r.spw||[])])
+ // The stamps that were written are no edits of the sheets any more; the rows follow in sheetMapped200.
+ const before=()=>{
+ for(const q of projects150.values())for(const d of [q.draft,...q.undo]){
+  for(const x of names)if(q!==s&&x.r.a&&(q.assembly?.uid===x.uid||q.assembly?.file&&q.assembly.file===x.r.file)&&flat200(d.stamp?.[x.k])===flat200(plain150(x.old)))d.stamp[x.k]=plain150(x.value)
+ }
+ for(const spw of specs)staleSpec200(spw)
+ for(const q of projects150.values())if(q!==s&&q.assembly?.spw?.some(k=>specs.has(k))){q.form=null;q.layout=null;q.issueKey=''}
+ }
+ busy('Записываю детали, сборки и штампы…')
+ try{result=await applyModels200({changes:parts,typed,partial,before})}
+ finally{busy('')}
+ const to=uid=>result.mapping?.[uid]||uid,at=data.find(r=>r.uid===to(s.assembly.uid)),q=at&&draft150(at)
+ if(q)await print200(q)
+ return result
 }
 // ---- writing: the rows, then the stamp, then the PDF. Each part that is done leaves the sheet, a failure stops the rest.
 async function liveWrite200(){
  if(!liveOn200())return liveOpen200(liveWrite200)
  liveCommit200()
- const s=session150,spw=live200.spw
+ return sheetWrite200(session150,live200.spw)
+}
+// One button for the rows and the stamp, on the sheet in «Просмотр» and in the view «СП» (askNumber200).
+async function sheetWrite200(s,spw){
  if(!s.form||!s.layout)return
- const plan=numberPlan200(s)
+ const plan=numberPlan200(s),parts=partEdits200(s)
  if(!plan)return
- const stamp=stampDiff200(s),cells=Object.entries(stamp),rows=plan.show.length||plan.jobs.some(j=>j.added.length||j.moved.length||j.gone.length||j.away.length||j.edits.length||j.spaced.length||j.order.some((x,i)=>x!==i))
+ const stamp=stampDiff200(s),typed=sheetOwn200(s,spw,stamp,parts),cells=Object.entries(stamp),rows=plan.show.length||plan.jobs.some(j=>j.added.length||j.moved.length||j.gone.length||j.away.length||j.edits.length||j.spaced.length||j.order.some((x,i)=>x!==i))
  let r=null
  if(rows){
   busy('Проверяю строки…')
@@ -327,22 +372,53 @@ async function liveWrite200(){
   catch(e){return modal('Не удалось проверить строки','<p class="bad">'+esc(e.message)+'</p>')}
   finally{busy('')}
  }
- if(!r&&!cells.length)return noteStatus('Для СП правок нет. Правки деталей записывает кнопка «Применить изменения»')
- const title=k=>k==='1'?'Наименование':k==='2'?'Обозначение':stampCell200(k)[0],go=pdf=>setTimeout(()=>liveRun200(s,spw,{plan:r&&plan,stamp:cells.length&&stamp},pdf),0)
- modal('Записать в СП','<p>'+esc(baseName77(snapshot.files[spw]))+'</p>'+
+ let errors={}
+ if(parts.length){
+  busy('Проверяю доступ к файлам…')
+  try{errors=await request('/preflight',{changes:parts.map(packPart200)})}
+  catch(e){return modal('Не удалось проверить файлы','<p class="bad">'+esc(e.message)+'</p>')}
+  finally{busy('')}
+ }
+ const ready=parts.filter(x=>!errors[x.uid+':'+x.k])
+ if(!r&&!cells.length&&!parts.length)return noteStatus('Для СП правок нет')
+ const title=k=>k==='1'?'Наименование':k==='2'?'Обозначение':stampCell200(k)[0],go=pdf=>setTimeout(()=>liveRun200(s,spw,{plan:r&&plan,stamp:cells.length&&stamp,parts:ready,typed},pdf),0)
+ modal('Записать в СП','<p>'+esc(baseName77(snapshot.files[spw]))+'</p>'+partText200(parts,errors)+
   (cells.length?'<p><b>Штамп</b></p><table class="stampDiff200"><tr><th>Графа</th><th>Сейчас</th><th>Станет</th></tr>'+cells.map(([k,v])=>'<tr><td>'+title(k)+'</td><td>'+esc(v.from||'—')+'</td><td><b>'+esc(v.to.replace(/\n/g,' ')||'—')+'</b></td></tr>').join('')+'</table>'+
-   (stamp[1]||stamp[2]?'<p class="muted">Наименование и обозначение меняются только в штампе СП. В модели сборки их меняют в «Структуре».</p>':''):'')+
-  (r?numberText200(r,plan):'')+
+   (stamp[1]||stamp[2]?'<p class="muted">Наименование и обозначение в модели сборки уже такие, меняется только штамп СП.</p>':''):'')+
+  (r?numberText200(r,{...plan,table:plan.table.filter(row=>!parts.some(x=>row.src?.includes(x.uid)))}):'')+
   '<p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет файлы на несколько секунд, не переключайте в нём окна.</p><button type="button" id="writeOnly200">Только СП, без PDF</button>',()=>{go(true)},'Записать и выпустить PDF')
  $('writeOnly200').onclick=()=>{$('dlg').close();go(false)}
+ // The PDF of this sheet and of the drawings are made by the button of the window; those of the other specifications stay.
+ const others=new Set(Object.entries(snapshot.specPdf||{}).filter(([k])=>k!==spw).map(([,k])=>snapshot.files[k]))
+ graphInto200(ready,null,x=>x.kind!=='pdf'||others.has(x.file))
+ if(!ready.length&&!r&&!cells.length)$('ok').disabled=$('writeOnly200').disabled=true
 }
-function liveRun200(s,spw,{plan,stamp},pdf){
+// The name or the designation typed in the stamp of a specification is a new one of its assembly: it goes to the parts that are
+// written, the stamp takes it along with the other documents. Returns the texts of the stamp as typed.
+function sheetOwn200(s,spw,stamp,parts){
+ const a=data.find(r=>r.uid===s.assembly.uid),was=a&&initial[a.id],out={}
+ if(!was?.file||!inProject83(a))return {}
+ for(const [n,k] of [['1','name'],['2','mark']]){
+  const x=stamp[n],core=x&&stampCore200(x.to,x.from,was[k],k)
+  if(!core||plainText200(core)===plainText200(was[k]))continue
+  parts.push({uid:a.uid,k,old:was[k],value:core,r:a});out[n]=x.to;delete stamp[n]
+ }
+ return Object.keys(out).length?{[spw]:out}:{}
+}
+function liveRun200(s,spw,{plan,stamp,parts=[],typed={},partial=false},pdf){
  // The table is drawn again after the writing: the strip stays on this sheet.
  live200.hold=true
  const wrote=()=>{live200.stale.add(spw);zoneBar200()}
  const done=async(r,bare)=>{
-  const bad=pdf?await livePdf200(spw):[]
-  const note=!pdf?'<p>PDF прежний. Выпустить: кнопка «PDF · 1» над листом.</p>':bad.length?'<p class="bad">PDF не обновлён: '+esc(bad.join(' · '))+'. Кнопка «PDF · 1» над листом повторит.</p>':'<p>PDF обновлён.</p>'
+  let part=null
+  if(parts.length){
+   try{part=await writeParts200(s,parts,{typed,partial})}
+   catch(e){if(paperStop200(e,again=>liveRun200(s,spw,{parts,typed,partial:again},pdf)))return;return modal('Правки деталей не записаны','<p class="bad">'+esc(e.message)+'</p>'+(plan||stamp?'<p>Строки и штамп СП уже записаны.</p>':''))}
+   wrote()
+  }
+  const bad=pdf?await livePdf200(spw,part?.followed):[]
+  const again=s.strip?'кнопка «PDF · 1» над листом':'«Просмотр», кнопка «PDF · 1» над листом СП',note=!pdf?'<p>PDF прежний. Выпустить: '+again+'.</p>':bad.length?'<p class="bad">PDF не обновлён: '+esc(bad.join(' · '))+'. Повторить: '+again+'.</p>':'<p>PDF обновлён.</p>'
+  if(part?.noteWarning)return modal('Записано, проверьте документы','<ul>'+part.noteWarning.split(' · ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+note+'<p class="muted">Резервная копия · '+esc(part.backup)+'</p>')
   if(bare)askForm200(bare,'Код проекта не виден на листе','<p>Код проекта записан, но в стандартном бланке КОМПАСа для него нет места. Примените свой бланк.</p>')
   else if(r&&(r.changed.length||r.notices.length||r.issues.length))numberDone200(spw,r,note)
   else if(bad.length)modal('СП записана, PDF прежний',note)
@@ -352,14 +428,15 @@ function liveRun200(s,spw,{plan,stamp},pdf){
  if(plan)applyNumber200(s,spw,plan,next);else next(null)
 }
 // Only this specification. Returns why the PDF was not made: an empty list when it was.
-async function livePdf200(spw){
- busy('Делаю PDF СП…')
+// draws: the drawings whose stamp has just been renewed, they are printed too.
+async function livePdf200(spw,draws=[]){
+ busy(draws.length?'Делаю PDF СП и чертежей…':'Делаю PDF СП…')
  try{
-  const res=await request('/export',{ids:[],drawKeys:[],specs:[spw],outsideSpec:true,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:[],stepTypes:[],watermark:null,stay130:true})
+  const res=await request('/export',{ids:draws.length?data.filter(r=>r.docs?.some(k=>draws.includes(k))).map(r=>r.uid):[],drawKeys:draws,specs:[spw],outsideSpec:true,export43:look.export43||{},outName77:{sep:look.outSep77??' - ',name:look.outName77!==false,format:look.outFormat200!==false},formats:draws.length?['pdf']:[],stepTypes:[],watermark:null,stay130:true})
   if(!res.done.length)return res.skipped.length?res.skipped:['КОМПАС не выпустил файл']
   live200.stale.delete(spw)
   // The project is read anew after a PDF, the sheet in place stays.
-  const page=live200.page
+  const page=liveOn200()&&live200.spw===spw?live200.page:-1
   await exported200(res)
   const st=strip190,i=st.pages.findIndex(p=>livePage200(p)?.spw===spw&&p.page===page)
   if(i>=0&&i!==st.current)stripGo190(i)

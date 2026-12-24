@@ -57,9 +57,10 @@
     column==='file'?drawingCheckActions133(i,'file','имя файла'):[]
    const owner200=data.find(r=>r.docs?.includes(rows[i].key))
    openMenu(e,'Чертёж',[
+    ...(owner200?[...fixMenu200(owner200),null]:[]),
     ...(actions.length?[...actions,null]:[]),
     ['Перейти к модели',()=>locate70(tr)],
-    ['Связи…',()=>links200(owner200),!owner200],
+    ...graphAct200(owner200,rows[i].key),
     ['Прочитать ссылки чертежа…',()=>task('Читаю связи чертежа…',async()=>{
      const result=await request('/cdw',{inspectLinks:rows[i].key})
      const list=paths=>paths.length?'<ul>'+paths.map(path=>'<li style="overflow-wrap:anywhere">'+esc(path)+'</li>').join('')+'</ul>':'<p>Связей не найдено</p>'

@@ -23,6 +23,8 @@ function busy(text){
   $('progress').title=''
  }
 document.querySelector('main').inert=!!text;$('tabs').inert=!!text;$('welcome').inert=!!text
+// The window of the graph stays in reach, its contents wait (90-graph200.js).
+const graph=document.querySelector('.graphBody200');if(graph)graph.inert=!!text
 document.body.classList.toggle('busy',!!text)
 }
 async function request(path,obj={}){
@@ -244,7 +246,7 @@ async function settleRead200(s){
    }while(result.left)
    if(!result.off){
     if(!await idle112(s))return
-    for(const k of ['files','specPdf','pdfFormats','unchecked43'])s[k]=result[k]
+    for(const k of ['files','specPdf','pdfFormats','unchecked43','archive200'])s[k]=result[k]
     s.pending43=0
     for(const list of [initial,data])for(const r of list)[r.docs,r.pdf]=result.rows[r.id].map(x=>x.slice())
     if(!inFolder111())render()

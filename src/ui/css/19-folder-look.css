@@ -8,7 +8,7 @@
 /* Almost the whole window: the header, the toolbars and the footer go; the tabs of the projects and the bar of the folder stay. */
 body.look130:not(#n130):not(#m130) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
 body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 auto}
-#folderView111.look111 #fLook111{background:var(--ui-accent);color:#10201a;border-color:var(--ui-accent);font-weight:600}
+#folderView111.look111 #fLook111{background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent);font-weight:600}
 #folderView111.look111 #fStage111{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--ui-surface)}
 #folderView111.look111 #fRailSplit111{grid-area:split;display:block;margin:0 -3px;z-index:3;cursor:col-resize;position:relative}
 #fRailSplit111::after{content:'';position:absolute;top:0;bottom:0;left:3px;width:1px;background:var(--ui-edge)}
@@ -27,7 +27,7 @@ body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 au
 .lrow111{display:grid;grid-template-columns:22px 24px minmax(0,1fr) auto;align-items:center;gap:6px;height:36px;padding:0 10px 0 6px;border-left:4px solid transparent}
 .lrow111 .fIcon111{width:22px;height:24px}
 .lrow111 small{color:var(--ui-muted);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.lrow111 .lstar111{color:#e0a02f;font-weight:400}
+.lrow111 .lstar111{color:var(--state-warn);font-weight:400}
 .lrow111 input{width:14px;height:14px;min-height:0;margin:0;cursor:pointer}
 #fileList111 .lrow111.on111{background:var(--ui-sub);border-left-color:var(--ui-accent)}
 #fileList111 .lrow111.on111 .fName111{color:var(--ui-accent)}
@@ -60,12 +60,12 @@ body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 au
 .sTile111 span{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #fLook111[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);border-color:color-mix(in srgb,var(--ui-accent) 55%,var(--ui-edge))}
 /* The folders skipped by the search (26-files-actions.js). */
-#query111.skip111{box-shadow:inset 3px 0 #e0a02f}
+#query111.skip111{box-shadow:inset 3px 0 var(--state-warn)}
 #skipDirs111{height:min(340px,42vh);overflow:auto;margin:8px 0;padding:5px;border:1px solid var(--ui-edge);border-radius:8px}
 #skipDirs111 label{display:flex;align-items:center;gap:8px;height:30px;margin:0;padding:0 8px 0 calc(var(--depth111)*16px + 8px);border-radius:6px;cursor:pointer}
 #skipDirs111 label[hidden]{display:none}
 #skipDirs111 label:hover{background:color-mix(in srgb,var(--ui-sel) 55%,transparent)}
-#skipDirs111 label:has(:checked){background:color-mix(in srgb,#e0a02f 20%,transparent)}
+#skipDirs111 label:has(:checked){background:color-mix(in srgb,var(--state-warn) 20%,transparent)}
 #skipDirs111 input{width:auto;min-height:0;margin:0;flex:none}
 #skipDirs111 .folder76{width:19px;height:16px;margin:0;flex:none}
 #skipDirs111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -80,10 +80,34 @@ body.free111 main.folderMode111>#folderView111{flex:1 1 auto}
 #projects .free111 .folder76{width:18px;height:15px;margin:0 6px 0 0;flex:none;vertical-align:-2px}
 .freeTile111 span .folder76{opacity:.9}
 /* Moving the tabs with the mouse (bindTabMove111 in 10-projects.js). */
-#projects .project.moving111{position:relative;z-index:3;opacity:.85;box-shadow:0 4px 14px #0007;cursor:grabbing}
 #projects.moving111{cursor:grabbing}
-#projects.moving111 .project.before111{box-shadow:inset 3px 0 var(--ui-accent)}
-#projects.moving111.last111 .project:not(.moving111):last-of-type{box-shadow:inset -3px 0 var(--ui-accent)}
+#projects.moving111 .project{transition:transform 140ms cubic-bezier(.23,1,.32,1)}
+#projects.moving111 .project.moving111{z-index:3;transition:none;cursor:grabbing}
+@media (prefers-reduced-motion:reduce){#projects.moving111 .project{transition:none}}
+/* The tabs of the projects look as in Chrome: a darker strip, the open tab is one with the page under it, the others are flat with a thin line between them. */
+body #tabs{--strip200:color-mix(in srgb,var(--ui-bg) 72%,#000);--tab200:color-mix(in srgb,var(--ui-bg) 84%,var(--ui-text));padding:6px 12px 0;gap:4px;align-items:flex-end;border-bottom:3px solid var(--tab200);background:var(--strip200)}
+body:not(.dark) #tabs{--tab200:var(--ui-surface);--strip200:color-mix(in srgb,var(--ui-bg) 88%,#000)}
+body #projects{flex:0 1 auto;gap:0;align-items:flex-end;padding:0 8px;overflow-y:hidden;scrollbar-width:none}
+body #projects .project{position:relative;flex:0 1 auto;width:240px;min-width:88px;height:36px;padding:0 6px 0 2px;border:0;border-radius:10px 10px 0 0;background:transparent}
+body #projects .project.current{z-index:2;border:0;background:var(--tab200)}
+body #projects .project.current:is(:before,:after){content:"";position:absolute;bottom:0;width:8px;height:8px;background:radial-gradient(circle at 0 0,transparent 8px,var(--tab200) 8.5px)}
+body #projects .project.current:before{right:100%}
+body #projects .project.current:after{left:100%;background:radial-gradient(circle at 100% 0,transparent 8px,var(--tab200) 8.5px)}
+body #projects .project:not(.current):hover{background:color-mix(in srgb,var(--tab200) 62%,transparent);border-radius:10px 10px 0 0}
+body #projects .project:not(.current)+.project:not(.current){box-shadow:inset 1px 0 color-mix(in srgb,var(--ui-muted) 40%,transparent)}
+body #projects .project:not(.current):hover,body #projects .project:not(.current):hover+.project{box-shadow:none}
+body #tabs #projects .project button{height:36px;min-height:0;background:transparent;border:0;box-shadow:none;color:var(--ui-muted);font-size:14px}
+body #tabs #projects .project.current button,body #tabs #projects .project:hover button{color:var(--ui-text)}
+body #tabs #projects .project>button:first-child{flex:1 1 0;min-width:0;max-width:none;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:0 4px 0 10px;overflow:hidden}
+/* The tab lights up as a whole: its label is a button too and must not light up by itself, without the place of the cross. */
+body #tabs #projects .project>button:first-child:is(:hover,:active){background:transparent!important;border-color:transparent!important;box-shadow:none}
+body #tabs #projects .project>button:first-child :is(svg,.folder76){flex:none;margin:0}
+/* A long name fades out at the end, there are no dots. */
+#projects .tabText200{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:left;mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+body #tabs #projects .project>button:nth-child(2){flex:none;width:22px;height:22px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:16px;line-height:1}
+body #tabs #projects .project>button:nth-child(2):hover{background:color-mix(in srgb,var(--ui-text) 16%,transparent)!important}
+body #tabs>:is(#homeTab56,#pickFile){margin:0 0 4px;border:0;border-radius:50%;width:30px;height:30px;min-height:0;flex:0 0 30px;padding:0;background:transparent;display:grid;place-items:center}
+body #tabs>:is(#homeTab56,#pickFile):hover{background:color-mix(in srgb,var(--ui-text) 14%,transparent)!important}
 /* Text, Word, Excel and ZIP in the preview (26-files-peek.js). */
 #fInfo111 .pic111.peekBox111{display:flex;flex-direction:column;place-items:stretch;height:auto;min-height:180px;max-height:62vh;overflow:hidden;background:var(--ui-surface);border:1px solid var(--ui-edge)}
 .sPic111.peekBox111{display:flex;flex-direction:column;place-items:stretch;overflow:hidden;cursor:auto;padding:12px;gap:6px}
@@ -127,6 +151,6 @@ body.free111 main.folderMode111>#folderView111{flex:1 1 auto}
 .peekBox111 .grid111 thead th:first-child{position:relative}
 
 /* The groups of the tabs of the settings (groups71, 06-order-colors.js). */
-.group71{margin:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-muted,#8a9a98)}
+.group71{margin:12px 10px 4px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ui-muted)}
 .group71:first-of-type{margin-top:4px}
 .demo77{margin-top:8px;padding:7px 10px;border-radius:4px;background:color-mix(in srgb,var(--ui-text) 7%,transparent);font-family:Consolas,monospace;font-size:12px;overflow-wrap:anywhere}

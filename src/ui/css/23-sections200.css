@@ -11,8 +11,8 @@ body .sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important
 body .sections200 #rows tr.asm .indexText63{flex:1 1 auto}
 body .sections200 #rows .count200{flex:0 99999 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;margin-left:6px;font-size:12px;font-weight:400;color:var(--ui-muted)}
 .iso200{margin-left:6px;padding:0 6px;min-height:18px;line-height:16px;font-size:12px;border:1px solid var(--ui-edge);border-radius:3px;color:var(--ui-ink-dim);background:var(--ui-surface)}
-.iso200:hover{border-color:var(--mode-spec,#2f9e8f);color:var(--mode-spec,#2f9e8f)}
-.iso200[aria-pressed=true]{border-color:var(--mode-spec,#2f9e8f);color:var(--mode-spec,#2f9e8f);background:color-mix(in srgb,var(--mode-spec,#2f9e8f) 10%,transparent)};white-space:nowrap}
+.iso200:hover{border-color:var(--mode-spec);color:var(--mode-spec)}
+.iso200[aria-pressed=true]{border-color:var(--mode-spec);color:var(--mode-spec);background:color-mix(in srgb,var(--mode-spec) 10%,transparent)}
 body .sections200 #rows tr:not(.asm) .indexName63{opacity:1;font-size:1em!important}
 /* Fasteners and bought items stand back. */
 body .sections200 #rows tr:is([data-font=fastener],[data-font=bought]):not(.sel,.cursor40)>td:not(.changed,.painted){color:var(--ui-muted)}
@@ -23,3 +23,9 @@ body[data-palette] .sections200 #rows tr:not(.edited99) .rail:before,body[data-p
 body .sections200 #rows{--bracket111:color-mix(in srgb,var(--ui-text) 26%,var(--ui-surface))}
 body .sections200 #rows tr.spOnSheet150:not(.cursor40)>td:first-child{box-shadow:none}
 body .sections200 #rows tr[data-spw42]>td{color:var(--ui-muted)}
+/* The list of specifications alone: the number and the name in one line, in the ink and the size of the table. */
+body #rows tr.onlySpec200 .branch .indexText63{display:flex;align-items:baseline;gap:12px;flex:1 1 0;font-size:1.12em}
+body #rows tr.onlySpec200 .indexCode63{flex:none;font-weight:600}
+body #rows tr.onlySpec200 .indexName63{flex:0 1 auto;font-size:1em!important;opacity:1}
+body[data-palette] #rows tr.onlySpec200>td:not(.changed):not(.painted),body[data-palette] #rows tr.onlySpec200 :is(.indexCode63,.indexName63){color:var(--ui-text)}
+body[data-palette] .sections200 #rows tr.onlySpec200>td{color:var(--ui-text)}

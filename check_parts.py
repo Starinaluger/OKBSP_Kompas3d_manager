@@ -35,6 +35,17 @@ def check(src=SRC):
     if missing or duplicates or len(includes) != page.count('@include') or not assets:
         raise ValueError('Сверьте подключения page.html: ' + ', '.join(sorted(missing | duplicates)))
     scripts = ''.join((ui / p).read_text(encoding='utf-8-sig') for p in includes if p.endswith('.js'))
+    # One script: of two functions with one name the later one silently takes the place of the other.
+    names = re.findall(r'^(?:async )?function ([\w$]+\d)\(', scripts, re.M)
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise ValueError('Две функции с одним именем: ' + ', '.join(twice))
+    # Chromium keeps one list for all :has() rules: on a common parent of the two halves such a rule makes every change inside
+    # restyle all the rows of «Структура» (docs/SOLUTIONS.md, 2026-12-24). A class or an id there instead.
+    styles = ''.join((ui / p).read_text(encoding='utf-8-sig') for p in includes if p.endswith('.css'))
+    slow = re.findall(r'(?:\.halves190|\.split36|\.dock36|\.strip190|#split200|#workspace|(?<![#.\w-])(?:main|body))[\w.#\[\]=-]*:has\([^{}]*\)[\s>+~][^{},]*', re.sub(r'/\*.*?\*/', '', styles, flags=re.S))
+    if slow:
+        raise ValueError('Правило :has() на общем родителе половин тормозит список, нужен класс: ' + '; '.join(slow))
     node = shutil.which('node')
     if node:
         subprocess.run([node, '--check'], input=scripts.encode('utf8'), check=True)

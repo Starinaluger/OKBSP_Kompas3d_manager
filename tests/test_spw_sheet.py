@@ -38,6 +38,20 @@ class SheetTest(unittest.TestCase):
         put(40.5,73.8,'Примечания');put(40.5,81.8,'* Замена');put(110.5,81.8,'на DIN933');put(40.5,89.8,'** Ещё');put(40.5,97.8,'*** Замена');put(110.5,97.8,'на DIN912')
         row=self.ns['sheet_read200'](self.doc)['rows'][-1]
         self.assertEqual((row['mark'],row['name'],row['lines']),('Примечания\n* Замена\n** Ещё\n*** Замена','\nна DIN933\n\nна DIN912',4))
+    def test_registration_sheet(self):
+        # The last sheet: its cells get the numbers of КОМПАС; one that holds only a space is there too, so it can be filled.
+        k=72/25.4;page=self.doc.new_page(width=210*k,height=297*k)
+        def put(x,y,text):page.insert_text((x*k,y*k),text,fontsize=5.08*k,fontfile=str(FONT),fontname='G')
+        for x in self.ns['SHEET_CHANGE200']:page.draw_line((x*k,16*k),(x*k,277*k))
+        put(75,12,'Лист регистрации изменений');put(23.62,49.77,'1');put(93.5,49.77,'АШСД.34-2026');put(44,57.77,'\u00a0')
+        r=self.ns['sheet_read200'](self.doc);f=r['stamp']['fields']
+        self.assertEqual({k:f[k]['text'] for k in f if len(k)==5},{'10010':'1','10016':'АШСД.34-2026','10022':''})
+        self.assertTrue(r['pages'][1]['change']);self.assertNotIn('change',r['pages'][0])
+        self.assertNotIn('АШСД.34-2026',[t[5] for t in r['pages'][1]['texts']])
+    def test_registration_key(self):
+        ns={'re':re,'Path':Path};exec(compile((ROOT/'src'/'py'/'18-spw-stamp.py').read_text(encoding='utf-8'),'stamp','exec'),ns)
+        self.assertEqual([ns['stamp_key200'](k) for k in ('10010','10299','10009','10300','160_2')],[('10010',0),('10299',0),None,None,('160',2)])
+        self.assertEqual(ns['stamp_title200']('10016'),'Лист регистрации · строка 1 · № докум.')
     def test_project_code(self):
         texts=self.ns['sheet_read200'](self.doc)['pages'][0]['texts']
         self.assertEqual([(t[0],t[4],t[5]) for t in texts if 125<t[2]<147],[])

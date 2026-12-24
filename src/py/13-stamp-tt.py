@@ -250,7 +250,8 @@ def drawing_text_slots(d):
 def apply_text_slots(d,patch):
     remaining={key:value for key,value in patch.items() if key.startswith(('stamp:','text:'))}
     if not remaining:return
-    for key,text,owner in drawing_text_slots(d):
+    # The whole list first: a cleared cell leaves the stamp at once, and the walk from it to the next one breaks off.
+    for key,text,owner in list(drawing_text_slots(d)):
         if key in remaining:
             text.Str=remaining.pop(key)
             owner.Update()
@@ -261,6 +262,8 @@ def apply_text_slots(d,patch):
         stamp=d.LayoutSheets.Item(int(sheet)).Stamp
         stamp.Text(int(column)).Str=remaining.pop(key)
         stamp.Update()
+    # A cell to be cleared that is not listed is empty already.
+    remaining={k:v for k,v in remaining.items() if v or not k.startswith('stamp:')}
     require(not remaining,'Текстовое поле изменилось. Перечитайте чертёж.')
 
 

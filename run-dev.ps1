@@ -43,7 +43,11 @@ $deadline = (Get-Date).AddSeconds(20)
 while (@(Get-ManagerProcess).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }
 $left = @(Get-ManagerProcess)
 if ($left.Count) {
-    Write-Host 'Менеджер не закрылся: возможно, идёт запись документов или открыт диалог. Закройте его окно сами и запустите снова.' -ForegroundColor Yellow
+    $text = 'На экране осталась СТАРАЯ версия: менеджер не закрылся. Возможно, он ждёт ответа в окне КОМПАСа. Ответьте там, закройте окно менеджера и запустите run-dev снова.'
+    Write-Host $text -ForegroundColor Yellow
+    # The console may be behind the old window, which looks like a fresh one: say it over all windows.
+    Add-Type -AssemblyName System.Windows.Forms
+    [void][Windows.Forms.MessageBox]::Show($text, 'Менеджер проекта', 'OK', 'Warning', 'Button1', 'ServiceNotification')
     exit 1
 }
 

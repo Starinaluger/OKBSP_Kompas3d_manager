@@ -147,7 +147,9 @@ def run():
             native.events.shown+=lambda:(tint_window131(native),place_window130(native,'main'))
             def closing():
                 if getattr(server,'writing',False):
-                    ctypes.windll.user32.MessageBoxW(0,'Дождитесь окончания записи документов.','Менеджер проекта',48)
+                    asks=kompas_asks200()
+                    ctypes.windll.user32.MessageBoxW(0,'КОМПАС открыл своё окно и ждёт ответа, а менеджер ждёт КОМПАС.\n\nОтветьте в окне КОМПАСа и закройте менеджер ещё раз.' if asks else 'Менеджер ещё работает с файлами. Подождите немного и закройте его ещё раз.','Менеджер проекта',48)
+                    if asks:kompas_front200()
                     return False
                 if archive_job.get('state')=='running':
                     ctypes.windll.user32.MessageBoxW(0,'Создаётся архив проекта. Дождитесь окончания или остановите его через меню вкладки.','Менеджер проекта',48)

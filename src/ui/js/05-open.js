@@ -15,7 +15,7 @@ let tr=e.target.closest('tr');if(!tr)return
 let id=+tr.dataset.id,r=data[id]
 if(e.target.closest('[data-branch60]'))return selectBranch(r)
 if(e.target.closest('[data-problems88]'))return problems88(r)
-if(e.target.closest('[data-links88]'))return links88(r)
+if(e.target.closest('[data-links88]'))return local&&(r.file||r.parent!=null)?showGraph200(r):links88(r)
 if(e.target.closest('[data-card105]'))return card105(r)
 if(e.target.closest('[data-open]'))return openFile(r.file)
 if(e.target.closest('[data-doc]'))return showDoc200(r,'docs')

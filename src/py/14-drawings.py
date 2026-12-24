@@ -62,6 +62,8 @@ def list_drawings77(known,docs,folder,params,offline):
                 if data:cache[str(p)]=dict(version=item['version'],data=data);changed=True
                 elif cache.pop(str(p),None):changed=True
             item['opened']=p in docs
+            # The files the views were built from that are no longer there.
+            item['lost200']=[x for x in item.get('links') or [] if not Path(x).is_file()]
             if p in docs and docs[p].Changed:item['lock']='Есть несохранённые правки в КОМПАСе. Сохраните и перечитайте.'
             elif not p.is_relative_to(folder) or p.resolve()!=p:item['lock']='Внешний файл защищён'
             elif not os.access(p,os.W_OK):item['lock']='Только чтение'
@@ -79,11 +81,20 @@ def cached_drawings130(known,folder):
     """The last data of every drawing from the cache, at once and without KOMPAS.
     Every item is "pending": the interface keeps it grey and locked until list_drawings77 confirms it."""
     _,cache=drawing_cache77(folder)
+    # The links are read apart too (match43), so after a writing they are known sooner than the rest of the sheet.
+    try:linked=json.loads((storage/('cdw43-'+ident(str(rootfile().parent))+'.json')).read_text('utf8'))
+    except (OSError,ValueError):linked={}
     out=[]
     for key,p in known.items():
         item=dict(key=key,file=p.name,pending=True)
         saved=drawing_cache_entry130(cache,p)
-        if saved:item.update(saved['data']);item['version']=saved.get('version')
+        if saved:
+            item.update(saved['data']);item['version']=saved.get('version')
+            now=pathstat(p)
+            if item['version']!=now:
+                fresh=linked.get(str(p)) or {}
+                if now and ':'.join(map(str,reversed(fresh.get('version') or [])))==now:item['links']=list(fresh.get('refs') or [])
+                else:item['old200']=True   # the file is newer than its links: they are no reason for a remark
         item.update(key=key,file=p.name,pending=True)
         out.append(item)
     return dict(items=out,order=list(known),cached=sum(1 for x in out if 'fields' in x))

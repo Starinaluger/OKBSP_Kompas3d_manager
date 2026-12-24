@@ -37,11 +37,12 @@ const stampCells200={25:['Перв. примен.',1,13,5,20,65],1500:['Код �
 // On the next sheets only the last line of the changes is edited: '160_2' is the cell 160 in the stamp of the second sheet.
 const stampNext200=['140','150','160','180']
 function stampCell200(k){
+ if(regKey200(k))return regCell200(k)
  const [id,sheet]=String(k).split('_'),cell=stampCells200[id]
  return sheet?[cell[0]+' · лист '+sheet,0,cell[2],282,cell[4],287]:cell
 }
 const stampOn200=(s,page)=>s.form?.pages[page-1]?.spec?stampNext200.map(k=>k+'_'+page):[]
-const stampKeys200=s=>[...Object.keys(stampCells200),...(s.form?.pages||[]).flatMap((p,i)=>i?stampOn200(s,i+1):[])]
+const stampKeys200=s=>[...Object.keys(stampCells200),...(s.form?.pages||[]).flatMap((p,i)=>i?stampOn200(s,i+1):[]),...regKeys200(s)]
 const stampPrint200=(s,k)=>k==='1'?s.form?.stamp.name||'':k==='2'?s.form?.stamp.mark||'':s.form?.stamp.fields?.[k]?.text||''
 const stampValue200=(s,k)=>k==='1'?s.draft.stamp.name||'':k==='2'?s.draft.stamp.mark||'':s.draft.stamp[k]??stampPrint200(s,k)
 const flat200=v=>String(v||'').replace(/\s+/g,'')
@@ -269,6 +270,8 @@ async function print200(s){
  window.showOnSheet200?.()
  if(data[s.assembly.id]!==s.assembly)return
  if(s.dock)setTimeout(()=>loadIssues200(s),0)
+ const healed=result.state==='ready'&&healRows200(s)
+ if(healed&&s.form?.version===result.version){persist150(s);if(session150===s&&$('spSheets150'))drawSheet150()}
  if(result.state==='ready'&&s.form?.version!==result.version){
   s.form=result;s.height=result.height
   const next=spwRows200(s,result),clean=s.fresh===rowsKey200(s.draft.rows)||asPrinted200(s)
@@ -293,6 +296,7 @@ async function print200(s){
   if(session150===s&&$('spUndo150'))$('spUndo150').disabled=!s.undo.length
   if(session150===s&&$('spSheets150'))drawSheet150()
  }
+ if(result.state==='ready')sheetBack200(s)
  noteSheet200(s)
 }
 function noteSheet200(s){
@@ -301,20 +305,21 @@ function noteSheet200(s){
  const same=!!s.form&&asPrinted200(s)&&sameStamp200(s),note={none:'Из сборки · у неё нет СП',wait:'Читаю печать КОМПАСа…',off:'Из сборки · КОМПАС закрыт',dirty:'Из сборки · СП не сохранена в КОМПАСе',error:'Из сборки · '+s.printText}
  text130($('spNote200'),s.form?same?'Совпадает с СП':'Есть наши правки':note[s.printState]||'')
  const edits=paintChanges200(s)
+ // The number of the edits stands on «Записать», the line is kept for what has no other place.
+ $('spNote200').hidden=!!s.form
  if(s.form&&!same&&edits.count)text130($('spNote200'),'Наши правки · '+edits.count+' · в СП не записаны')
  $('spNote200').title=s.form?same?'Наших правок на листе нет. Строки, места и штамп такие же, как в СП':'Наши правки есть только на этом листе: '+edits.count+(edits.gone?', из них удалено строк: '+edits.gone:'')+'. Они подсвечены, наведите мышь и увидите, что стоит в СП и в сборке':'Строки взяты из сборки. Что стоит в СП, программа ещё не прочитала'
- $('spKompas200').disabled=!s.form||same
- if($('spApplyNumber200'))$('spApplyNumber200').disabled=!s.form||!local
- const count=Object.keys(stampDiff200(s)).length,button=$('spStampWrite200')
- button.hidden=!count||!local
- button.textContent='Записать штамп в СП · '+count
+ $('spKompas200').disabled=!s.form||same;$('spApplyNumber200').title='Показать список правок листа и записать их: детали, строки и штамп СП, PDF. '+$('spNote200').title
+ const write=$('spApplyNumber200'),n=local?liveEdits200(s):0
+ if(write){write.disabled=!n;write.classList.toggle('primary',!!n);text130(write,'Записать'+(n?' · '+n:''))}
  reviewCount200()
 }
 function takePrint200(){
  const s=session150
  if(!s.form)return
- const next=spwRows200(s,s.form);s.layout=next.layout
+ const next=spwRows200(s,s.form),before=s.draft.rows;s.layout=next.layout
  mutate150(d=>{d.rows=next.rows;d.stamp={name:s.form.stamp.name||d.stamp.name,mark:s.form.stamp.mark||d.stamp.mark};d.base=base200(d)})
+ treeFollow200(s,before)
 }
 // Heights of the text and its base line in a row of 8 mm, as КОМПАС sets them.
 function sheetText200(box,s,mm){
@@ -324,7 +329,6 @@ function sheetText200(box,s,mm){
  box.style.setProperty('--row',h);box.style.setProperty('--drop',drop(h,h>6?6.5:5.8));box.style.setProperty('--dropHead',drop(5.08,5.8))
 }
 // The stamp goes into the SPW itself: a copy of the file first, then the cells are read again (18-spw-stamp.py).
-function askStamp200(){askStamps200(stampDrafts200().filter(x=>x.s===session150))}
 // The sheets with cells that are typed but not written: [{s, assembly, spw, patch}]. «Применить изменения» counts them too.
 function stampDrafts200(){
  if(!window.stampReady200||!snapshot?.project||!local)return []
@@ -378,7 +382,7 @@ async function writeStamps200(jobs,next,plain=false){
  else if(hints.length)askForm200(bare,'Код проекта не виден на листе','<p>Код проекта записан, но в стандартном бланке КОМПАСа для него нет места. Примените свой бланк.</p>')
 }
 async function writeStamp200(spw,patch,plain=false){
- busy('Записываю штамп в СП…')
+ busy(Object.entries(patch).some(([k,v])=>regKey200(k)&&!v.from&&v.to)?'Вписываю новые графы листа регистрации, около 20 секунд…':'Записываю штамп в СП…')
  try{
   const r=await request('/spwStamp200',{spw,action:'write',patch,plain,form:look.templates200?.specForm||'',stamp:snapshot.stamp})
   firsts200.map.set(spw,r.cells[25]||'');paintFirst200()

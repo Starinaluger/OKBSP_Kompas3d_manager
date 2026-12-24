@@ -120,9 +120,10 @@ function paintLeaders180(d=drawing180){
  if(manual)parts.push('вручную · '+manual)
  if(old)parts.push('номер устарел · '+old)
  if(ghost)parts.push('нет в СП · '+ghost)
- const summary=d.dock?(d.box.parentElement.querySelector('.sbSummary180')):$('sbSummary180')
- if(summary){summary.textContent=(d.data.leaders.length?'Выносок '+d.data.leaders.length:'Выносок нет')+(parts.length?' · '+parts.join(' · '):'');summary.classList.toggle('bad',!!parts.length);summary.title=d.data.keysError?'Выноски сопоставлены по номеру · '+d.data.keysError:''}
- count200(d)
+ const summary=d.dock?barOf200(d)?.querySelector('.sbSummary180'):$('sbSummary180')
+ if(d.page&&d.page.closest('.dock36')?.sbDrawing180!==d)return
+ if(summary){summary.textContent=(d.data.leaders.length?'Выносок '+d.data.leaders.length:'Выносок нет')+(parts.length?' · '+parts.join(' · '):'');summary.classList.toggle('bad',!!parts.length);summary.title=summary.textContent+(d.data.keysError?'\nВыноски сопоставлены по номеру · '+d.data.keysError:'')}
+ count200(d);dotKey200()
  if(d.dock&&window.find200&&(find200.text.sb||find200.chips.sb.size))paintFind200('sb')
 }
 function leaderHl180(b,d=drawing180){
@@ -210,7 +211,7 @@ function litLeaders200(d){
  return hl?ties200(d).flatMap((p,i)=>litBy200(p,hl)&&d.data.leaders[i].box?[i]:[]):[]
 }
 function count200(d){
- const el=d.box.parentElement?.querySelector('.sbCount200')
+ const el=barOf200(d)?.querySelector('.sbCount200')
  if(!el)return
  const list=litLeaders200(d),chosen=(d.dock?d.selected:session150?.pin)?.uids.size
  if(!list.includes(d.at200))d.at200=list[0]
@@ -225,9 +226,15 @@ function atLeader200(d,step=0){
  const list=litLeaders200(d)
  if(step&&list.length)d.at200=list[(Math.max(0,list.indexOf(d.at200))+step+list.length)%list.length]
  count200(d)
- const b=list.length&&d.box.matches('.sbScroll180')&&d.box.querySelector('[data-sblead180="'+d.at200+'"]')
+ // A drawing of several sheets: the leader may stand on another one.
+ const sheet=list.length&&d.page?d.data.leaders[d.at200].page||0:-1
+ if(d.page&&d.page.closest('.sb200')&&sheet>=0&&d.data.sheets[sheet]!==d.sheet)return inStrip200(2,()=>{
+  const i=strip190.pages.findIndex(p=>p.r===d.assembly&&p.page===sheet)
+  if(i>=0&&i!==strip190.current){strip190.lead200={uid:d.assembly.uid,at:d.at200};stripGo190(i)}
+ })
+ const b=list.length&&(d.box.matches('.sbScroll180')||d.page?.closest('.sb200.zoomed200,.sb200:has(.zoomed200)'))&&d.box.querySelector('[data-sblead180="'+d.at200+'"]')
  if(!b||!d.box.clientWidth)return
- const r=b.getBoundingClientRect(),box=d.box.getBoundingClientRect()
+ const r=b.getBoundingClientRect(),box=(d.box.closest('.scroll190')||d.box).getBoundingClientRect()
  if(r.top<box.top||r.bottom>box.bottom||r.left<box.left||r.right>box.right)b.scrollIntoView({block:'center',inline:'center'})
 }
 document.addEventListener('click',e=>{
@@ -254,112 +261,50 @@ editor150.addEventListener('mouseout',e=>{
  if(b&&drawing180&&!b.contains(e.relatedTarget))hover150('',null)
 })
 $('specEditorTab150').onclick=()=>showDrawing180(editor150.hidden||!drawing180)
-// «Интерактивный чертёж» в окне предпросмотра (вместо листа СП): только сборочный чертёж с номерами выносок;
-// подсветку ведёт дерево (hover150/highlight150), клик по номеру выделяет строку в дереве (selectInTree180).
-function hideDockDrawing180(dock=docks36.get($('rows'))){
- const state=dock?.sbDrawing180
- if(!state)return
- dock.sbDrawing180=null
- state.box.parentElement.hidden=true
- dock.querySelector('.picture36').hidden=false
- dock.querySelector('small').hidden=false
- for(const row of $('rows').querySelectorAll('.sbTreeHl180'))row.classList.remove('sbTreeHl180')
-}
-// The next (steps>0) or the previous visible assembly of the tree that has an assembly drawing: selected in the tree,
-// brought into view and shown in the preview.
-function stepAssembly190(dock,steps){
- const d=dock.sbDrawing180
- if(ownWheel200(dock,steps,r=>r.a&&dockDocuments134(r).interactive))return
- const rows=[...$('rows').querySelectorAll('tr[data-id]')].filter(tr=>!tr.hidden&&tr.offsetParent&&!tr.matches('.context')&&
-  dockDocuments134(data[+tr.dataset.id]).interactive)
- if(!rows.length)return
- // The table shows one assembly only: the wheel goes through all of the project.
- if(treeArea200()){
-  const all=data.filter(r=>r.a&&!r.excluded&&dockDocuments134(r).interactive),now=all.indexOf(d?.assembly)
-  const next=all[Math.max(0,Math.min(all.length-1,(now<0?0:now)+steps))]
-  if(next&&next!==d?.assembly)showAssembly190(next)
-  return
- }
- const at=rows.findIndex(tr=>+tr.dataset.id===d?.assembly?.id)
- const tr=rows[Math.max(0,Math.min(rows.length-1,(at<0?0:at)+steps))]
- if(!tr||+tr.dataset.id===d?.assembly?.id)return
- marks190=false
- selectInTree180(data[+tr.dataset.id])
- indicateRow40(tr);followRow42(tr)
- showDock36($('rows'),tr)
-}
-function dockDrawing180(dock,r,mode){
- if(mode!=='interactive'||!r?.a||data[r.id]!==r){
-  hideDockDrawing180(dock)
-  return false
- }
- closeDock150(dock)
- let box=dock.querySelector('.sbDockDraw180')
- if(!box){
-  box=document.createElement('div');box.className='sbDock180 sbDockDraw180'
-  box.innerHTML='<div class="sbBar180"><span class="muted sbSummary180"></span>'+counter200+'<span class="grow"></span><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="true">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><span class="docGap200"></span><button type="button" class="sbOut180" title="Мельче">−</button><button type="button" class="sbFit180" title="Вписать лист">⇔</button><button type="button" class="sbIn180" title="Крупнее">+</button></div><div class="sbScroll180"></div>'
-  dock.querySelector('.picture36').after(box)
-  const state=()=>dock.sbDrawing180
-  box.querySelector('.sbFit180').onclick=()=>{const d=state();if(d){d.zoom=0;layout180(d)}}
-  box.querySelector('.sbIn180').onclick=()=>zoom180(1.25,state())
-  box.querySelector('.sbOut180').onclick=()=>zoom180(1/1.25,state())
-  const scroll=box.querySelector('.sbScroll180')
-  scroll.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom180(e.deltaY<0?1.15:1/1.15,state())}},{passive:false})
-  // The wheel over a sheet that fits goes to the next or the previous assembly with an assembly drawing, as the wheel
-  // over the picture goes to the next row (16-dock.js); an enlarged sheet scrolls first, and turns at its edge.
-  const turn={sum:0,time:0}
-  scroll.addEventListener('wheel',e=>{
-   if(e.ctrlKey||e.shiftKey||e.altKey||!e.deltaY)return
-   const dy=e.deltaMode===1?e.deltaY*33:e.deltaMode===2?e.deltaY*800:e.deltaY
-   const edge=dy>0?scroll.scrollTop+scroll.clientHeight>=scroll.scrollHeight-1:scroll.scrollTop<=0
-   if(!edge)return
-   e.preventDefault()
-   if(e.timeStamp-turn.time>400||Math.sign(dy)!==Math.sign(turn.sum))turn.sum=0
-   turn.time=e.timeStamp
-   let steps
-   if(Math.abs(dy)>=50)steps=Math.sign(dy)
-   else{turn.sum+=dy;steps=Math.trunc(turn.sum/100);turn.sum-=steps*100}
-   if(steps)stepAssembly190(dock,steps)
-  },{passive:false})
-  const resized=()=>{const d=state();if(d&&!d.zoom)layout180(d)}
-  new ResizeObserver(()=>wait200(resized)||resized()).observe(scroll)
-  // A click or a double click that misses a number by a little still hits it (stripNear190, 42-strip190.js).
-  const leader=(e,action)=>{
-   const b=e.type==='mouseover'?e.target.closest('.sbLead180'):stripNear190(e,scroll),d=state()
-   if(b&&d?.data)action(b,d)
-  }
-  box.addEventListener('click',e=>{if(!e.target.closest('.sbBar180'))leader(e,(b,d)=>goLeader200(b,d))})
-  box.addEventListener('dblclick',e=>{if(!e.target.closest('.sbBar180'))leader(e,(b,d)=>goLeader200(b,d,card105))})
-  box.addEventListener('mouseover',e=>leader(e,(b,d)=>{
-   const marked=new Set(leaderHl180(b,d).uids)
-   for(const tr of $('rows').querySelectorAll('tr[data-id]'))tr.classList.toggle('sbTreeHl180',marked.has(data[+tr.dataset.id]?.uid))
-   d.hl={rows:new Set(),uids:marked};paintLeaders180(d)
-  }))
-  box.addEventListener('mouseleave',()=>{
-   for(const row of $('rows').querySelectorAll('.sbTreeHl180'))row.classList.remove('sbTreeHl180')
-   const d=state()
-   if(d){d.hl=d.selected;paintLeaders180(d)}
-  })
- }
- const picture=dock.querySelector('.picture36')
- picture.hidden=true;picture.token36=null
- dock.querySelector('small').hidden=true
- pages42(dock,picture,null)
- box.hidden=false
- const label=dock.querySelector('b')
- text130(label,r.name||'Сборочный чертёж');label.title=r.name||''
- const key=JSON.stringify([snapshot.project,snapshot.stamp,r.uid])
- if(dock.sbDrawing180?.key!==key){
-  dock.current36=null
-  box.querySelector('.sbSummary180').textContent=''
-  const d=dock.sbDrawing180={key,assembly:r,zoom:0,data:null,dock:true,host:dock,box:box.querySelector('.sbScroll180')}
-  load180('',d)
- }else{
+// «СБ» in a half: a sheet of «Просмотр» narrowed to the assembly drawings (the state 2 with s.sb, 79-two-strips200.js), so the
+// title block, the marks, PDF | CDW and the wheel are the same in both. Here is what «СБ» has of its own: the assembly of the
+// chosen row, its lit numbers and «Выноска 1 из 2».
+function hideDockDrawing180(dock=docks36.get($('rows'))){if(dock)dock.sbDrawing180=null}
+function dockSb200(dock,tr,a,r){
+ return inStrip200(2,()=>{
+  const s=strip190
+  hideStrip190(dock,s);closeDock150(dock)
+  const moved=stripMount190(dock),picture=dock.querySelector('.picture36')
+  picture.hidden=true;picture.token36=null
+  pages42(dock,picture,null)
+  dock.querySelector('small').hidden=true
+  const back=s.box.hidden
+  s.box.hidden=false;s.all200=true
+  dock.row45=tr;dock.current36='strip190'
+  const was=s.pages[s.current]
+  stripBuild190(data[root.id])
+  const same=was&&was.r.uid===a.uid?s.pages.findIndex(p=>p.key===was.key&&p.page===was.page):-1,i=same>=0?same:s.pages.findIndex(p=>p.r===a)
+  let item=r
+  while(item&&item.parent!==a.id)item=data[item.parent]
+  s.lit200=item?{rows:new Set(),uids:new Set([item.uid])}:null
+  if(i>=0&&(i!==s.current||moved||back))stripGo190(i);else sbCurrent200()
   const d=dock.sbDrawing180
-  d.assembly=r;layout180(d);paintLeaders180(d)
- }
- return true
+  if(d?.data&&!window.apart200?.())atLeader200(d)
+  return true
+ })
 }
+// The sheet in place is what «СБ» shows. Until its numbers come it has only the assembly.
+function sbCurrent200(){
+ const s=strip190,p=s.sb&&s.pages[s.current]
+ if(!p||!s.dock)return
+ const leaf=s.leaves?.get(s.current),was=s.dock.sbDrawing180,d=leaf||{assembly:p.r,dock:true,data:null,box:s.scroll,hl:null,selected:null}
+ s.dock.sbDrawing180=d
+ // The chosen component is lit when the sheet belongs to its assembly.
+ const lit=s.lit200&&data.some(r=>s.lit200.uids.has(r.uid)&&r.parent===p.r.id)?s.lit200:null
+ d.hl=d.selected=lit
+ if(!leaf){s.box.querySelector('.sbSummary180').textContent='';s.box.querySelector('.sbCount200').hidden=true;return}
+ if(s.lead200?.uid===p.r.uid){d.at200=s.lead200.at;s.lead200=null}
+ else if(was!==d&&was?.assembly===p.r&&was.at200!=null)d.at200=was.at200
+ paintLeaders180(d)
+ window.placeDrawn200?.(d)
+}
+// The bar over a drawing: that of the strip for a sheet of «Просмотр» or «СБ».
+function barOf200(d){return d.page?d.page.closest('.strip190.sb200'):d.box.parentElement}
 // Both halves: a pair of views may show the drawing in the second one (46-equal190.js).
 onSelect180((hook,row)=>{
  if(hook!=='tree'||!row||window.apart200?.())return
@@ -369,6 +314,7 @@ onSelect180((hook,row)=>{
   let item=row
   while(item&&item.parent!==d.assembly.id)item=data[item.parent]
   d.hl=d.selected=item?{rows:new Set(),uids:new Set([item.uid])}:null
-  paintLeaders180(d);atLeader200(d)
+  strips200[2].lit200=d.selected
+  if(d.data){paintLeaders180(d);atLeader200(d)}
  }
 })

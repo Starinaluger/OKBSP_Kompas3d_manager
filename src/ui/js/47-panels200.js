@@ -14,7 +14,7 @@ function drawShown200(){return drawingsOpen||hosted200(dwPanel)}
 var homes200,loaded200
 function hostPanels200(){
  if(!halves190)return
- homes200??=[['dw',dwPanel],['files',$('folderView111')],['tree2',twoPanel200()]].map(([view,el])=>{
+ homes200??=[['dw',dwPanel],['files',$('folderView111')],['tree2',twoPanel200()],['graph',$('graphPanel200')]].map(([view,el])=>{
   const mark=document.createComment(view);el.before(mark);return {view,el,mark}
  })
  let any=false
@@ -36,7 +36,7 @@ function hostPanels200(){
  halves190.split.classList.toggle('hosted200',any)
  // The status line stays too, or the halves would change their height with every click.
  document.querySelector('main>footer').classList.toggle('hosted200',any)
- focus200();loadPanels200()
+ focus200();loadPanels200();window.webPanel200?.()
  if(window.two200?.ready&&twoOn200()){repaint200(2);treeTools200()}
 }
 function lightDraw200(on){
@@ -127,7 +127,7 @@ function toggleDecimal200(view){
   look.drawFull70=false;look.drawDecimal69=on;savePrefs();$('dwHead').refreshFile70?.()
  }else{
   (look.decimal200??={})[view]=on;savePrefs()
-  const n=stripOf200(view)
+  const n=stripNo200(view)
   if(n)inStrip200(n,()=>{
    for(const el of strip190.scroll?.querySelectorAll('[data-page190]')||[]){
     const p=strip190.pages[+el.dataset.page190]
@@ -211,8 +211,8 @@ function openPage200(id){
 function openViews200(which,button){
  if(views200.which===which&&performance.now()-(views200.closed||0)<250)return
  views200.which=which
- const now=baseView200(halfView200(which)),other=look.dock36?halfView200(which==='main'?'other':'main'):''
- views200.innerHTML=Object.entries(halfNames190).filter(([k])=>baseView200(k)===k).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
+ const now=homeView200(halfView200(which)),other=look.dock36?halfView200(which==='main'?'other':'main'):''
+ views200.innerHTML=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k).map(([k,name])=>'<div class="row200'+(k===now?' now200':'')+'"><input type="checkbox" data-tick200="'+k+'"'+(viewOff200(k)?'':' checked')+' title="Листать колесом и ‹ ›" aria-label="Листать колесом: '+name+'"><button type="button" class="plain" data-view200="'+k+'" title="'+halfTips190[k]+'">'+name+(k==='tree'&&/^tree/.test(other)?'<small>'+(k===now?'в обеих половинах':'вторая таблица')+'</small>':k==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?'<small>● не сохранено · '+drawingDrafts.get(snapshot.project).dirty+'</small>':k===other?'<small>в другой половине</small>':'')+'</button></div>').join('')+'<p class="muted">Галочка — вид листается колесом</p><p class="muted pages200">На всё окно</p>'+pagesShown200().map(([id,name,tip])=>'<div class="row200"><button type="button" class="plain" data-page200="'+id+'" title="'+tip+'">'+name+'</button></div>').join('')
  const at=button.getBoundingClientRect()
  views200.showPopover()
  views200.style.left=Math.max(4,Math.min(at.left,innerWidth-views200.offsetWidth-4))+'px'
@@ -225,7 +225,7 @@ views200.addEventListener('click',e=>{
  if(page){views200.hidePopover();return openPage200(page.dataset.page200)}
  const b=e.target.closest('[data-view200]')
  if(!b)return
- views200.hidePopover();chooseView190(views200.which,b.dataset.view200)
+ views200.hidePopover();pickView200(views200.which,b.dataset.view200)
 })
 views200.addEventListener('change',e=>{
  const k=e.target.dataset.tick200

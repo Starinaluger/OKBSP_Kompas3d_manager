@@ -3,7 +3,7 @@
 # «Объект вверх», an empty line is added by «Добавить вспомогательный объект», then «Расставить позиции» numbers the rows. In a
 # section that КОМПАС sorts the sorting is switched off first. The leaders of the assembly drawing take the numbers when it is
 # opened in a window and saved.
-MOVE_UP200=33903;MAKE_POSITIONS200=33891;SORT_SECTION200=33796;EMPTY_LINE200=33898
+MOVE_UP200=33903;MOVE_DOWN200=33904;MAKE_POSITIONS200=33891;SORT_SECTION200=33796;EMPTY_LINE200=33898
 SECTION_NAMES200={5:'Документация',10:'Комплексы',15:'Сборочные единицы',20:'Детали',25:'Стандартные изделия',30:'Прочие изделия',35:'Материалы',40:'Комплекты'}
 
 # Columns of КОМПАС for the fields of a row; the position is left to «Расставить позиции».
@@ -103,7 +103,8 @@ def number_plan200(sd,jobs,added=False):
         lost=[job['rows'][i] for i in dict.fromkeys((job.get('spaced') or [])+fresh) if i not in ids and (added or i not in fresh)]
         require(not lost,'Строка не найдена в СП КОМПАСа: '+'; '.join(' '.join(str(r.get('mark') or r.get('name') or 'без названия').split()) for r in lost[:3])+'. Обновите СП и повторите.')
         moves=wanted!=[x[0] for x in objects]
-        if fresh and not added and sort.get(section):locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
+        # КОМПАС has nothing to sort in a section that gets its first row.
+        if fresh and not added and sort.get(section) and (objects or len(fresh)>1):locked.append(SECTION_NAMES200.get(section,'раздел '+str(section)))
         if moves or fresh or job.get('spaced'):
             spaces[section]={ids[i]:n for i,n in zip(job['order'],job.get('blanks') or []) if i in ids and n is not None and ids[i]!=wanted[0]}
         if not moves:continue

@@ -15,6 +15,7 @@ const toolSet200={
   {id:'squeeze',text:()=>'',icon:()=>'squeeze',name:'Компактный режим',tip:()=>'Компактный режим: строки в одну линию',on:()=>!look.rowsOpen80,run:()=>squeezeRows104(),spill:5},
   {id:'layers98',text:()=>'Слои',icon:()=>'layers',tip:()=>'Что показывать в строках этой половины',run:(view,button)=>openLayers200(view,button),spill:0},
   {id:'nameCheck',text:()=>filters.nameCheck?'Все строки ×':!nameTypes.size?'Проверка выкл.':'Расхождения · '+issues80.size,short:()=>filters.nameCheck?'Все ×':!nameTypes.size?'Выкл.':'Расх. · '+issues80.size,on:()=>!!filters.nameCheck,run:press200('nameCheck'),spill:2},
+  {id:'izvNew200',text:()=>'Создать извещения',short:()=>'Извещ.',icon:()=>'mPlus200',tip:()=>selected.size?'Группа извещений по выделенным строкам':'Выделите строки с чертежами',off:()=>!selected.size,run:()=>izvCreate200(),spill:7},
   {id:'excel',text:()=>'Excel',icon:()=>'list',run:press200('excel'),menu:e=>$('excel').dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY})),spill:3},
   {id:'fill',text:()=>'Заливка',icon:()=>'fill',run:press200('fill'),spill:6},
   {id:'status',text:()=>$('status').textContent,label:true,name:'Счётчик выделения',spill:1}],

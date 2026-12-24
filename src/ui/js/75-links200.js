@@ -11,6 +11,10 @@ function links200(r,{owner=data[r?.parent],attach=false}={}){
  modal('Связи · '+[r.mark,plain150(r.name||'')].filter(Boolean).join(' '),'<div id="links200"></div>')
  linksPaint200(w);linksSpec200(w);linksAges200(w)
 }
+function linksAgain200(w){
+ const r=data.find(x=>x.uid===w.r.uid)
+ if(r)links200(r,{owner:w.owner?data.find(x=>x.uid===w.owner.uid):undefined})
+}
 const linksLive200=w=>linksWin200===w&&$('dlg').open&&!!$('links200')
 async function linksSpec200(w,again=0){
  if(!w.owner||!local)return
@@ -58,11 +62,11 @@ function linksList200(w){
   else if(row?.docs.length)add('ok',at,'','Подключ'+(r.a?'ена':'ён')+' «'+row.docs.join('», «')+'»'+(row.format?', формат '+row.format:''),w.attach?'':b('choose','Заменить…'),{form:w.attach})
  }
  for(const k of r.docs){
-  const z=zones200.rows.get(k),item=drawn.get(k)||(z&&!z.unread200?z:null),open=b('open:'+k,'Открыть'),fix=r.file?b('relink:'+k,'Исправить…',item&&!item.error&&!linkedTo88(item,r)?'primary':''):''
-  if(!item)add('unknown','Чертёж → модель',k,'Не проверено: чертёж ещё не прочитан.',open)
+  const item=linkRead200(k,drawn),open=b('open:'+k,'Открыть'),fix=r.file?b('relink:'+k,'Исправить…',item&&!item.error&&!linkedTo88(item,r)?'primary':''):''
+  if(!item)add('unknown','Чертёж → модель',k,'Не проверено: чертёж не прочитан или изменён после чтения.',open)
   else if(item.error)add('unknown','Чертёж → модель',k,'Не проверено. '+item.error,open)
   else if(!r.file||linkedTo88(item,r))add('ok','Чертёж → модель',k,'Ссылается на эту модель.',open)
-  else add('bad','Чертёж → модель',k,item.links?.length?'Ссылается на другую модель: '+item.links.map(x=>baseName77(x)).join(', '):'Не ссылается на модель.',fix+open)
+  else add('bad','Чертёж → модель',k,linkTale200(item,r).short+'.',fix+open)
  }
  for(const k of r.pdf){
   const age=w.ages.get(k),open=b('open:'+k,'Открыть')
@@ -122,6 +126,8 @@ function linksAct200(w,act){
  if(verb==='cancel'){w.attach=false;return linksPaint200(w)}
  if(verb==='spec'){w.spec=null;linksPaint200(w);return linksSpec200(w)}
  if(verb==='open')return openFile(arg)
+ // After a repair the window comes back with what is left.
+ if(['attach','relink','take','newspec','pdf'].includes(verb))fixFrom200(()=>linksAgain200(w))
  leave()
  if(verb==='attach')linksAttach200(w)
  else if(verb==='relink')relink88(arg,r)
@@ -137,8 +143,7 @@ function linksAttach200(w){
  const after=async()=>{
   try{if(session150!==s){if(s.form)await print200(s);await loadIssues200(s,0,true)}}catch{}
   window.zonesPaint200?.()
-  const r=data.find(x=>x.uid===w.r.uid)
-  if(r&&!$('dlg').open)links200(r,{owner:data.find(x=>x.uid===w.owner.uid)})
+  if(linksWin200&&linksWin200.r.uid===w.r.uid&&linksLive200(linksWin200)&&!linksWin200.attach)linksSpec200(linksWin200)
  }
  // Without an issue the user replaces a drawing that is in order: the former one goes.
  return attachDrawings200(s,[{uid:w.r.uid,key:w.pick,...own?{}:{other:true},...issue?{}:{replace:true}}],after)

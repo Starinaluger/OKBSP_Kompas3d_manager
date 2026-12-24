@@ -17,11 +17,11 @@ main>#modeBar55#modeBar55{height:auto;min-height:64px;flex-shrink:0;padding:4px 
 #dwBody .summary71{display:none}
 #drawingPanel #dwBody tr.compact71 .summary71{display:flex;align-items:center;justify-content:center;gap:6px;line-height:24px;font:13px "Segoe UI";min-width:0}
 #dwBody .summary71 span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dwBody .summary71 i{width:6px;height:6px;border-radius:50%;background:#dfa526;flex:none;cursor:help}
-#dwBody .summary71 i.saved71{background:#38b77d}
+#dwBody .summary71 i{width:6px;height:6px;border-radius:50%;background:var(--state-warn);flex:none;cursor:help}
+#dwBody .summary71 i.saved71{background:var(--state-ok)}
 #drawingPanel #dwBody tr[data-copy]:is(.dwEdited,.dwSaved) td{background-image:none!important;background-color:color-mix(in srgb,var(--state71) 15%,var(--ui-surface))!important}
-#dwBody .dwEdited{--state71:#e5ae38}
-#dwBody .dwSaved{--state71:#38b77d}
+#dwBody .dwEdited{--state71:var(--state-warn)}
+#dwBody .dwSaved{--state71:var(--state-ok)}
 #drawingPanel #dwBody tr[data-copy] td.file42 .name69{cursor:pointer}
 #drawingPanel #dwBody tr[data-copy] textarea[data-k=first]{overflow:hidden}
 #toolbar #rowsTool59 #dwClear[hidden]{display:inline-flex!important;visibility:hidden}

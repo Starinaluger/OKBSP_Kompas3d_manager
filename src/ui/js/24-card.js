@@ -15,7 +15,7 @@ function card105(r){
  const reading=(label,value)=>'<span>'+label+'<b>'+value+'</b></span>'
  const section=(title,html,button='',id='')=>'<section class="fix87"'+(id?' id="'+id+'"':'')+'><h4>'+title+button+'</h4>'+html+'</section>'
  const act=(name,text)=>'<button type="button" class="plain" data-act105="'+name+'">'+text+'</button>'
- const issue=compareNames(r),lost=lostDocs88(r),problems=[...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lost.length?'Нарушена связь чертежа с моделью':''].filter(Boolean)
+ const issue=compareNames(r),lost=lostDocs88(r),problems=[...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lost.length?'Виды чертежа построены не из этой модели':''].filter(Boolean)
  const layer=r.layerName71?r.layer+' · '+r.layerName71:r.layer,skipped=skipped71(r),links=linkGroups88(r,false),note=noteSession?.items.get(r.noteKey)
 // «Применяется в»: the assemblies that hold the component, with the total quantity in each (docs/PROMPT-UI-NEXT.md, point 5).
 const where180=new Map()
@@ -31,6 +31,10 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
  const haveLayer=local&&r.file&&parent&&inProject83(parent)
  const layerPicker=haveLayer?'<select class="value105" id="card105-layer" data-field105="layer"><option value="'+esc(r.layer)+'">'+esc(layer||'—')+'</option></select>'+previous('layer'):esc(layer||'')
  const specField=line('Раздел спецификации',sectionSelect130(r)+previous('section130'))
+ // What is looked at rarely is folded; an edit that waits there keeps it open.
+ const waits=['layer','color','finish'].some(k=>(r[k]??'')!==(old[k]??''))
+ const moreHtml200='<details class="more200"'+(look.cardMore200||waits?' open':'')+'><summary>'+[parent?'Слой '+esc(layer||'—'):'',r.color?'<i class="dot105" style="background:'+esc(r.color)+'"></i>'+(r.finish?'цвет и оптика':'цвет'):'','изменён '+esc(modifiedLabel(r))].filter(Boolean).join('<span aria-hidden="true"> · </span>')+'</summary><dl class="property105">'+
+  (parent?field('layer',layerPicker):'')+field('color',color)+(r.finish||old.finish?line('Оптика',esc(r.finish||'')+' %'+previous('finish')):'')+line('Изменён',esc(modifiedLabel(r)))+'</dl></details>'
  const readings='<div class="readings105">'+reading('Количество',esc(r.parent==null?'1':r.qty+(count!==r.qty?' / '+count:'')))+
   (virtual?'':reading('Масса',r.mass==null?'—':grams(r.mass)+(count>1?' / '+grams(r.mass*count):'')))+
   reading('Позиция',esc(r.pos130||'—'))+'</div>'
@@ -48,11 +52,10 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
     (virtual?specField+field('virtualMass46',input('virtualMass46','inputmode="decimal" maxlength="24"')):
      field('idx',r.file?input('idx','maxlength="250"'):'')+
      (r.a?'':field('mat',input('mat','list="cardMaterials105" maxlength="250"')))+
-     specField+(parent?field('layer',layerPicker):'')+field('color',color)+
-     (r.finish||old.finish?line('Оптика',esc(r.finish||'')+' %'+previous('finish')):'')+
-     line('Изменён',esc(modifiedLabel(r))))+'</dl>'+
+     specField)+'</dl>'+(virtual?'':moreHtml200)+
     (!r.a&&writable?'<datalist id="cardMaterials105">'+[...new Set(mats)].map(name=>'<option value="'+esc(name)+'"></option>').join('')+'</datalist>':''),
     r.file&&!r.a?act('mat','Справочник материалов'):'' )+
+   (local&&(r.file||virtual)?recordBox200(r):'')+
    (inside.length?section('Состав<small>'+inside.length+'</small>','<div class="parts105">'+branchOrder(inside).map(x=>'<button type="button" class="plain" data-part105="'+x.id+'">'+badge64(typeKey64(x))+'<span>'+esc([shortIndex(x),x.name].filter(Boolean).join(' '))+'</span><b>'+x.qty+' шт.</b></button>').join('')+'</div>'):'')+
    whereHtml+
    (links?'<div id="cardLinks105">'+links+'</div>':'')+
@@ -100,6 +103,9 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
   }).catch(error=>{if(select.isConnected)select.title=error.message})
  }
  if(links)bindLinks88($('cardLinks105'),r)
+ // The drawings may not have been looked at yet: they come from what was read before, without КОМПАС.
+ if(local&&r.docs.length&&!r.docs.every(k=>zones200.rows.has(k)))zonesLoad200().then(()=>{if(box.isConnected)drawFactsPaint200(r)})
+ box.querySelector('.more200')?.addEventListener('toggle',e=>{if(!waits&&look.cardMore200!==e.target.open){look.cardMore200=e.target.open;savePrefs()}})
  $('cardNote105').oninput=e=>typeNote105(r,e.target.value)
  // The card is drawn again, so the remarks appear or go away.
  bindSkip113(box,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)})

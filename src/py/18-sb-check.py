@@ -321,9 +321,10 @@ def note_write200(d,items,objects,text,name):
             column.Text.Str=text
             require(o.Update(),'Не удалось изменить строку спецификации: '+name)
 
-def sync_notes200(noted,rows,files,folder,backup):
+def sync_notes200(noted,rows,files,folder,backup,strict=False):
     """The SPW takes a note from its assembly only when it is opened in a visible window (docs/SPEC-API.md): it is opened,
-    saved and closed. noted: {uid of the assembly: {uid of the component: note}}. Returns the written files and the warnings."""
+    saved and closed. noted: {uid of the assembly: {uid of the component: note}}. strict: as in follow_names200.
+    Returns the written files and the warnings."""
     done=set();notices=[];byid={r['uid']:r for r in rows};hide=app.HideMessage;app.HideMessage=1
     try:
         for owner,notes in noted.items():
@@ -335,18 +336,28 @@ def sync_notes200(noted,rows,files,folder,backup):
             if p not in done:
                 docs=opened();was=p in docs
                 if not p.is_relative_to(folder) or was and docs[p].Changed:
+                    require(not strict or not was,PAPERS200+p.name+' — в нём несохранённые правки в КОМПАСе')
                     notices.append('СП не обновлена'+(', в ней несохранённые правки' if was else ', она вне проекта')+': '+p.name);continue
-                copy=backup/p.relative_to(folder);copy.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,copy)
+                copy=backup/p.relative_to(folder);copy.parent.mkdir(parents=True,exist_ok=True)
+                # A renaming has kept the original already, the file itself holds the new link by now.
+                if not copy.exists():shutil.copy2(p,copy)
                 if was:docs[p].Close(0)
-                d=app.Documents.Open(str(p),True,False)
+                log_file200(p,'обновляю СП')
+                try:d=open_sure200(p,True,False)
+                except Exception as error:
+                    if strict:raise ValueError(PAPERS200+str(error))
+                    notices.append('СП не обновлена: '+p.name+'. '+str(error));continue
                 try:
                     require(d and not d.ReadOnly,'Только чтение: '+p.name)
                     form=form_lost200(d,p)
                     chosen=form_file200('') if form else None
                     if chosen:form_apply200(d,chosen)
                     elif form:
+                        require(not strict,PAPERS200+p.name+' — потерян её бланк '+form.name+', укажите бланк СП: «Настройки» → «Шаблоны»')
                         notices.append('Правки записаны в сборку, а СП не сохранена, чтобы не потерять её бланк: '+p.name+'. Укажите бланк СП: «Настройки» → «Шаблоны»');continue
+                    kept=linked_keep200(d,folder,backup)
                     d.Save();done.add(p)
+                    done.update(q for q,v in kept.items() if pathstat(q)!=v)
                 finally:
                     if d and not was:d.Close(0)
             with document(p,opened()) as d:lines=spw_notes200(d)

@@ -77,6 +77,16 @@ def spec_doc_edit200(action,params):
             file_types=('Документы (*.cdw;*.spw)',))
         return dict(file=spec_doc_file_choice200(Path(paths[0]),folder) if paths else None)
     verb=params.get('verb')
+    if verb=='object':
+        connect();docs=opened()
+        require(spw not in docs or not docs[spw].Changed,'В КОМПАСе есть несохранённые изменения СП')
+        with document(spw,docs) as d:lines=spec_doc_lines200(d)
+        at=spec_doc_aux200(lines,params.get('mark'),params.get('name'))
+        require(len(at)==1,'Строка изменилась или найдена неоднозначно. Обновите лист.')
+        cells=lines[at[0]][2];token=uuid.uuid4().hex
+        spec_doc_plans200[sid]=dict(token=token,stamp=snapshot.get('stamp'),spw=params['spw'],version=params['version'],verb=verb,target=None,old='',
+            at=at[0],mark=cells.get(4,''),name=cells.get(5,''),title=' · '.join(filter(None,(cells.get(4),cells.get(5)))))
+        return dict(token=token,row=spec_doc_plans200[sid]['title'])
     require(verb in ('add','replace','remove'),'Неизвестное действие')
     old=str(params.get('old') or '')
     target=spec_doc_keys200.get((sid,params.get('key'))) if verb!='remove' else None
@@ -108,10 +118,10 @@ def spec_doc_edit200(action,params):
         after=str(target or ''),outside=bool(target and not target.is_relative_to(folder)),
         differs=bool(target and patterns and not any(p.match(target.stem) for p in patterns)))
 
-def spec_doc_write200(plan):
-    spw,folder=spec_doc_edit_file200(plan)
-    target=plan['target']
-    if target:require(pathstat(target)==plan['target_version'],'Подключаемый файл изменился. Выберите его заново.')
+def spec_doc_save200(spw,folder,look,work,verify,title,edits):
+    """One edit of the SPW: copies of it and of everything attached to it, the edit in a window of KOMPAS, a second opening of
+    the saved file. Any failure puts the copies back. look(d) is what must not change between the reading and the edit,
+    work(d, before) makes it, verify(d, before) checks the file on the disk."""
     connect()
     docs=opened()
     front=app.ActiveDocument
@@ -123,10 +133,12 @@ def spec_doc_write200(plan):
         require(spw not in docs or not docs[spw].Changed,'В КОМПАСе есть несохранённые изменения СП')
         with document(spw,docs) as d:
             related=spec_doc_full_links200(d,spw)
-            before=spec_doc_state200(d,plan['row'])
-            require([(spw.parent/p).resolve() for p,_ in spec_doc_attached200(spec_doc_row200(d,plan['row']))]
-                ==plan['links'],'Прежние ссылки изменились')
-            require(not form_lost200(d,spw),'КОМПАС не нашёл бланк этой СП. Сохранение изменило бы бланк.')
+            before=look(d)
+            # КОМПАС has not found the form of this SPW: saving would lose it, so the one of «Шаблоны» goes in.
+            form=None
+            if form_lost200(d,spw):
+                form=form_file200('')
+                require(form,'Бланк СП не найден, при сохранении она потеряла бы его. Файл не изменён. Укажите бланк СП: «Настройки» → «Шаблоны»')
         paths=list(dict.fromkeys([spw]+related))
         for p in paths:
             require(p.is_relative_to(folder) and p.is_file() and p.suffix.lower() in ('.spw','.a3d','.cdw','.m3d'),
@@ -147,50 +159,23 @@ def spec_doc_write200(plan):
             d=app.Documents.Open(str(spw),True,False)
             require(d and Path(d.PathName)==spw and not d.ReadOnly,'Не удалось открыть СП для записи')
             try:
-                require(spec_doc_state200(d,plan['row'])==before and spec_doc_full_links200(d,spw)==related,
+                require(look(d)==before and spec_doc_full_links200(d,spw)==related,
                     'При открытии КОМПАС обновил строки СП. Перечитайте документ.')
-                o=spec_doc_row200(d,plan['row'])
-                a=o.AttachedDocuments
-                links=spec_doc_attached200(o)
-                current=[(spw.parent/p).resolve() for p,_ in links]
-                require(current==plan['links'],'Прежние ссылки изменились')
                 touched=True
-                transfer=False
-                if plan['old']:
-                    i=current.index(Path(plan['old']))
-                    transfer=links[i][1]
-                    fields=lambda obj:tuple(str(obj.Columns.Column(n,1,0).Text.Str or '') for n in (4,5))
-                    text=fields(o)
-                    printed=[v for v in spec_doc_objects200(d,True) if v.Section==5 and fields(v)==text]
-                    if len(printed)==1:
-                        transfer=next((flag for p,flag in spec_doc_attached200(printed[0])
-                            if (spw.parent/p).resolve()==current[i]),transfer)
-                    require(a.Item(i).Delete(),'КОМПАС не отключил документ')
-                if target:
-                    require(a.AddDocument(str(target),transfer if plan['old'] else False,False,''),
-                        'КОМПАС не поддерживает подключение этого файла к строке')
-                require(o.Update(),'КОМПАС не изменил строку')
-                expected=spec_doc_attached200(o)
-                kept=[p for p in current if str(p)!=plan['old']]
-                actual=[(spw.parent/p).resolve() for p,_ in expected]
-                intended=kept+([target] if target else [])
-                require(sorted(actual)==sorted(intended),'Изменились другие ссылки строки')
+                if form:form_apply200(d,form)
+                work(d,before)
                 d.Save()
                 require(not d.Changed,'Не удалось сохранить СП')
             finally:d.Close(0)
-            verify=app.Documents.Open(str(spw),True,True)
-            require(verify and Path(verify.PathName)==spw,'Не удалось повторно открыть СП')
+            again=app.Documents.Open(str(spw),True,True)
+            require(again and Path(again.PathName)==spw,'Не удалось повторно открыть СП')
             try:
-                links=spec_doc_attached200(spec_doc_row200(verify,plan['row']))
-                read_back=sorted((spw.parent/p).resolve() for p,_ in links)
-                require(read_back==sorted(intended),'После открытия СП не совпали ссылки выбранной строки')
-                require(spec_doc_state200(verify,plan['row'])==before,'После открытия СП изменились строки или позиции')
-                require(spec_doc_full_links200(verify,spw)==related,'После открытия изменились общие ссылки СП')
-            finally:verify.Close(0)
+                verify(again,before)
+                require(spec_doc_full_links200(again,spw)==related,'После открытия изменились общие ссылки СП')
+            finally:again.Close(0)
             changed=[p for p in paths if filehash(backup/p.relative_to(folder))!=filehash(p)]
             require(spw in changed,'Изменение не записалось в файл СП')
-            record_step('Ссылки в документации СП',folder,backup,changed,{},[dict(file=spw.name,field='Документация',
-                before=plan['old'],after=str(target or ''),row=plan['title'])])
+            record_step(title,folder,backup,changed,{},edits)
         except Exception as error:
             if touched:raise put_back200(paths,backup,folder,error) from error
             raise
@@ -205,3 +190,92 @@ def spec_doc_write200(plan):
                 if p not in opened():app.Documents.Open(str(p),visible,False)
             to_front200(opened().get(front_path))
         finally:app.HideMessage=hide
+
+def spec_doc_write200(plan):
+    spw,folder=spec_doc_edit_file200(plan)
+    if plan['verb']=='object':return spec_doc_object200(plan,spw,folder)
+    target=plan['target'];key=plan['row']
+    if target:require(pathstat(target)==plan['target_version'],'Подключаемый файл изменился. Выберите его заново.')
+    old=Path(plan['old']) if plan['old'] else None
+    intended=sorted([p for p in plan['links'] if p!=old]+([target] if target else []))
+    paths=lambda links:[(spw.parent/p).resolve() for p,_ in links]
+    def look(d):
+        require(paths(spec_doc_attached200(spec_doc_row200(d,key)))==plan['links'],'Прежние ссылки изменились')
+        return spec_doc_state200(d,key)
+    def work(d,before):
+        o=spec_doc_row200(d,key)
+        a=o.AttachedDocuments
+        links=spec_doc_attached200(o)
+        transfer=False
+        if old:
+            i=paths(links).index(old)
+            transfer=links[i][1]
+            fields=lambda obj:tuple(str(obj.Columns.Column(n,1,0).Text.Str or '') for n in (4,5))
+            text=fields(o)
+            printed=[v for v in spec_doc_objects200(d,True) if v.Section==5 and fields(v)==text]
+            if len(printed)==1:
+                transfer=next((flag for p,flag in spec_doc_attached200(printed[0]) if (spw.parent/p).resolve()==old),transfer)
+            require(a.Item(i).Delete(),'КОМПАС не отключил документ')
+        if target:
+            require(a.AddDocument(str(target),transfer,False,''),'КОМПАС не поддерживает подключение этого файла к строке')
+        require(o.Update(),'КОМПАС не изменил строку')
+        require(sorted(paths(spec_doc_attached200(o)))==intended,'Изменились другие ссылки строки')
+    def verify(d,before):
+        require(sorted(paths(spec_doc_attached200(spec_doc_row200(d,key))))==intended,'После открытия СП не совпали ссылки выбранной строки')
+        require(spec_doc_state200(d,key)==before,'После открытия СП изменились строки или позиции')
+    return spec_doc_save200(spw,folder,look,work,verify,'Ссылки в документации СП',[dict(file=spw.name,field='Документация',
+        before=plan['old'],after=str(target or ''),row=plan['title'])])
+
+# A line of «Документация» may be an auxiliary object of КОМПАС (ObjectType 2): plain text that is not in BaseObjects and has no
+# attached documents. It becomes a base object with the same texts in the same place (docs/SPEC-API.md).
+def spec_doc_cells200(o):return {int(c.ColumnType):str(c.Text.Str or '') for c in o.Columns or () if str(c.Text.Str or '').strip()}
+
+def spec_doc_desc200(d):return CastTo(CastTo(d,'IKompasDocument').SpecificationDescriptions.Item(0),'ISpecificationDescription')
+
+def spec_doc_lines200(d):
+    """Every line of the sheet with the empty ones: [(section, type, texts)]."""
+    return [(int(o.Section or 0),int(o.ObjectType),spec_doc_cells200(o)) for o in spec_doc_desc200(d).Objects or ()]
+
+def spec_doc_aux200(lines,mark,name):
+    """The numbers of the auxiliary lines of «Документация» with this designation and name."""
+    rows=[dict(at=i,mark=x[2].get(4,''),name=x[2].get(5,'')) for i,x in enumerate(lines) if x[0]==5 and x[1]==2 and x[2]]
+    return [r['at'] for r in spec_doc_matches200(rows,mark,name)]
+
+def spec_doc_object200(plan,spw,folder):
+    at=plan['at']
+    def look(d):
+        lines=spec_doc_lines200(d)
+        require(spec_doc_aux200(lines,plan['mark'],plan['name'])==[at],'Строка изменилась или найдена неоднозначно. Обновите лист.')
+        return lines
+    def right(before):return [(s,1 if i==at else t,c) for i,(s,t,c) in enumerate(before)]
+    def work(d,before):
+        d.Active=True
+        sd=spec_doc_desc200(d)
+        line=[o for o in sd.Objects][at]
+        texts=before[at][2];place=line.Reference
+        known={o.Reference for o in sd.Objects}
+        o=CastTo(sd.BaseObjects.Add(5,0),'ISpecificationObject')
+        for c in o.Columns or ():
+            if texts.get(int(c.ColumnType)):c.Text.Str=texts[int(c.ColumnType)]
+        require(o.Update(),'КОМПАС не создал объект спецификации')
+        read=lambda:number_objects200(sd,5)
+        fresh=[x[0] for x in read() if x[1]==1 and x[0] not in known]
+        require(len(fresh)==1,'КОМПАС не показал новую строку')
+        # The new row lands under all the auxiliary lines. In a sorted section КОМПАС does not let an object be moved, but an
+        # auxiliary line can be: the lines that belong under the new row go down one by one.
+        while True:
+            now=read();order=[x[0] for x in now];i=order.index(fresh[0])
+            if i<=order.index(place)+1:break
+            step=MOVE_DOWN200 if now[i-1][1]==2 else MOVE_UP200
+            number_choose200(sd,now[i-1 if step==MOVE_DOWN200 else i][2])
+            require(app.ActiveDocument and Path(app.ActiveDocument.PathName or '.')==spw,'Во время записи в КОМПАСе открыли другое окно')
+            require(app.IsKompasCommandEnable(step),'КОМПАС не дал поставить строку на прежнее место')
+            app.ExecuteKompasCommand(step,False)
+            order[i-1],order[i]=order[i],order[i-1]
+            settled200(read,lambda n:[x[0] for x in n]==order,'КОМПАС не подтвердил перемещение строки')
+        line=next(o for o in sd.Objects if o.Reference==place)
+        require(CastTo(line,'ISpecificationObject').Delete(),'КОМПАС не убрал вспомогательную строку')
+        settled200(lambda:spec_doc_lines200(d),lambda now:now==right(before),'КОМПАС переставил или изменил другие строки СП')
+    def verify(d,before):require(spec_doc_lines200(d)==right(before),'После открытия СП изменились строки или их порядок')
+    return spec_doc_save200(spw,folder,look,work,verify,'Строка документации СП',[dict(file=spw.name,field='Документация',
+        before='вспомогательная строка',after='объект спецификации',row=plan['title'])])

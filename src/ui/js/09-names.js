@@ -15,6 +15,7 @@
   return line('own','Чертёж','↑','Оставить наименование чертежа',pair[1])+line('model','Модель','↑','Взять наименование из модели',pair[0])
  }
  // Everything that is wrong with one drawing, with the values of the drawing and of the model one under another.
+ window.problemsBy200=key=>{const i=rows.findIndex(x=>x.key===key);if(i>=0)problems87(i)}
  function problems87(i){
   const r=rows[i],keys=listed95(r),rough=listedRough95(r),start=r.original,same=(a,b)=>drawCompare(a)===drawCompare(b)
   const section=(title,state,html,data='')=>'<section class="fix87" '+data+'><h4>'+title+'<small class="bad">'+state+'</small></h4>'+html+'</section>'
@@ -66,7 +67,7 @@
   panel.oninput=e=>{const box=e.target.closest('[data-fix87]');if(box)draw(box)}
   panel.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.matches('textarea')&&e.target.closest('[data-fix87]').dataset.fix87!=='tt'){e.preventDefault();$('form').requestSubmit()}}
   panel.onclick=e=>{
-   if(e.target.closest('#relink88')){$('dlg').close();relink88(r.key);return}
+   if(e.target.closest('#relink88')){fixFrom200(()=>window.problemsBy200(r.key));$('dlg').close();relink88(r.key);return}
    if(typoAct130(e,i))return
    const button=e.target.closest('[data-take83]'),box=button?.closest('[data-fix87]')
    if(!box)return

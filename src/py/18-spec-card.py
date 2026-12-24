@@ -19,6 +19,62 @@ def attached170(d):
     a=CastTo(d,'ISpecificationDocument').AttachedDocuments
     return a,[Path(str(a.Item(i).Name or '')) for i in range(a.Count)]
 
+CARD_SECTIONS200=(5,10,15,20,25,30,35,40)
+def card_read200(d):
+    """What the card shows of an open SPW: the rows with the files attached to them, one for equal ones, and the sheets."""
+    rows={}
+    for r in format_rows200(d,CARD_SECTIONS200):
+        # A model kept inside of its assembly has a name like «assembly>part.m3d»: there is no such file.
+        docs=[p for p in r['docs'] if p]
+        x=rows.setdefault((r['section'],r['pos'],r['mark'],r['name']),dict(section=r['section'],pos=r['pos'],mark=r['mark'],name=r['name'],docs=[]))
+        x['docs']+=[p for p in docs if p not in x['docs']]
+    sheets=[]
+    for i in range(d.LayoutSheets.Count):
+        s=d.LayoutSheets.Item(i);f=s.Format
+        sheets.append(dict(format='A'+str(int(f.Format))+('x'+str(int(f.FormatMultiplicity)) if int(f.FormatMultiplicity or 1)>1 else ''),form=str(s.LayoutLibraryFileName or '')))
+    return dict(rows=list(rows.values()),sheets=sheets)
+
+def card_facts200(d,spw,live):
+    """card_read200, kept by the version of the file: a hundred rows take КОМПАС three seconds."""
+    version=pathstat(spw);saved=SB_SHEETS180/(ident(('card200',str(spw).casefold(),version))+'.json')
+    if not live:
+        try:return json.loads(saved.read_text('utf8'))
+        except (OSError,ValueError):pass
+    out=card_read200(d)
+    if not live and pathstat(spw)==version:
+        try:SB_SHEETS180.mkdir(parents=True,exist_ok=True);saved.write_text(json.dumps(out,ensure_ascii=False),'utf8')
+        except OSError:pass
+    return out
+
+def card_pages200(pdf):
+    """The kind of every sheet as it is printed: КОМПАС gives the sheet of registration for an ordinary one."""
+    import fitz
+    with pdfLock,fitz.open(str(pdf)) as doc:texts=[''.join(p.get_text().split()).casefold() for p in doc]
+    return ['reg' if 'листрегистрацииизменений' in t else 'spec' if 'обозначение' in t and 'наименование' in t else 'other' for t in texts]
+
+def card_file200(p,spw):
+    """A file attached to a row: its place and whether it is there."""
+    if '>' in Path(p).name:return dict(name=Path(p).name.split('>',1)[1],path='',exists=True,inner=True)
+    q=spw.parent/p
+    return dict(name=q.name,path=str(q),exists=q.is_file())
+
+def card_more200(spw,owner,facts):
+    files=snapshot.get('files') or {};key=next((k for k in owner.get('spw') or [] if same_path170(files.get(k,''),spw)),'')
+    form=stamp_form200(spw);used=next((s['form'] for s in facts['sheets'] if s['form']),'')
+    pdf=files.get((snapshot.get('specPdf') or {}).get(key),'')
+    pages=[]
+    for p in (pdf,spec_sheet(spw)):
+        if p and Path(p).is_file():
+            try:pages=card_pages200(p)
+            except Exception:pages=[]
+            if len(pages)==len(facts['sheets']):break
+            pages=[]
+    return dict(rows=[dict(r,docs=[card_file200(p,spw) for p in r['docs']]) for r in facts['rows']],
+        sheets=[dict(format=s['format'],kind=pages[i] if pages else '') for i,s in enumerate(facts['sheets'])],
+        # The user's own form the file was saved with, and the one КОМПАС has really taken.
+        form=dict(path=form or used,own=bool(form),found=Path(form or used).is_file() if form or used else False,used=used),
+        pdf=dict(path=pdf,exists=Path(pdf).is_file()) if pdf else None,path=str(spw))
+
 def spec_card170(params):
     spw,owner,sb=spec_owner170(str(params.get('spw') or ''))
     action=params.get('action') or 'info'
@@ -60,7 +116,12 @@ def spec_card170(params):
             require(not d.Changed,'Не удалось сохранить '+spw.name)
         finally:
             if own and d is not None:d.Close(0)
-    with document(spw,opened()) as d:_,names=attached170(d)
+    docs=opened();live=spw in docs and bool(docs[spw].Changed)
+    hide=app.HideMessage;app.HideMessage=1
+    try:
+        with document(spw,docs) as d:
+            _,names=attached170(d);facts=card_facts200(d,spw,live)
+    finally:app.HideMessage=hide
     if action!='info':
         linked=any(same_path170(p,cdw) for p in names)
         require(linked==(action=='attach'),'После сохранения связь не подтвердилась. Резервная копия · '+backup)
@@ -68,4 +129,4 @@ def spec_card170(params):
     candidates=[dict(path=str(p),name=p.name,linked=any(same_path170(p,x) for x in names)) for p in sb]
     return dict(spw=str(spw),name=spw.name,assembly=dict(mark=owner.get('mark') or '',name=owner.get('name') or '',file=owner.get('filename') or ''),
         cells=spw_stamp200(dict(spw=str(params.get('spw') or '')))['cells'],parent=next((r.get('mark') or '' for r in snapshot.get('rows') or [] if r.get('id')==owner.get('parent')),''),
-        links=links,candidates=candidates,backup=backup)
+        links=links,candidates=candidates,backup=backup,live=live,**card_more200(spw,owner,facts))

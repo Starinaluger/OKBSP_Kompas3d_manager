@@ -89,7 +89,7 @@
    const bad=badFields85(r),typos=typos130(i),list=[...bad.map(k=>drawFields[k]+' · '+drawFlag(r,k)+(drawTarget(r,k)?' · В модели '+drawTarget(r,k):'')),...typos.map(t=>'Опечатка? · '+typoNames130[t.k]+' · '+t.word+(t.fix?' → '+t.fix:'')),...posMiss130(r).map(x=>posText130(x,r.leaders130.free))].join('\n'),rough=roughIssue87(r),lost=lostLink88(r),count=bad.length+Number(!!rough)+Number(lost)+typos.length+posMiss130(r).length
    const mark85=tr.querySelector('.document69>.count85')
    const fixed=!count&&!!(listed95(r).length||listedRough95(r)),shown85=count||'✓'
-   if(mark85){mark85.hidden=!count&&!fixed;mark85.textContent=shown85;mark85.title=[fixed?'Исправлено, ещё не записано в чертёж':'',lost?r.reason:'',list,rough?'Шероховатость · '+rough:'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n')}
+   if(mark85){mark85.hidden=!count&&!fixed;mark85.textContent=shown85;mark85.title=[fixed?'Исправлено, ещё не записано в чертёж':'',lost?linkTale200(r,linkOwner200(r.key)).full:'',list,rough?'Шероховатость · '+rough:'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n')}
    tr.querySelectorAll('.dwProblem').forEach(el=>{
     el.textContent=flags(r,false)
     if((count||fixed)&&!el.closest('.file42'))el.insertAdjacentHTML('afterbegin','<button type="button" class="plain count85" data-problems87>'+shown85+'</button>')

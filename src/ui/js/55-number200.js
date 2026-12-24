@@ -1,4 +1,4 @@
-// «Записать в СП…»: the order of the rows of the sheet goes into the SPW, КОМПАС sets the numbers and the leaders
+// «Записать»: the order of the rows of the sheet goes into the SPW, КОМПАС sets the numbers and the leaders
 // of the assembly drawing take them (POST /specNumber200, 18-spec-number.py).
 // A row typed by hand lives in the SPW, the others come from the assembly (54-spec-issues200.js compares them).
 function handRow200(s,row){
@@ -84,18 +84,7 @@ function numberPlan200(s){
 async function askNumber200(){
  const s=session150,spw=s?.assembly.spw?.[0]
  if(s?.strip)return liveWrite200()
- if(!spw||!s.layout)return
- const plan=numberPlan200(s)
- if(!plan)return
- const {jobs,show}=plan
- const name=esc(baseName77(snapshot.files[spw]))
- let r
- busy('Проверяю строки…')
- try{r=await request('/specNumber200',{spw,jobs,show})}
- catch(e){return modal('Не удалось проверить строки','<p class="bad">'+esc(e.message)+'</p>')}
- finally{busy('')}
- modal('Записать в СП','<p>'+name+'</p>'+numberText200(r,plan)+
-  '<p class="muted">Сначала сохраняются резервные копии. КОМПАС откроет СП и чертёж на несколько секунд, не переключайте в нём окна.</p>',()=>{setTimeout(()=>applyNumber200(s,spw,plan),0)},'Записать')
+ if(spw)return sheetWrite200(s,spw)
 }
 // What the answer of the check means for the user, before the writing.
 function numberText200(r,{fresh,table,kept,aux,wait}){

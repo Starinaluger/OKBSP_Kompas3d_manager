@@ -46,6 +46,10 @@ function moveDialog134(){
   drag=null
  })
  dialog.addEventListener('close',()=>{drag=null})
+ // A window may grow after it has been put in its place (the graph is drawn into an empty one): it is put there anew, inside the screen.
+ const again=()=>{if(dialog.open&&!drag&&dialog.dataset.kind130)placeDialog130(dialog.dataset.kind130)}
+ new ResizeObserver(again).observe(dialog)
+ window.addEventListener('resize',again)
 }
 // Every kind of window opens where it was left: the card, «Настройки», «Удалить из сборки…» and the rest, each its own place
 // (the first part of the title, «Карточка» for all the cards). The place is kept inside the window of the program.

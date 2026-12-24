@@ -34,7 +34,7 @@
 #dlg:has(#advanced33) input[type=checkbox]{width:17px;height:17px;margin:0;flex:none;cursor:pointer;accent-color:var(--ui-accent)}
 #dlg #body:has(#advanced33)>section :is(input:not([type=checkbox],[type=range],[type=color]),select){box-sizing:border-box;height:30px;min-height:30px;padding:0 8px;min-width:0;font:inherit;line-height:normal;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:5px}
 #dlg #body:has(#advanced33)>section :is(input,select):focus-visible{outline:2px solid var(--ui-accent);outline-offset:-1px}
-#dlg #body:has(#advanced33)>section input:invalid{border-color:#e75440}
+#dlg #body:has(#advanced33)>section input:invalid{border-color:var(--state-bad)}
 #dlg #body:has(#advanced33)>section button:not(.swatch64){height:30px;min-height:30px;padding:0 12px;font:inherit;font-weight:500;border-radius:5px}
 #dlg:has(#advanced33) #form>.line button{height:32px;border-radius:5px}
 #dlg #body:has(#advanced33)>section input[type=color]{box-sizing:border-box;width:44px;height:26px;padding:1px;border:1px solid var(--ui-edge);border-radius:5px;background:transparent;cursor:pointer}

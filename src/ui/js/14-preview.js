@@ -136,7 +136,7 @@ function dockPosition134(r){
 const docks36=new Map()
 for(let body of [$('rows'),$('dwBody'),$('specRows')]){
  const panel=body.closest('.panel,.dwGrid'),wrap=document.createElement('div'),dock=document.createElement('aside')
- wrap.className='split36';panel.before(wrap);wrap.append(panel,dock)
+ wrap.className='split36';if(body.id==='rows')wrap.id='split200';panel.before(wrap);wrap.append(panel,dock)
  dock.className='dock36';dock.hidden=true
  dock.innerHTML='<div class="dockHeader134"><b>Предпросмотр</b><select class="dockSource134" title="Источник предпросмотра. Выбор из списка запоминается для этой позиции, колесо меняет его только до следующей строки" aria-label="Что показывать по умолчанию для этой позиции"></select><button class="dockSettings134" title="Настройки предпросмотра">⚙</button><button title="Скрыть панель">×</button></div><button class="plain picture36"></button><small class="muted">Выберите строку · ПКМ для настройки</small>'
  const mode=dock.querySelector('.dockSource134')
@@ -329,8 +329,6 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // A half given to one view by a pair keeps it while the rows of its assembly are passed (46-equal190.js).
  if(body.id==='rows'&&window.pairDock190?.(dock,tr,r,force))return
  if(body.id==='rows'&&dockStrip190(dock,tr,r,mode))return
- // The interactive drawing of the assembly takes the place of the picture (36-sb-drawing.js).
- if(body.id==='rows'&&dockDrawing180(dock,r,mode))return
  // The SPW sheet of the assembly takes the place of the picture (33-spec-editor.js).
  if(body.id==='rows'&&dockSheet150(dock,tr,r,mode,force))return
  const plan=dockPlan134(mode,docs)
@@ -390,6 +388,12 @@ function rowAt200(e){
  const r=model36(dock.row45)
  return r&&(data[r.id]===r?r:data.find(x=>x.file&&x.file===r.file))
 }
+// The top of every menu of a component, its drawing, its number or its line of the specification: what repairs it. The order is
+// one for all of them (the user's request 2026-12-23): repair · open · the row · the file on the disk · checks and settings.
+function fixMenu200(r,fixes=(r.docs||[]).filter(k=>unlinked200(k)&&!skipOn200(k,'link')).map(linkFix200).filter(Boolean),owner=data[r.parent]){
+ const line=owner?.spw?.length&&r.file&&!r.excluded&&!r.noSpec200
+ return [['Исправить связи…',()=>links200(r,{owner})],...(line?[[r.a?'Подключить СП этой подсборки…':'Подключить чертёж к строке СП…',()=>links200(r,{owner,attach:true}),!local]]:[]),...fixes]
+}
 // The right button on a drawing: every file tied to the component opens from here, the settings of the preview are one item.
 function linkedMenu200(e,r,shown='',first=[]){
  const spwPdf=(r.spw||[]).map(k=>snapshot.specPdf?.[k]),name=k=>baseName77(snapshot.files[k])
@@ -398,13 +402,18 @@ function linkedMenu200(e,r,shown='',first=[]){
   if(!k||!snapshot.files[k]||seen.has(k)||what==='PDF'&&spwPdf.includes(k))continue
   seen.add(k);items.push(['Открыть '+what+' · '+name(k),()=>openFile(k)])
  }
- const keys=[...seen]
+ const keys=[...seen],apart=(r.docs||[]).filter(k=>unlinked200(k)&&!skipOn200(k,'link'))
+ // The model was found by the name of the file: the views of the drawing lead elsewhere.
+ if(apart.length&&items.length&&r.file&&snapshot.files[r.file])items[0][0]+=' · найдена по имени'
+ const fixes=apart.map(k=>linkFix200(k)).filter(Boolean)
  openMenu(e,[r.mark,plain150(r.name||'')].filter(Boolean).join(' · ')||name(r.file),[
-  ...first,
-  ...(items.length?items:[['Связанных файлов нет',()=>{},true]]),null,
-  ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown,first)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
+  ...fixMenu200(r,fixes),null,
+  ...first.filter(Boolean),
+  ...(items.length?items:[['Связанных файлов нет',()=>{},true]]),
   ...keys.filter(isDrawing200).map((k,i,all)=>['Просмотр чертежа'+(all.length>1?' · '+name(k):''),()=>drawingWindow200(k)]),
-  ['Карточка объекта…',()=>card105(r)],['Связи…',()=>links200(r)],null,
+  ['Карточка объекта…',()=>card105(r)],...graphAct200(r,shown),null,
+  ...(keys.length?[['Папка и путь файла  ›',()=>keys.length<2?fileMenu200(e,keys):openMenu(e,'Папка и путь файла',[['‹  Назад',()=>linkedMenu200(e,r,shown,first)],null,...keys.map(k=>[name(k)+'  ›',()=>fileMenu200(e,[k])])])]]:[]),
+  null,
   ['Настройки предпросмотра  ›',()=>previewMenu41(e,r.file,+r.emb||0,false,()=>linkedMenu200(e,r,shown,first))]])
 }
 // «Открыть в спецификации»: the lines of the specifications the component stands in, the assembly of the drawing first.

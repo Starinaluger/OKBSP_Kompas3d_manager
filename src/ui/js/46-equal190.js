@@ -6,8 +6,8 @@
 // (dock2). Which of them is on the left is told by look.swap190 (panelSide42, 16-dock.js), as before.
 // look.halfViews190 = {main,other}. One selection leads both halves (onSelect180); the tree stays drawn under dock2, only
 // unseen, so the arrows, the wheel and the search work without it on the screen.
-const halfNames190={tree:'Структура',tree2:'Структура',dw:'Чертежи',sp:'СП',sb:'СБ',strip:'Просмотр',files:'Проводник',strip2:'Просмотр'}
-const halfTips190={tree:'таблица состава',tree2:'таблица состава',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',strip:'чертежи, СП и модель: подряд или только выбранная строка, контроль ошибок',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
+const halfNames190={tree:'Структура',tree2:'Структура',graph:'Граф',dw:'Чертежи',sp:'СП',sb:'Просмотр · СБ',strip:'Просмотр',files:'Проводник',strip2:'Просмотр'}
+const halfTips190={tree:'таблица состава',tree2:'таблица состава',graph:'выбранный объект и все его файлы: видно, где расходится, правится на месте',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',strip:'чертежи, СП и модель: подряд или только выбранная строка, контроль ошибок',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
 const halfModes190={sp:'sheet',sb:'interactive',strip:'strip',strip2:'strip'}
 // var: showDock36 may ask for it while the script is still being loaded.
 var halves190=null
@@ -118,7 +118,7 @@ function activeHalf190(which){
  halves190.active=which
  for(const el of halves190.bar.querySelectorAll('[data-half190]'))el.classList.toggle('active190',el.dataset.half190===which)
  focus200()
- const n=twoStrips200()&&stripOf200(halfView200(which))
+ const n=secondStrip200()&&stripNo200(halfView200(which))
  if(n){activeStrip200=n;setStrip200(n)}
  if(old!==which&&window.two200?.ready)treeTools200()
 }
@@ -149,7 +149,7 @@ function syncHalves190(){
   if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
-  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.()
+  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.();window.webPanel200?.()
   const sign=[snapshot.project,snapshot.stamp,data.length].join('|')
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
@@ -159,10 +159,10 @@ function syncHalves190(){
   for(const el of h.bar.querySelectorAll('[data-half190]')){
    const w=el.dataset.half190,view=halfView200(w),r=headerRoot200(w,view),decimal=decimal200(view)
    fill(el.querySelector('.halfRoot190'),decimal,['tree','tree2','dw','strip','strip2'].includes(view))
-   text130(el.querySelector('.halfView190'),halfNames190[view]+(view==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?' ●':'')+' ▾')
+   text130(el.querySelector('.halfView190'),halfNames190[homeView200(view)]+(view==='dw'&&drawingDrafts.get(snapshot.project)?.dirty?' ●':'')+' ▾')
    el.querySelector('.halfRoot190').value=r?String(r.id):''
    el.querySelector('.halfCode190').textContent=decimal?'Децим.':'Внутр.'
-   el.querySelector('.halfCode190').disabled=view==='files'
+   el.querySelector('.halfCode190').disabled=view==='files'||view==='graph'
    el.querySelector('.halfFiles200').setAttribute('aria-pressed',String(view==='files'))
   }
  }
@@ -208,6 +208,15 @@ function moveViews200(old,dir=1){
  const mark=h.moving200=Symbol()
  Promise.all(jobs).then(()=>{if(h.moving200===mark)h.split.classList.remove('moving200')})
 }
+// main and other are exchanged together with their sides: the width belongs to main, so it is turned over as well and the
+// border between the halves stays where the user has put it.
+function mirrorShare200(){
+ const own=ownShare200(),room=halves190.split.clientWidth
+ if(!(own>0&&own<1)||!room)return
+ const share=+Math.max(.08,1-own-42/room).toFixed(4)
+ if(spacesOn200())look.share200=share;else (look.halves190??={})[snapshot.project]=share
+ panelWidth39()
+}
 // main and other are never the same view: one that is open in the other half is only pointed at. Where the pair does not fit
 // (pairFits190) main and other are exchanged together with their sides, so on the screen each half keeps its place.
 function chooseView190(which,view,dir){
@@ -250,6 +259,7 @@ function chooseView190(which,view,dir){
   if(!pairFits190(now)){
    now={main:now.other,other:now.main}
    if(look.swap190)delete look.swap190;else look.swap190=true
+   mirrorShare200()
   }
  }
  look.halfViews190={main:now.main,other:now.other}
@@ -259,13 +269,16 @@ function chooseView190(which,view,dir){
  activeHalf190(now.main===view?'main':'other')
  // At once: the field must not keep the words of the former view while the new one is being drawn.
  syncFinds200()
- moveViews200(old,dir)
+ // The filter «СБ» changes the sheets of the same view: nothing slides.
+ if(homeView200(view)!==homeView200(v[which]))moveViews200(old,dir)
  if(v.main==='tree2'&&now.main!=='tree2')render()
  requestAnimationFrame(()=>{pairShow190();scheduleTT?.()})
 }
+// A view chosen by its name: «Просмотр» that is there already keeps its filter.
+function pickView200(which,view){if(view!=='strip'||homeView200(halfView200(which))!=='strip')chooseView190(which,view)}
 // ‹ › and the wheel pass over the view of the other half, so a turn never throws the halves about.
 function stepView190(which,dir){
- const keys=Object.keys(halfNames190).filter(k=>baseView200(k)===k),taken=look.dock36?halfView200(which==='main'?'other':'main'):'',now=baseView200(halfView200(which))
+ const keys=Object.keys(halfNames190).filter(k=>homeView200(k)===k),taken=look.dock36?halfView200(which==='main'?'other':'main'):'',now=homeView200(halfView200(which))
  let i=keys.indexOf(now)
  do i=(i+dir+keys.length)%keys.length;while(keys[i]!==now&&(keys[i]===taken&&taken!=='tree'&&taken!=='strip'||viewOff200(keys[i])))
  chooseView190(which,keys[i],dir)
@@ -304,7 +317,9 @@ function pairRow190(){
 }
 function pairShow190(){
  const tr=pairRow190()
- if(look.dock36&&tr)showDock36($('rows'),tr,true)
+ if(!look.dock36||!tr)return
+ halves190.redraw200=true
+ try{showDock36($('rows'),tr,true)}finally{halves190.redraw200=false}
 }
 // The second half follows the row of the first one (showDock36, 14-preview.js).
 function pairFollow190(tr,force){
@@ -324,19 +339,12 @@ function pairDock190(dock,tr,r,force){
  let a=r.a?r:data[r.parent]
  while(a&&!(a.a&&(view==='sheet'||dockDocuments134(a).interactive)))a=data[a.parent]
  if(!a)return false
- hideStrip190(dock)
- dock.row45=tr
  if(view==='sheet'){
+  hideStrip190(dock);dock.row45=tr
   hideDockDrawing180(dock)
   return dockSheet150(dock,tr,a,'sheet',force)&&(highlightRow190(r),true)
  }
- dockDrawing180(dock,a,'interactive')
- const d=dock.sbDrawing180
- let item=r
- while(item&&item.parent!==a.id)item=data[item.parent]
- d.hl=d.selected=item?{rows:new Set(),uids:new Set([item.uid])}:null
- paintLeaders180(d);if(!window.apart200?.())atLeader200(d)
- return true
+ return dockSb200(dock,tr,a,r)
 }
 function highlightRow190(r){
  const hl=componentHl150(r)

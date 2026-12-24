@@ -46,7 +46,7 @@ window.addEventListener('contextmenu',e=>{
  const off=row&&page?skipsHere200(row,k):[],items=skipItems200(spec?spec.spw:row?.key,list,off,true)
  if(!items.length)return
  const part=spec&&list[0].link&&data.find(r=>r.uid===list[0].uid)
- const first=part?[specFix200(list[0]),()=>links200(part,{owner:spec.r,attach:true})]:spec?['Исправить на листе СП',()=>specGo200(spec,list[0])]:k?['Изменить…',()=>zoneEdit200(row,k,b.isConnected?b:strip190.scroll.querySelector('.current190 [data-zone200="'+CSS.escape(k)+'"]')||strip190.scroll),!!(row.lock||row.error)]:null
+ const first=part?[specFix200(list[0]),()=>links200(part,{owner:spec.r,attach:true})]:spec?['Исправить на листе СП',()=>specGo200(spec,list[0])]:k?['Изменить…',()=>zoneEdit200(row,k,b.isConnected?b:strip190.scroll.querySelector('.current190 [data-zone200="'+CSS.escape(k)+'"]')||strip190.scroll),!!(row.lock||row.error)]:list[0]?.sign==='link'?linkFix200(row.key):null
  e.stopImmediatePropagation();zoneClose200();cancel33()
- openMenu(e,spec?list[0].title:k?zoneNames200[k]:'Замечание',[...(first?[first,null]:[]),...items,...(p?.r?[null,['Связанные файлы  ›',()=>linkedMenu200(e,p.r,p.key)]]:[])])
+ openMenu(e,spec?list[0].title:k?zoneNames200[k]:'Замечание',[...(first?[first]:[]),...(p?.r?[['Исправить связи…',()=>links200(part||p.r,part?{owner:spec.r}:{})],null,['Связанные файлы  ›',()=>linkedMenu200(e,p.r,p.key)]]:[]),null,...items])
 },true)

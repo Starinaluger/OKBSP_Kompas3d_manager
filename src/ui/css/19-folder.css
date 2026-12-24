@@ -9,7 +9,7 @@ main.folderMode111.folderMode111 .rail72 #search73 input:not(#query111){display:
 main.folderMode111.folderMode111 .rail72 #search73 #query111{display:block!important}
 main.folderMode111.folderMode111 .rail72 #search73 #query111:placeholder-shown~button{visibility:hidden!important}
 main .rail72.rail72.rail72 .item72[data-tool=folder111]>button{width:2.9em!important;min-width:0!important;padding-inline:0!important;justify-content:center;flex:none}
-main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;stroke-width:2;color:#d9a033}
+main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;stroke-width:2;color:var(--state-warn)}
 .fBar111{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:8px 10px;border-bottom:1px solid var(--ui-edge);background:var(--ui-shade)}
 .fBar111>button,.fBar111>select{height:32px;min-height:0;padding:0 11px;border-radius:7px;flex:none}
 #fUp111 svg,#fFresh111 svg{width:17px;height:17px}
@@ -72,7 +72,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 .starBtn111{min-height:0;height:24px;width:24px;padding:0;justify-content:center;margin-left:auto;flex:none;opacity:0;color:var(--ui-muted)}
 .starBtn111 svg{width:16px;height:16px}
 .fItem111:hover .starBtn111,.starBtn111:focus-visible{opacity:.8}
-#fileList111 .starBtn111.on{opacity:1;color:#e0a02f}
+#fileList111 .starBtn111.on{opacity:1;color:var(--state-warn)}
 .starBtn111.on svg{fill:currentColor}
 #fileList111.view-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start;gap:2px 8px;padding:8px}
 .view-list .fItem111{display:flex;align-items:center;gap:9px;height:34px;padding:0 8px;border-radius:7px;min-width:0}
@@ -103,7 +103,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 .pages111{justify-content:center;gap:12px;padding:0 0 10px;margin-top:-4px}
 .pages111 span{font-variant-numeric:tabular-nums}
 #fInfo111 .pic111.turn111{cursor:pointer}
-.above111{flex:none;margin-right:6px;padding:2px 8px;border-radius:10px;font-size:12px;background:color-mix(in srgb,#e0a02f 22%,transparent);color:var(--ui-text)}
+.above111{flex:none;margin-right:6px;padding:2px 8px;border-radius:10px;font-size:12px;background:color-mix(in srgb,var(--state-warn) 22%,transparent);color:var(--ui-text)}
 .fDir111.own111>span:not(.fIcon111){font-weight:600;color:var(--ui-accent)}
 #fInfo111 .pic111{background:var(--ui-shade);margin-bottom:12px}
 #fInfo111 .pic111 .fIcon111{width:90px;height:108px}
@@ -115,7 +115,7 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fInfo111 dl{margin-top:4px}
 .fFoot111{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--ui-edge);font-size:13px}
 #fileNote111{color:var(--ui-accent);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fileNote111.err{color:var(--status-error-ink)}
+#fileNote111.err{color:var(--state-bad-ink)}
 
 /* The buttons of the columns above the drawings. */
 #quickCols111{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex:none}
@@ -147,8 +147,8 @@ main .rail72 .item72[data-tool=folder111]>button svg{width:1.5em;height:1.5em;st
 #fTreeNav121>button{height:29px;padding-inline:6px}
 /* Recently changed files (26-files-view.js fresh130): a bar on the left, the name and the date in color. The last hour is brighter than the rest of today. */
 .fItem111{--fresh130:transparent}
-.fItem111.fresh130{--fresh130:#e0a33a}
-.fItem111.today130{--fresh130:color-mix(in srgb,#e0a33a 45%,transparent)}
+.fItem111.fresh130{--fresh130:var(--state-warn)}
+.fItem111.today130{--fresh130:color-mix(in srgb,var(--state-warn) 45%,transparent)}
 div.fItem111:is(.fresh130,.today130),tr.fItem111:is(.fresh130,.today130)>td:first-child{box-shadow:inset 3px 0 var(--fresh130)}
 .fItem111.fresh130 .fName111{font-weight:650}
 .fItem111:is(.fresh130,.today130) .time130{color:var(--fresh130)}

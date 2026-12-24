@@ -75,7 +75,7 @@ def links_next(params):
         except ValueError:return dict(off=True)
         links_finish(time.monotonic()+.8)
         if not snapshot['pending43']:keepstate()
-    return dict(left=snapshot.get('pending43',0),rows=[[r.get('docs',[]),r.get('pdf',[])] for r in snapshot['rows']],**{k:snapshot.get(k) for k in ('files','specPdf','pdfFormats','unchecked43')})
+    return dict(left=snapshot.get('pending43',0),rows=[[r.get('docs',[]),r.get('pdf',[])] for r in snapshot['rows']],**{k:snapshot.get(k) for k in ('files','specPdf','pdfFormats','unchecked43','archive200')})
 def links_finish(deadline=None):
     match43(snapshot,True,deadline)
     snapshot['pdfFormats']={k:pdf_formats(Path(v)) for k,v in snapshot['files'].items() if v.lower().endswith('.pdf')}
@@ -238,10 +238,12 @@ def export(ids,formats,output=None,specs=None,options=None):
             if fmt=='pdf':snapshot.setdefault('pdfFormats',{})[ident(str(out).casefold())]=pdf_formats(out)
             if fmt=='pdf' and p.suffix.lower()=='.spw':
                 k=ident(str(out).casefold());snapshot['files'][k]=str(out)
+                archive_drop200(snapshot,ident(str(p).casefold()))
                 snapshot.setdefault('specPdf',{})[ident(str(p).casefold())]=k
             if fmt=='pdf' and p.suffix.lower()=='.cdw':
                 k=ident(str(out).casefold());snapshot['files'][k]=str(out)
                 links42[ident(str(p).casefold())]=k
+                archive_drop200(snapshot,ident(str(p).casefold()))
                 for row in snapshot['rows']:
                     if any(Path(snapshot['files'][i])==p for i in row['docs']) and k not in row['pdf']:row['pdf'].insert(0,k)
         except Exception as e:

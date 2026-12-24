@@ -3,7 +3,7 @@
 // middle when the mouse stays for a moment, a row in sight moves nothing. Halves that are not linked (59-link200.js) do not light each other.
 const hoverAll200={key:'',wait:0,x:0,y:0,target:null}
 function hoverDrawings200(){
- return [...stripLeaves200(),...[halves190.main,pairOther190()].map(d=>d?.sbDrawing180),drawing180].filter(d=>d?.data&&d.box?.isConnected)
+ return [...sheetLeaves200(),...[halves190.main,pairOther190()].map(d=>d?.sbDrawing180),drawing180].filter(d=>d?.data&&d.box?.isConnected)
 }
 // {row of the draft: its place on the printed sheets}
 function hoverPlaces200(e){
@@ -61,7 +61,7 @@ function hoverNow200(){
  hoverAll200.wait=0
  if(!snapshot?.project)return
  const {target:t,x,y}=hoverAll200,place=t?.isConnected?placeAt200(t,x,y):null
- placeShow200(place)
+ placeShow200(place);picHover200(t?.isConnected?t:null,x,y)
  const line=t?.closest('[data-sprow150]'),s=session150,row=line&&s?.draft.rows.find(r=>r.id===line.dataset.sprow150)
  specDocHover200(place?.doc||(row?.section===5?sheetDocRef200(s,row,line):null))
  const uids=t?.isConnected&&!apart200()?place?.uids||hoverUids200(t)||[]:[],key=uids.join('|')

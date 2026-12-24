@@ -23,6 +23,27 @@ def sheet_next200(up,x,y,sheet):
     key=next((k for k in ('140','150','160','180') if not up and SHEET_CELLS200[k][1]-.3<=x<SHEET_CELLS200[k][3]-.3 and 282<y<=287),'')
     return key and key+'_'+str(sheet)
 
+# «Лист регистрации изменений»: the columns and the 29 lines of its table. A key is the number of КОМПАС, 10000 + line×10 + column.
+SHEET_CHANGE200=(20,30,42,54,66,78,93,133,173,189,205)
+def sheet_change200(page,lines):
+    """{key: cell} of the registration sheet, None for any other one. A cell of a space alone is there with an empty text:
+    КОМПАС has it, so it can be filled."""
+    across={l[1] for l in lines if l[1]==l[3] and l[2]<60<l[4]}
+    if not all(any(abs(x-v)<.6 for v in across) for x in SHEET_CHANGE200):return None
+    k=25.4/72;out={}
+    for block in page.get_text('rawdict')['blocks']:
+        for line in block.get('lines',[]):
+            if line['dir'][0]<=.99:continue
+            for q in line['spans']:
+                for c in q['chars']:
+                    x,y=c['origin'][0]*k,c['origin'][1]*k
+                    if not (44<y<277 and 20<=x<205):continue
+                    key=str(10000+(int((y-44)//8)+1)*10+max(i for i,v in enumerate(SHEET_CHANGE200) if v<=x+.3))
+                    f=out.setdefault(key,dict(text='',x=round(x,2),y=round(y,2),way=0,h=sheet_height200(q['size']*k)))
+                    f['text']+=c['c'];f['way']=round(x-f['x'],2)
+    for f in out.values():f['text']=' '.join(f['text'].split())
+    return out
+
 def sheet_height200(size):return next((h for h in SHEET_TEXT200 if h>=size-.06),round(size,2))
 
 def sheet_lines200(page):
@@ -76,9 +97,12 @@ def sheet_read200(doc):
         # Another form among the sheets («Лист регистрации изменений») is shown as it is.
         spec='Обозначение' in words and 'Наименование' in words
         first=number==0;end=252 if first else 277
+        change=None if spec or 'регистрации' not in words else sheet_change200(page,lines)
         texts=[];cells={};own={'lines':lines,'texts':texts,'spec':spec}
+        if change is not None:own['change']=True;fields.update(change)
         for q in spans:
             up,x,y,w,h,chars=q
+            if change is not None and not up and 44<y<277 and x>=20:continue
             inside=spec and not up and x>=20 and 20<y<end
             if inside:
                 slot=int((y-20)//8)

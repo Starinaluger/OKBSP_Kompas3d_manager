@@ -37,7 +37,7 @@ async function fillViewList39(){
 function ownShare200(){return spacesOn200()&&look.share200!==undefined?look.share200:look.halves190?.[snapshot?.project]}
 function panelWidth39(){
  const own=ownShare200(),value=own>0&&own<1?'max(160px,'+own*100+'%)':'calc(50% - 21px)'
- for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),$('tree2Panel200'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
+ for(const el of [...docks36.values(),$('drawingPanel'),$('folderView111'),$('tree2Panel200'),$('graphPanel200'),...(halves190?halves190.split.querySelectorAll('.halfBar190>[data-half190=main]'):[])])el?.style.setProperty('--dock39',value)
 }
 // While a border is dragged only the widths change, once a frame. The rest (the scale of the sheets, the toolbars, the
 // heights of the fields) waits for the release.

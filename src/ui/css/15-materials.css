@@ -21,10 +21,10 @@
 #list78 svg{width:15px;height:15px;color:var(--ui-muted)}
 :is(#list78,#hint78) .sample33{display:block;width:14px;height:14px;margin:0}
 .rho78{font-size:12px;color:var(--ui-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.rho78.odd78{color:#e75440;font-weight:600}
+.rho78.odd78{color:var(--state-bad-ink);font-weight:600}
 .color78{display:flex;align-items:center;gap:8px;cursor:pointer}
 .color78:has(input:disabled){opacity:.5}
 #dlg .lib78{display:flex;align-items:center;gap:16px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ui-edge) 60%,transparent)}
 #dlg .lib78>span{flex:1;min-width:0;overflow-wrap:anywhere}
 #dlg .lib78 small{display:block;font-size:12px;color:var(--ui-muted)}
-#dlg .lib78 small.err{color:var(--status-error-ink)}
+#dlg .lib78 small.err{color:var(--state-bad-ink)}

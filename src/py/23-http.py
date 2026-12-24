@@ -121,7 +121,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 require(0<=size<=8192,'Слишком большой запрос')
-                result=sb_drawing180(json.loads(self.rfile.read(size) or '{}'))
+                params=json.loads(self.rfile.read(size) or '{}');result=logged200(self.path,params,lambda:sb_drawing180(params))
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
@@ -130,7 +130,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 require(0<=size<=8192,'Слишком большой запрос')
-                result=spec_card170(json.loads(self.rfile.read(size) or '{}'))
+                params=json.loads(self.rfile.read(size) or '{}');result=logged200(self.path,params,lambda:spec_card170(params))
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
@@ -146,13 +146,13 @@ class Handler(BaseHTTPRequestHandler):
         if sid and self.path not in ('/clipboard','/materials','/templates200','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/clipboard','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/clipboard','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
                 params=json.loads(self.rfile.read(size) or '{}')
-                self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
-                try:result=operation(self.path,params)
+                self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
+                try:result=logged200(self.path,params,lambda:operation(self.path,params))
                 finally:self.server.writing=False
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))

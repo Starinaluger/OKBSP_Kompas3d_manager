@@ -9,6 +9,7 @@ function sheetDocRef200(s,row,el){
 }
 function specDocStatus200(res){
  if(res.why==='off')return 'Связи не прочитаны: КОМПАС закрыт или не отвечает'
+ if(res.why==='aux'&&!res.files.length)return 'Строка вспомогательная, файл к ней не подключён'
  if(res.why==='new'&&!res.files.length)return 'Этой строки ещё нет в файле СП'
  if(res.missing.length)return 'Файл не найден · '+res.missing.join(' · ')
  return res.files.length?'':'Файл не подключён'
@@ -18,6 +19,7 @@ const specDocWhy200={
  off:'КОМПАС закрыт или не отвечает, а связь хранится в файле СП. Запустите КОМПАС и нажмите «Проверить ещё раз».',
  dirty:'СП открыта в КОМПАСе с несохранёнными правками. Сохраните её там и нажмите «Проверить ещё раз».',
  new:'Этой строки ещё нет в файле СП. Сначала запишите правки листа кнопкой «Записать», потом подключайте документ.',
+ aux:'Эта строка в СП вспомогательная: просто текст, к ней нельзя подключить файл. Можно превратить её в объект спецификации. Обозначение, наименование, формат и место на листе останутся прежними.',
  many:'В СП несколько строк с таким обозначением и наименованием, программа не может выбрать одну. Сделайте строки разными.'
 }
 // The drawing and its PDF are one document: the preview takes the PDF, the opening takes the drawing.
@@ -33,6 +35,12 @@ function closeSpecDoc200(){
  specDocPane200?.box.remove()
  specDocPane200=null
 }
+// By hand (× or a second click on the row): the view the document has taken the place of comes back too.
+function backSpecDoc200(){
+ const p=specDocPane200
+ closeSpecDoc200()
+ if(p?.back&&look.dock36&&stripOf200(halfViews190()[p.half]))chooseView190(p.half,p.back)
+}
 function specDocHost200(el){
  if(editor150.contains(el))return {host:editor150.querySelector('#spSources150')?.parentElement}
  const h=halves190
@@ -45,6 +53,10 @@ function specDocHover200(ref){
  if(p)p.box.classList.toggle('docHover200',p.project===snapshot?.project&&p.sign===ref?.sign&&!apart200())
 }
 async function specDocPreview200(doc,ref,view){
+ // The half says «Просмотр» while it shows a document, not «Структура».
+ const had=specDocPane200,half=halves190.main.contains(ref.el)?'other':'main',paired=halves190.split.contains(ref.el)&&look.dock36&&!editor150.contains(ref.el)
+ let back=had?.half===half?had.back:null
+ if(paired&&!stripOf200(halfViews190()[half])){back=halfViews190()[half]==='tree2'?'tree':halfViews190()[half];chooseView190(half,'strip')}
  const {host,parent}=specDocHost200(ref.el)
  if(!host?.offsetWidth)return noteStatus('Откройте соседнюю половину для просмотра · '+doc.name)
  closeSpecDoc200()
@@ -56,8 +68,8 @@ async function specDocPreview200(doc,ref,view){
  box.querySelector('b').textContent=doc.name
  box.querySelector('b').title=doc.path
  box.querySelector('header small').textContent=doc.attached?'Подключён к строке':'Найден по имени, не подключён'
- box.querySelector('header button').onclick=closeSpecDoc200
- const p=specDocPane200={box,host,sign:ref.sign,project:view.project}
+ box.querySelector('header button').onclick=backSpecDoc200
+ const p=specDocPane200={box,host,half,back,sign:ref.sign,project:view.project}
  if(parent){
   const resize=()=>{
    if(snapshot.project!==p.project||!host.offsetWidth){if(specDocPane200===p)closeSpecDoc200();return}
@@ -101,6 +113,11 @@ async function specDocPreview200(doc,ref,view){
  }catch(error){if(current())status.textContent=error.message}
 }
 function specDocActions200(event,ref,mode,extra=[]){
+ if(mode==='preview'){
+  if(docSb200(ref))return
+  // A second click on the same row closes its preview.
+  if(specDocPane200?.sign===ref.sign&&specDocPane200.project===snapshot.project)return backSpecDoc200()
+ }
  const view=snapshot,id=++specDocTask200
  const e={target:event.target,clientX:event.clientX,clientY:event.clientY,preventDefault(){}}
  const active=()=>specDocTask200===id&&snapshot===view&&ref.el.isConnected
@@ -108,7 +125,7 @@ function specDocActions200(event,ref,mode,extra=[]){
  const open=doc=>request('/specDocuments200',{action:'open',key:doc.key}).catch(error=>noteStatus(error.message))
  const reveal=doc=>(doc.inProject?revealFile111(doc.path):request('/specDocuments200',{action:'reveal',key:doc.key})).catch(error=>noteStatus(error.message))
  const show=doc=>specDocPreview200(doc,ref,view)
- const choose=(files,action,label)=>openMenu(e,label,files.map(doc=>[doc.name+' · '+doc.path,()=>action(doc)]))
+ const choose=(files,action,label)=>openMenu(e,label,[...files].sort((a,b)=>byArchive200(a.path,b.path)).map(doc=>fileItem200(doc.path,()=>action(doc))))
  const task=ref.spw?request('/specDocuments200',{spw:ref.spw,mark:plain150(ref.row.mark),name:plain150(ref.row.name)}):
   Promise.resolve({files:[],missing:[],why:'new'})
  task.then(res=>{
@@ -129,12 +146,12 @@ function specDocActions200(event,ref,mode,extra=[]){
   }
   openMenu(e,title,[
    ...[source,status].filter(Boolean).map(t=>[t,()=>{},true]),
+   ...(ref.spw?[...specDocEditMenu200(e,ref,res.edit||{links:[]},view,res.edit&&res.why!=='dirty'?'':res.why,res.version),null]:[]),
    item('Открыть CDW',open,files.filter(f=>f.ext==='CDW')),
    item('Открыть PDF',open,files.filter(f=>f.ext==='PDF')),
    ...(files.some(f=>f.ext==='SPW')?[item('Открыть SPW',open,files.filter(f=>f.ext==='SPW'))]:[]),
    item('Показать в папке проекта',reveal,files),
    item('Копировать путь',f=>copyPaths90([f.path]),files),
-   ...(ref.spw?[null,...specDocEditMenu200(e,ref,res.edit||{links:[]},view,res.edit&&res.why!=='dirty'?'':res.why)]:[]),
    ...(extra.length?[null,...extra]:[])
   ])
  }).catch(error=>{if(active())noteStatus(error.message)})
@@ -159,8 +176,8 @@ function specDocPick200(verb,title,files,go,disk){
  $('docDisk200').onclick=()=>{$('dlg').close();disk()}
  paint()
 }
-function specDocEditMenu200(e,ref,edit,view,why=''){
- const spw=ref.spw,mark=plain150(ref.row.mark),base={spw,mark,row:edit.row,version:edit.version},links=edit.links||[]
+function specDocEditMenu200(e,ref,edit,view,why='',version=edit.version){
+ const spw=ref.spw,mark=plain150(ref.row.mark),base={spw,mark,name:plain150(ref.row.name),row:edit.row,version},links=edit.links||[]
  const stillHere=()=>snapshot.project===view.project
  const send=(action,extra)=>request('/specDocuments200',{...base,action,...extra})
  const failed=error=>modal('Связь не изменена','<p class="bad">'+esc(error.message)+'</p>')
@@ -179,10 +196,7 @@ function specDocEditMenu200(e,ref,edit,view,why=''){
     if(!stillHere())return
     send('apply',{token:p.token}).then(result=>{
      if(!stillHere())return
-     closeSpecDoc200()
-     for(const id of [...prints200.keys()])if(id.startsWith((session150?.key||'|')+'|')&&session150?.assembly.spw?.[0]===spw)prints200.delete(id)
-     for(const [id,entry] of zones200.specs||[])if(entry.spw===spw)zones200.specs.delete(id)
-     if(session150?.assembly.spw?.[0]===spw)print200(session150).catch(error=>noteStatus(error.message))
+     redraw()
      noteStatus(title+' · записано. Резервная копия: '+result.backup+(result.note?' · '+result.note:''))
     }).catch(failed)
    },'Записать')
@@ -199,16 +213,36 @@ function specDocEditMenu200(e,ref,edit,view,why=''){
  }
  const existing=(label,action)=>[label,()=>{
   if(links.length===1)action(links[0])
-  else openMenu(e,label,links.map(path=>[path,()=>action(path)]))
+  else openMenu(e,label,links.map(path=>fileItem200(path,()=>action(path))))
  },!links.length]
+ // The sheets of this specification are drawn anew after a write.
+ const redraw=()=>{
+  closeSpecDoc200()
+  for(const id of [...prints200.keys()])if(id.startsWith((session150?.key||'|')+'|')&&session150?.assembly.spw?.[0]===spw)prints200.delete(id)
+  for(const [id,entry] of zones200.specs||[])if(entry.spw===spw)zones200.specs.delete(id)
+  if(session150?.assembly.spw?.[0]===spw)print200(session150).catch(error=>noteStatus(error.message))
+ }
  // The command is always in the menu: when the links cannot be written, it says why and tries again.
- const blocked=()=>modal('Подключить файл','<p>'+esc(specDocWhy200[why]||'Связи этой строки не прочитаны.')+'</p>',why==='new'||why==='many'?null:()=>{setTimeout(async()=>{
-  try{
-   const res=await request('/specDocuments200',{spw,mark,name:plain150(ref.row.name)})
-   if(!stillHere())return
-   const now=res.edit&&res.why!=='dirty'?'':res.why,menu=specDocEditMenu200(e,ref,res.edit||{links:[]},view,now)
-   menu[0][1]()
-  }catch(error){failed(error)}
+ const again=async()=>{
+  const res=await request('/specDocuments200',{spw,mark,name:plain150(ref.row.name)})
+  if(!stillHere())return
+  const now=res.edit&&res.why!=='dirty'?'':res.why
+  specDocEditMenu200(e,ref,res.edit||{links:[]},view,now,res.version)[0][1]()
+ }
+ const convert=()=>modal('Строка без подключений','<p><b>'+esc(plain150([ref.row.mark,ref.row.name].filter(Boolean).join(' · ')))+'</b></p><p>'+esc(specDocWhy200.aux)+'</p><p class="muted">Перед записью будет создана резервная копия. Отмена доступна в «Истории».</p>',()=>{
+  setTimeout(()=>task('Превращаю строку в объект спецификации…',async()=>{
+   try{
+    const p=await send('plan',{verb:'object'})
+    const result=await send('apply',{token:p.token})
+    if(!stillHere())return
+    redraw()
+    noteStatus('Строка превращена · резервная копия: '+result.backup+(result.note?' · '+result.note:''))
+    await again()
+   }catch(error){modal('Строка не изменена','<p class="bad">'+esc(error.message)+'</p>')}
+  }),0)
+ },'Превратить и подключить файл…')
+ const blocked=()=>why==='aux'?convert():modal('Подключить файл','<p>'+esc(specDocWhy200[why]||'Связи этой строки не прочитаны.')+'</p>',why==='new'||why==='many'?null:()=>{setTimeout(async()=>{
+  try{await again()}catch(error){failed(error)}
  },0)},'Проверить ещё раз')
  if(why)return [['Подключить файл…',blocked]]
  return [

@@ -6,23 +6,29 @@ SPW_STAMP200={'1':'Наименование','2':'Обозначение','25':'
     '130':'Дата · Разраб.','131':'Дата · Пров.','134':'Дата · Н.контр.','135':'Дата · Утв.',
     '140':'Изм.','150':'Изм. · Лист','160':'Изм. · № докум.','180':'Изм. · Дата'}
 
+CHANGE_COLS200=('Изм.','изменённые','заменённые','новые','аннулированные','Всего листов','№ докум.','Входящий №','Подпись','Дата')
+
 def stamp_plain200(s):return re.sub(r'\s+','',re.sub(r'@\d+~','*',str(s or '')))
 
 # '160_2': the cell 160 in the stamp of the second sheet. Every sheet has its own line of the changes.
 def stamp_key200(k):
+    # The registration sheet is the last one, whatever its number is: 0.
+    if re.fullmatch(r'10[0-2]\d\d',str(k)) and 10<=int(k)-10000<300:return (str(k),0)
     m=re.fullmatch(r'(140|150|160|180)_([2-9]|[1-9]\d)',str(k))
     return (m[1],int(m[2])) if m else (k,1) if k in SPW_STAMP200 else None
 def stamp_title200(k):
     number,sheet=stamp_key200(k)
+    if not sheet:return 'Лист регистрации · строка '+str((int(number)-10000)//10)+' · '+CHANGE_COLS200[int(number)%10]
     return SPW_STAMP200[number]+(' · лист '+str(sheet) if sheet>1 else '')
 
+def stamp_sheet200(d,number):return d.LayoutSheets.Item((number or d.LayoutSheets.Count)-1)
 def stamp_cells200(d,more=()):
     """The cells of the first sheet and those of the next sheets that are asked for."""
     sheets=d.LayoutSheets;out={}
     for k in [*SPW_STAMP200,*(k for k in more if k not in SPW_STAMP200)]:
         number,sheet=stamp_key200(k)
         require(sheet==1 or sheet<=sheets.Count,'В СП нет листа '+str(sheet)+'. Обновите лист и повторите.')
-        out[k]=' '.join(str(sheets.Item(sheet-1).Stamp.Text(int(number)).Str or '').split())
+        out[k]=' '.join(str(stamp_sheet200(d,sheet).Stamp.Text(int(number)).Str or '').split())
     return out
 
 def stamp_patch200(patch,now):
@@ -83,8 +89,7 @@ def form_put200(d,spw,own,form):
     """form_apply200 for a document opened hidden by us: it is opened again in a window. Returns the document to go on with."""
     if own:
         d.Close(0)
-        d=app.Documents.Open(str(spw),True,False)
-        if not d:raise ValueError(not_open200(spw))
+        d=open_sure200(spw,True,False)
     try:
         require(not d.ReadOnly,'Только чтение: '+spw.name)
         form_apply200(d,form)
@@ -173,14 +178,32 @@ def spw_stamp200(params):
                 if reform or form:
                     was,d=d,None
                     d=form_put200(was,spw,own,chosen)
+                # Cells of the registration sheet that КОМПАС does not have yet: a КОМПАС of our own types into them (18-spw-typed.py).
+                lack=change_cells200(d,[k for k,v in patch.items() if v and not stamp_key200(k)[1]]) if patch else []
+                if lack:
+                    require(own,'Закройте в КОМПАСе '+spw.name+' и повторите: новые графы листа регистрации пишутся в закрытый файл')
+                    if d.Changed:d.Save()
+                    was,d=d,None;was.Close(0);was=None
+                    try:change_open200(spw,lack)
+                    except Exception as error:
+                        shutil.copy2(saved,spw)
+                        raise ValueError('Новые графы листа регистрации не записаны: '+str(error)+'. Файл возвращён к прежнему виду. Повторите запись.')
+                    d=open_sure200(spw,False,False)
                 sheet=d.LayoutSheets.Item(0)
                 # The form of КОМПАС itself has no place for the code: it is kept in the file but not printed.
                 if patch.get('1500') and r'\kompas-3d' in str(sheet.LayoutLibraryFileName or '').lower():
                     hint='В этой СП стандартное оформление КОМПАСа: код проекта записан, но на листе его не видно. Нужен ваш шаблон GRAPHIC.LYT.'
                 for number in sorted({stamp_key200(k)[1] for k in patch}):
-                    stamp=d.LayoutSheets.Item(number-1).Stamp
+                    stamp=stamp_sheet200(d,number).Stamp
                     for k,v in patch.items():
-                        if stamp_key200(k)[1]==number:stamp.Text(int(stamp_key200(k)[0])).Str=v
+                        if stamp_key200(k)[1]!=number:continue
+                        cell=stamp.Text(int(stamp_key200(k)[0]))
+                        if not number:
+                            # A cleared cell of this sheet is empty for good, КОМПАС would not draw a new text in it: a space that
+                            # does not break holds the place (docs/SOLUTIONS.md).
+                            require(cell.Str,'Графа «'+stamp_title200(k)+'» не подготовлена. Повторите запись.')
+                            v=v or '\u00a0'
+                        cell.Str=v
                     stamp.Update()
                 now=stamp_cells200(d,more)
                 require(all(stamp_plain200(now[k])==stamp_plain200(v) for k,v in patch.items()),'КОМПАС не принял штамп. Файл не сохранён.')

@@ -2,7 +2,8 @@
 // drawings, specifications and the model in Настройки → «Мышь» (look.mouse200; without it the defaults below work).
 // - rows: the next document, so a specification of four sheets is passed at one notch and never shown twice;
 // - sheets: round inside the document in place; all: every sheet one after another; zoom; none.
-// Two ticks of their own: the arrows at the edges of a sheet (on) and the magnifier, a click that enlarges a drawing (off).
+// Ticks of their own: the arrows at the edges of a sheet (on), the magnifier, a click that enlarges a drawing (off), and the
+// buttons beside every row of the sheet «СП» (on; off: only at the row under the mouse and at the chosen one).
 const mouseModes200={draw:'Чертёж',spec:'Лист СП',model:'Модель'}
 const mouseKeys200={wheel:'Колесо',shift:'Shift + колесо',ctrl:'Ctrl + колесо'}
 const mouseActs200={rows:'Следующая строка',sheets:'Листы документа',all:'Все листы подряд',zoom:'Масштаб',none:'Ничего'}
@@ -12,7 +13,8 @@ function mouseAct200(mode,key){
  const v=look.mouse200?.[mode]?.[key]
  return mouseList200(mode,key).includes(v)?v:mouseDefaults200[mode][key]
 }
-const mouseTicks200={arrows:true,lens:false}
+// Only what differs from these is saved. rowActs was true before 1.15.32: a saved true is therefore always a later choice of the user.
+const mouseTicks200={arrows:true,lens:false,rowActs:false}
 const mouseOn200=k=>look.mouse200?.[k]??mouseTicks200[k]
 const mouseKey200=e=>e.ctrlKey?'ctrl':e.shiftKey?'shift':'wheel'
 const mouseMode200=p=>livePage200(p)?'spec':'draw'
@@ -21,9 +23,10 @@ function mouseCard200(){
  return card74('Просмотр чертежей и СП','<table class="mouse200"><tr><th></th>'+modes.map(m=>'<th scope="col">'+mouseModes200[m]+'</th>').join('')+'</tr>'+
   Object.entries(mouseKeys200).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+modes.map(m=>'<td>'+(mouseDefaults200[m][k]?'<select data-mouse200="'+m+':'+k+'" aria-label="'+mouseModes200[m]+' · '+name+'">'+mouseList200(m,k).map(a=>'<option value="'+a+'">'+mouseActs200[a]+'</option>').join('')+'</select>':'<span class="muted">—</span>')+'</td>').join('')+'</tr>').join('')+'</table>'+
   '<label class="set74"><span>Стрелки у краёв листа<small>Щелчок слева и справа листает листы документа, сверху и снизу ведёт к предыдущему и следующему документу</small></span><input type="checkbox" data-mousetick200="arrows"></label>'+
-  '<label class="set74"><span>Лупа по щелчку<small>Щелчок по пустому месту чертежа увеличивает его, второй возвращает</small></span><input type="checkbox" data-mousetick200="lens"></label>')
+  '<label class="set74"><span>Лупа по щелчку<small>Щелчок по пустому месту чертежа увеличивает его, второй возвращает</small></span><input type="checkbox" data-mousetick200="lens"></label>'+
+  '<label class="set74"><span>Значки у всех строк листа СП<small>«Карточка», «Связи», «Подключённые файлы». Без галочки — только у строки под мышью и у выбранной</small></span><input type="checkbox" data-mousetick200="rowActs"></label>')
 }
-function lensCursor200(){document.body.classList.toggle('lens200',mouseOn200('lens'))}
+function lensCursor200(){document.body.classList.toggle('lens200',mouseOn200('lens'));document.body.classList.toggle('actsNear200',!mouseOn200('rowActs'))}
 function fillMouse200(reset){
  for(const el of document.querySelectorAll('[data-mouse200]')){
   const [m,k]=el.dataset.mouse200.split(':')

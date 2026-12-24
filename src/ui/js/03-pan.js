@@ -67,7 +67,9 @@ function installRightPan(){
  function end(){
   if(!pan)return
   let {box,id,active}=pan
-  pan=null;cancelAnimationFrame(frame);frame=0;origin.hidden=true
+  pan=null;cancelAnimationFrame(frame);frame=0
+  if(origin.matches(':popover-open'))origin.hidePopover()
+  origin.popover=null;origin.hidden=true
   if(active){
    box.classList.remove('rightPan','auto107')
    if(box.hasPointerCapture(id))box.releasePointerCapture(id)
@@ -77,7 +79,9 @@ function installRightPan(){
   const auto=pan.mode==='auto'
   pan.active=true
   pan.box.classList.add('rightPan');pan.box.classList.toggle('auto107',auto)
-  if(auto&&!pan.rows43){origin.style.left=pan.x+'px';origin.style.top=pan.y+'px';origin.hidden=false}
+  if(auto&&!pan.rows43){origin.style.left=pan.x+'px';origin.style.top=pan.y+'px';origin.hidden=false
+   // The window of the graph lies over the page: the mark goes above it.
+   if(pan.graph){origin.popover='manual';origin.showPopover()}}
  }
  function step43(d){
   if(!d)return
@@ -100,6 +104,8 @@ function installRightPan(){
  function tick(now){
   frame=0
   if(!pan||!pan.active)return
+  // The window has been closed while its graph was moving.
+  if(!pan.box.offsetWidth)return end()
   let p=pan,b=p.box,dt=Math.min(50,Math.max(0,now-p.last))/1000
   p.last=now
   if(p.rows43)return
@@ -117,8 +123,10 @@ function installRightPan(){
   // #list45 — the list on the right of the full-screen view: the wheel and the right button scroll it as the tables.
   return e.target.closest('.peekBox111 .peek111:not(.zip111),.panel,.dwGrid,.scroll111,#list45')
  }
+ // The graph (90-graph200.js): the left button takes it by hand, the wheel button scrolls it as a browser does.
+ const web=e=>e.target.closest?.('.webBox200')
  for(let event of ['mousedown','auxclick'])window.addEventListener(event,e=>{
-  if(e.button===1&&grid(e))e.preventDefault()
+  if(e.button===1&&(grid(e)||web(e)))e.preventDefault()
  },true)
  // One press does one thing. After any movement or scrolling its release does not fold.
  const spot=t=>headerColumn38(t)?.join()||t.closest?.(':is(#rows,#rows2) tr[data-id],#dwBody tr[data-copy]')||null
@@ -147,16 +155,19 @@ function installRightPan(){
   swallow=!!pan?.latched
   end();blockMenu=false
   if(swallow){e.preventDefault();e.stopImmediatePropagation();return}
-  if(![1,2].includes(e.button)||e.pointerType!=='mouse')return
-  let box=grid(e)
+  const graph=e.button<2&&e.pointerType==='mouse'&&web(e)
+  if(graph&&!e.button&&(e.ctrlKey||e.shiftKey||e.altKey||e.target.closest('input,textarea,select')))return
+  if(!graph&&(![1,2].includes(e.button)||e.pointerType!=='mouse'))return
+  let box=graph||grid(e)
   if(!box)return
   const preview=box.matches('.peek111')
   if(preview&&e.button!==2)return
   let o=panOptions(e.button===2?'right':'middle')
+  if(graph)o={mode:e.button?'auto':'drag',invert:!!e.button,speed:100}
   if(o.mode==='off'||o.mode==='classic'&&e.button===1&&e.target.closest(':is(#rows,#rows2) tr[data-id],#dwBody tr[data-copy]'))return
   let rect=box.getBoundingClientRect(),scale=rect.width/box.offsetWidth||1
   if(e.clientX-rect.left>=(box.clientWidth+box.clientLeft)*scale||e.clientY-rect.top>=(box.clientHeight+box.clientTop)*scale)return
-  pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:e.button===2?2:4,mode:preview?'drag':o.mode,preview,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}
+  pan={box,id:e.pointerId,x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop,active:false,mask:[1,4,2][e.button],graph:!!graph,mode:preview?'drag':o.mode,preview,gain:(o.invert?1:-1)*o.speed/100/scale,fx:0,fy:0}
   if(!preview&&e.button===2&&e.shiftKey){pan.rows43=true;blockMenu=true;e.preventDefault();e.stopImmediatePropagation()}
  },true)
  window.addEventListener('pointermove',e=>{
@@ -189,7 +200,7 @@ function installRightPan(){
    if(swallow)setTimeout(()=>{swallow=false},50)
    if(pan?.id!==e.pointerId||pan.latched)return
    // As in a browser, a click of the wheel button starts the scrolling, unless the click folds.
-   if(type==='pointerup'&&pan.mask===4&&pan.mode==='auto'&&!pan.active&&foldButton107()!=='middle'){pan.latched=true;start()}
+   if(type==='pointerup'&&pan.mask===4&&pan.mode==='auto'&&!pan.active&&(pan.graph||foldButton107()!=='middle')){pan.latched=true;start()}
    else end()
   },true)
  }

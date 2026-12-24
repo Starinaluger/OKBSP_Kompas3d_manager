@@ -9,7 +9,7 @@ function structureRemarks181(){
  for(const r of data){
   if(r.parent==null||unchecked113(r))continue
   const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length
-  const text=[...(issue?issue.tip.split('\n⚠ '):[]),note,lost?'Нарушена связь чертежа с моделью':''].filter(Boolean)
+  const text=[...(issue?issue.tip.split('\n⚠ '):[]),note,lost?'Виды чертежа построены не из этой модели':''].filter(Boolean)
   if(text.length)out.push({r,text})
  }
  return out
@@ -38,6 +38,7 @@ const specLevels181={error:'Ошибка',warn:'Проверить',unchecked:'�
 const specCount181=(x,owner)=>x?.issues?x.issues.filter(i=>(i.level==='error'||i.level==='warn')&&!sbOff190(owner,i)).length:0
 function count181(){
  const b=$('remarks181')
+ $('notices200').hidden=!snapshot.project
  if(!snapshot.project||drawingsOpen&&!data.some(r=>r.parent==null)){b.hidden=!snapshot.project;return}
  let n=0
  try{n=structureRemarks181().length+drawingRemarks181().length}catch{return}
@@ -149,12 +150,12 @@ async function runSpec181(keys){
  const from=snapshot
  for(const key of keys){
   if(snapshot!==from)break
-  remarksRead200.add(key);count181()
+  remarksRead200.add(key);count181();zonesPaint200()
   let answer
   try{answer=await request('/sbCheck190',{spw:key})}
   catch(error){answer={error:error.message}}
   remarksRead200.delete(key)
-  if(snapshot===from)specChecks181.set(key,answer)
+  if(snapshot===from){specChecks181.set(key,answer);sayFresh200(zonesPaint200)}
  }
  count181()
 }

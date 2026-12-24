@@ -255,12 +255,15 @@ function modelDepth64(r){
 function railMarkup64(rails){
  return rails.map((last,i)=>'<i aria-hidden="true" class="rail '+(i===rails.length-1?'joint '+(last?'last':''):last?'':'lineage')+'"></i>').join('')
 }
+// The file of the component lies in another project (the library and the standard parts do not count).
+function outer200(r){return r.parent!=null&&outside46(r)}
 function parentCell(r){
 let number=parentNumber(r)
+if(outer200(r))return '<span class="ownerText outer200">внешний</span>'
 return number?'<span class="ownerText">'+shortCode200(esc(number))+'</span>':'—'
 }
 function parentLabel(r,full=false){
-if(!full)return parentNumber(r)||'—'
+if(!full)return outer200(r)?'внешний':parentNumber(r)||'—'
 let chain=[]
 while(r.parent!==null){
 r=data[r.parent]
@@ -294,7 +297,7 @@ function sectionSelect130(r){
 
 // Tenths of a gram everywhere (user, 2026-12-22): the column, its hint, the card, the filter; Excel too. A mass below 0.05 g is not a zero.
 function massText200(m){return m==null?'—':m>0&&m<.05?'< 0,1':m.toLocaleString('ru',{maximumFractionDigits:1})}
-const value=(r,k)=>k==='first200'?first200(r)||'—':k==='note200'?specNote200(r)||'—':k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?massText200(r.mass):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
+const value=(r,k)=>k==='izm200'?izmText200(r):k==='first200'?first200(r)||'—':k==='note200'?specNote200(r)||'—':k==='section'?section130(r)||'—':k==='fname'?fileTitle77(r)||'—':k==='preview'?(r.file?'Модель':'—'):k==='modified'?modifiedLabel(r):k==='idx'?filenameColumn(r):k==='parentName'?parentLabel(r):k==='comment'?(notes[r.uid]||'—'):k==='pdf'?(r.pdf.length?'Есть PDF':'Нет PDF'):k==='docs'?([r.file?r.filename.slice(-3).toUpperCase():'',r.docs.length?'CDW':'',r.pdf.length?'PDF':''].filter(Boolean).join(' + ')||'—'):k==='mass'?massText200(r.mass):k==='type'&&r.virtual46?'Виртуальная':k==='type'&&r.a?(r.id===root.id?'Главная сборка':'Подсборка'):String(r[k]||'—')
 
 // «Настройки → Обозначения и имена → Чтение и выдача»: the separator in the names of files (sepClass77) and the names of the archive copies (archive42 in 08-export-pdf.py).
 function names77(){

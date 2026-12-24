@@ -67,8 +67,10 @@ def apply_changes(params):
         dest=edits[p].setdefault(r['emb'] or 0,{})
         require(k not in dest or dest[k]==v,'Конфликт изменений: '+p.name)
         dest[k]=v
-        # Typed on the sheet of a specification: that SPW takes the new text too.
-        if ch.get('sheet') and k in ('name','mark') and r['parent'] is not None:noted.setdefault(snapshot['rows'][r['parent']]['uid'],{})
+        # One rule wherever the text was typed (the card, the table, the sheet of a specification): the specifications of all
+        # the assemblies the part stands in take it too.
+        if k in ('name','mark'):
+            for uid in holders200(snapshot['rows'],r['filename']):noted.setdefault(uid,{})
     rename_request=params.get('drawingRename')
     if rename_request:
         require(not params['changes'],'Примените изменения отдельно.')
@@ -76,10 +78,19 @@ def apply_changes(params):
         renames[source]=target
     affected=set(edits)|set(layerplans)|set(positionplans)|set(renames)
     require(affected,'Нет изменений')
+    named={p:x for p,x in edits.items() if any({'name','mark'}.intersection(v) for v in x.values())}
+    # The stamps typed by hand on a sheet: {key of the drawing or of the SPW: {'1': the name, '2': the designation}}.
+    typed=params.get('typed200') or {}
+    require(all(key in snapshot['files'] and set(cells)<={'1','2'} and all(isinstance(v,str) and len(v)<=250 and '\0' not in v for v in cells.values()) for key,cells in typed.items()),'Некорректная правка штампа')
     active=opened()
-    refs={};hits=0
+    # The documents that carry the same text are looked at before anything is written.
+    papers=papers200(snapshot['rows'],snapshot['files'],named,noted,typed)
+    busy=papers_busy200(papers,folder,active);strict=not params.get('partial200')
+    require(not strict or not busy,PAPERS200+'; '.join(p.name+' — '+x for p,x in sorted(busy.items()))+'. Ничего не записано.')
+    refs={};hits=0;unread=[]
     if renames:
-        refs,_,hits=dependency_index(folder,active)
+        table={Path(r['filename']) for r in snapshot['rows'] if r['file']}|{Path(f) for f in snapshot['files'].values()}
+        refs,unread,hits=dependency_index(folder,active,wanted={p.name for p in renames},needed=table)
         if rename_request and source!=drawing:
             require(source in refs.get(drawing,set()),'Индекс не подтвердил ссылку чертежа.')
         affected.update(f for f,targets in refs.items() if targets.intersection(renames))
@@ -94,13 +105,16 @@ def apply_changes(params):
         require(p.is_relative_to(folder) and p.resolve()==p and p.is_file(),'Недоступен '+p.name)
         require(not any(x.get('version') and x['version']!=pathstat(p) for x in rows if x['filename']==str(p)),'Файл изменён после считывания: '+p.name+'. Обновите таблицу.')
         if p in active:require(not active[p].Changed,'Сохраните открытый документ с несохранёнными правками: '+p.name)
+    # What the graph expects, to be compared with what the writing has really changed.
+    try:plan200=touch200(snapshot,folder,params['changes']);before200=versions_all200(snapshot)
+    except Exception as error:plan200=None;log200('  граф не построен: '+str(error))
     backup=newfolder(storage,'Резервные копии')
-    for p in affected:
+    for p in affected|{p for p in papers if p.is_relative_to(folder)}:
         dest=backup/p.relative_to(folder)
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(p,dest)
     (backup/'changes.json').write_text(json.dumps(dict(root=str(root),renamed={str(k):str(v) for k,v in renames.items()},changes=params['changes']),ensure_ascii=False),encoding='utf8')
-    reopen=[(p,bool(d.ReadOnly)) for p,d in active.items() if p in affected]
+    reopen=[(p,bool(d.ReadOnly)) for p,d in active.items() if p in affected or p in papers and p not in busy and p.is_relative_to(folder)]
     oldaliases=readaliases()
     created=[]
     started=False
@@ -108,18 +122,21 @@ def apply_changes(params):
     def reopen_docs(success):
         for p,ro in reopen:
             target=after(p) if success else p
-            if target not in opened():app.Documents.Open(str(target),True,ro if not success else False)
+            now=opened().get(target)
+            if now is None:app.Documents.Open(str(target),True,ro if not success else False)
+            elif not now.Visible:now.Visible=True
     try:
         for p,ro in reopen:
             require(not active[p].Changed,'Документ изменился: '+p.name)
             active[p].Close(0)
         require(not set(opened()).intersection(affected),'Закройте изменяемые файлы в КОМПАСе и повторите')
+        writing_note200(backup,folder,renames)
         started=True
         for p,q in renames.items():
             with q.open('xb') as out:
                 created.append(q)
                 with p.open('rb') as src:shutil.copyfileobj(src,out)
-        actual_layers={};actual_positions={};replaced=set()
+        actual_layers={};actual_positions={};replaced=set();nested=[]
         order=list(dict.fromkeys([Path(r['filename']) for r in reversed(rows) if r['file'] and Path(r['filename']) in affected]+sorted(affected)))
         for p in order:
             target=after(p)
@@ -133,6 +150,7 @@ def apply_changes(params):
                     if old in links(d):
                         replaced.add(p)
                         CastTo(d,'IKompasDocument1').ReplaceExternalFilesNames(False,str(old),str(after(old)))
+                if p.suffix.lower()=='.cdw' and relevant.intersection(links(d)):nested.append(p)
                 if p.suffix.lower() not in ('.m3d','.a3d'):continue
                 doc=CastTo(d,'IKompasDocument3D')
                 start=CastTo(doc.TopPart,'IEmbodimentsManager').CurrentEmbodimentIndex
@@ -171,6 +189,25 @@ def apply_changes(params):
                         layer_hits+=1
                     require(layer_hits==r['qty'],'Состав изменился: '+r['name']+'. Проверьте вхождения.')
                     actual_layers[r['uid']]=str(n)
+                # A component whose section was once changed keeps its own copy of the name and the designation in the assembly
+                # (checked on a copy in KOMPAS v23): the new text of the part file does not reach it, so it is written here too.
+                # The rebuild first: a new section would otherwise fix the former name.
+                renamed200=defaultdict(dict)
+                for r in rows:
+                    if not r['file'] or r['parent'] is None:continue
+                    parent=rows[r['parent']]
+                    if Path(parent['filename'])!=p or not parent['file']:continue
+                    text={k:v for k,v in edits.get(Path(r['filename']),{}).get(r['emb'] or 0,{}).items() if k in ('name','mark')}
+                    if text:renamed200[parent['emb'] or 0][Path(r['filename']),r['emb'] or 0]=text
+                if renamed200:require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
+                for num,models in renamed200.items():
+                    for c in components46(useemb(d,num)):
+                        origin=Path(c.FileName or '')
+                        text=next((v for (f,e),v in models.items() if origin in (f,after(f)) and e==CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex),{})
+                        if all((c.Name if k=='name' else c.Marking)==v for k,v in text.items()):continue
+                        if 'name' in text:c.Name=text['name']
+                        if 'mark' in text:c.Marking=text['mark']
+                        require(c.Update(),'КОМПАС не принял наименование или обозначение в сборке: '+origin.name)
                 for (num,uid),patch in positionplans.get(p,{}).items():
                     r=byid[uid]
                     t=useemb(d,num)
@@ -231,18 +268,44 @@ def apply_changes(params):
                     actual_positions[uid]=patch
                 useemb(d,start)
                 require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
+        # A drawing of an assembly keeps the parts inside of it too. КОМПАС does not replace them by hand: they are renewed from the
+        # assembly when the drawing is rebuilt, or when it is opened in a window, as the names in the stamp are. The rebuild without a
+        # window is the faster of the two (91 s against 113 s for a big drawing); the window is left for a drawing it did not help.
+        if nested:
+            hide=app.HideMessage;app.HideMessage=1
+            try:
+                for p in nested:
+                    target=after(p);log_file200(target,'обновляю ссылки')
+                    for shown in (False,True):
+                        d=open_sure200(target,shown,False)
+                        try:
+                            require(not d.ReadOnly,'Только чтение: '+target.name)
+                            if set(renames).intersection(links(d)):CastTo(d,'IKompasDocument2D1').RebuildDocument()
+                            if not shown and set(renames).intersection(links(d)):continue
+                            d.Save();require(not d.Changed,'Не удалось сохранить '+target.name)
+                            break
+                        finally:d.Close(0)
+            finally:app.HideMessage=hide
         for p in order:
             if any('finish' in patch for patch in edits.get(p,{}).values()):
                 with document(after(p),{}) as probe:
                     for num,patch in edits[p].items():
                         if 'finish' in patch:require(optical(useemb(probe,num))==patch['finish'],'Проверка оптических свойств: '+p.name)
-            if p.suffix.lower()=='.a3d' and p in replaced:
+        # The saved files are asked for their links, children first. An assembly that still holds the former name is written once more:
+        # it used to be done for every one of them.
+        def stale200(p):
+            with document(after(p),{}) as d:check=links(d)
+            return check,any(old in check or after(old) not in check for old in refs[p].intersection(renames))
+        for p in [x for x in order if x in refs]+[x for x in refs if x not in order]:
+            if p not in affected or not refs[p].intersection(renames) or p==root and p not in replaced:continue
+            check,bad=stale200(p)
+            if bad and p.suffix.lower()=='.a3d':
+                log_file200(after(p),'ссылка прежняя, пишу ещё раз')
                 with writing(after(p)) as d:
                     require(CastTo(d,'IKompasDocument3D').RebuildDocument(),'Ошибка перестроения '+p.name)
-        for p in refs:
-            if p==root or p not in affected or not refs[p].intersection(renames):continue
-            with document(after(p),{}) as d:
-                check=links(d)
+                check,bad=stale200(p)
+            # The links of the head assembly are confirmed below, when the table is read from it.
+            if p!=root:
                 for old in refs[p].intersection(renames):
                     require(old not in check and after(old) in check,'Не подтверждена ссылка: '+p.name)
         for p in renames:
@@ -279,7 +342,7 @@ def apply_changes(params):
             check.pop('finish',None)
             if not check and p not in renames:continue
             matches=[x for x in newrows if Path(x['filename'])==after(p) and x['emb']==r['emb'] and x['excluded']==r['excluded'] and (r['parent']==None or (x['parent']!=None and Path(newrows[x['parent']]['filename'])==after(Path(rows[r['parent']]['filename']))))]
-            require(any(all(str(x[k]).casefold()==v.casefold() for k,v in check.items()) for x in matches),'Проверка после записи не прошла: '+p.name+' · '+', '.join(k for k in check if not any(str(x[k]).casefold()==check[k].casefold() for x in matches)))
+            require(any(all(str(x[k]).casefold()==v.casefold() for k,v in check.items()) for x in matches),'Проверка после записи не прошла: '+p.name+' · '+', '.join({'name':'наименование','mark':'обозначение','mat':'материал','color':'цвет','layer':'слой'}.get(k,k) for k in check if not any(str(x[k]).casefold()==check[k].casefold() for x in matches)))
         for r,n in zip(rows,newrows):
             if after(Path(r['filename']))==Path(n['filename']) and r['emb']==n['emb']:mapping[r['uid']]=n['uid']
         for uid,patch in actual_positions.items():
@@ -296,38 +359,47 @@ def apply_changes(params):
             require(any(all(x.get(k)==v for k,v in expected.items()) and
                         (wanted_mass is None or x.get('mass') is not None and same46([x['mass']],[float(wanted_mass.replace(',','.'))]))
                         for x in candidates),'Свойства позиции не прошли проверку после сохранения: '+row['name'])
+        # The specifications and the stamps belong to the same writing: when one of them fails, the models come back too.
+        synced=set();followed=[];paper_notes=[]
+        # The files that are still the ones the table was read from. A SPW that is saved writes its assembly too.
+        same={p for p,v in {Path(r['filename']):r.get('version') for r in newrows if r['file']}.items() if v and pathstat(p)==v}
+        if noted:
+            synced,notices=sync_notes200(noted,rows,snapshot['files'],folder,backup,strict)
+            paper_notes+=notices
+        if named or typed:
+            stamped,followed,notices=follow_names200(named,rows,snapshot['files'],folder,backup,typed,strict)
+            synced|=stamped;paper_notes+=notices
+        for r in newrows:
+            if r.get('version') and Path(r['filename']) in synced&same:r['version']=pathstat(Path(r['filename']))
     except Exception as error:
         problems=[]
         if renames:aliasFile.write_text(json.dumps(oldaliases,ensure_ascii=False),encoding='utf8')
-        for p in oldpaths if started else ():
-            try:shutil.copy2(backup/p.relative_to(folder),p)
-            except Exception:problems.append(p.name)
-        for p in created:
-            try:
-                if p.exists():p.rename(backup/(uuid.uuid4().hex+'_'+p.name))
-            except Exception:problems.append(p.name)
-        reopen_docs(False)
+        if started:
+            log200('  запись не прошла, возвращаю файлы: '+str(error))
+            problems+=back200(backup,folder,created)
+            # A file that did not come back is offered again when the project is opened.
+            if not problems:writing_done200(backup)
+        try:reopen_docs(False)
+        except Exception as again:log200('  не открыт снова: '+str(again))
         raise ValueError(str(error)+(' · Ошибка восстановления: '+', '.join(problems) if problems else ' · Операция отменена.')+' Резервная копия: '+str(backup))
-    oldfiles=snapshot['files']
+    writing_done200(backup)
+    if plan200:
+        missed=unforeseen200(plan200,before200,affected|set(papers)|synced)
+        if missed:log200('  граф не предвидел: '+', '.join(missed))
     fresh['project']=project_id
     snapshot=fresh
     projects[project_id]=fresh
-    warnings=[]
+    warnings=['КОМПАС не открыл файл, ссылки в нём не проверены: '+x for x in unread]+paper_notes
     try:keepstate()
     except Exception as e:warnings.append('Документы записаны. Не удалось сохранить снимок вкладки. '+str(e))
     try:reopen_docs(True)
     except Exception as e:warnings.append('Документы записаны. Не удалось повторно открыть документ в КОМПАСе. '+str(e))
-    synced=set()
-    if noted:
-        try:
-            synced,notices=sync_notes200(noted,rows,oldfiles,folder,backup)
-            warnings+=notices
-        except Exception as e:warnings.append('Правки записаны в сборку. СП не обновлена. '+str(e))
+    step=''
     try:
         log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k']=='note200' else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
         if rename_request:log.append(dict(file=source.name,field='idx',before=source.name,after=target.name))
-        record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths|synced,renames,log,oldaliases)
+        record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths|synced,renames,log,oldaliases);step=backup.name
     except Exception as e:warnings.append('История не записана. '+str(e))
     message=copy_notes(rows,fresh,mapping)
     if message:warnings.append(message)
-    return dict(noteWarning=' · '.join(warnings),snapshot=fresh,backup=str(backup),count=len(affected),mapping=mapping,seconds=round(time.perf_counter()-started_at,1),hits=hits)
+    return dict(step=step,followed=followed,noteWarning=' · '.join(warnings),snapshot=fresh,backup=str(backup),count=len(affected),mapping=mapping,seconds=round(time.perf_counter()-started_at,1),hits=hits)

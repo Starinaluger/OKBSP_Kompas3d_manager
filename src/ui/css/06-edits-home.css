@@ -1,10 +1,10 @@
-body[data-palette]{--pending-bg:#fff0c9;--pending-ink:#523200}
+body[data-palette]{--pending-bg:var(--state-warn-bg);--pending-ink:var(--state-warn-ink)}
 body[data-palette] :is(#rows,#specRows,#list45) td.changed,
 body[data-palette] #dwBody td:has(.dirtyField){background:var(--pending-bg)!important;color:var(--pending-ink)!important}
-body[data-palette] #dwBody textarea.dirtyField{background:transparent!important;color:var(--pending-ink)!important;border-bottom-color:#b78427}
+body[data-palette] #dwBody textarea.dirtyField{background:transparent!important;color:var(--pending-ink)!important;border-bottom-color:var(--state-warn)}
 body[data-palette] #dwBody td:has(.dirtyField) .dwSource{color:var(--pending-ink)}
 body[data-palette] #dwBody td:has(.dirtyField) :is(.dwFile,.pdfFormat66){color:var(--pending-ink)}
-body[data-palette] #dwBody textarea.dirtyField.warnField{border-inline-start:3px solid #ca5255}
+body[data-palette] #dwBody textarea.dirtyField.warnField{border-inline-start:3px solid var(--state-bad)}
 body[data-palette] #rows tr td.changed:has(.ndText) .ndText{color:var(--ui-text)}
 
 main.shop130:not(#n130) #actions42{visibility:hidden;pointer-events:none}
@@ -33,12 +33,11 @@ main.drawMode #toolbar #drawingWrite59{margin-left:0!important}
 #dwBody .description69 textarea[data-k=mark]{height:28px!important;min-height:26px!important;max-height:28px!important;line-height:20px;padding:2px 4px;white-space:nowrap;text-align:left!important}
 #dwBody .description69 .dwSource{white-space:normal;overflow-wrap:anywhere;max-width:100%;height:auto}
 body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69){
- --edit-bg:color-mix(in srgb,#e0a534 18%,var(--ui-surface));
- background:var(--edit-bg)!important;color:var(--ui-text)!important;box-shadow:inset 0 -2px #c38b26
+ --edit-bg:color-mix(in srgb,var(--state-warn) 18%,var(--ui-surface));
+ background:var(--edit-bg)!important;color:var(--ui-text)!important;box-shadow:inset 0 -2px var(--state-warn)
 }
 body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) :is(.dwChange,.dwSource,.pdfFormat66,.dwFile,.dirtyField){color:var(--ui-text)!important}
-body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) .dwProblem{color:#8e2c20!important}
-body.dark[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) .dwProblem{color:#ffb6a8!important}
+body[data-palette] #dwBody tr td:is(:has(.dirtyField),.pending69) .dwProblem{color:var(--state-bad-ink)!important}
 body[data-palette] #dwBody tr td textarea.dirtyField{background:var(--ui-surface)!important;caret-color:var(--ui-text)}
 #homeAdd56{display:none}
 #projectHome56>.line{justify-content:center}

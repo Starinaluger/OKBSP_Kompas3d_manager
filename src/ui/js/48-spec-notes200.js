@@ -88,10 +88,32 @@ function headerRoot200(which,view){
 // «Изолировать» on an assembly row (next to the composition counter): only this branch stays; the second click
 // brings the whole scope back with the search and the filters as they were. The click does not fold the branch
 // (selection skips buttons) and does not select the row.
+// On the head assembly it folds all its subassemblies and leaves the rest; the second click brings back the branches as they were.
 function isoBadge200(r){
- if(!r.a||r.id===root.id||look.openAll200||specMode||outside||buy||flat)return ''
- const on=treeArea200()?.id===r.id
- return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+(on?'Показать все сборки':'Изолировать: оставить только эту ветку')+'">'+(on?'⊟':'⊞')+'</button>'
+ if(!r.a||specMode||outside||buy||flat)return ''
+ const head=r.id===root.id
+ if(head?!headParts200().length:look.openAll200)return ''
+ const on=head?headAlone200():treeArea200()?.id===r.id
+ const tip=head?on?'Раскрыть подсборки, как было':'Изолировать: свернуть все подсборки':on?'Показать все сборки':'Изолировать: оставить только эту ветку'
+ return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+tip+'">'+(on?'⊟':'⊞')+'</button>'
+}
+function headParts200(){return data.filter(r=>r.a&&r.parent===root.id)}
+function headAlone200(){return !foldSet.structure&&!foldSet.has(root.id)&&headParts200().every(r=>foldSet.has(r.id))}
+// What was folded before the click, by the set itself: a new set (another project, a new reading) starts without it.
+const headBefore200=new WeakMap()
+function isolateHead200(){
+ const on=headAlone200(),was=headBefore200.get(foldSet)
+ if(on){
+  for(const r of headParts200())if(!was?.has(r.id))foldSet.delete(r.id)
+  // All of them were folded one by one before the click: the second click opens them.
+  if(headAlone200())for(const r of headParts200())foldSet.delete(r.id)
+  headBefore200.delete(foldSet)
+ }else{
+  headBefore200.set(foldSet,new Set(foldSet.structure?[]:foldSet))
+  foldSet.structure=false;foldSet.delete(root.id)
+  for(const r of headParts200())foldSet.add(r.id)
+ }
+ render()
 }
 $('rows').addEventListener('click',e=>{
  const b=e.target.closest('[data-iso200]')
@@ -99,6 +121,7 @@ $('rows').addEventListener('click',e=>{
  e.stopPropagation()
  const id=+b.dataset.iso200,r=data[id]
  if(!r?.a)return
+ if(id===root.id)return isolateHead200()
  if(treeArea200()?.id===id)setTree200(null)
  else{setTree200(r);scope200.mine=r.uid}
 })
@@ -126,7 +149,7 @@ function syncPaths200(){
   const which=cell.dataset.half190,view=views[which]
   if(!which)continue
   const area=view==='tree'?treeArea200():view==='dw'?drawArea200():view==='tree2'?inSide200(2,treeArea200):null
-  const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36&&!openAll200()),rows=view==='dw'?initial:data
+  const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36),rows=view==='dw'?initial:data
   if(which==='other')h.panel.classList.toggle('under200',!!on&&view==='tree')
   if(view==='dw')dwPanel.classList.toggle('under200',!!on)
   if(view==='tree2')twoPanel200().classList.toggle('under200',!!on)

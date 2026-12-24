@@ -10,7 +10,9 @@ body[data-max190=left] .split36>.dock2190{display:none}
 /* «Лента чертежей» (42-strip190.js): one sheet fills the height of the strip; Ctrl+wheel enlarges it (--z190). */
 .dock36>.strip190{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:1;min-height:0}
 .dock36>.strip190[hidden]{display:none}
-.strip190 .scroll190{flex:1;min-height:0;overflow:auto;--z190:1;overscroll-behavior:contain}
+/* The place of the vertical bar is always kept and a sheet that is not enlarged has no horizontal one: see stripHeight190. */
+.strip190 .scroll190{flex:1;min-height:0;overflow:auto;scrollbar-gutter:stable;--z190:1;overscroll-behavior:contain}
+.strip190 .scroll190:not(.zoomed200){overflow-x:hidden}
 .strip190 .page190{position:relative;height:calc(var(--h190,600px)*var(--z190));width:calc(var(--w190,100%)*var(--z190));margin-bottom:6px}
 .strip190 .sheet190{display:flex;height:100%;width:100%;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:var(--ui-muted);cursor:default}
 .strip190 .sheet190 img{height:100%;width:100%;max-width:none;object-fit:contain;display:block}
@@ -24,11 +26,13 @@ body.dark .strip190 .leaf190 img{filter:none}
 .strip190 .sbLead180{cursor:pointer}
 
 /* «Просмотр» (43-view190.js): the strip on the left, a narrow column with the assembly and the list of drawings on the right. */
-body[data-view190] #workspace main>:not(.split36:has(#rows)){display:none!important}
+/* No :has() on the split of the halves and on the halves themselves: Chromium keeps one list for all such rules, so with it any
+   change inside a half restyled every row of «Структура» (60 ms instead of 3, checked 2026-12-24). A class or an id instead. */
+body[data-view190] #workspace main>:not(.split36#split200){display:none!important}
 body[data-view190] #remarks181{display:none!important}
-body[data-view190] .split36:has(#rows)>.panel{display:none!important}
-body[data-view190] .split36:has(#rows)>.dock36{flex:1 1 auto!important}
-body[data-view190] .split36:has(#rows)>.dock36>.panelGrip39{display:none}
+body[data-view190] .split36#split200>.panel{display:none!important}
+body[data-view190] .split36#split200>.dock36{flex:1 1 auto!important}
+body[data-view190] .split36#split200>.dock36>.panelGrip39{display:none}
 .look190{display:flex;flex-direction:column;gap:6px;flex:0 0 clamp(220px,25vw,440px);min-width:0;min-height:0;border:1px solid var(--ui-edge);border-radius:6px;padding:8px}
 .look190[hidden]{display:none!important}
 .lookBar190{display:flex;gap:6px}
@@ -113,8 +117,8 @@ body[data-view190] .halves190{padding-top:0}
 body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!important}
 
 /* «Чертежи» and «Проводник» in a half (47-panels200.js). */
-.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200):not([hidden]){flex:1 1 0;min-width:0;min-height:0;padding:0;overflow:hidden}
-.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]:not([hidden]){flex:0 0 max(160px,min(var(--dock39),100% - 362px))}
+.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200):not([hidden]){flex:1 1 0;min-width:0;min-height:0;padding:0;overflow:hidden}
+.halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]:not([hidden]){flex:0 0 max(160px,min(var(--dock39),100% - 362px))}
 .half200[data-half200=main]{order:0}
 #drawingPanel.half200 .split36{flex:1;min-height:0}
 #drawingPanel.half200 .split36>.dock36,#drawingPanel.half200>p.muted{display:none!important}
@@ -124,9 +128,9 @@ body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!im
 /* The current row looks the same in «Структура» and in «Чертежи»: a fill and a frame over the whole width. */
 body #rows tr.cursor40>td,body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
 body #rows tr.cursor40>td:first-child,body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
-.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files],.halves190>.dock36[data-half190view=tree2]{display:none!important}
-body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]{display:none!important}
-body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200)[data-half200=main]:not([hidden]){flex:1 1 0}
+.halves190>.dock36[data-half190view=dw],.halves190>.dock36[data-half190view=files],.halves190>.dock36[data-half190view=tree2],.halves190>.dock36[data-half190view=graph]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]{display:none!important}
+body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]:not([hidden]){flex:1 1 0}
 body[data-view190] .halves190>.half200{display:none!important}
 .mid190{cursor:col-resize}
 .halfHead190 .halfFiles200{padding:0 6px;display:flex;align-items:center}
@@ -205,12 +209,12 @@ body[data-view190] .halves190>.find200{display:none!important}
 #chips200 .newChip200{display:flex;flex-direction:column;gap:5px;margin-top:8px;padding-top:8px;border-top:1px solid var(--ui-edge)}
 #chips200 .newChip200 span{display:flex;gap:6px;justify-content:space-between}
 /* Found on the sheet of the specification and on the drawing. */
-.spLine150.found200{background:color-mix(in srgb,#e3a640 30%,transparent)!important}
-.spLine150.foundAt200{box-shadow:inset 0 0 0 2px #e3a640}
-.sbLead180.found200{background:color-mix(in srgb,#e3a640 28%,transparent)!important;outline:2px solid #e3a640;outline-offset:2px}
+.spLine150.found200{background:color-mix(in srgb,var(--ui-mark) 30%,transparent)!important}
+.spLine150.foundAt200{box-shadow:inset 0 0 0 2px var(--ui-mark)}
+.sbLead180.found200{background:color-mix(in srgb,var(--ui-mark) 28%,transparent)!important;outline:2px solid var(--ui-mark);outline-offset:2px}
 .sbLead180.foundAt200{outline-width:3px;outline-offset:5px}
 /* Found in a text the table does not show. */
-#rows .where200{flex:0 1 auto;min-width:60px;margin-left:8px;padding:0 6px;border-radius:4px;background:color-mix(in srgb,#e3a640 24%,transparent);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rows .where200{flex:0 1 auto;min-width:60px;margin-left:8px;padding:0 6px;border-radius:4px;background:color-mix(in srgb,var(--ui-mark) 24%,transparent);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #dwBody .dwNote200{width:100%;box-sizing:border-box;min-height:0;height:24px;margin-top:2px;padding:0 6px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--ui-text);font-size:12px}
 #dwBody .dwNote200:is(:hover,:focus){border-color:var(--ui-edge);background:var(--ui-bg)}
 /* While the views move (moveViews200) nothing sticks out of the halves. */
@@ -236,8 +240,12 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 /* A low window: these five stand in the common bar, too. */
 @media (max-height:600px){.mid190 .output200{display:none}}
 .mid190 .output200 button{font-size:10px;font-weight:600;letter-spacing:-.2px}
-#rowMenu button{display:flex;align-items:center;gap:9px;height:29px}
-#rowMenu button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* As wide as its longest item: the names of files are never cut, a very long one goes on to the next line. */
+#rowMenu{width:max-content;min-width:min(300px,95vw);max-width:min(640px,95vw)}
+#rowMenu strong{white-space:normal;overflow-wrap:anywhere}
+#rowMenu button{display:flex;align-items:center;gap:9px;height:auto;min-height:29px;padding-block:4px;text-align:left}
+#rowMenu button span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#rowMenu button small{display:block;font-weight:400;font-size:12px;color:var(--ui-muted)}
 .menuIcon200{flex:0 0 16px;width:16px;height:16px;display:flex;color:var(--ui-muted)}
 .menuIcon200 svg{width:16px;height:16px}
 #rowMenu button:hover .menuIcon200{color:var(--ui-accent)}
@@ -247,23 +255,22 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .spDockBar150 .undo200 svg{width:17px;height:17px}
 #dlg .template200{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0}
 #dlg .template200 small{display:block;font-size:12px;color:var(--ui-muted);font-weight:400}
-#dlg .template200 small.err{color:var(--status-error-ink)}
+#dlg .template200 small.err{color:var(--state-bad-ink)}
 #dlg .template200 small[hidden]{display:none}
 #dlg .template200 input{width:100%;min-width:0}
 #dlg .template200.only200{grid-template-columns:auto minmax(0,1fr) auto}
-:is(#specEditor150,.dock36) .spPaper150 .spBad200{background:color-mix(in srgb,var(--status-error) 38%,transparent);box-shadow:inset 0 0 0 1.5px var(--status-error)}
-:is(#specEditor150,.dock36) .spPaper150 .spWarn200{background:color-mix(in srgb,var(--status-warn) 32%,transparent);box-shadow:inset 0 0 0 1.5px var(--status-warn)}
-.spIssues200{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;padding:6px 0}
+:is(#specEditor150,.dock36) .spPaper150 .spBad200{background:color-mix(in srgb,var(--state-bad) 38%,transparent);box-shadow:inset 0 0 0 1.5px var(--state-bad)}
+:is(#specEditor150,.dock36) .spPaper150 .spWarn200{background:color-mix(in srgb,var(--state-warn) 32%,transparent);box-shadow:inset 0 0 0 1.5px var(--state-warn)}
+.spIssues200{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;padding:0}
 .spIssues200[hidden]{display:none}
 .spIssues200 button{min-height:26px;padding:2px 9px;font-size:12px}
-.spIssues200 .issueText200{flex:1 1 260px;min-width:0}
+.spIssues200 .issueText200{flex:1 1 260px;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.spDockBar150 button[hidden],.spDockState200:not(:has(>:not([hidden]))){display:none!important}
 :is(#specEditor150,.dock36) .spPaper150 .spEdit200{background:color-mix(in srgb,var(--sp-will) 24%,transparent);box-shadow:inset 0 -2px var(--sp-will)}
-:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spBad200{box-shadow:inset 0 0 0 1.5px var(--status-error),inset 0 -4px var(--sp-will)}
-:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spWarn200{box-shadow:inset 0 0 0 1.5px var(--status-warn),inset 0 -4px var(--sp-will)}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spBad200{box-shadow:inset 0 0 0 1.5px var(--state-bad),inset 0 -4px var(--sp-will)}
+:is(#specEditor150,.dock36) .spPaper150 .spEdit200.spWarn200{box-shadow:inset 0 0 0 1.5px var(--state-warn),inset 0 -4px var(--sp-will)}
 /* The state of a row of the СП and of its leaders on the drawing: wrong, to look at, right */
-.spDot200{position:absolute;left:calc(186.4*var(--mm));top:calc(50% - 1.1*var(--mm));width:calc(2.2*var(--mm));height:calc(2.2*var(--mm));border-radius:50%;background:var(--dot200)}
-.spRow150:is(:hover,:focus-within) .spDot200{visibility:hidden}
-.bad200{--dot200:var(--status-error)}.warn200{--dot200:var(--status-warn)}.ok200{--dot200:var(--status-ok)}
+.bad200{--dot200:var(--state-bad)}.warn200{--dot200:var(--state-warn)}.ok200{--dot200:var(--state-ok)}
 .sbLead180:is(.bad200,.warn200,.ok200)::after{content:'';position:absolute;right:-5px;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--dot200);border:1px solid #fff}
 /* The line of the sheet that changes: the text on the left, the buttons that come and go on the right. */
 .spDockState200{display:flex;align-items:center;gap:4px;min-height:30px}
@@ -271,9 +278,8 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .spDockState200 button{min-height:26px;padding:2px 8px;font-size:12px;flex:none}
 /* A row typed in the specification only: grey, with an empty ring instead of the dot. */
 :is(#specEditor150,.dock36) .spPaper150 .spOwn200 [data-spfield150]{opacity:.6}
-.spDot200.own200{background:none;box-shadow:inset 0 0 0 1.2px var(--ui-muted,#8a9696)}
 /* From a remark to its place (58-place200.js). The buttons stand at the left, so they do not move under a longer text. */
-#placeBar200{display:flex;align-items:center;gap:8px;min-height:44px;margin:0 0 6px;padding:4px 8px;border:1px solid var(--ui-accent);border-radius:6px;font-size:13px}
+#placeBar200{display:flex;align-items:center;gap:8px;min-height:44px;margin:6px 0 0;padding:4px 8px;border:1px solid var(--ui-accent);border-radius:6px;font-size:13px}
 #placeBar200[hidden],body[data-view190] #placeBar200{display:none}
 #placeBar200 button{flex:none;min-height:28px;padding:2px 10px}
 #placeBar200>b{flex:none;min-width:62px;font-variant-numeric:tabular-nums}
@@ -281,32 +287,32 @@ body .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-presse
 .placeText200>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}
 .placeText200 small{display:block}
 .placeText200 small:empty{display:none}
-.placeText200 .lv181-error{color:var(--status-error-ink)}
-.placeText200 .lv181-warn{color:var(--status-warn)}
+.placeText200 .lv181-error{color:var(--state-bad-ink)}
+.placeText200 .lv181-warn{color:var(--state-warn-ink)}
 button.sub181,button.specCheck160{display:block;width:100%;min-height:0;margin:0;padding:3px 0 3px 10px;border:0;background:none;text-align:left;font-weight:400;white-space:normal;cursor:pointer}
-button.sub181.lv181-error{color:var(--status-error-ink)}
-button.sub181.lv181-warn{color:var(--status-warn)}
+button.sub181.lv181-error{color:var(--state-bad-ink)}
+button.sub181.lv181-warn{color:var(--state-warn-ink)}
 button.sub181:is(.lv181-unchecked,.lv181-info){color:var(--ui-muted)}
 .remark181 .name181{height:auto;white-space:normal}
 /* The green dots would cover the small numbers of the drawing while one place is shown. */
-#placeBar200:not([hidden])~.halves190 .sbLead180.ok200::after{display:none}
+#split200.placing200 .sbLead180.ok200::after{display:none}
 button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
-.spot200{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid var(--status-warn);border-radius:50%;pointer-events:none;z-index:3;animation:spot200 .5s ease-out 3}
-.spot200.bad{border-color:var(--status-error)}
+.spot200{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid var(--state-warn);border-radius:50%;pointer-events:none;z-index:3;animation:spot200 .5s ease-out 3}
+.spot200.bad{border-color:var(--state-bad)}
 @keyframes spot200{from{transform:scale(2.6);opacity:.2}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.spot200{animation:none}}
-.spLine150.placeRow200{outline:2px solid var(--status-error);outline-offset:-1px}
+.spLine150.placeRow200{outline:2px solid var(--state-bad);outline-offset:-1px}
 /* 🔗 off (59-link200.js): the sign is crossed out. */
-.mid190 .link190[aria-pressed=false]{position:relative;color:var(--status-warn);border-color:var(--status-warn)}
+.mid190 .link190[aria-pressed=false]{position:relative;color:var(--state-warn);border-color:var(--state-warn)}
 .mid190 .link190[aria-pressed=false]::after{content:'';position:absolute;left:5px;right:5px;top:50%;height:2px;background:currentColor;transform:rotate(-45deg)}
 /* «Нормоконтроль» (60-norm200.js): the mask lies on the sheet as it is fitted into its page. */
 .norm200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2}
-.norm200>i{position:absolute;box-sizing:border-box;background:color-mix(in srgb,#e0483e var(--alpha200),transparent)}
+.norm200>i{position:absolute;box-sizing:border-box;background:color-mix(in srgb,var(--state-bad) var(--alpha200),transparent)}
 .norm200>.band{position:absolute;inset:0;width:100%;height:100%}
-.norm200>.band>.fill{fill:#e0483e;fill-opacity:calc(var(--alpha200)/2);shape-rendering:crispEdges}
-.norm200>.band>.line{fill:none;stroke:#e0483e;stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.norm200>.stamp{background:color-mix(in srgb,#e39a2d var(--alpha200),transparent);outline:1px solid #e39a2d}
-.norm200>.tt{background:color-mix(in srgb,#3d8fe0 var(--alpha200),transparent);outline:1px dashed #3d8fe0}
+.norm200>.band>.fill{fill:var(--state-bad);fill-opacity:calc(var(--alpha200)/2);shape-rendering:crispEdges}
+.norm200>.band>.line{fill:none;stroke:var(--state-bad);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.norm200>.stamp{background:color-mix(in srgb,var(--ui-mark) var(--alpha200),transparent);outline:1px solid var(--ui-mark)}
+.norm200>.tt{background:color-mix(in srgb,var(--state-info) var(--alpha200),transparent);outline:1px dashed var(--state-info)}
 .normButton200[aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
 .normLine200{display:grid;grid-template-columns:1fr 84px 90px;gap:10px;align-items:center;padding:3px 0}
 /* The checks on the sheets of the strip (63-zones200.js): the box lies on the sheet as it is fitted into its page. */
@@ -316,24 +322,26 @@ button.sub181:hover,button.specCheck160:hover{text-decoration:underline}
 /* Only a tint: the lines and the text of the sheet stay as printed. What is in order shows itself under the mouse only. */
 body .strip190 .zones200 .zone200{border:0!important;background:none!important;mix-blend-mode:multiply}
 body .strip190 .zones200 .zone200.zone200.zone200:is(.ok,.off):hover{background:color-mix(in srgb,var(--ui-accent) 12%,transparent)!important}
-body .strip190 .zones200 .zone200.zone200.zone200.bad{background:color-mix(in srgb,var(--status-error) 17%,transparent)!important}
-body .strip190 .zones200 .zone200.zone200.zone200.warn{background:color-mix(in srgb,var(--status-warn) 20%,transparent)!important}
-body .strip190 .zones200 .zone200.zone200.zone200.new{background:color-mix(in srgb,#2f7fd0 13%,transparent)!important}
-.zone200>span{display:grid;place-content:center;width:100%;height:100%;background:#eef5fc;color:#1d5fa6;line-height:1.15;padding:0 .3em;white-space:pre-line;text-align:center;font-style:italic}
+body .strip190 .zones200 .zone200.zone200.zone200.bad{background:color-mix(in srgb,var(--state-bad) 17%,transparent)!important}
+body .strip190 .zones200 .zone200.zone200.zone200.warn{background:color-mix(in srgb,var(--state-warn) 20%,transparent)!important}
+body .strip190 .zones200 .zone200.zone200.zone200.new{background:color-mix(in srgb,var(--state-info) 13%,transparent)!important}
+.zone200>span{display:grid;place-content:center;width:100%;height:100%;background:var(--state-info-bg);color:var(--state-info-ink);line-height:1.15;padding:0 .3em;white-space:pre-line;text-align:center;font-style:italic}
 .zone200.up>span{writing-mode:vertical-rl;transform:rotate(180deg);padding:.3em 0}
-.strip190 .zoneSay200{flex:none;display:flex;gap:4px;align-items:center;height:26px;overflow:auto hidden;scrollbar-width:none}
+.strip190 .zoneSay200{flex:none;display:flex;gap:4px;align-items:center;height:26px;overflow:hidden}
+.strip190 .zoneSay200>[hidden]{display:none}
+.strip190 .zoneSay200>.sayAll200{display:inline-flex;gap:5px;align-items:center}
 .strip190 .zoneSay200[hidden]{display:none}
 .strip190 .zoneSay200>*{height:auto;min-height:0;padding:2px 7px;border-radius:4px;font-size:11px;line-height:1.3;flex:none;white-space:nowrap;background:var(--ui-surface);border:1px solid var(--ui-edge)}
 .strip190 .zoneSay200>.muted{border:0;background:none}
-.strip190 .zoneSay200>.bad{border-color:var(--status-error);color:var(--status-error-ink)}
-.strip190 .zoneSay200>.warn{border-color:var(--status-warn);color:var(--status-warn-ink)}
+.strip190 .zoneSay200>.bad{border-color:var(--state-bad);color:var(--state-bad-ink)}
+.strip190 .zoneSay200>.warn{border-color:var(--state-warn);color:var(--state-warn-ink)}
 .zoneBar200{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}
 .zoneBar200 [aria-pressed=true]{background:var(--ui-sel);color:var(--ui-accent);box-shadow:inset 0 -2px var(--ui-accent)}
-.zoneBar200 .bad{color:var(--status-error-ink);font-weight:600}
+.zoneBar200 .bad{color:var(--state-bad-ink);font-weight:600}
 .zonePop200{position:fixed;z-index:60;width:330px;max-width:calc(100vw - 16px);display:grid;gap:6px;padding:10px;background:var(--ui-surface);color:var(--ui-text,inherit);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 10px 30px #0005}
 .zonePop200 textarea{width:100%;resize:vertical}
-.zonePop200 small.bad{color:var(--status-error-ink)}
-.zonePop200 small.warn{color:var(--status-warn-ink)}
+.zonePop200 small.bad{color:var(--state-bad-ink)}
+.zonePop200 small.warn{color:var(--state-warn-ink)}
 .zonePop200 .offer200{text-align:left;white-space:normal;height:auto}
 /* «Справка» (62-help200.js). */
 .help200{display:grid;gap:10px}
@@ -351,11 +359,11 @@ body .strip190 .zones200 .zone200.zone200.zone200.new{background:color-mix(in sr
 #drawingWin200 header [hidden]{display:none}
 #drawingWin200 .dwTitle200{display:grid;min-width:0}
 #drawingWin200 .dwTitle200>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#drawingWin200 small.bad{color:var(--status-error-ink)}
+#drawingWin200 small.bad{color:var(--state-bad-ink)}
 #drawingWin200 .grow{flex:1}
 #drawingWin200 header button{margin:0;height:30px}
 #drawingWin200 small{letter-spacing:0;font-weight:400}
-.dwStage200{flex:1;min-height:0;overflow:auto;display:flex;background:#7f8683;user-select:none}
+.dwStage200{flex:1;min-height:0;overflow:auto;display:flex;background:var(--ui-deep);user-select:none}
 .dwStage200 img{margin:auto;flex:none;background:#fff;box-shadow:0 2px 14px #0006}
 .dwStage200 p{margin:auto;padding:12px 18px;border-radius:8px;background:var(--ui-surface);color:var(--ui-text,inherit)}
 .dwStage200 [hidden]{display:none}
@@ -365,16 +373,16 @@ body[data-palette] :is(.mid190,.zoneBar200) button[aria-pressed=true],body[data-
 body[data-palette] :is(.mid190,.zoneBar200) button[aria-pressed=true]:hover{filter:brightness(1.08)}
 body[data-palette] .mid190 button[aria-pressed=false]{background:transparent!important}
 /* The position under the mouse in all the views (66-hover200.js). */
-:is(#rows,#rows2,#dwBody) tr.hover200>td{box-shadow:inset 0 2px #e39a2d,inset 0 -2px #e39a2d!important}
-.spLine150.hover200{box-shadow:inset 0 0 0 2px #e39a2d!important;background:color-mix(in srgb,#e39a2d 22%,transparent)}
-.sbPage180 .sbLead180.hover200,.sbLead180.hover200{border-color:#e39a2d!important;background:color-mix(in srgb,#e39a2d 30%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,#e39a2d 55%,transparent)!important}
-.hoverRows200>i{position:absolute;box-sizing:border-box;border:2px solid #e39a2d;background:color-mix(in srgb,#e39a2d 20%,transparent);mix-blend-mode:multiply}
+:is(#rows,#rows2,#dwBody) tr.hover200>td{box-shadow:inset 0 2px var(--ui-mark),inset 0 -2px var(--ui-mark)!important}
+.spLine150.hover200{box-shadow:inset 0 0 0 2px var(--ui-mark)!important;background:color-mix(in srgb,var(--ui-mark) 22%,transparent)}
+.sbPage180 .sbLead180.hover200,.sbLead180.hover200{border-color:var(--ui-mark)!important;background:color-mix(in srgb,var(--ui-mark) 30%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--ui-mark) 55%,transparent)!important}
+.hoverRows200>i{position:absolute;box-sizing:border-box;border:2px solid var(--ui-mark);background:color-mix(in srgb,var(--ui-mark) 20%,transparent);mix-blend-mode:multiply}
 /* The place around a sheet does not light up under the mouse: it is large and it flashes. */
 body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[data-palette] .dock36 button.picture36.picture36:hover:not(:disabled){background:transparent!important}
 /* A place of the sheet that can be clicked (68-places200.js). The strip has no magnifier: Ctrl+wheel enlarges it. */
 .strip190 .paper33{cursor:inherit!important}
 .pick200,.pick200 :is(.sheet190,.paper33){cursor:pointer!important}
-.pickBox200{position:absolute;box-sizing:content-box;margin:-3px;padding:1px;border:2px solid #e39a2d;border-radius:3px;background:color-mix(in srgb,#e39a2d 20%,transparent);mix-blend-mode:multiply;pointer-events:none}
+.pickBox200{position:absolute;box-sizing:content-box;margin:-3px;padding:1px;border:2px solid var(--ui-mark);border-radius:3px;background:color-mix(in srgb,var(--ui-mark) 20%,transparent);mix-blend-mode:multiply;pointer-events:none}
 /* Under the picture: why the model is shown instead of the drawing (sourceNote200, 14-preview.js). */
 .srcNote200{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:0;font-size:12px;color:var(--ui-muted)}
 .srcNote200[hidden],.halves190>.dock36:not([data-half190view=auto])>.srcNote200{display:none}
@@ -388,7 +396,7 @@ body .strip190 .sbBar180 .fileSwitch200 button{min-width:48px;border-radius:13px
 body .strip190 .sbBar180 .fileSwitch200 button+button{margin-left:-1px;border-radius:0 13px 13px 0}
 .strip190.pdf200 .zone200>span{visibility:hidden}
 .strip190 .leaf190 img.paper33{background:none}
-.strip190 .page190 .label190.old200{color:var(--status-warn);font-weight:600}
+.strip190 .page190 .label190.old200{color:var(--state-warn-ink);font-weight:600}
 body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
 .zoneNav200{display:inline-flex;align-items:center;gap:2px}
 .zoneNav200>span{min-width:64px;text-align:center;white-space:nowrap}
@@ -400,12 +408,12 @@ body[data-palette] .strip190 .lookChips200 button[aria-pressed=true]{background:
 .strip190.model200{flex:none!important}
 .strip190.model200 .scroll190,.strip190.model200 .sbBar180 [data-zoom190],.strip190.model200 .count190{visibility:hidden}
 .strip190.model200 .scroll190{display:none}
-.dock36:has(>.strip190.model200:not([hidden]))>.picture36{order:1}
+.dock36.modelled200>.picture36{order:1}
 body.lens200 .strip190 .page190 .sheet190{cursor:zoom-in}
 body.lens200 .strip190 .zoomed200 .page190 .sheet190{cursor:zoom-out}
 /* «Чёрный» beside «CDW»: the sheet as «СБ» draws it in the dark theme. Marks that darken paper lighten it here. */
-body.cdwDark200 .strip190 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
-body.cdwDark200 .strip190 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}
+body .strip190.dark200 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
+body .strip190.dark200 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}
 
 .specDocPreview200{position:absolute;z-index:5;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;overflow:hidden;padding:8px;gap:8px;background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:6px}
 .spParts150:has(>.spDocInline200){position:relative}
@@ -477,7 +485,8 @@ main .rail72.tight200 [data-short200]::after{content:attr(data-short200);font-si
 #spaces200 button[hidden]{display:none}
 #spaces200 .new200{width:28px;padding:0;justify-content:center;font-size:16px}
 body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
-#spaces200 .moved200::after{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+/* In the corner: the name keeps its width, so the tabs after it do not move. */
+#spaces200 .moved200::after{content:'';position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:currentColor}
 #spaces200 .before72{box-shadow:inset 3px 0 var(--ui-text)}#spaces200 .after72{box-shadow:inset -3px 0 var(--ui-text)}
 #workspace>main.spaced200{padding-top:5px}
 .spaceName200{display:flex;align-items:center;gap:10px}.spaceName200 input{flex:1}
@@ -489,20 +498,20 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 #links200 summary{cursor:pointer;padding:5px 0;color:var(--ui-muted)}
 #links200 details>.linkCard200{margin-top:6px}
 .linkCard200{--link200:var(--ui-edge);border:1px solid var(--ui-edge);border-left:4px solid var(--link200);border-radius:7px;padding:8px 11px}
-.linkCard200.bad{--link200:var(--status-error)}
-.linkCard200.warn{--link200:var(--status-warn)}
+.linkCard200.bad{--link200:var(--state-bad)}
+.linkCard200.warn{--link200:var(--state-warn)}
 .linkCard200.ok{--link200:var(--ui-accent)}
 .linkHead200{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--ui-muted)}
 .linkHead200 b{font-weight:600}
-.linkCard200.bad .linkHead200 small{color:var(--status-error-ink);font-weight:600}
-.linkCard200.warn .linkHead200 small{color:var(--status-warn-ink);font-weight:600}
+.linkCard200.bad .linkHead200 small{color:var(--state-bad-ink);font-weight:600}
+.linkCard200.warn .linkHead200 small{color:var(--state-warn-ink);font-weight:600}
 .linkBody200{display:flex;align-items:center;gap:12px;margin-top:3px}
 .linkBody200>span:first-child{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere;line-height:1.35}
 .linkBody200 strong{font-weight:600}
 .linkActs200{flex:none;display:flex;gap:6px}
 .linkForm200{display:grid;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid var(--ui-edge)}
 .linkForm200 p{margin:0;font-size:12px;line-height:1.35}
-.linkForm200 .linkWarn200{color:var(--status-warn-ink);font-size:13px}
+.linkForm200 .linkWarn200{color:var(--state-warn-ink);font-size:13px}
 .linkFiles200{height:min(176px,24vh);overflow:auto;border:1px solid var(--ui-edge);border-radius:6px;padding:4px}
 .linkFiles200 p{padding:5px 7px}
 .linkFiles200 label{display:flex;align-items:center;gap:8px;padding:4px 7px;border-radius:4px;cursor:pointer}
@@ -515,21 +524,18 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 .strip190 .scroll190{position:relative}
 .strip190 .spPaperScroll150.specLive200{position:absolute;left:0;z-index:3;width:calc(var(--w190,100%)*var(--z190));display:grid;grid-auto-rows:calc(var(--h190,600px)*var(--z190));gap:6px;place-items:center;padding:0;border:0;background:none;overflow:visible;
  --sp-paper:#fff;--sp-ink:#15191c;--sp-rule:#3b4247;--sp-bold:#0d1012;--sp-hint:#6b7378;--sp-focus:#147f7826;--sp-accent:#147f78;--sp-drop:#147f781f;--sp-will:#2f7fd6}
-body.cdwDark200 .strip190 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
+body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
 .strip190 .page190 .label190{z-index:4}
-.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200,.liveCard200){position:absolute;top:0;height:100%;width:max(3.6*var(--mm),15px);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;color:var(--sp-hint);font:600 14px/1 "Segoe UI",sans-serif;cursor:pointer}
+.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200){position:absolute;top:0;height:100%;width:max(3.6*var(--mm),15px);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;color:var(--sp-hint);font:600 14px/1 "Segoe UI",sans-serif;cursor:pointer}
 .strip190 .specLive200 .spPaper150 .spGrip150{left:auto;right:calc(100% + 12.6*var(--mm) + max(3.6*var(--mm),15px));cursor:grab}
 .strip190 .specLive200 .spPaper150 .liveAdd200{right:calc(100% + 12.6*var(--mm))}
-.strip190 .specLive200 .spPaper150 .liveCard200{left:calc(100% + .4*var(--mm));width:max(4.4*var(--mm),16px)}
-.strip190 .specLive200 .liveCard200 svg{width:min(100%,17px);height:auto}
-.strip190 .specLive200 .spRow150:is(:hover,:focus-within,.spHl150) :is(.spGrip150,.liveAdd200,.liveCard200){opacity:1!important}
-.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200,.liveCard200):hover{color:var(--sp-accent);background:var(--sp-focus)}
-.strip190 .specLive200 .spRow150.spHl150 .spDot200{visibility:hidden}
+.strip190 .specLive200 .spRow150:is(:hover,:focus-within,.spHl150) :is(.spGrip150,.liveAdd200){opacity:1!important}
+.strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200):hover{color:var(--sp-accent);background:var(--sp-focus)}
 .strip190 .specLive200 .spPaper150 .spAccept150{right:auto;left:calc(-6*var(--mm))}
 .zoneActs200 .undo200{display:inline-flex;align-items:center}
 .zoneActs200 .undo200 svg{width:17px;height:17px}
 .strip190{position:relative}
-.strip190 .specHint200{position:absolute;left:8px;bottom:8px;z-index:4;display:grid;gap:4px;color:var(--muted);font-size:11px;line-height:1.3;pointer-events:none}
+.strip190 .specHint200{position:absolute;left:8px;bottom:56px;z-index:4;display:grid;gap:4px;color:var(--ui-muted);font-size:11px;line-height:1.3;pointer-events:none}
 .strip190 .specHint200 b{display:block;font-weight:600}
 
 /* The mouse over the sheets (77-mouse200.js): the arrow says where the click on the free place leads */
@@ -553,17 +559,197 @@ body.cdwDark200 .strip190 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-
 :is(input,textarea):not(.note)::placeholder{color:color-mix(in srgb,currentColor 72%,transparent)!important;opacity:1}
 /* «СБ» and «СП» beside the sheet number: larger than the chips, in one place in «Просмотр» and on the sheet. */
 body :is(.sbBar180,.spDockBar150) .openSp200{min-height:32px;min-width:46px;padding:2px 10px;border:1px solid var(--ui-accent);border-radius:16px 0 0 16px;font-size:15px;font-weight:600}
-body :is(.sbBar180,.spDockBar150) .openSp200+.openSp200{margin-left:-1px;border-radius:0 16px 16px 0}
+body :is(.sbBar180,.spDockBar150) .openSp200+.openSp200{margin-left:-1px;border-radius:0}
+body :is(.sbBar180,.spDockBar150) .openSp200:last-child{border-radius:0 16px 16px 0}
+/* «Чертёж →» and «СП →»: the sheet in the other half. */
+body :is(.sbBar180,.spDockBar150) .openSp200.spSide200{box-sizing:border-box;width:63px;min-width:0;margin-left:0;justify-content:center;padding:2px 4px;border-radius:16px;display:inline-flex;gap:6px;align-items:center}
+body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:92px}
+body :is(.sbBar180,.spDockBar150) .openSp200.left200{flex-direction:row-reverse}
+.openSp200.left200 svg{transform:scaleX(-1)}
+body[data-view190] .openSp200.spSide200{display:none}
+/* What the colours of the dots mean, under the sheet (84-dot-key200.js). */
+.dotKey200{flex:none;height:22px;display:flex;align-items:center;gap:4px 16px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:13px;color:var(--ui-text,inherit)}
+.dotKey200>span{display:inline-flex;align-items:center;gap:6px}
+.dotKey200 i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--dot200);display:inline-flex;align-items:center;justify-content:center;font:800 7px/1 'Segoe UI',sans-serif}
+.dotKey200 i.none200{background:none;box-shadow:inset 0 0 0 1.5px var(--dot200)}
+.dotKey200 i.ok200::before{content:'✓';color:var(--state-ok-sign)}
+.dotKey200 i.warn200::before{content:'!';color:var(--state-warn-sign)}
+.dotKey200 i.bad200::before{content:'✕';color:var(--state-bad-sign)}
+body[data-view190].clean200 .dotKey200{visibility:hidden}
 .docSwitch200{display:inline-flex;flex:none}
 body :is(.sbBar180,.spDockBar150) .openSp200[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
-/* As wide as the sheet number with the zoom in «Просмотр», so that «СП» stands still. */
-.spDockBar150 #spExpand150{min-width:160px}
+/* The place of «СП →» and of the zoom in «Просмотр», so that «СБ | СП» and «Чертёж →» stand still. */
+.halves190 .spDockBar150 .sbSide200{margin-right:233px!important}
+#spApplyNumber200{min-width:118px;justify-content:center}
+.sbSide200 i{display:none;font-style:normal}
+.dockSheet150{container-type:inline-size}
+/* «СБ | СП» with what stands to the right of them has one width in «Просмотр» and over the sheet, so they stand still. */
+.docSide200{flex:none;display:flex;gap:6px;align-items:center}
+.zoomSide200{width:158px;display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.zoomSide200 .count190{flex:1}
+.strip190 .sbBar180{flex-wrap:nowrap;align-items:flex-start}
+/* The buttons on the left take a second line when the half is narrow; «СБ | СП» on the right stay where they are. */
+.halves190 .spDockBar150{flex-wrap:nowrap;align-items:flex-start}
+.spActs200{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.zoneLine200>.sbCount200{flex:none}
+.zoneLine200>.sbCount200 button{min-height:24px;padding:0 8px}
+/* The technical requirements: a long text, read and edited at the size of the drawing text. */
+.zonePop200.ttPop200{width:860px;gap:10px;padding:16px;font-size:15px}
+.ttPop200>b{font-size:18px}
+.ttPop200 textarea{font:17px/1.5 var(--ui-font,inherit);max-height:60vh;padding:10px 12px}
+.ttPop200 small{font-size:14px}
+.ttPop200 button{min-height:34px;font-size:15px}
+/* The ticks of the F mode. */
+#lookList190 .tick200{flex:none;width:18px;height:18px;border:1.5px solid var(--ui-muted);border-radius:4px;display:grid;place-items:center}
+#lookList190 .ticked200 .tick200{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--actionInk,#fff)}
+#lookList190 .tick200 svg{width:14px;height:14px}
+.lookPdf200 button[data-pdf200]{min-width:84px}
+.lookPdf200 button[data-pdf200=wm]{min-width:134px}
 .strip190 .count190{min-width:46px;text-align:right}
 /* A narrow half: the buttons stand closer, so that «+» does not go to a line of its own and the sheet does not jump. */
 .strip190{container-type:inline-size}
-@container (max-width:910px){body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 7px}.strip190 .sbBar180{gap:4px}}
+.lookSide200{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ownerText.outer200{color:var(--state-warn-ink,var(--state-warn));font-weight:600}
+/* The filter «СБ»: the numbers of the leaders in the bar. The chips that choose the rows wait in their places. */
+.strip190:not(.sb200) :is(.sbSummary180,.sbCount200){display:none}
+.strip190 .lookChips200 button:disabled{opacity:.46}
+.strip190.sb200 .sbSummary180{flex:100 1 0;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+@container (max-width:1040px){.rowMarks200 i{display:none}body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 7px}.strip190 .sbBar180,.lookSide200{gap:4px}}
+@container (max-width:1010px){.zoneBar200 [data-zoneact200=on] span{display:none}body .strip190 .sbBar180 :is(.lookChips200 button,.chip200){padding:2px 5px}.strip190 .sbBar180{gap:3px}.strip190 .sbBar180 .grow{padding:0;margin:0;min-width:0}.lookSide200{gap:3px}}
 .sbBar180 .docGap200{flex:none;width:52px}
+/* An ordinary half: the buttons are closer, so the chips on the left keep their one line. The widths are the same in both views. */
+@container (max-width:1190px){
+ .sbSide200 span{display:none}.sbSide200 i{display:inline}
+ .docSide200{gap:4px}
+ body :is(.sbBar180,.spDockBar150) .docSwitch200 .openSp200{min-width:42px;padding:2px 6px}
+ body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:72px}
+ body :is(.sbBar180,.spDockBar150) .openSp200.spSide200:not(.sbSide200){width:56px}
+ .zoomSide200{width:144px}
+ .halves190 .spDockBar150 .sbSide200{margin-right:208px!important}
+}
+@container (max-width:1000px){
+ body :is(.sbBar180,.spDockBar150) .openSp200.openSp200{font-size:14px}
+ body :is(.sbBar180,.spDockBar150) .docSwitch200 .openSp200{min-width:37px;padding:2px 4px}
+ body :is(.sbBar180,.spDockBar150) .openSp200.sbSide200{width:64px;gap:2px}
+ body :is(.sbBar180,.spDockBar150) .openSp200.spSide200:not(.sbSide200){width:49px;gap:3px}
+ .zoomSide200{width:138px}
+ .halves190 .spDockBar150 .sbSide200{margin-right:195px!important}
+}
+/* The two groups of buttons do not fit side by side: the right one goes under the left, never over it. */
+@container (max-width:670px){.halves190 .spDockBar150 #spNumber150{display:none}.strip190 .sbBar180{flex-wrap:wrap}.strip190 .sbBar180>.lookSide200{flex-basis:100%}.strip190 .sbBar180>.docSide200{margin-left:auto}}
 body[data-view190] .openSp200{display:none}
 /* «Разметка» of the F mode: a clean sheet. The texts that are not written yet are the contents and stay. */
 body:not([data-view190]) .lookChips200 [data-look200=marks]{display:none}
-body[data-view190].clean200 .strip190 :is(.sbLead180,.spDot200,.label190:not(.old200),.zone200:not(:has(>span))){visibility:hidden}
+@container (max-width:720px){.rowMarks200>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+body[data-view190].clean200 .strip190 :is(.sbLead180,.spDot200,.rowActs200,.label190:not(.old200),.zone200:not(:has(>span))){visibility:hidden}
+
+/* The state of the sheet «СП» (80-sheet-state200.js): the dot of a row, its window, the two buttons outside of the sheet, the line. */
+:is(#specEditor150,.dock36) :is(.spPaper150,.picRows200) .spDot200{position:absolute;left:calc(185.1*var(--mm));top:0;width:max(4.7*var(--mm),13px);height:100%;padding:0;display:grid;place-items:center;cursor:pointer}
+.spDot200::before{content:'';width:max(2.3*var(--mm),7px);height:max(2.3*var(--mm),7px);border-radius:50%;background:var(--dot200);display:grid;place-items:center;font:800 calc(max(1.7*var(--mm),5.5px))/1 'Segoe UI',sans-serif;color:var(--dot-sign200,transparent)}
+.spDot200:hover::before{outline:2px solid color-mix(in srgb,var(--dot200) 45%,transparent)}
+.own200{--dot200:var(--state-none)}.none200{--dot200:var(--state-none)}
+.spDot200:is(.none200,.own200)::before{background:none;box-shadow:inset 0 0 0 1.3px var(--dot200)}
+.spDot200.ok200::before{content:'✓';--dot-sign200:var(--state-ok-sign)}
+.spDot200.warn200::before{content:'!';--dot-sign200:var(--state-warn-sign)}
+.spDot200.bad200::before{content:'✕';--dot-sign200:var(--state-bad-sign)}
+.rowActs200{position:absolute;right:calc(100% + 20*var(--mm) + 6px);top:0;height:100%;display:flex;gap:2px;align-items:center;justify-content:flex-end}
+:is(#specEditor150,.dock36) :is(.spPaper150,.picRows200) .rowActs200 button{width:24px;height:min(24px,100%);padding:3px;display:grid;place-items:center;color:var(--act200);background:color-mix(in srgb,var(--act200) 12%,var(--ui-surface));border:1px solid color-mix(in srgb,var(--act200) 40%,var(--ui-surface));border-radius:5px;cursor:pointer}
+/* The card is blue, the links are violet: neither is a colour of the dots. */
+.rowActs200 button{--act200:var(--doc-drawing)}.rowActs200 [data-rowact200=card]{--act200:var(--doc-model)}
+:is(#specEditor150,.dock36) :is(.spPaper150,.picRows200) .rowActs200 button:hover{color:var(--ui-surface);background:var(--act200);border-color:var(--act200)}
+.rowActs200 svg{width:16px;height:16px;max-height:100%}
+.spPaperScroll150:not(.acts200,.specLive200) .rowActs200,.strip190.noMarks200 .rowActs200{display:none}
+/* Настройки → «Мышь» → «Значки у всех строк листа СП» is off. At once, without a transition: it is done all the time. */
+body.actsNear200 :is(.spRow150,.picRow200):not(.on200,.now200,.spHl150,:hover,:focus-within)>.rowActs200{visibility:hidden}
+/* In «Просмотр» the place comes from the free field (actsPlace200, 81-picture-marks200.js). */
+.strip190 .rowActs200{right:calc(100% + var(--actR200,0px))}
+.strip190 .rowActs200 button{width:var(--actW200,24px)!important}
+.strip190.tight200 .rowActs200{flex-direction:column;justify-content:center;gap:1px}
+.strip190.tight200 .rowActs200 button{height:calc(50% - 1px)!important;min-height:0;flex:none;padding:0!important}
+.strip190.tight200 .rowActs200 svg{width:11px;height:11px}
+.strip190.over200 .rowActs200 button{padding:0!important;border-radius:3px}
+.strip190.over200 .specLive200 .spPaper150 .liveAdd200{right:calc(100% + 4.2*var(--mm))}
+.strip190.over200 .specLive200 .spPaper150 .spGrip150{right:calc(100% + 4.2*var(--mm) + max(3.6*var(--mm),15px))}
+/* The rows of a printed sheet: the same dots and buttons over the picture. */
+.picRows200{position:absolute;inset:0;--mm:calc(100cqh/297)}
+.picRow200{position:absolute;left:calc(20*var(--mm));width:calc(185*var(--mm));height:calc(8*var(--mm))}
+.strip190 .picRow200 .spDot200{border:0!important;background:none!important;min-width:0;min-height:0;pointer-events:auto}
+.picRow200>.rowActs200{pointer-events:auto}
+.rowMarks200{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.rowMarks200 i{font-style:normal}
+.rowMarks200:has(input:disabled){opacity:.5;cursor:default}
+.spPaperScroll150.acts200{padding-left:62px}
+.rowWin200{position:fixed;z-index:57;width:380px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;background:var(--ui-surface);color:var(--ui-text,inherit);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 10px 28px #0005;font-size:13px;line-height:1.35}
+.rowWin200:focus{outline:none}
+.rowWin200.pinned200{border-color:var(--ui-accent);box-shadow:0 0 0 1px var(--ui-accent),0 10px 28px #0005}
+.rowWin200 header{display:flex;align-items:flex-start;gap:4px;padding:8px 6px 6px 12px}
+.rowWin200.pinned200 header{cursor:grab}
+.rowWin200.dragged200 header{cursor:grabbing}
+.rowWin200 header b{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:2px}
+.rowWin200 header button{flex:none;width:26px;height:26px;min-height:0;padding:4px;display:grid;place-items:center;border:0;background:none;font-size:17px;line-height:1}
+.rowWin200 header button:hover{background:var(--ui-sel)}
+.rowWin200 header button[aria-pressed=true]{color:var(--ui-accent);background:var(--ui-sel)}
+.rowWin200 header svg{width:16px;height:16px}
+.rowWin200 ul{list-style:none;margin:0;padding:0 8px 8px 12px;overflow:auto}
+.rowWin200 li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:8px;align-items:start;padding:4px 0}
+.rowWin200 li>span{overflow-wrap:anywhere}
+.rowWin200 li b.bad{color:var(--state-bad-ink)}
+.rowWin200 li button{min-height:22px;padding:1px 6px;font-size:12px;white-space:nowrap}
+.sign200{width:15px;height:15px;margin-top:1px;flex:none;color:var(--ui-muted)}
+.sign200.ok{color:var(--state-ok)}.sign200.warn{color:var(--state-warn)}.sign200.bad{color:var(--state-bad)}.sign200.wait{color:var(--state-none)}.sign200.info{color:var(--state-info)}
+.state200{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.state200 .sign200{margin:0}
+.state200 button{min-height:0!important;height:auto;padding:1px 4px!important;font-size:inherit;color:var(--ui-accent);background:none;border:0}
+.state200 button:hover{text-decoration:underline}
+.calm200{width:9px;height:9px;border-radius:50%;background:var(--state-ok)}
+.stateLine200{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:4px 14px}
+#spIssues200>b:first-of-type{flex:none}
+/* Извещения (83-notices200.js) */
+.noticeHand200,.strip190 .sheet190 .noticeHand200.noticeHand200.noticeHand200,.strip190 .sheet190.noticeHand200.noticeHand200.noticeHand200{cursor:pointer!important}
+.specLive200 input.noticeHand200{box-shadow:inset 0 -2px var(--ui-accent)!important}
+.zonePop200.noticePop200{width:420px;max-height:calc(100vh - 16px);overflow:auto;outline:0;overflow-wrap:anywhere}
+.noticePop200 .noticeFile200{display:grid;justify-items:start;justify-content:start;gap:2px;height:auto;padding:6px 9px;text-align:left;white-space:normal}
+.noticePop200 .noticeFile200 small{font-weight:400}
+.noticePop200 summary{cursor:pointer}
+.noticePop200 .noticeList200{display:grid;gap:4px;max-height:220px;overflow:auto;margin-top:6px}
+
+/* The file under the sheet (85-pair200.js): the folder gives way in the middle, the name stays whole. */
+.fileLine200{order:2;flex:none;height:22px;display:flex;align-items:center;gap:0 8px;padding:0 4px;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--ui-muted)}
+.fileLine200 button{gap:0;display:inline-flex;align-items:center;min-width:0;min-height:20px;height:20px;padding:0 4px;border:0;border-radius:4px;background:none;color:inherit;font-size:12px;font-weight:400;flex:0 1 auto}
+.fileLine200 button:is(:hover,:focus-visible):not(:disabled){color:var(--ui-text,inherit);text-decoration:underline}
+.fileLine200 button:disabled{opacity:1;cursor:default}
+.fileLine200 button>*{flex:none}
+.fileLine200 button>.dir200{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.fileLine200 b{font-weight:600}
+.fileLine200 :is(.kind200,.with200){flex:none}
+.fileLine200 .with200{margin-left:8px}
+.fileLine200 .warn{color:var(--state-warn-ink)}
+
+/* «Извещения», the journal of the project (86-notice-journal200.js). */
+#dlg:has(#izvTabs200){width:min(1040px,94vw);max-width:none}
+#journal200{display:grid;gap:14px}
+#journal200 p{margin:0;line-height:1.4}
+#journal200 section{display:grid;gap:8px}
+#journal200 h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0;font-size:16px}
+#journal200 h3 small{font-size:13px;font-weight:400;color:var(--ui-muted)}
+#journal200 h4{margin:0;font-size:12px;font-weight:600;color:var(--ui-muted)}
+#journal200 .warnBox{padding:8px 11px;border:1px solid var(--state-warn);border-radius:7px}
+#journal200 .list{border:1px solid var(--ui-edge);border-radius:7px;overflow:hidden}
+#journal200 details+details{border-top:1px solid var(--ui-edge)}
+#journal200 .list summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 12px;cursor:pointer;list-style:none}
+#journal200 summary::-webkit-details-marker{display:none}
+#journal200 summary:hover,#journal200 details[open]>summary{background:color-mix(in srgb,var(--ui-accent) 9%,transparent)}
+#journal200 summary:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+#journal200 .n{font-variant-numeric:tabular-nums}
+#journal200 .what{overflow-wrap:anywhere}
+#journal200 .state{font-size:13px;color:var(--ui-muted);white-space:nowrap}
+#journal200 :is(.state,small,li).warn{color:var(--state-warn-ink)}
+#journal200 :is(.state,small,li).bad{color:var(--state-bad-ink)}
+#journal200 .state:is(.warn,.bad){font-weight:600}
+#journal200 .inside{display:grid;gap:8px;padding:8px 12px 12px 76px}
+#journal200 ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+#journal200 li{line-height:1.4;overflow-wrap:anywhere}
+#journal200 li:has(button){display:flex;align-items:center;gap:8px}
+#journal200 li>span{flex:1;min-width:0;display:grid}
+#journal200 .words{display:grid;gap:3px}
+#journal200 .line{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;margin:0}

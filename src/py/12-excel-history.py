@@ -120,6 +120,14 @@ def pdf_back200(step):
     return done,left
 def history_action(params):
     global snapshot
+    if params.get('log'):
+        folder=log_folder200();folder.mkdir(parents=True,exist_ok=True)
+        os.startfile(str(folder));return {}
+    if params.get('unfinished'):return dict(items=unfinished200(project_base(rootfile())))
+    if params.get('back'):connect();return unfinished_back200(str(params['back']),project_base(rootfile()))
+    if params.get('leave'):
+        require(any(x['id']==params['leave'] for x in unfinished200(project_base(rootfile()))),'Этой записи уже нет')
+        writing_done200(storage/'Резервные копии'/params['leave']);return {}
     steps=history_read()
     active=[x for x in steps if not x.get('undone')]
     if not params.get('restore'):
@@ -198,7 +206,8 @@ def preflight(params):
         elif not os.access(p,os.W_OK):reason='Только чтение'
         elif r.get('version') and r['version']!=pathstat(p):reason='Изменён после считывания'
         elif p in docs and docs[p].Changed:reason='Есть несохранённые изменения'
-        elif ch['k']=='idx' and p.with_name(ch['value']+p.suffix).exists():reason='Имя уже занято'
+        elif ch['k']=='idx' and re.search(r'[<>:"/\\|?*\x00-\x1f]',ch['value']):reason='В имени файла нельзя < > : " / \\ | ? *'
+        elif ch['k']=='idx' and p.with_name(ch['value'].strip()+p.suffix).exists():reason='Имя уже занято'
         elif ch['k']=='mat' and not density.get(ch['value'].strip(),0)>0:reason='Нет плотности материала'
         if reason:errors[ch['uid']+':'+ch['k']]=reason+' · '+p.name
     return errors

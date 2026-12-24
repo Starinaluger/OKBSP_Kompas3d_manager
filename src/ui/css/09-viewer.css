@@ -18,4 +18,4 @@ body[data-side42=right] #viewer45{flex-direction:row-reverse}
 #move42{display:flex;align-items:center}
 /* Several sheets: a click turns the sheet. One sheet: a click closes the view (zoom-out above). */
 #viewer45 .picture36 img.paper33{cursor:zoom-out!important}
-#viewer45 .dock36:has(.pages42:not([data-count="1"])) .picture36 img.paper33{cursor:e-resize!important}
+#viewer45 .dock36.turn200 .picture36 img.paper33{cursor:e-resize!important}

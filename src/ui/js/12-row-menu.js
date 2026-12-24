@@ -1,4 +1,6 @@
 const pop=$('rowMenu')
+// The menu is a popover: inside a window that was moved it would be counted from the window and cut by its edge.
+pop.popover='manual'
 // The signs of the menus, by the words of the item: every menu goes through openMenu, so all of them have the same ones.
 Object.assign(paths,{
  mCheck200:'M5 12.5l4.5 4.5L19 7',mCopy200:'M9 9h11v11H9zM15 9V4H4v11h5',mCut200:'M6 6l12 12M18 6L6 18M4 4.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0M4 19.5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
@@ -19,28 +21,40 @@ const menuSigns200=[
  [/^(Папка и путь|Связанные файлы)/,'folder'],[/^Открыть/,'mOpen200'],[/^Просмотр чертежа|Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·/,'mEye200'],[/^Скрыть/,'mHide200'],
  [/^Переименовать|^Дать |^Взять|^Изменить|^Исправить/,'edit'],[/^Развернуть|^Свернуть|^Сжать/,'fold'],[/^Фильтр|^Отобрать|^Исключить|^Искать/,'mFilter200'],[/^По (возрастанию|убыванию)/,'mSort200'],
  [/толбц|^Настройки|^Снимки|^Высота|^Указать/,'sliders'],[/^Не прокручивать/,'mPin200'],[/длина|разделитель|ряд$/,'mWidth200'],[/^Преобразовать|^Забрать/,'mCube200'],[/^Заменить/,'mSwap200'],
- [/^Убрать пустую/,'mTrash200'],[/^(Поднять|Опустить)/,'mSort200'],[/^Перенести/,'mSwap200'],[/^Записать/,'edit'],[/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200']]
+ [/^Убрать пустую/,'mTrash200'],[/^(Поднять|Опустить)/,'mSort200'],[/^Перенести/,'mSwap200'],[/^Записать/,'edit'],[/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200'],[/\.(cdw|pdf|spw)$/i,'doc'],[/\.[am]3d$/i,'mCube200']]
+// A file to choose in a menu: its whole name and under it its folder, from the folder of the project where it can be.
+function fileItem200(path,go){
+ const at=path.lastIndexOf('\\'),dir=path.slice(0,Math.max(0,at)),base=projectFolder200(),low=dir.toLowerCase(),top=base.toLowerCase()
+ return [path.slice(at+1),go,false,'',low===top?'папка проекта':low.startsWith(top+'\\')?dir.slice(base.length+1):dir]
+}
+// The copies of an archive stand under the files in work.
+const archived200=path=>/\\[^\\]*(archive|архив|old|trash)[^\\]*\\/i.test(path)
+const byArchive200=(a,b)=>archived200(a)-archived200(b)
 function menuIcon200(name){const k=menuSigns200.find(([re])=>re.test(name))?.[1];return k&&paths[k]?icon(k):''}
-function dismiss(){pop.hidden=true;pop.replaceChildren()}
+let menuFrom200=null
+function dismiss(){if(pop.matches(':popover-open'))pop.hidePopover();pop.hidden=true;pop.replaceChildren();menuFrom200=null}
 function openMenu(e,title,actions){
-e.preventDefault();dismiss()
-// Dialogs and popups lie above the page, so the menu opens inside them.
+e.preventDefault();dismiss();menuFrom200={path:new Set(e.composedPath?.()||[]),at:performance.now()}
+ for(let x=e.target;x;x=x.parentNode)menuFrom200.path.add(x)
+// Dialogs and popups lie above the page and take the clicks, so the menu opens inside them.
 ;(e.target?.closest?.(':popover-open,dialog[open]')||document.body).append(pop)
 let heading=document.createElement('strong');heading.textContent=title;pop.append(heading)
 for(let action of actions){
 // Never two lines in a row, nor one at an end.
 if(!action){if(pop.lastChild!==heading&&pop.lastChild.tagName!=='HR')pop.append(document.createElement('hr'));continue}
-let [name,fn,disabled,cls]=action
+let [name,fn,disabled,cls,note]=action
 let b=document.createElement('button'),ticked=/^✓\s*/.test(name),text=document.createElement('span')
 b.type='button';b.disabled=!!disabled;b.className='plain '+(cls||'')
 text.textContent=name.replace(/^(✓|‹)\s*/,'')
 b.innerHTML='<i class="menuIcon200" aria-hidden="true">'+(ticked?icon('mCheck200'):menuIcon200(name))+'</i>';b.append(text)
+// The second line of an item: the folder of a file.
+if(note){const small=document.createElement('small');small.textContent=note;text.append(small)}
 if(ticked)b.setAttribute('aria-label',text.textContent+', включено')
 b.onclick=()=>{dismiss();fn()}
 pop.append(b)
 }
 if(pop.lastChild.tagName==='HR')pop.lastChild.remove()
-pop.hidden=false
+pop.hidden=false;pop.showPopover()
 pop.style.left=Math.max(6,Math.min(e.clientX,innerWidth-pop.offsetWidth-7))+'px'
 pop.style.top=Math.max(6,Math.min(e.clientY,innerHeight-pop.offsetHeight-7))+'px'
 }
@@ -62,7 +76,9 @@ window.addEventListener('keydown',e=>{
  e.preventDefault();e.stopImmediatePropagation()
  if(!e.repeat)close()
 },true)
-document.addEventListener('scroll',e=>{if(e.target!==pop)dismiss()},true)
+// The menu goes when its own place is scrolled. The other half follows the row that was pressed and scrolls by itself, and the
+// table may bring the row in sight right after the press: neither closes it.
+document.addEventListener('scroll',e=>{if(e.target!==pop&&(!menuFrom200||menuFrom200.path.has(e.target)&&performance.now()-menuFrom200.at>400))dismiss()},true)
 window.addEventListener('blur',dismiss)
 window.addEventListener('resize',dismiss)
 function exportMenu(fmt){
@@ -75,10 +91,12 @@ function fileMenu200(e,keys,row){
  if(!list.length)return false
  e.stopImmediatePropagation()
  const inside=k=>inProject83({file:k,filename:snapshot.files[k]}),each=(text,fn,off)=>list.map(k=>[text+tail(k),()=>fn(k),off?.(k)])
+ const k0=list[0],own=data[row?.dataset.id]?.file&&!row.closest('#dwBody')?data[row.dataset.id]:data.find(r=>r.file===k0||r.docs?.includes(k0)||r.pdf?.includes(k0)||r.spw?.includes(k0))
  openMenu(e,list.length>1?'Файлов · '+list.length:name(list[0]),[
+  ...(own?[...fixMenu200(own),null]:[]),
+  ...list.filter(isDrawing200).map(k=>['Просмотр чертежа'+tail(k),()=>drawingWindow200(k)]),...each('Открыть',openFile),...graphAct200(own,k0),null,
   ...each('Показать в папке проекта',k=>task('Ищу файл в папке проекта…',()=>revealFile111(snapshot.files[k])),k=>!inside(k)),
-  ...each('Показать в проводнике Windows',k=>task('Открываю папку…',()=>request('/folder43',{key:k,select:true}))),null,
-  ...list.filter(isDrawing200).map(k=>['Просмотр чертежа'+tail(k),()=>drawingWindow200(k)]),...each('Открыть',openFile),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
+  ...each('Показать в проводнике Windows',k=>task('Открываю папку…',()=>request('/folder43',{key:k,select:true}))),[list.length>1?'Копировать пути':'Копировать путь',()=>copyPaths90(list.map(k=>snapshot.files[k]))],
   ...(row?[null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY}))]]:[])])
  return true
 }
@@ -93,7 +111,7 @@ document.addEventListener('contextmenu',e=>{
 },true)
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
-if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[...(data[tr.dataset.owner42]?[['Исправить связи…',()=>links200(data[tr.dataset.owner42])]]:[]),['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть спецификацию',()=>openFile(tr.dataset.spw42)],['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],...graphAct200(data[tr.dataset.owner42],tr.dataset.spw42),null,['Открыть папку',()=>folder43(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]])
 if(!tr||e.target.matches('input.note'))return
 if(out182&&+tr.dataset.id<-1)return outMenu200(e,+tr.dataset.id)
 let r=data[+tr.dataset.id]
@@ -115,8 +133,8 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
 // Several rows: one layer for all of them (the same window as «Цвет и слой»), written by «Применить изменения».
 if(!single&&!drawingsOpen&&!specMode)actions.push(['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
 if(single){
-// By sense: the object · its documents · the file · the view of the table · export · the look.
-actions.push(null,['Карточка объекта…',()=>card105(r)],['Связи…',()=>links200(r)],['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
+// By need: repair · the object · its documents · the file · the view of the table · export · the look.
+actions.push(...fixMenu200(r),null,['Карточка объекта…',()=>card105(r)],...graphAct200(r),['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
 if(r.file)actions.push(['Предпросмотр…',()=>previewMenu41(e,r.file,+r.emb,false)])
 actions.push(null)
 if(r.docs.length)actions.push(['Просмотр чертежа',()=>drawingWindow200(r.docs[0])],['Открыть чертёж',()=>showLinked(r,'docs')])
@@ -135,6 +153,7 @@ if(!drawingsOpen&&!specMode&&!flat)actions.push(['Отобрать по сбор
 actions.push(null)
 }
 else actions.push(['Копировать пути',()=>copyPaths90(rows.filter(x=>x.file).map(x=>x.filename)),!rows.some(x=>x.file)],null)
+actions.push([single?'Создать извещение…':'Создать извещения… · '+rows.length,()=>izvCreate200(rows),!local||!rows.some(izvDocs200)],null)
 actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null)
 if(rows.some(x=>x.spw?.length&&inProject83(x)))actions.push(['Применить шаблон СП…',()=>askForm200(rows.filter(x=>x.spw?.length&&inProject83(x)).map(x=>x.spw[0]))],null)
 if(rows.some(x=>x.a))actions.push(['Цвет сборки…',()=>askAsmColor200(rows)])

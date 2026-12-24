@@ -47,7 +47,7 @@ async function loadIssues200(s,again=0,apart=false){
  catch(error){if(s.issueKey===key){s.issueKey='';s.issueError=error.message;if(session150===s)paintIssues200()}return}
  if(s.issueKey!==key)return
  if(r.wait){s.issueKey='';if(again<20){if(apart){await new Promise(r=>setTimeout(r,3000));return loadIssues200(s,again+1,true)}setTimeout(()=>{if(session150===s)loadIssues200(s,again+1)},3000)}return}
- s.issueError='';s.issues=r.issues
+ s.issueError='';s.issues=r.issues;s.formats=r.rows;s.formLyt200=r.form
  const compared=loadOrigin200(s,!s.readAsm200);s.readAsm200=false
  if(apart)await compared
  if(session150===s&&$('spSheets150'))paintIssues200()
@@ -57,33 +57,6 @@ function issueRows200(s,x){return x.rows||(s.links?.byUid.get(x.uid)||[]).filter
 // Checks that need no КОМПАС: a designation without its last number.
 function ownIssues200(s){
  return s.draft.rows.filter(r=>[15,20].includes(r.section)&&/[.\-]$/.test(plain150(r.mark))).map(r=>({uid:r.src?.[0]||'',level:'warn',field:'mark',title:'обозначение не закончено',pos:r.position,name:plain150(r.name),text:'В конце обозначения нет номера.',found:[],rows:[r]}))
-}
-// The state of each checked row: bad, warn or ok. Assemblies and parts are checked by the format and the designation, the rows of
-// all sections by the comparison with the assembly: until it is done, fasteners and bought items have no state.
-function rowStates200(s){
- const out=new Map()
- if(!s?.issues||!s.assembly.spw?.length)return out
- for(const r of s.draft.rows)if([15,20].includes(r.section)&&r.position)out.set(r.id,'ok')
- const placed=new Set(s.draft.rows.filter(r=>r.position).map(r=>r.id))
- for(const [id,x] of s.originRows||[])if(x.state==='own')out.set(id,'own');else if(x.state==='linked'&&placed.has(id))out.set(id,'ok')
- for(const x of s.shownIssues||[])for(const r of x.rows)if(out.get(r.id)!=='bad')out.set(r.id,x.level==='bad'?'bad':'warn')
- return out
-}
-const stateNames200={bad:'неверно',warn:'проверить',ok:'замечаний нет',own:'только в СП: строка вписана вручную, в сборке её нет. Это нормально'}
-function paintDots200(s){
- const states=rowStates200(s)
- for(const line of root150().querySelectorAll('.spRow150:not(.spMore150)')){
-  const state=states.get(line.dataset.sprow150)
-  line.classList.toggle('spOwn200',state==='own')
-  let dot=line.querySelector('.spDot200')
-  if(!state||!zonesOn200()){dot?.remove();continue}
-  if(!dot){dot=document.createElement('i');line.append(dot)}
-  dot.className='spDot200 '+state+'200';dot.title=stateNames200[state]
- }
- // The leaders of the drawing beside the sheet take the colours of their rows.
- for(const h of [halves190?.main,halves190?.dock2])if(h?.sbDrawing180?.data)paintLeaders180(h.sbDrawing180)
- if(s.drawing)paintLeaders180()
- return states
 }
 function listIssues200(s){
  s.originRows=originRows200(s)
@@ -103,17 +76,15 @@ function paintIssues200(){
   const cell=root150().querySelector('[data-sprow150="'+row.id+'"] [data-spfield150="'+(x.field||'format')+'"]')
   if(cell){cell.classList.add(x.level==='bad'?'spBad200':'spWarn200');cell.title=x.text}
  }
- const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
- const o=s.origin,apart=!o?'':(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':'')+
-  (o.wait?'<button type="button" id="originRead200" title="КОМПАС откроет сборку только для чтения">Сравнить со сборкой</button>':o.error?'<span class="muted">Со сборкой не сравнено: '+esc(o.error)+'</span>':o.apart?'<span class="muted">Со сборкой не сравнено: СП к ней не подключена</span>':'')
+ const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'&&x!=='none'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
+ const state=stateHtml200(s,!list.length&&!s.issueError),own=(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':''),line=state||own?'<div class="stateLine200">'+state+own+'</div>':''
  if(strip190.box&&!strip190.box.hidden)zonesPaint200()
  if(!bar)return
- bar.hidden=!on||!list.length&&!s.issueError&&!apart
- if(!list.length){bar.innerHTML=s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':s.origin?.rows&&!s.origin.apart?'<span class="muted">Замечаний нет</span>':'';bar.innerHTML+=apart;return}
+ bar.hidden=!on||!list.length&&!s.issueError&&!line
+ if(!list.length){bar.innerHTML=line+(s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':'');return}
  const i=s.issueAt=Math.min(s.issueAt||0,list.length-1),x=list[i]
- bar.innerHTML='<b>Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+
-  (states.length?'<span class="muted">без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'</span>':'')+apart+
-  '<span class="issueText200 '+(x.level==='bad'?'bad':'')+'"><b>Поз. '+esc(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата'))+'</b> '+esc(x.text)+'</span>'+
+ bar.innerHTML=line+'<b title="Без замечаний '+states.filter(x=>x==='ok').length+' из '+states.length+'">Замечаний '+list.length+'</b><button type="button" data-issue200="-1" aria-label="Предыдущее замечание">‹</button><span>'+(i+1)+' из '+list.length+'</span><button type="button" data-issue200="1" aria-label="Следующее замечание">›</button>'+
+  '<span class="issueText200 '+(x.level==='bad'?'bad':'')+'" title="'+esc(x.text)+'"><b>Поз. '+esc(x.pos||'—')+' · '+(x.title||(x.format?x.found.length?'старая ссылка на чертёж':'чертёж потерян':'нет формата'))+'</b> '+esc(x.text)+'</span>'+
   (x.found.length?'<button type="button" class="primary" id="issueFix200">'+(/\.spw$/i.test(x.found[0].name)?'Подключить СП…':'Подключить чертёж…')+'</button>':'')
 }
 function goIssue200(i){
@@ -169,5 +140,4 @@ onSheet150('click',e=>{
  const step=e.target.closest('[data-issue200]')
  if(step)goIssue200(session150.issueAt+Number(step.dataset.issue200))
  else if(e.target.closest('#issueFix200'))askAttach200()
- else if(e.target.closest('#originRead200')){e.target.closest('button').disabled=true;noteStatus('Читаю сборку в КОМПАСе…');loadOrigin200(session150,false).then(()=>noteStatus('СП сверена со сборкой'))}
 })

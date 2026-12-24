@@ -2,20 +2,20 @@
 // and its chips belong to the view and move with it. «Структура», «Чертежи» and «Проводник» keep their own fields
 // (#query, #dwQuery, #query111: the filters, the tabs and the saved views read them), the field of the half writes there.
 // «СП» and «СБ» light what is found, Enter goes to the next one; «Просмотр» keeps the sheets of the rows found.
-var find200={text:{sp:'',sb:'',strip:''},chips:{dw:new Set(),sp:new Set(),sb:new Set(),strip:new Set()},at:{sp:-1,sb:-1}}
+var find200={text:{sp:'',sb:'',strip:'',graph:''},chips:{dw:new Set(),sp:new Set(),sb:new Set(),strip:new Set()},at:{sp:-1,sb:-1}}
 const findSource200={tree:'query',dw:'dwQuery',files:'query111'}
-const findHint200={tree:'Поиск по таблице',tree2:'Поиск по таблице',dw:'Поиск по чертежам и ТТ',files:'Поиск в папке проекта',sp:'Найти на листе СП · Enter — дальше',sb:'Найти на чертеже · Enter — дальше',strip:'Поиск по чертежам',strip2:'Поиск по чертежам'}
+const findHint200={tree:'Поиск по таблице',tree2:'Поиск по таблице',dw:'Поиск по чертежам и ТТ',files:'Поиск в папке проекта',graph:'Найти объект · Enter — дальше',sp:'Найти на листе СП · Enter — дальше',sb:'Найти на чертеже · Enter — дальше',strip:'Поиск по чертежам',strip2:'Поиск по чертежам'}
 const findText200=view=>stripOf200(view)?stripFind200(stripOf200(view)).text:view==='tree2'?inSide200(2,()=>$('query').value):findSource200[view]?$(findSource200[view]).value:find200.text[view]||''
 const findChips200=view=>stripOf200(view)?stripFind200(stripOf200(view)).chips:view==='tree2'?inSide200(2,()=>filters.chips182||new Set()):view==='tree'?filters.chips182||new Set():find200.chips[view]||new Set()
 // The names of the views in a narrow half (22-halves.css shows one of the two).
-const viewShort200={tree:'Стр.',dw:'Черт.',strip:'Просм.',files:'Пров.'}
+const viewShort200={tree:'Стр.',dw:'Черт.',strip:'Просм.',files:'Пров.',graph:'Граф'}
 const chipsWork200=view=>['tree','tree2','dw','sp','sb','strip','strip2'].includes(view)
 // The remarks of the program about a row, as its red button shows them (issues80 and notes88 are filled by render).
 function remarkText200(r,drawn=drawings88()){
  if(r.parent==null||unchecked113(r))return ''
- return [issues80.get(r.id)?.tip,notes88.get(r.id),lostDocs88(r,drawn).length?'Нарушена связь чертежа с моделью':''].filter(Boolean).join(' · ')
+ return [issues80.get(r.id)?.tip,notes88.get(r.id),lostDocs88(r,drawn).length?'Виды чертежа построены не из этой модели · нарушена связь':''].filter(Boolean).join(' · ')
 }
-const ownText200=r=>[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentLabel(r),modifiedLabel(r)].join(' ').toLowerCase()
+const ownText200=r=>[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentNumber(r),parentLabel(r),modifiedLabel(r)].join(' ').toLowerCase()
 // The row holds the text: 'own' in its columns, else the place that is not seen in the table.
 function findIn200(r,q,drawn){
  if(ownText200(r).includes(q))return 'own'
@@ -69,7 +69,7 @@ function drawWhere200(item,tr,models,q){
   const w=half(e),view=w&&halfView200(w),tag=e.target.closest('[data-tag200]')
   if(!w)return
   const chip=e.target.closest('[data-viewchip200]')
-  if(chip)return chooseView190(w,chip.dataset.viewchip200)
+  if(chip)return pickView200(w,chip.dataset.viewchip200)
   if(tag){e.preventDefault();return pickChip200(view,tag.dataset.tag200)}
   if(e.target.closest('.findClear200'))return clearFind200(view)
   if(e.target.closest('.findField200'))showChips200(w)
@@ -127,7 +127,11 @@ function setFind200(view,text){
 function applyFind200(view){
  if(stripOf200(view)){stripAgain200();syncFinds200()}
  else if(view==='sp'||view==='sb'){find200.at[view]=-1;paintFind200(view);if(findText200(view)||findChips200(view).size)nextFind200(view,1)}
- else syncFinds200()
+ else{
+  // «Граф» goes to the object found.
+  if(view==='graph'&&findText200(view).trim())nextFind200(view,0)
+  syncFinds200()
+ }
 }
 function pickChip200(view,c){
  if(view==='tree2')return inSide200(2,()=>pickChip200('tree',c))
@@ -183,7 +187,8 @@ function foundEls200(view){
  const d=dock.sbDrawing180
  if(!d?.data)return []
  const ties=ties200(d)
- return [...d.box.querySelectorAll('.sbLead180')].filter(b=>{
+ const sheets=sheetLeaves200().filter(x=>x.assembly===d.assembly&&x.page?.closest('.sb200'))
+ return (sheets.length?sheets:[d]).flatMap(x=>[...x.box.querySelectorAll('.sbLead180')]).filter(b=>{
   const l=d.data.leaders[+b.dataset.sblead180],p=ties[+b.dataset.sblead180]
   if(!l||!p)return false
   const parts=data.filter(r=>p.uids.has(r.uid)&&r.parent===d.assembly.id)
@@ -202,6 +207,11 @@ function paintFind200(view){
 }
 function nextFind200(view,step){
  if(view==='tree2')return inSide200(2,()=>nextFind200('tree',step))
+ if(view==='graph'){
+  const q=findText200(view).trim().toLowerCase(),list=q?data.filter(r=>!r.excluded&&ownText200(r).includes(q)):[],at=list.findIndex(r=>r.id===anchor)
+  if(list.length&&(step||at<0))selectInTree180(list[at<0?0:(at+step+list.length)%list.length])
+  return
+ }
  if(stripOf200(view)){
   const n=strip190.pages.length
   if(n){const i=(strip190.current+step+n)%n;stripGo190(i);stripTree190(strip190.pages[i])}
@@ -239,22 +249,34 @@ function syncFinds200(){
   // The chips that are on stay seen in the field: a press takes one off.
   const tags=[...on,...(view==='tree'&&out182?['Вне сборки']:[])].map(c=>'<button type="button" data-tag200="'+esc(c)+'" title="Снять чипс «'+esc(c)+'»">'+esc(c)+' ×</button>').join(''),row=el.querySelector('.chipTags200')
   if(row.html200!==tags){row.html200=tags;row.innerHTML=tags}
-  // The views themselves, as in the list of the header; those without a tick there are left out. «СБ» and «СП» have buttons of their own
+  // The views themselves, as in the list of the header; those without a tick there are left out. «СП» and the filter «СБ» have buttons of their own
   // beside the sheet number (spButton200).
-  const now=baseView200(view),there=look.dock36?halfView200(el.dataset.half190==='main'?'other':'main'):'',views=el.querySelector('.viewChips200')
-  const html=Object.entries(halfNames190).filter(([k])=>baseView200(k)===k&&k!=='sp'&&k!=='sb'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there&&k!=='strip'&&k!=='tree'?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?k==='strip'||k==='tree'?' · откроется второй, со своим поиском':' · уже открыт в другой половине':''))+'"><span>'+name+'</span><i>'+(viewShort200[k]||name)+'</i></button>').join('')
+  const now=homeView200(view),there=look.dock36?halfView200(el.dataset.half190==='main'?'other':'main'):'',views=el.querySelector('.viewChips200')
+  const html=Object.entries(halfNames190).filter(([k])=>homeView200(k)===k&&k!=='sp'&&(k===now||!viewOff200(k))).map(([k,name])=>'<button type="button" data-viewchip200="'+k+'" aria-pressed="'+(k===now)+'"'+(k===there&&k!=='strip'&&k!=='tree'?' class="there200"':'')+' title="'+esc(name+' · '+halfTips190[k]+(k===there&&k!==now?k==='strip'||k==='tree'?' · откроется второй, со своим поиском':' · уже открыт в другой половине':''))+'"><span>'+name+'</span><i>'+(viewShort200[k]||name)+'</i></button>').join('')
   if(views.html200!==html){views.html200=html;views.innerHTML=html}
  }
  spButton200()
  drawChipPop200()
  window.syncTools200?.()
 }
-// «СБ» and «СП» in the bars of «Просмотр», of the drawing with numbers and of the sheet itself: each opens its view in this
-// half, a second press closes it.
+// «СП» opens the sheet in this half, a second press closes it. «СБ» in the bar of «Просмотр» is a filter of that very half
+// (sbFilter200, 79-two-strips200.js); in the bar of the sheet «СП» it opens «Просмотр» with the filter on.
 const docTips200={sb:['Сборочный чертёж с номерами позиций этой сборки','Закрыть сборочный чертёж'],sp:['Лист СП этой сборки','Закрыть лист СП']}
+const sbHalf200=b=>{const w=halves190.main.contains(b)?'main':'other';return homeView200(halfView200(w))==='strip'?w:''}
 function docHalf200(view){const v=halfViews190();return v.main===view?'main':look.dock36&&v.other===view?'other':''}
 function spButton200(){
+ for(const b of document.querySelectorAll('[data-side200]')){
+  // The arrow looks at the half where the sheet opens.
+  const left=halves190.main.contains(b)===!look.swap190,view=b.dataset.side200,own=halfView200(halves190.main.contains(b)?'main':'other')===view,on=!own&&!!docHalf200(view),what=view==='sb'?'сборочный чертёж':'лист СП'
+  b.classList.toggle('left200',!left);b.setAttribute('aria-pressed',String(on))
+  b.disabled=own;b.title=own?'Сборочный чертёж уже в этом окне':on?'Закрыть '+what:'Открыть '+what+' '+(left?'справа':'слева')
+ }
  for(const b of document.querySelectorAll('.openSp200[data-doc200]')){
+  if(b.dataset.doc200==='sb'&&sbHalf200(b)){
+   const on=halfView200(sbHalf200(b))==='sb'
+   b.setAttribute('aria-pressed',String(on));b.title=on?'Снова листать все чертежи':'Листать только сборочные чертежи'
+   continue
+  }
   const view=b.dataset.doc200,which=docHalf200(view),near=which&&!halfDock190(which)?.contains(b)
   b.setAttribute('aria-pressed',String(!!which))
   b.title=docTips200[view][which?1:0]+(near?' в соседней половине':'')
@@ -263,6 +285,7 @@ function spButton200(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-doc200]')
  if(!b)return
+ if(b.dataset.doc200==='sb'&&sbHalf200(b))return sbFilter200(sbHalf200(b))
  const view=b.dataset.doc200,which=docHalf200(view)
  if(!which){
   find200.two=twoStrips200()

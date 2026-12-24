@@ -41,13 +41,20 @@
   if(pending().length&&!confirm('Перечитать чертежи и заменить несохранённые правки?'))return
   openDrawings(true)
  }
- $('dwSave').onclick=async()=>{
+ $('dwSave').onclick=()=>{
+  const own=new Map(pending().map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
+  if(!own.size)return dwWrite200(own)
+  modal('В штампах новые имена','<div class="review">'+pending().filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own),0)},'Изменить и модели')
+  $('only200').onclick=()=>{$('dlg').close();setTimeout(()=>dwWrite200(new Map()),0)}
+ }
+ const dwWrite200=async(own,partial=false)=>{
+  const mine=r=>own.get(r.key)||{},other=r=>Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r))))
   let closeClean=pending().some(r=>r.opened&&!r.lock)
-  let edits=pending().map(r=>({key:r.key,version:r.version,patch:drawPatch(r),closeClean:!!r.opened&&!r.lock}))
-  if(!edits.length||!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? Будут сохранены правки всех строк, включая скрытые фильтром. При изменении числа пунктов ТТ может измениться форматирование текста.'))return
+  let edits=pending().map(r=>({key:r.key,version:r.version,patch:other(r),closeClean:!!r.opened&&!r.lock})).filter(x=>Object.keys(x.patch).length)
+  if(!edits.length&&!own.size||edits.length&&!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? Будут сохранены правки всех строк, включая скрытые фильтром. При изменении числа пунктов ТТ может измениться форматирование текста.'))return
   saving=true;busy('Сохраняю чертежи…');status.textContent='Сохраняю и проверяю файлы…'
   try{
-   let result=await request('/cdw',{edits})
+   let result=edits.length?await request('/cdw',{edits}):{items:[]}
    let errors=0,fresh=[]
    if(result.step)zones200.step=result.step
    drawUndo=[]
@@ -55,8 +62,8 @@
     let r=rows.find(y=>y.key===x.key)
     r.failed=x.error||''
     if(x.error){errors++;continue}
-    track71(savedKey(r),r,x.version,drawPatch(r))
-    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields}
+    track71(savedKey(r),r,x.version,other(r))
+    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}
    }
    status.textContent='Записано и проверено · '+(edits.length-errors)+' · Пропущено · '+errors+' '+(result.warning||'')
    if(errors<edits.length)pdfRevision132++
@@ -69,6 +76,30 @@
      status.textContent=said+' · PDF обновлены · '+pdf.made
      if(pdf.bad.length)modal('PDF не сделаны','<div class="review">'+pdf.bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
     }catch(e){status.textContent=said+' · PDF не сделаны · '+e.message}
+   }
+   if(own.size){
+    // The table of the drawings is read again: the models and the stamps of their other documents are new.
+    busy('Записываю модели и их документы…')
+    $('dwBody').keepView77()
+    // The other half selects its object anew and would take the table to it: the table stays where it was.
+    const at=[dwGrid.scrollLeft,dwGrid.scrollTop],stay=()=>setTimeout(()=>dwGrid.scrollTo(...at),60)
+    try{
+     const models=await stampModels200(rows.filter(r=>own.has(r.key)),own,partial)
+     drawingDrafts.delete(snapshot.project);drawingMode(false)
+     await showDrawings(await readDrawings77());stay()
+     if(models.step)zones200.step=models.step
+     const notes=models.noteWarning?models.noteWarning.split(' · '):[]
+     busy('Делаю PDF…')
+     try{
+      const pdf=await zoneExport200([...new Set([...own.keys(),...models.followed||[]])],models.step||'')
+      noteStatus('Модели и их документы записаны · PDF обновлены · '+pdf.made);notes.push(...pdf.bad.map(x=>'PDF · '+x))
+     }catch(e){noteStatus('Модели и их документы записаны · PDF прежние');notes.push('PDF · '+e.message)}
+     stay()
+     if(notes.length)modal('Записано, проверьте документы','<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')
+    }catch(e){
+     redraw()
+     if(!paperStop200(e,again=>dwWrite200(own,again)))modal('Модели не изменены','<p class="bad">'+esc(e.message)+'</p>')
+    }
    }
   }catch(e){status.textContent=e.message}
   finally{saving=false;busy('')}

@@ -4,7 +4,8 @@
 let place200=null
 const placeBar200=document.createElement('div')
 placeBar200.id='placeBar200';placeBar200.hidden=true
-halves190.split.before(placeBar200)
+// Under the halves: the buttons above them keep their places when it comes and goes.
+halves190.split.after(placeBar200)
 const onDrawing200=new Set(['sheet_extra','sheet','lead_orphan','lead_unknown','lead_pos','lead_mixed','lead_manual','lead_twice','ghost','free','twice','partial'])
 
 function openPlace200(owner,list,at,drawings=[],back=null){
@@ -28,7 +29,8 @@ function stepPlace200(step){
  if(document.body.dataset.max190)maximize190(document.body.dataset.max190)
  // A remark about a leader needs both: what is on the drawing and what the specification says.
  const shown=()=>look.dock36?Object.values(halfViews190()):[]
- if(p.sb){
+ // Both halves are laid out once for the whole walk: if any of its remarks needs the drawing, it stands there from the first one.
+ if(p.sb||dockDocuments134(p.owner).interactive&&p.list.some(v=>onDrawing200.has(v.kind))){
   if(!shown().includes('sb'))chooseView190(halfViews190().main==='sp'&&look.dock36?'other':'main','sb')
   if(!shown().includes('sp'))chooseView190(halfViews190().main==='sb'?'other':'main','sp')
  }else if(!shown().includes('sp'))chooseView190('main','sp')
@@ -107,6 +109,9 @@ function showOnDrawing200(){
  let hits=p.drawNote?[]:list.filter(l=>p.leads.includes(l.lead)&&(!x.evidence?.shown||p.leads.length>1||l.pos===x.evidence.shown))
  if(!hits.length&&!p.drawNote)hits=list.filter(l=>p.leads.includes(l.lead))
  if(!p.leads.length&&!p.drawNote&&x.pos&&['ghost','free','twice'].includes(x.kind))hits=list.filter(l=>l.pos===x.pos&&(x.kind!=='free'||!l.linked))
+ // Another sheet of the drawing: it comes in place, and the mark is set when its numbers are there (placeDrawn200).
+ const far=d.page&&hits.length&&!hits.some(l=>d.data.sheets[l.page||0]===d.sheet)?hits[0].page||0:-1
+ if(far>=0&&inStrip200(2,()=>{const i=strip190.pages.findIndex(q=>q.r===d.assembly&&q.page===far);if(i<0||i===strip190.current)return false;stripGo190(i);return true}))return paintPlace200()
  let near=null
  for(const l of hits){
   const n=l.page||0,sheet=d.data.sheets[n],page=d.box.querySelector('[data-sheet200="'+n+'"]')
@@ -118,9 +123,9 @@ function showOnDrawing200(){
  }
  if(near){
   // On the whole sheet of A1 a number is a few points high: the drawing comes nearer once, ⇔ over it shows the sheet again.
-  if(!d.zoom&&near.l.box&&d.box.clientWidth>24){
-   const high=(near.l.box[3]-near.l.box[1])*fitDrawing180(d)
-   if(high<13){d.zoom=Math.min(fitDrawing180(d)*4,fitDrawing180(d)*13/Math.max(1,high));d.near200=true;layout180(d)}
+  if(strips200[2].zoom===1&&near.l.box&&d.box.clientWidth>24){
+   const high=(near.l.box[3]-near.l.box[1])/d.sheet.height*d.box.querySelector('.leaf190').clientHeight
+   if(high<13){p.near200=true;inStrip200(2,()=>stripZoom190(Math.min(4,13/Math.max(1,high))))}
   }
   near.el.scrollIntoView({block:'center',inline:'center'})
  }else if(!p.drawNote&&(p.leads.length||['ghost','free','twice'].includes(x.kind)))p.drawNote='На листе это место не найдено'
@@ -129,7 +134,7 @@ function showOnDrawing200(){
 function placeDrawn200(d){if(place200&&d===placeDock200())showOnDrawing200()}
 function paintPlace200(){
  const p=place200
- placeBar200.hidden=!p
+ placeBar200.hidden=!p;halves190.split.classList.toggle('placing200',!!p)
  if(!p)return
  const x=p.list[p.at],level=x.level||'warn'
  if(!placeBar200.firstChild)placeBar200.innerHTML='<button type="button" data-place200="-1" title="Предыдущее замечание" aria-label="Предыдущее замечание">‹</button><button type="button" data-place200="1" title="Следующее замечание" aria-label="Следующее замечание">›</button><b></b>'+
@@ -144,12 +149,12 @@ function paintPlace200(){
 function closePlace200(restore=true){
  const p=place200
  if(!p)return
- const d=placeDock200()
- place200=null;placeBar200.hidden=true;leaveSpot200()
- if(d?.near200){d.near200=false;d.zoom=0;layout180(d)}
+ place200=null;placeBar200.hidden=true;halves190.split.classList.remove('placing200');leaveSpot200()
+ if(p.near200&&strips200[2].sb&&strips200[2].zoom>1)inStrip200(2,()=>{stripZoom190(1/strip190.zoom);stripGo190(strip190.current)})
  // The halves the person has changed meanwhile stay as they are.
  if(!restore||p.view!==snapshot||p.set!==JSON.stringify([halfViews190(),!!look.swap190]))return
  const old=shownViews200()
+ if(p.was.swap!==!!look.swap190)mirrorShare200()
  look.halfViews190=p.was.views;look.dock36=p.was.dock
  if(p.was.swap)look.swap190=true;else delete look.swap190
  savePrefs();gridSide38();syncToolbars55?.()

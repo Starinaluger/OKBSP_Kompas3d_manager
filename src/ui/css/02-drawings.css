@@ -13,10 +13,10 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
 #drawingPanel td,#drawingPanel th{position:static;white-space:normal;height:auto;padding:7px;vertical-align:top;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);text-align:left}
 #drawingPanel th{position:sticky;top:0;background:var(--ui-shade);z-index:3}
 #drawingPanel #dwBody td:first-child,#drawingPanel #dwHead th:first-child{position:sticky;left:0;z-index:2;background:var(--ui-surface)}#drawingPanel #dwHead th:first-child{z-index:4;background:var(--ui-shade)}#drawingPanel textarea{box-sizing:border-box;display:block;width:100%;min-height:48px;resize:vertical;font:inherit;line-height:1.35;color:inherit;background:var(--ui-bg);border-radius:4px;padding:5px;border:1px solid var(--ui-edge);user-select:text}
-#drawingPanel textarea.warnField{border-color:#d45759;box-shadow:inset 3px 0 #d45759;background:#ce392113}
+#drawingPanel textarea.warnField{border-color:var(--state-bad);box-shadow:inset 3px 0 var(--state-bad);background:color-mix(in srgb,var(--state-bad) 8%,transparent)}
 #drawingPanel textarea.dirtyField{border-bottom:3px solid var(--ui-accent)}
 #dwBody button{white-space:normal;text-align:left;height:auto;overflow-wrap:anywhere;display:block;color:var(--ui-accent);padding:4px}
-#drawingPanel .dwProblem{color:#aa342c;font-size:12px;overflow-wrap:anywhere}.dark #drawingPanel .dwProblem{color:#ffaaa0}
+#drawingPanel .dwProblem{color:var(--state-bad-ink);font-size:12px;overflow-wrap:anywhere}
 #dwQuery{max-width:220px}
 #historyList{max-height:48vh;overflow:auto}#historyList summary{padding:10px;cursor:pointer;background:var(--ui-shade);margin:4px 0}#historyList pre{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
 #dlg:has(#historyList){width:690px;max-width:94vw}
@@ -71,13 +71,13 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
 .dwPath{position:sticky;left:var(--dwGutter,36px);width:fit-content;max-width:calc((100vw - 120px)/var(--dwFactor,1));padding:5px}
 #drawingPanel #dwBody tr.dwGroup .dwPath button{position:static;padding:3px}
 #dwBody .dwNums{margin-bottom:3px}
-#dwBody tr[data-copy].dwEdited td{background-image:linear-gradient(#ecac2821,#ecac2821)!important;border-bottom-color:#be8b31}
-#dwBody tr.dwEdited .dwCheck{box-shadow:inset 4px 0 #e9aa31}
-#dwBody tr.dwSaved .dwCheck{box-shadow:inset 4px 0 #35ae76}
-#dwBody tr.dwSaved td{background-image:linear-gradient(#35ae7617,#35ae7617)!important}
+#dwBody tr[data-copy].dwEdited td{background-image:linear-gradient(color-mix(in srgb,var(--state-warn) 13%,transparent),color-mix(in srgb,var(--state-warn) 13%,transparent))!important;border-bottom-color:var(--state-warn)}
+#dwBody tr.dwEdited .dwCheck{box-shadow:inset 4px 0 var(--state-warn)}
+#dwBody tr.dwSaved .dwCheck{box-shadow:inset 4px 0 var(--state-ok)}
+#dwBody tr.dwSaved td{background-image:linear-gradient(color-mix(in srgb,var(--state-ok) 9%,transparent),color-mix(in srgb,var(--state-ok) 9%,transparent))!important}
 .dwChange{font-size:12px;font-weight:600;margin-top:3px}
-#dwBody .dwEdited .dwChange{color:#996311}.dark #dwBody .dwEdited .dwChange{color:#ffcb6e}
-#dwBody .dwSaved .dwChange{color:#208358}.dark #dwBody .dwSaved .dwChange{color:#68dea2}
+#dwBody .dwEdited .dwChange{color:var(--state-warn-ink)}
+#dwBody .dwSaved .dwChange{color:var(--state-ok-ink)}
 #rows .modelThumb,#dwBody .modelThumb{display:block;padding:0;width:100%;height:35px;text-align:center;cursor:zoom-in;overflow:hidden}
 #dwBody .modelThumb.dwLarge{height:92px}
 .modelThumb img{width:100%;height:100%;object-fit:contain;display:block;border-radius:4px}
@@ -124,7 +124,7 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
 #drawingPanel #dwBody tr[data-copy] td.dwCheck,#drawingPanel #dwBody tr.dwGroup td.dwCheck{position:sticky;left:0;z-index:2}
 #drawingPanel #dwBody tr.dwGroup>td:nth-child(2){overflow:clip}
 /* Fast opening from the cache (openCached130, 10-tabs-home.js): a row not yet compared with its file is grey and locked. */
-#dwBody tr.pending130>td{opacity:.42;filter:grayscale(1);transition:opacity .25s}
+#dwBody tr.pending130>td{opacity:.42;filter:grayscale(1);transition:opacity 150ms cubic-bezier(.23,1,.32,1)}
 #dwBody tr.pending130 textarea{cursor:not-allowed}
 #drawingPanel.reading130 #dwStatus{color:var(--ui-accent);font-weight:600}
 /* The preview keeps its place and size while the rows are compared: dimmed, not clickable. */

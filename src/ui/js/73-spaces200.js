@@ -126,7 +126,7 @@ function goSpace200(id,{keep=true,kept}={}){
   panelWidth39();gridSide38();syncToolbars55?.()
   halves190.main.hidden=false
   layoutHalves190();syncLayers98();drawQuick111()
-  activeHalf190(['tree','dw','files'].includes(look.halfViews190.other)?'other':'main')
+  activeHalf190(['tree','dw','files','graph'].includes(look.halfViews190.other)?'other':'main')
   syncFinds200();render()
   for(const fn of redo)fn()
   if(!set&&first?.zones200&&!zonesOn200())zoneSwitch200(true)

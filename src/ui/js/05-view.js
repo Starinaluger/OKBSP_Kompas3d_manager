@@ -36,13 +36,18 @@ function syncSqueeze104(){
  const rows=[...$('rows').querySelectorAll('tr[data-id]')],rest=rows.filter(tr=>!keepsOpen111(data[+tr.dataset.id]))
  showSqueeze104('fold',rows.length>0&&(rest.length?rest.every(tr=>tr.classList.contains('compact77')):!look.rowsOpen80),!specMode&&!outside&&!buy)
 }
+// A double click: a text that can be changed is edited in its place, the rest of the row opens the card. Nothing is opened in КОМПАС by it:
+// the badges of «Документы» do that with one click, and Enter and the right button (docs/DOUBLE-CLICK.md).
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
 const badge200=e.target.closest('[data-doc],[data-pdf],[data-spw110]')
 if(badge200)return showLinked(data[+badge200.closest('tr').dataset.id],badge200.matches('[data-doc]')?'docs':badge200.matches('[data-pdf]')?'pdf':'spw')
 if(e.target.closest('button,input,select'))return
+const card200=()=>{const r=data[+e.target.closest('tr')?.dataset.id];if(r)card105(r)}
 const own200=e.target.closest('td'),column200=own200?.dataset.key?.replace(/^\d+-/,'')
+// A click past the tick is not a wish for the card.
+if(own200?.matches('.center'))return
 if(column200==='first200'){
  const r=data[+own200.closest('tr').dataset.id]
  if(canInline60(own200,'first200'))return inlineEdit60(own200,'first200')
@@ -51,14 +56,15 @@ if(column200==='first200'){
 if(column200==='note200'&&!canInline60(own200,'note200'))return noteStatus('У главной сборки нет строки в СП: примечание писать некуда')
 // The own fields of an assembly are edited by a double click anywhere in the cell, as those of a part.
 if(!(own200?.dataset.k&&column200!=='idx')&&!overText111(e)&&selectDirect111(data[+e.target.closest('tr').dataset.id],e.ctrlKey))return
-if(e.target.closest('[data-key$="-type"]'))return openFile(data[+e.target.closest('tr').dataset.id].file)
+if(e.target.closest('[data-key$="-type"]'))return card200()
 if(e.target.closest('.ownerText'))return
 const td=e.target.closest('[data-k]')
-if(!td)return
+if(!td)return card200()
 const id=+td.parentNode.dataset.id
 const field=e.target.closest('[data-index-name63]')?'name':td.dataset.k
 if(canInline60(td,field))inlineEdit60(td,field)
   else if(!['idx','mark','mat','name','layer','section130','note200'].includes(td.dataset.k))edit([id],[td.dataset.k])
+  else card200()
 }
 $('batch').onclick=()=>edit([...selected],['mat'])
 $('more').onclick=()=>edit([...selected],['color','layer'])
@@ -84,7 +90,7 @@ $('fold').onclick=()=>{
 }
 $('query').oninput=()=>{clearSelection();renderOwn200()}
 $('undo').onclick=()=>{let step=historyList.pop();data=step.data;paint=step.paint;persist();render();undoSheet200(step)}
-$('reset').onclick=()=>modal('Сбросить правки?','<p>Сбросятся правки, заливка и фильтры. Комментарии сохранятся.</p>',()=>{data=structuredClone(initial);selected.clear();closed.clear();flat=false;anchor=null;historyList=[];filters={};$('query').value='';clearSelection();paint={};persist();render()},'Сбросить')
+$('reset').onclick=()=>modal('Сбросить правки?','<p>Сбросятся правки, заливка и фильтры. Комментарии сохранятся. Вписанное на листах СП останется, его убирает «Ещё» → «Вернуть как в СП».</p>',()=>{data=structuredClone(initial);selected.clear();closed.clear();flat=false;anchor=null;historyList=[];filters={};$('query').value='';clearSelection();paint={};persist();render();for(const s of projects150.values()){s.back200=null;if(s===session150)sheetBack200(s)}},'Сбросить')
 const groupNames={'Спецификация':'Спецификации','Сборка':'Подсборки','Деталь':'Детали','ПКИ':'ПКИ','Крепёж':'Крепёж'}
 const standardGroups=[...Object.keys(groupNames).slice(1),'Спецификация']
 const checkLabels={'Деталь':'Детали','Сборка':'Сборки и подсборки','ПКИ':'ПКИ, включая покупные сборки','Крепёж':'Крепёж'}

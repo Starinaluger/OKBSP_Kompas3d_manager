@@ -9,7 +9,7 @@ function fileTips200(p){
  const name=key=>key&&snapshot.files[key]?baseName77(snapshot.files[key]):'',spec=!!p?.spec,own=name(p&&(spec?p.spw:p.pdf?drawingOf200(p):p.key)),pdf=p?.pdf?name(p.key):''
  const turn='\n\nЩелчок по любой половине переключает туда и обратно.'
  return [
-  (pdf?'Готовый PDF: '+pdf:p?'Готового PDF нет, показан лист из файла КОМПАСа.':'Готовый PDF из папки проекта.')+
+  (pdf?(snapshot.archive200?.[p.key]?'Готовый PDF из архива: ':'Готовый PDF: ')+pdf:p?'Готового PDF нет, показан лист из файла КОМПАСа.':'Готовый PDF из папки проекта.')+
    '\nБыстро и без КОМПАСа. Ваших незаписанных правок в нём нет.\nМожет быть старше '+(spec?'СП':'чертежа')+', тогда в подписи листа «PDF старее '+(spec?'СП':'чертежа')+'».'+turn,
   (own?'Файл КОМПАСа: '+own:p?'Файл КОМПАСа для этого листа не найден, показан PDF.':'Лист из файла КОМПАСа.')+
    (spec?'\nЛист для правки: строки из файла и ваши незаписанные правки.':'\nЛист, как он сохранён в файле, сверху ваши незаписанные правки. КОМПАС печатает его во временную папку программы, проект не меняется.')+
@@ -25,7 +25,7 @@ function fileSwitch200(){
  paper.title=tips[0];file.title=tips[1]
  file.setAttribute('aria-pressed',String(cdw));paper.setAttribute('aria-pressed',String(!cdw))
  s.box.classList.toggle('pdf200',!cdw)
- stripDark200()
+ stripDark200();marksShow200()
 }
 function swapSheets200(){
  const s=strip190,cdw=!!look.stripCdw200
@@ -37,9 +37,10 @@ function swapSheets200(){
   const b=el.querySelector('.sheet190'),img=b.querySelector('img'),paper=img?.dataset.pdf39===p.key
   if(cdw){
    if(paper)el.paper200=img
-   if(paper&&el.file200){b.token36=null;b.replaceChildren(el.file200.img);el.fresh200=el.file200.version}
+   if(paper&&el.file200){b.token36=null;b.replaceChildren(el.file200.img);el.fresh200=el.file200.version;p.file200=p.spec?el.fresh200:''}
    continue
   }
+  p.file200=''
   // The sheet of the file may still be on its way: the PDF is in place then, and the late one is not taken.
   if(paper){b.token36=null;el.fresh200='';continue}
   if(img&&el.fresh200)el.file200={img,version:el.fresh200}

@@ -1,0 +1,22 @@
+/* The answer of the interface to a press and the few movements it has (87-motion200.js). Not moved on purpose, because it is done all
+   day long: the dots, the rows of the tables, the sheets turned by the wheel and the keys, the menus.
+   Only opacity and scale move, so nothing is laid out again and no button changes its place. */
+:root{--out200:cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:no-preference){
+ /* scale, not transform: some buttons are turned or shifted by their own transform. The two halves of one switch show the choice itself. */
+ :where(button:not(:disabled,.sheet190,.picture36,.zone200,.sbLead180,.spDot200)):where(:not(table *,#projects *,#rowMenu *,.spPaper150 *,.picRows200 *,.fileSwitch200 *,.docSwitch200 *)){transition:scale 120ms var(--out200)}
+ :where(button:not(:disabled,.sheet190,.picture36,.zone200,.sbLead180,.spDot200)):where(:not(table *,#projects *,#rowMenu *,.spPaper150 *,.picRows200 *,.fileSwitch200 *,.docSwitch200 *)):active{scale:.97}
+}
+/* The window at a dot: one appearance for the whole window, out of its dot; it leaves faster than it comes. */
+.rowWin200.in200{animation:winIn200 140ms var(--out200)}
+.rowWin200.out200{animation:winOut200 100ms var(--out200) forwards;pointer-events:none}
+@keyframes winIn200{from{opacity:0;scale:.97}}
+@keyframes winOut200{to{opacity:0;scale:.97}}
+/* The former sheet over the new one while «PDF» and «CDW» are exchanged. */
+.strip190 .ghost200{position:absolute;z-index:2;margin:0;max-width:none;pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+ .rowWin200.in200,.rowWin200.out200{animation-name:winFade200}
+ .rowWin200.out200{animation-direction:reverse}
+ @keyframes winFade200{from{opacity:0}}
+ #dlg.nudge181{animation:none}
+}

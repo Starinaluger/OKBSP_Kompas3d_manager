@@ -4,11 +4,11 @@ let nativeClient=false,buy='',buySearch='',buySort='name',buyDir=1,visiblePurcha
 let free111=false,freeTab111=false
 function paintTabs(){
 $('homeTab56').setAttribute('aria-pressed',String(homeVisible56))
-const items=[...tabs].map(([sid,s])=>'<div data-key111="'+esc(sid)+'" title="'+esc(s.rows[0].filename)+'" class="project '+(!homeVisible56&&!blankTab&&!free111&&snapshot.project===sid?'current':'')+'"><button data-proj="'+sid+'" title="'+esc(s.rows[0].filename)+'">'+icon('tree')+esc(s.rows[0].name)+(views.get(sid)?.dirty?' •':'')+'</button>'+(tabs.size>1?'<button title="Закрыть вкладку" data-drop="'+sid+'">×</button>':'')+'</div>')
+const items=[...tabs].map(([sid,s])=>'<div data-key111="'+esc(sid)+'" title="'+esc(s.rows[0].filename)+'" class="project '+(!homeVisible56&&!blankTab&&!free111&&snapshot.project===sid?'current':'')+'"><button data-proj="'+sid+'" title="'+esc(s.rows[0].filename)+'">'+icon('tree')+'<span class="tabText200">'+(views.get(sid)?.dirty?'• ':'')+esc(s.rows[0].name)+'</span></button>'+(tabs.size>1?'<button title="Закрыть вкладку" data-drop="'+sid+'">×</button>':'')+'</div>')
 // «Проводник» keeps its place among the projects: look.freeAt111 projects stand before it.
-if(freeTab111)items.splice(Math.min(look.freeAt111??items.length,items.length),0,'<div data-key111="*free" class="project free111'+(free111?' current':'')+'"><button data-free111 title="Проводник без проекта · от домашней папки">'+folderIcon76+'Проводник</button><button data-freeclose111 title="Закрыть вкладку">×</button></div>')
+if(freeTab111)items.splice(Math.min(look.freeAt111??items.length,items.length),0,'<div data-key111="*free" class="project free111'+(free111?' current':'')+'"><button data-free111 title="Проводник без проекта · от домашней папки">'+folderIcon76+'<span class="tabText200">Проводник</span></button><button data-freeclose111 title="Закрыть вкладку">×</button></div>')
 $('projects').innerHTML=items.join('')
-if(blankTab)$('projects').insertAdjacentHTML('beforeend','<div class="project current"><button id="emptyLabel">Новая вкладка</button>'+(tabs.size?'<button id="closeEmpty" title="Закрыть вкладку">×</button>':'')+'</div>')
+if(blankTab)$('projects').insertAdjacentHTML('beforeend','<div class="project current"><button id="emptyLabel"><span class="tabText200">Новая вкладка</span></button>'+(tabs.size?'<button id="closeEmpty" title="Закрыть вкладку">×</button>':'')+'</div>')
 }
 function stash(){
 if(!snapshot.project)return
@@ -76,7 +76,8 @@ let sid=btn.dataset.drop
 if(!sid)return
 stash()
 let close=()=>task('Закрываю вкладку…',async()=>{
-let result=await request('/close',{sid});tabs.delete(sid);views.delete(sid);drawingDrafts.delete(sid);drawingViews77.delete(sid)
+const order=[...tabs.keys()],at=order.indexOf(sid)
+let result=await request('/close',{sid,next:order[at+1]||order[at-1]});tabs.delete(sid);views.delete(sid);drawingDrafts.delete(sid);drawingViews77.delete(sid)
 if(snapshot.project===sid){let empty=blankTab;activate(tabs.get(result.active));if(empty)newTab()}
 else paintTabs()
 })
@@ -89,13 +90,13 @@ function bindTabMove111(){
  box.addEventListener('pointerdown',e=>{
   const tab=e.target.closest('.project[data-key111]')
   if(e.button||!tab||e.target.closest('[data-drop],[data-freeclose111]'))return
-  const start=e.clientX
+  const start=e.clientX,all=[...box.querySelectorAll('.project[data-key111]')],was=all.indexOf(tab),others=all.filter(t=>t!==tab),wide=tab.offsetWidth
+  const mids=others.map(t=>{const r=t.getBoundingClientRect();return r.left+r.width/2})
   let moving=false
   const place=x=>{
-   const others=[...box.querySelectorAll('.project[data-key111]')].filter(t=>t!==tab)
-   const at=others.filter(t=>{const r=t.getBoundingClientRect();return r.left+r.width/2<x}).length
-   others.forEach((t,i)=>t.classList.toggle('before111',i===at))
-   box.classList.toggle('last111',at===others.length)
+   // The others make room at once, as in Chrome. Their places are those before the move.
+   const at=mids.filter(m=>m<x).length
+   others.forEach((t,i)=>{t.style.transform=i>=was&&i<at?'translateX('+-wide+'px)':i<was&&i>=at?'translateX('+wide+'px)':''})
    return {others,at}
   }
   const move=ev=>{
@@ -112,8 +113,8 @@ function bindTabMove111(){
    if(!moving)return
    box.moved111=performance.now()
    const {others,at}=place(ev.clientX)
-   tab.style.transform='';tab.classList.remove('moving111');box.classList.remove('moving111','last111')
-   others.forEach(t=>t.classList.remove('before111'))
+   tab.style.transform='';tab.classList.remove('moving111');box.classList.remove('moving111')
+   others.forEach(t=>{t.style.transform=''})
    if(ev.type==='pointercancel')return
    const keys=others.map(t=>t.dataset.key111);keys.splice(at,0,tab.dataset.key111)
    orderTabs111(keys)
@@ -132,14 +133,42 @@ function orderTabs111(keys){
  savePrefs();paintTabs()
 }
 bindTabMove111()
+// The rest of the habits of a browser: the wheel button closes a tab, Ctrl+Tab goes round them, Ctrl+W closes, Ctrl+T opens the
+// home page, Ctrl+1…8 is a tab by its number and Ctrl+9 the last one.
+function closeTab200(tab){
+ if(!tab||document.body.classList.contains('busy'))return
+ const b=tab.querySelector('[data-drop],[data-freeclose111],#closeEmpty')
+ if(b)b.click();else noteStatus('Последний открытый проект не закрывается')
+}
+$('projects').addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()})
+$('projects').addEventListener('auxclick',e=>{
+ const tab=e.button===1&&e.target.closest('.project')
+ if(tab){e.preventDefault();closeTab200(tab)}
+})
+$('projects').addEventListener('wheel',e=>{const b=$('projects');if(!e.ctrlKey&&b.scrollWidth>b.clientWidth){e.preventDefault();b.scrollLeft+=e.deltaY||e.deltaX}},{passive:false})
+$('tabs').addEventListener('dblclick',e=>{if(e.target===$('tabs'))openHome56()})
+window.addEventListener('keydown',e=>{
+ if(!e.ctrlKey||e.altKey||e.metaKey||e.isComposing||document.querySelector('dialog[open]')||document.body.classList.contains('busy')||document.body.dataset.view190||!$('tabs').offsetHeight)return
+ const list=[...$('projects').querySelectorAll('.project')],now=list.findIndex(t=>t.classList.contains('current')),n=/^Digit([1-9])$/.exec(e.code)?.[1]
+ let to
+ if(e.code==='Tab'&&list.length)to=list[now<0?0:(now+(e.shiftKey?-1:1)+list.length)%list.length]
+ else if(e.shiftKey)return
+ else if(n)to=n==='9'?list.at(-1):list[n-1]
+ else if(e.code==='KeyW'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&now>=0)closeTab200(list[now]);return}
+ else if(e.code==='KeyT'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)openHome56();return}
+ else return
+ e.preventDefault();e.stopImmediatePropagation()
+ if(to&&!to.classList.contains('current'))to.querySelector('button').click()
+},true)
 $('projects').oncontextmenu=e=>{
  const sid=e.target.closest('.project')?.querySelector('[data-proj]')?.dataset.proj
  if(!sid)return
+ const own=e.target.closest('.project')
  const send=action=>request('/project79',{sid,action}).catch(err=>modal('Не удалось выполнить','<p>'+esc(err.message)+'</p>'))
  openMenu(e,tabs.get(sid).rows[0].name,[
   ['Открыть папку проекта',()=>send('folder')],
   ['Комплектовщик документов',()=>send('pack')],null,
-  archiving79?['Остановить архивирование',()=>send('stop')]:['Архивировать проект…',()=>archive79(sid)]])
+  archiving79?['Остановить архивирование',()=>send('stop')]:['Архивировать проект…',()=>archive79(sid)],null,['Закрыть вкладку',()=>closeTab200(own),tabs.size<2]])
 }
 let archiving79=false
 const bytes79=n=>n<1048576?Math.ceil(n/1024).toLocaleString('ru')+' КБ':n<1073741824?(n/1048576).toLocaleString('ru',{maximumFractionDigits:1})+' МБ':(n/1073741824).toLocaleString('ru',{maximumFractionDigits:2})+' ГБ'

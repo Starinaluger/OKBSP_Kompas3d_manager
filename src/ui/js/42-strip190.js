@@ -39,8 +39,18 @@ function stripPages190(root){
  const specs=new Set(Object.values(snapshot.specPdf||{}))
  const sb=key=>/СБ/i.test(baseName77(snapshot.files[key]||''))?1:0
  // The whole branch in the order of the tree: the chips and the search of «Структура» do not narrow it, its own ones do.
+ // «СБ»: the assembly drawings of the project, whatever is searched for (the search lights the numbers there).
+ if(strip190.sb)return [root,...treeInside200(root)].flatMap(r=>{
+  if(!r.a||r.excluded||!dockDocuments134(r).interactive)return []
+  const pdf=structurePdfs200(r).find(key=>snapshot.files[key]&&!specs.has(key)&&stripSb190({r,key})),key=pdf||(r.docs||[]).find(key=>assemblyDrawing150(snapshot.files[key]))
+  const count=pdf&&(snapshot.pdfFormats?.[pdf]||'').trim().split(/\s+/).filter(Boolean).length||1
+  if(seen.has(key))return []
+  seen.add(key)
+  return Array.from({length:count},(_,page)=>({r,key,page,count,pdf:!!pdf}))
+ })
  const one=stripOne200()&&data.find(r=>r.uid===strip190.one)
- const rows=one?[one]:[root,...treeInside200(root)].filter(r=>ids.has(r.id)&&stripHit200(r))
+ const asked=strip190.force200
+ const rows=one?[one]:[root,...treeInside200(root)].filter(r=>ids.has(r.id)&&(stripHit200(r)||asked?.uid===r.uid))
  for(const r of rows){
   if(!one&&!strip190.all200&&r!==root&&(r.parent!==root.id||r.a))continue
   const all=structurePdfs200(r).filter(key=>snapshot.files[key]&&!specs.has(key)).sort((a,b)=>sb(b)-sb(a))
@@ -57,21 +67,25 @@ function stripPages190(root){
   // rows of the specifications (look.showSpecs42), whose sheets they are.
   const own=[]
   const bare=!pdfs.length&&!(r.docs||[]).some(key=>/\.cdw$/i.test(snapshot.files[key]||''))
-  if(structureSpw200()&&(document.body.dataset.view190||look.showSpecs42||one||bare||former)&&r.a)for(const spw of r.spw||[]){
+  if(structureSpw200()&&(document.body.dataset.view190||look.showSpecs42||one||bare||former||r.spw?.includes(asked?.key))&&r.a)for(const spw of r.spw||[]){
    const pdf=snapshot.specPdf?.[spw],has=!!(pdf&&snapshot.files[pdf]),key=has?pdf:spw
    if(!snapshot.files[key]||seen.has(key))continue
    seen.add(key)
    const real=has&&(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean).length||1,count=liveSheets200(spw,has)||real
    for(let page=0;page<count;page++)own.push({r,key,page,count,pdf:has,spec:true,spw,extra:page>=real})
   }
+  // A drawing chosen on the graph (92-graph-pick200.js) that no PDF of the row stands for.
+  if(asked?.uid===r.uid&&/\.cdw$/i.test(snapshot.files[asked.key]||'')&&!seen.has(asked.key)&&!pages.some(p=>p.r===r&&stripShows200(p,asked.key))){seen.add(asked.key);pages.push({r,key:asked.key,page:0,count:1,pdf:false})}
   if(pdfs.length){pages.push(...own);continue}
   const drawing=(r.docs||[]).find(key=>/\.cdw$/i.test(snapshot.files[key]||''))
-  if(drawing&&!seen.has(drawing)){seen.add(drawing);pages.push({r,key:drawing,page:0,count:1,pdf:false})}
+  if(drawing&&!seen.has(drawing)&&asked?.key!==drawing){seen.add(drawing);pages.push({r,key:drawing,page:0,count:1,pdf:false})}
   pages.push(...own)
  }
  return pages
 }
-function stripHeight190(){return strip190.scroll.clientHeight}
+// The whole height, the scroll bar at the bottom of an enlarged sheet included: the size of a sheet must not depend on the bars,
+// or a bar comes, the sheet gives way, the bar goes and the sheet jumps for ever (the user's video of 2026-12-24).
+function stripHeight190(){return strip190.scroll.offsetHeight}
 // 80: the least height of a sheet, as in --h190 below. Without it a low window showed another sheet than the chosen one.
 function stripPageHeight190(){return Math.round(Math.max(80,stripHeight190()-6)*strip190.zoom)+6}
 // The page in place: the one that holds the middle of the visible part of a page height.
@@ -87,9 +101,10 @@ function stripMount190(dock){
  if(s.box){hideStrip190(s.dock,strips200[3-s.n]);dock.querySelector('.picture36').after(s.box);s.dock=dock;return true}
  const box=document.createElement('div')
  box.className='strip190';box.hidden=true
- box.innerHTML='<div class="sbBar180"><span class="lookChips200" role="group" aria-label="Что показывать"><button type="button" data-look200="all" title="Листать все чертежи сборки подряд. Выключено — только чертёж выбранной строки, колесо ведёт к следующей строке">Подряд</button><button type="button" data-look200="model" title="Модель вместо чертежа">Модель</button><span class="fileSwitch200" role="group" aria-label="Откуда лист"><button type="button" data-look200="pdf" title="Выпущенный PDF как есть, без ваших незаписанных правок.&#10;Щелчок по любой половине переключает туда и обратно">PDF</button><button type="button" data-look200="cdw" title="Лист из самого файла, сверху ваши незаписанные правки. Нужен запущенный КОМПАС.&#10;Щелчок по любой половине переключает туда и обратно.&#10;Удерживать — большое окно с тем, что лежит за листом, пока кнопка зажата">CDW</button></span><button type="button" data-look200="dark">Чёрный</button><button type="button" data-look200="marks" title="Зелёные точки, рамки граф и подпись поверх листа. Ваши незаписанные тексты остаются на листе">Разметка</button></span><span class="grow"></span><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="false">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><span class="muted count190"></span><button type="button" data-zoom190="out" title="Мельче · Ctrl+колесо">−</button><button type="button" data-zoom190="fit" title="Лист целиком">⇔</button><button type="button" data-zoom190="in" title="Крупнее · Ctrl+колесо">+</button></div><div class="scroll190"></div>'
+ box.innerHTML='<div class="sbBar180"><span class="lookSide200"><span class="lookChips200" role="group" aria-label="Что показывать"><button type="button" data-look200="all" title="Листать все чертежи сборки подряд. Выключено — только чертёж выбранной строки, колесо ведёт к следующей строке">Подряд</button><button type="button" data-look200="model" title="Модель вместо чертежа">Модель</button><span class="fileSwitch200" role="group" aria-label="Откуда лист"><button type="button" data-look200="pdf" title="Выпущенный PDF как есть, без ваших незаписанных правок.&#10;Щелчок по любой половине переключает туда и обратно">PDF</button><button type="button" data-look200="cdw" title="Лист из самого файла, сверху ваши незаписанные правки. Нужен запущенный КОМПАС.&#10;Щелчок по любой половине переключает туда и обратно.&#10;Удерживать — большое окно с тем, что лежит за листом, пока кнопка зажата">CDW</button></span><label class="rowMarks200" title="Пометки на листе"><input type="checkbox" data-look200="rows"><span>Пометки<i> на листе</i></span></label><button type="button" data-look200="dark">Чёрный</button><button type="button" data-look200="marks" title="Зелёные точки, рамки граф и подпись поверх листа. Ваши незаписанные тексты остаются на листе">Разметка</button></span><span class="grow"></span><span class="muted sbSummary180"></span>'+counter200+'</span><span class="docSide200"><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="false">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><button type="button" class="openSp200 spSide200 sbSide200" data-side200="sb" aria-pressed="false" aria-label="Чертёж"><span>Чертёж</span><i>Черт.</i><svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button><button type="button" class="openSp200 spSide200" data-side200="sp" aria-pressed="false">СП<svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button><span class="zoomSide200"><span class="muted count190"></span><button type="button" data-zoom190="out" title="Мельче · Ctrl+колесо">−</button><button type="button" data-zoom190="fit" title="Лист целиком">⇔</button><button type="button" data-zoom190="in" title="Крупнее · Ctrl+колесо">+</button></span></span></div><div class="scroll190"></div>'
  dock.querySelector('.picture36').after(box)
  Object.assign(s,{dock,box,scroll:box.querySelector('.scroll190')})
+ sbChips200(s)
  const scroll=s.scroll
  mouseMount200(scroll)
  window.normMount200?.(box,scroll);window.zoneMount200?.(box,scroll)
@@ -144,10 +159,10 @@ function stripMount190(dock){
  scroll.addEventListener('scroll',()=>inStrip200(s.n,()=>{clearTimeout(rest);rest=setTimeout(stripSettle190,120)}))
  const resized=()=>inStrip200(s.n,()=>{
   if(!scroll.clientHeight)return
-  scroll.style.setProperty('--h190',Math.max(80,scroll.clientHeight-6)+'px')
+  scroll.style.setProperty('--h190',Math.max(80,scroll.offsetHeight-6)+'px')
   scroll.style.setProperty('--w190',Math.max(80,scroll.clientWidth)+'px')
   if(!box.hidden&&s.current>=0)stripGo190(s.current)
-  stripPlaceAll190();livePlace200();specHint200()
+  stripPlaceAll190();livePlace200();specHint200();sayFit200()
  })
  new ResizeObserver(()=>wait200(resized)||resized()).observe(scroll)
  // A click selects the row of the sheet, a double click opens its card; the picture itself opens nothing.
@@ -156,11 +171,13 @@ function stripMount190(dock){
   if(e.button||!s.pages.length)return
   // The live sheet of a specification keeps its own clicks (76-spec-live200.js).
   if(livePass200(e))return
+  // A dot or a button of a row over a picture (81-picture-marks200.js).
+  if(picClick200(e)){e.preventDefault();e.stopPropagation();return}
   e.preventDefault();e.stopPropagation()
   // A place of the title block or a remark (63-zones200.js).
   if(window.zoneClick200?.(e))return
   const lead=stripLead190(e)
-  if(lead){goLeader200(lead.b,lead.d,row=>pickStrip200(row,lead.d.assembly));return}
+  if(lead){goLeader200(lead.b,lead.d,s.sb?showPart200:row=>pickStrip200(row,lead.d.assembly));return}
   // A row of a printed specification (68-places200.js).
   const place=placeAt200(e.target,e.clientX,e.clientY)
   if(place){if(!place.doc||e.detail<=1)place.pick(undefined,e);if(e.detail<=1)liveFromPdf200(e);return}
@@ -176,6 +193,7 @@ function stripMount190(dock){
   // The first of the two clicks may have opened a small window or drawn the marks anew: the sheet is found by the place.
   zoneClose200();clearTimeout(live200.turn)
   if(e.target.closest('.specLive200')){if(!e.target.closest('[data-sprow150]'))e.stopPropagation();return}
+  if(e.target.closest('.picRow200 button')){e.preventDefault();e.stopPropagation();return}
   const page=(e.target.closest('[data-page190]')||document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-page190]'))
   if(!page)return
   e.preventDefault();e.stopPropagation()
@@ -198,7 +216,7 @@ function stripMount190(dock){
 function stripPaint190(el){
  const p=strip190.pages[+el.dataset.page190]
  if(!p||el.painted190)return
- el.painted190=true;el.fresh200='';el.paper200=el.file200=null
+ el.painted190=true;el.fresh200='';el.paper200=el.file200=null;p.file200=''
  el.querySelector('.label190').textContent=stripTitle200(p)
  const b=el.querySelector('.sheet190')
  if(p.extra)b.innerHTML=''
@@ -207,7 +225,7 @@ function stripPaint190(el){
  if(stripSb190(p))stripLeaders190(el,p)
  window.zonePage200?.(el)
 }
-function stripTitle200(p){return [code190(p.r,decimal200(strip190.n===2?'strip2':'strip')),p.r.name,p.spec&&'Спецификация'].filter(Boolean).join(' · ')+(p.count>1?' · лист '+(p.page+1)+' из '+p.count:'')}
+function stripTitle200(p){return [code190(p.r,decimal200(strip190.sb?'sb':strip190.n===2?'strip2':'strip')),p.r.name,p.spec&&'Спецификация'].filter(Boolean).join(' · ')+(p.count>1?' · лист '+(p.page+1)+' из '+p.count:'')}
 function stripBuild190(root){
  const s=strip190,pages=stripPages190(root)
  const sign=root.id+'|'+!!s.all200+'|'+pages.map(p=>p.key+'#'+p.page).join('|')
@@ -256,6 +274,7 @@ function stripCurrent190(i){
  // The keys of the leaders are read for the sheet in place only (36-sb-drawing.js).
  const leaf=s.leaves?.get(i)
  if(leaf)keysFor200(leaf)
+ sbCurrent200()
 }
 // The magnifier: a click on a free place of the sheet, a second one shows the whole sheet again.
 function stripLens200(e){
@@ -270,7 +289,7 @@ function stripFresh200(i){
  if(!local||!p||liveWant200(p))return
  const cdw=!!look.stripCdw200,key=p.spec?p.spw:p.pdf?drawingOf200(p):p.key,check=!cdw&&!!p.pdf
  // The sheet with the numbers comes from the CDW with them (stripLeaders190).
- if(cdw&&p.pdf&&stripSb190(p))return stripSbLabel200(i)
+ if((cdw||!p.pdf)&&stripSb190(p))return stripSbLabel200(i)
  const label=(text,old=false)=>{const x=s.scroll.querySelector('[data-page190="'+i+'"] .label190');if(x){text130(x,stripTitle200(p)+(text?' · '+text:''));x.classList.toggle('old200',old)}}
  if(!key)return cdw&&label('это PDF: его файл КОМПАСа не найден')
  if(!cdw&&!check&&p.spec&&look.sharpSpw111===false)return
@@ -297,14 +316,16 @@ function stripFresh200(i){
   if(el.fresh200===got.version)return
   const paper=el.querySelector('.sheet190 img')
   if(paper?.dataset.pdf39===p.key)el.paper200=paper
-  el.fresh200=got.version
+  el.fresh200=got.version;el.formats200=got.formats;p.file200=p.spec?got.version:''
   display36(el.querySelector('.sheet190'),key,0,previewUrl37(key,got.version)+'&hq=1'+(p.page?'&page='+p.page:''),1,true)
+  fileLine200()
  },check?150:500)
 }
 // The strip has stopped: its page in place selects its row.
 function stripSettle190(){
  const s=strip190
- if(!s.box||s.box.hidden||!s.pages.length)return
+ // Under the picture of a model the sheets have no height: their place says nothing of what the user looks at.
+ if(!s.box||s.box.hidden||s.model||!s.pages.length)return
  if(s.move200)return
  const at=stripAt190()
  if(at===s.current)return
@@ -374,8 +395,9 @@ function stripRow190(r){
  const s=strip190
  if(!r)return
  // The sheet in place may be a later one of the same row, or the specification whose row is the current one.
- const now=s.pages[s.current]
- if(now?.r.id===r.id&&(!now.spec||cursorRow40?.dataset.spw42===now.spw))return
+ const now=s.pages[s.current],asked=s.force200
+ if(asked?.uid===r.uid&&asked.key&&now&&stripShows200(now,asked.key))return
+ if(now?.r.id===r.id&&(!now.spec||halves190?.redraw200||cursorRow40?.dataset.spw42===now.spw))return
  let i=s.pages.findIndex(p=>p.r.id===r.id)
  if(i<0&&r.pdf?.length)i=s.pages.findIndex(p=>r.pdf.includes(p.key))
  if(i>=0&&i!==s.current)stripGo190(i)
@@ -398,24 +420,24 @@ function stripZoom190(factor,e){
  s.zoom=zoom;scroll.style.setProperty('--z190',zoom)
  scroll.classList.toggle('zoomed200',zoom>1)
  scroll.scrollLeft=fx*scroll.scrollWidth-x;scroll.scrollTop=fy*scroll.scrollHeight-y
- stripPlaceAll190();livePlace200()
+ stripPlaceAll190();livePlace200();actsPlace200()
 }
 function hideStrip190(dock,but){
  for(const s of Object.values(strips200)){
   if(s===but||!s.box||s.dock!==dock||s.box.hidden)continue
-  s.box.hidden=true;s.model=false;s.box.classList.remove('model200')
+  s.box.hidden=true;s.model=false;s.box.classList.remove('model200');dock.classList.remove('modelled200')
   const other=strips200[3-s.n],taken=other.dock===dock&&other.box&&!other.box.hidden&&!other.model
   dock.querySelector('.picture36').hidden=!!taken;dock.querySelector('small').hidden=!!taken
   if(s.n===liveStrip200)liveClose200()
  }
 }
 // The model takes the place of the sheets: the chip «Модель», or a row that has no drawing. The bar over them stays.
-function stripModel200(r){return !!r&&data[r.id]===r&&!document.body.dataset.view190&&(!!look.stripModel200||!hasSheet200(r))}
+function stripModel200(r){return !!r&&data[r.id]===r&&!document.body.dataset.view190&&(strip190.force200?.uid===r.uid?strip190.force200.model:!!look.stripModel200||!hasSheet200(r))}
 function stripView200(r){
  const s=strip190,dock=s.dock,b=dock.querySelector('.picture36'),on=stripModel200(r),was=s.model
  s.model=on;s.bare200=on&&!hasSheet200(r)
- s.box.classList.toggle('model200',on);b.hidden=!on
- for(const chip of s.box.querySelectorAll('[data-look200]:not([data-look200=marks])'))chip.setAttribute('aria-pressed',String(chip.dataset.look200==='all'?!look.stripOne200:!!look.stripModel200))
+ s.box.classList.toggle('model200',on);dock.classList.toggle('modelled200',on);b.hidden=!on
+ for(const chip of s.box.querySelectorAll('button[data-look200]:not([data-look200=marks])'))chip.setAttribute('aria-pressed',String(chip.dataset.look200==='all'?!look.stripOne200:s.force200&&s.force200.uid===r?.uid?s.force200.model:!!look.stripModel200))
  fileSwitch200()
  if(on){
   const id=viewKey35(r.file)+'|'+(r.emb||0)
@@ -429,9 +451,16 @@ function stripView200(r){
 }
 // «Чёрный»: a dark sheet with light lines, as «СБ» has it in the dark theme. It belongs to «CDW» and waits while that is off.
 function stripDark200(){
- const b=strip190.box.querySelector('[data-look200=dark]'),cdw=!!look.stripCdw200
- b.disabled=!cdw;b.setAttribute('aria-pressed',String(cdw&&!!look.stripDark200))
- b.title=cdw?'Чёрный лист со светлыми линиями, как в «СБ»':'Чёрный лист со светлыми линиями. Работает вместе с «CDW»'
+ const cdw=!!look.stripCdw200
+ // Two «Просмотр» may stand side by side, one on «PDF»: each sheet is dark by its own switch.
+ for(const s of Object.values(window.strips200||{1:strip190})){
+  if(!s.box)continue
+  const own=s===strip190?cdw:!!s.look?.[0],button=s.box.querySelector('[data-look200=dark]')
+  button.disabled=!own;button.setAttribute('aria-pressed',String(own&&!!look.stripDark200))
+  s.box.classList.toggle('dark200',own&&!!look.stripDark200)
+ }
+ const b=strip190.box.querySelector('[data-look200=dark]')
+ b.title=cdw?'Чёрный лист со светлыми линиями':'Чёрный лист со светлыми линиями. Работает вместе с «CDW»'
  document.body.classList.toggle('cdwDark200',cdw&&!!look.stripDark200)
  stripMarks200()
 }
@@ -450,14 +479,17 @@ function lookChip200(k){
   if(look.cleanSheet200)delete look.cleanSheet200;else look.cleanSheet200=true
   savePrefs();return stripMarks200()
  }
+ if(k==='rows')return marksSwitch200(!marksOn200())
  if(k==='cdw'||k==='pdf'){
+  fadeArm200()
   if(look.stripCdw200)delete look.stripCdw200;else look.stripCdw200=true
   savePrefs()
   fileSwitch200();swapSheets200();liveSwitch200()
   return stripFresh200(s.current)
  }
  if(k==='all'){if(look.stripOne200)delete look.stripOne200;else look.stripOne200=true}
- else if(look.stripModel200)delete look.stripModel200;else look.stripModel200=true
+ else if(s.force200?s.force200.model:look.stripModel200)delete look.stripModel200;else look.stripModel200=true
+ s.force200=null
  savePrefs()
  const r=window.apart200?.()&&data.find(x=>x.uid===s.dock.own200?.uid)||data[anchor]||s.pages[s.current]?.r||data[root.id]
  s.lastStrip=null
@@ -468,7 +500,7 @@ function dockStrip190(dock,tr,r,mode){
  if(mode!=='strip'){hideStrip190(dock);return false}
  hideDockDrawing180(dock);closeDock150(dock)
  // Two «Просмотр»: the row leads the strip it was chosen in, the other one keeps its sheet (79-two-strips200.js).
- const n=twoStrips200()&&stripOf200(halfViews190()[dock===halves190.main?'main':'other'])||1,own=n===strip190.n||halves190.turn200===dock
+ const n=twoStrips200()&&stripOf200(halfViews190()[dock===halves190.main?'main':'other'])||1,own=!twoStrips200()||n===strip190.n||halves190.turn200===dock
  return inStrip200(n,()=>{hideStrip190(dock,strip190);return !own&&stripKeep200(dock)||dockOwnStrip200(dock,tr,r)})
 }
 function dockOwnStrip200(dock,tr,r){
@@ -489,16 +521,21 @@ function dockOwnStrip200(dock,tr,r){
  if(moved&&!strip190.model&&strip190.current>=0)stripGo190(strip190.current)
  return true
 }
-// A row chosen in another view (the sheet, the leaders, the search) brings its sheet too.
-onSelect180((hook,row)=>{
+// A row chosen in another view (the sheet, the leaders, the search) brings its sheet too. «СБ» follows by pairDock190.
+onSelect180((hook,row)=>strip190.sb?inStrip200(1,()=>stripFollow200(row)):stripFollow200(row))
+function stripFollow200(row){
  const s=strip190
  if(s.quiet||!row||!s.box||s.box.hidden||window.apart200?.()||liveHold200())return
  clearTimeout(s.later200)
  s.one=row.uid
+ if(s.force200?.uid!==row.uid)s.force200=null
  const root=stripRoot190(row)
  if(root&&(root!==s.root||stripOne200()))stripBuild190(root)
- stripRow190(row);stripView200(row)
-})
+ // «СБ» of the same assembly stands in the other half: this one keeps its specification.
+ const now=s.pages[s.current]
+ if(!(now?.spec&&now.r.id===row.id&&s.sb!==true&&look.dock36&&Object.values(halfViews190()).includes('sb')))stripRow190(row)
+ stripView200(row)
+}
 // Leaders on the sheets of the assembly drawings (every sheet of the СБ of an assembly): the sheet as КОМПАС prints it
 // and the boxes of the position numbers come from POST /sbDrawing180 (18-sb-drawing.py, read only; cached in drawings180
 // with «Интерактивный чертёж»). Until they come, and when КОМПАС is closed, the page keeps its PDF without numbers.
@@ -510,8 +547,9 @@ function stripSbLabel200(i){
  const s=strip190,p=s.pages[i],el=s.scroll.querySelector('[data-page190="'+i+'"]'),label=el?.querySelector('.label190'),error=el?.sbError200
  // In «PDF» the label says how old the PDF is (stripFresh200).
  if(!label||!p||!stripSb190(p)||!look.stripCdw200&&p.pdf)return
- const cdw=look.stripCdw200&&(el.querySelector('.sbPage180')?'из файла CDW':error?'это PDF: '+error:'читаю CDW…')
+ const cdw=look.stripCdw200&&(el.querySelector('.sbPage180')?'из файла CDW':error?(p.pdf?'это PDF: ':'')+error:'читаю CDW…')
  label.textContent=stripTitle200(p)+(cdw?' · '+cdw:'')
+ fileLine200()
 }
 async function stripLeaders190(el,p){
  const s=strip190,key=JSON.stringify([snapshot.project,snapshot.stamp,p.r.uid,''])
@@ -534,7 +572,7 @@ async function stripLeaders190(el,p){
  stripPlace190(d)
  window.zonePage200?.(el)
  stripMark190(d,data[anchor])
- if(s.current===+el.dataset.page190)keysFor200(d)
+ if(s.current===+el.dataset.page190){keysFor200(d);sbCurrent200()}
 }
 // The sheet keeps the proportions of the drawing inside its page, whatever the zoom.
 function stripPlace190(d){
@@ -570,4 +608,4 @@ function stripLead190(e){
  if(!d)return null
  return {b,d}
 }
-onSelect180((hook,row)=>{if(!window.apart200?.())for(const d of stripLeaves200())stripMark190(d,row)})
+onSelect180((hook,row)=>{if(!window.apart200?.())for(const d of sheetLeaves200())if(!d.page?.closest('.sb200'))stripMark190(d,row)})

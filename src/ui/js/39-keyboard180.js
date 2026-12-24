@@ -31,5 +31,6 @@ document.addEventListener('keydown',e=>{
   else if(!foldSet.has(r.id)){foldSet.add(r.id);render()}
   return
  }
- if(e.key==='Enter'){e.preventDefault();card105(r);return}
+ // The row of a specification has a card of its own.
+ if(e.key==='Enter'){e.preventDefault();const spw=cursorRow40?.isConnected&&cursorRow40.dataset.spw42;spw?specCard170(spw):card105(r);return}
 })

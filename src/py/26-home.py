@@ -159,7 +159,7 @@ def home_thumbnail(path,view):
                 opened_doc=next((doc for doc in (documents.Item(i) for i in range(documents.Count))
                                  if doc and Path(doc.PathName or '.')==path),None)
                 doc=opened_doc or documents.Open(str(path),False,True)
-                require(doc,'Сборка недоступна')
+                require(alive200(doc,path),'Сборка недоступна')
                 try:
                     manager=CastTo(doc,'IKompasDocument3D1').ViewProjectionManager
                     names=[item.Name for item in (manager.ViewProjection(i) for i in range(manager.Count))

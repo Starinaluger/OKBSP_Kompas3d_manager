@@ -8,11 +8,13 @@ function drawingKey200(path){
  return data.flatMap(r=>r.docs||[]).find(k=>String(snapshot.files[k]).toLowerCase()===low)||''
 }
 // The drawing of a page of the strip. The pages of the specifications have none.
-function drawingOf200(p){return p.spec||specPage200(p)?'':(p.r.docs||[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.cdw$/i,'').toLowerCase()===baseName77(snapshot.files[p.key]||'').replace(/\.pdf$/i,'').toLowerCase())||''}
+function drawingOf200(p){return p.spec||specPage200(p)?'':(p.r.docs||[]).includes(snapshot.archive200?.[p.key])?snapshot.archive200[p.key]:(p.r.docs||[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.cdw$/i,'').toLowerCase()===baseName77(snapshot.files[p.key]||'').replace(/\.pdf$/i,'').toLowerCase())||''}
 function drawingPdf200(key){
  const stem=baseName77(snapshot.files[key]||'').replace(/\.cdw$/i,'').toLowerCase()
- return data.flatMap(r=>r.docs?.includes(key)?r.pdf||[]:[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.pdf$/i,'').toLowerCase()===stem)||''
+ return data.flatMap(r=>r.docs?.includes(key)?r.pdf||[]:[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.pdf$/i,'').toLowerCase()===stem)||archivePdf200(key)
 }
+// The PDF of «PDF_archive» that stands for a drawing without a PDF of its own (archive_find200, 05-export-find.py).
+function archivePdf200(key){return Object.entries(snapshot.archive200||{}).find(([pdf,doc])=>doc===key&&snapshot.files[pdf])?.[0]||''}
 function drawingWindow200(key,page=0){
  if(!key||!snapshot.files[key])return
  const w=drawingWin200

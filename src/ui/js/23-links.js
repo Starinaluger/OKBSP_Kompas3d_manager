@@ -21,11 +21,11 @@ function fixed95(r){
  return {issue,note:was||''}
 }
 function marks88(r,drawn){
- const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,bad=(issue?.fields.length||0)+Number(!!note)+lost,links=linkCount88(r),fixed=fixed95(r)&&!bad
+ const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,clash=clashes200(r),bad=(issue?.fields.length||0)+Number(!!note)+lost+clash.length,links=linkCount88(r),fixed=fixed95(r)&&!bad,tip=clashTip200(clash)
  // An object out of the checks keeps a grey mark: through it the checks are turned on again.
  const off=unchecked113(r)?'<button type="button" class="plain count85 off113" data-problems88 title="Не проверяется · исключён вручную&#10;Щелчок — включить проверку">⊘</button>':''
- const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,lost?'Нарушена связь чертежа с моделью':'','Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
- return '<span class="marks88">'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать список"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
+ const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
+ return '<span class="marks88"'+(tip?' data-clash200="'+esc(tip)+'"':'')+'>'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать граф"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
 }
 // The file name is an index and a title. Only the title is compared with the name.
 function splitTitle88(stem){
@@ -62,17 +62,23 @@ function problems88(r){
  const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div>'+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
  const off=unchecked113(r)
- modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+info+broken||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
+ modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+info+broken+recordBox200(r,true)||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
   try{
    const changes={}
    for(const k of fields){const v=value(k);if(v!==r[k])changes[k]=validateEdit60(r,k,v,false)}
-   if(Object.keys(changes).length){applyEdit60([r],changes);$('msg').textContent='Исправлено · нажмите «Применить изменения»'}
+   if(Object.keys(changes).length){applyEdit60([r],changes);$('msg').textContent='Исправлено · нажмите «Применить изменения»';if(lost.length||dups.some(x=>x[1]))again()}
   }catch(error){$('error').textContent=error.message;return false}
  }:null,'Внести в таблицу')
+ const again=()=>{const typed=fields.length?fields.map(k=>[k,value(k)]):[];fixFrom200(()=>{
+  const now=data.find(x=>x.uid===r.uid)
+  if(!now)return
+  problems88(now)
+  for(const [k,v] of typed){const field=$('problems87').querySelector('[data-field88="'+k+'"]');if(field&&field.value!==v){field.value=v;field.dispatchEvent(new Event('input',{bubbles:true}))}}
+ })}
  const panel=$('problems87'),input=k=>panel.querySelector('[data-field88="'+k+'"]'),value=k=>input(k).value
  // The window is drawn again: with the checks or without them.
  bindSkip113(panel,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)problems88(now)})
- panel.querySelectorAll('[data-dup130]').forEach(b=>b.onclick=()=>dups[+b.dataset.dup130][1]())
+ panel.querySelectorAll('[data-dup130]').forEach(b=>b.onclick=()=>{again();dups[+b.dataset.dup130][1]()})
  if(off)return
  // Both texts are remembered, so it is possible to go from one to the other any number of times.
  const first=!issue&&fixed95(r)?.issue?initial[r.id]:r,source={name:first.name,idx:first.idx}
@@ -102,7 +108,7 @@ function problems88(r){
  panel.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('textarea')){e.preventDefault();$('form').requestSubmit()}}
  panel.onclick=e=>{
   const link=e.target.closest('[data-relink88]')
-  if(link){$('dlg').close();relink88(link.dataset.relink88,r);return}
+  if(link){again();$('dlg').close();relink88(link.dataset.relink88,r);return}
   const take=e.target.closest('[data-take83]')?.dataset.take83
   if(take==='name'){input('name').value=source.name;input('idx').value=splitTitle88(source.idx)[0]+source.name.trim()}
   if(take==='idx'){input('idx').value=source.idx;input('name').value=splitTitle88(source.idx)[1]}
@@ -110,14 +116,99 @@ function problems88(r){
  }
  draw()
 }
+// A window with several problems comes back after each repair, until the user closes it (the user's request 2026-12-23). The
+// repair opens its own windows and may write for a while: the former window waits for the last of them. back() draws it anew.
+let fixBack200=null
+function fixFrom200(back){fixBack200=back}
+$('dlg').addEventListener('close',()=>{
+ const back=fixBack200
+ if(!back)return
+ const look=()=>{
+  if(fixBack200!==back||$('dlg').open)return
+  if(document.body.classList.contains('busy'))return setTimeout(look,150)
+  fixBack200=null;back()
+ }
+ setTimeout(look,150)
+})
 // The links of a component by kind. The window of the links and the card of the component show the same lists.
+// ---- a drawing against its model, field by field: the card of the object (the user's request of 2026-12-24)
+// [{k, title, now, state: ok|bad|warn|info, say, fix:[label, value]}]. The data are those of the sheets (63-zones200.js), so КОМПАС
+// is not opened, and the rules are those of «Чертежи»: what is switched off there is not a remark here.
+function grams200(text){
+ const m=drawCompare(text).replace(/\s/g,'').match(/^(\d+(?:[.,](\d+))?)(мг|mg|г|g|кг|kg|т|t)?\.?$/u)
+ if(!m)return null
+ const unit={мг:.001,mg:.001,г:1,g:1,т:1e6,t:1e6}[m[3]]??1000
+ // The last figure of the stamp is rounded: one unit of it is not a difference.
+ return {g:Number(m[1].replace(',','.'))*unit,step:unit/10**(m[2]?.length||0)}
+}
+function drawFacts200(r,key){
+ const row=zones200.rows.get(key),was=initial[r.id]
+ if(!row||row.unread200||row.error||!was)return null
+ const at={...row,draft:{...row.original},model:row.model||was},out=[],text=k=>String(row.original[k]||'').trim()
+ const put=(k,title,now,state,say='',fix=null)=>out.push({k,title,now,state,say,fix})
+ if(was.file){
+  const lost=!linkedTo88(row,was)
+  put('link','Связь с моделью',lost?linkTale200(row,was).short:baseName77(was.filename),!lost?'ok':row.old200||off130('link')||skipOn200(key,'link')?'info':'bad',lost?'другой файл':'')
+ }
+ for(const k of ['mark','name','mat']){
+  if(k==='mat'&&was.a)continue
+  const flag=drawFlag(at,k),target=drawTarget(at,k),same=!flag||k!=='mat'&&target&&carries200(text(k),was[k],k==='mark')
+  // «Пусто» on both sides is not an agreement.
+  put(k,drawFields[k],fracShow200(text(k)),same?(text(k)?'ok':'info'):'bad',same?'':!target?'':text(k).replace(/[‐-―−]/g,'-')===target.replace(/[‐-―−]/g,'-')?'в модели другое тире':'в модели «'+target+'»',!same&&target&&!row.lock?['Вписать из модели',target]:null)
+ }
+ const mass=grams200(row.stampMass)
+ if(was.mass!=null&&!was.virtual46){
+  // The stamp of a drawing of several embodiments carries the mass of one of them.
+  const other=!was.a&&drawCompare(text('mark'))!==drawCompare(was.mark)&&initial.some(x=>x.file===was.file&&x.emb!==was.emb)
+  const near=mass&&Math.abs(mass.g-was.mass)<=Math.max(mass.step,was.mass*.01)*1.001
+  put('mass','Масса',row.stampMass||'',!mass||other||!was.mass?'info':near?'ok':'warn',near&&!other?'':other?'в штампе другое исполнение':!was.mass?'в модели нет массы':mass?'в модели '+massText200(was.mass)+' г':row.stampMass?'сверить нельзя':'в штампе нет')
+ }
+ const hosts=[...new Set(places88(r).map(x=>data[x.parent]?.mark).filter(Boolean))],first=text('first'),known=first&&(was.a?[...hosts,was.mark]:hosts).some(m=>drawCompare(m)===drawCompare(first))
+ put('first',drawFields.first,first,known?'ok':first||!hosts.length?'info':'warn',known||!hosts.length?'':first?'другое изделие':'пусто',!first&&hosts.length===1&&!row.lock?['Вписать '+hosts[0],hosts[0]]:null)
+ if(!was.a){
+  const rough=rough33(row),tip=roughTip200(row)
+  put('ra','Шероховатость',rough.text==='—'?'':rough.text,tip?'warn':rough.text==='—'?'info':'ok',tip)
+ }
+ return out
+}
+function drawFactsHtml200(r,key){
+ const row=zones200.rows.get(key),list=drawFacts200(r,key)
+ if(!list)return '<div class="line"><span class="grow muted">'+(row?.error?'Чертёж не прочитан · '+esc(row.error):'Чертёж ещё не прочитан, сверить пока не с чем')+'</span><button type="button" data-fact200="read">Прочитать</button></div>'
+ return '<div class="places200 facts200">'+list.map(x=>'<div><span>'+esc(x.title)+'</span><b>'+(x.now?esc(x.now):'<i class="muted">пусто</i>')+'</b><em>'+
+   (x.fix?'<button type="button" class="plain" data-fact200="'+x.k+'" title="Щелчок: '+esc(x.fix[0])+', сначала покажу, что изменится">'+esc(x.say||x.fix[0])+' ›</button>':
+    x.k==='link'&&x.state==='bad'?'<button type="button" class="plain" data-fact200="link" title="Щелчок: перепривязать виды к этой модели">Исправить связь ›</button>':
+    x.say?'<span class="'+x.state+'">'+esc(x.say)+'</span>':'')+signSvg200(x.state)+'</em></div>').join('')+'</div>'+
+  (row.old200?'<div class="line"><span class="grow muted">Чертёж сохранён позже, чем прочитан</span><button type="button" data-fact200="read">Перечитать</button></div>':'')
+}
+function drawFactsPaint200(r){for(const box of document.querySelectorAll('#cardLinks105 [data-facts200]'))box.innerHTML=drawFactsHtml200(r,box.dataset.facts200)}
+async function drawFactsRead200(r,key,b){
+ b.disabled=true;b.textContent='Читаю…'
+ try{
+  zoneTake200((await request('/cdw',{keys:[key],quiet:true})).items,true);zonesPaint200();drawFactsPaint200(r)
+ }catch(e){if(b.isConnected){b.disabled=false;b.textContent='Прочитать';$('error').textContent=e.message}}
+}
+// One field of the stamp takes the text of the model: the usual list of changes is shown, «Отмена» leaves the drawing as it was.
+function drawFactFix200(r,key,k){
+ const row=zones200.rows.get(key),x=drawFacts200(r,key)?.find(y=>y.k===k)
+ if(!row||!x?.fix)return
+ const old=row.draft[k];let ok=false
+ row.draft[k]=x.fix[1]
+ zoneSave200('',[row])
+ const go=$('form').onsubmit
+ $('form').onsubmit=e=>{ok=true;return go(e)}
+ $('dlg').addEventListener('close',()=>{
+  if(ok)return
+  row.draft[k]=old;zones200.issues=null;zonesPaint200()
+  const now=data.find(y=>y.uid===r.uid);if(now)setTimeout(()=>card105(now),0)
+ },{once:true})
+}
 function linkGroups88(r,where=true){
  const drawn=drawings88()
  const line=(text,state,buttons,path='')=>'<div class="link88"><span '+(path?'data-path98="'+path+'" role="button" tabindex="0" title="Открыть папку · '+esc(snapshot.files[path]||'')+'"':'')+'>'+text+(state||'')+'</span>'+buttons+'</div>'
  const file=(k,more='',state='')=>line(esc(baseName77(snapshot.files[k])||'—'),state,'<button type="button" data-show88="'+k+'">Открыть</button>'+more,snapshot.files[k]?k:'')
- const state=k=>{const item=drawn.get(k);return !item||item.error?'':linkedTo88(item,r)?'<small>Связан с моделью</small>':'<small class="bad">Связь с моделью нарушена</small>'}
+ const state=k=>{if(!where)return '';const item=drawn.get(k);return !item||item.error?'':linkedTo88(item,r)?'<small>Связан с моделью</small>':'<small class="bad">Связь с моделью нарушена</small>'}
  const group=(title,rows)=>rows.length?'<section class="fix87"><h4>'+title+'<small>'+rows.length+'</small></h4>'+rows.join('')+'</section>':''
- return group('Чертежи',r.docs.map(k=>file(k,r.file?'<button type="button" data-relink88="'+k+'">Связь…</button>':'',state(k))))+
+ return group('Чертежи',r.docs.map(k=>file(k,r.file?'<button type="button" data-relink88="'+k+'">Связь…</button>':'',state(k))+(where?'':'<div data-facts200="'+k+'">'+drawFactsHtml200(r,k)+'</div>')))+
   group('Спецификации',(r.spw||[]).map(k=>file(k)))+group('PDF',r.pdf.map(k=>file(k)))+
   (where?group('Входит в сборки',places88(r).map(x=>line(esc([shortIndex(data[x.parent]),data[x.parent].name].filter(Boolean).join(' ')),'','<button type="button" data-go88="'+x.id+'">Показать</button>',data[x.parent].file))):'')
 }
@@ -128,9 +219,14 @@ function bindLinks88(box,r){
   if(path){$('dlg').close();folder43(path.dataset.path98);return}
   const b=e.target.closest('button')
   if(!b)return
+  const fact=b.dataset.fact200,at=fact&&b.closest('[data-facts200]').dataset.facts200
+  if(fact==='read')return drawFactsRead200(r,at,b)
+  // The window takes the place of the card without closing it: a late «close» of the card would take the edit back.
+  if(fact&&fact!=='link')return drawFactFix200(r,at,fact)
   $('dlg').close()
-  if(b.dataset.show88)openFile(b.dataset.show88)
-  else if(b.dataset.relink88)relink88(b.dataset.relink88,r)
+  if(fact){fixFrom200(()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)});const fix=linkFix200(at);fix&&!fix[2]?fix[1]():relink88(at,r)}
+  else if(b.dataset.show88)openFile(b.dataset.show88)
+  else if(b.dataset.relink88){fixFrom200(()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)});relink88(b.dataset.relink88,r)}
   else if(b.dataset.go88)reveal70(data[+b.dataset.go88])
  }
 }
@@ -157,6 +253,13 @@ function relink88(key,r=data.find(x=>x.file&&x.docs.includes(key))){
    setTimeout(()=>repairLinks88({key,model}),0)
   },'Проверить')
 }
+// One drawing has changed: it is read again, the others keep what was read, so their marks do not go away.
+async function reread200(key,kept){
+ const items=(await request('/cdw',{budget:true,keys:[key],quiet:true})).items,view=drawingViews77.get(snapshot.project)
+ if(kept&&view){view.items=kept.filter(x=>snapshot.files[x.key]).map(x=>items.find(y=>y.key===x.key)||x);view.stamp=snapshot.stamp}
+ zoneTake200(items,true);zonesPaint200()
+ if(!drawingsOpen)render()
+}
 // Without arguments all the drawings are checked against the models with the same names.
 function repairLinks88(args={}){
  const single=!!args.key
@@ -166,12 +269,11 @@ function repairLinks88(args={}){
   const issues=r=>r.issues.map(x=>'<p class="err">'+esc(x)+'</p>').join('')
   const about=single?'':'<p>Чертежей в проекте · '+res.count+'　 Совпадающих связей · '+res.verified+'</p><p>Проверяются одноимённые модели в дереве. Восстанавливаются только оборванные ссылки. Перед записью создаётся резервная копия.</p>'
   const html=about+'<div class="review">'+res.candidates.map(c=>'<label class="option"><input type="checkbox" class="link45" value="'+c.id+'" checked><span><b>'+esc(c.file)+'</b><br><small>'+esc(c.old)+(c.exists?' · этот файл существует':'')+'</small><br>→ '+esc(c.model)+(c.outside?'<br><small class="err">Модель не входит в текущий проект. Чертёж останется в списке с пометкой о связи.</small>':'')+'</span></label>').join('')+issues(res)+'</div>'
-  if(single&&res.verified&&lostDocs88({file:'+',filename:args.model,docs:[args.key]}).length){
-   // The link was repaired after the drawing had been read, so the saved reading is dropped.
-   drawingViews77.get(snapshot.project).items=null
-   if(!drawingsOpen)render()
+  if(single&&res.verified){
+   // The link is right in the file, so the remark came from an older reading: the drawing is read again whatever list showed it.
+   await reread200(args.key,drawings88().size?[...drawings88().values()]:null)
   }
-  if(!res.candidates.length)return modal(single&&res.verified?'Связь в порядке':'Нет однозначных замен',single&&res.verified?'<p>Чертёж уже связан с этой моделью.</p>':html)
+  if(!res.candidates.length)return modal(single&&res.verified?'Связь в порядке':'Нет однозначных замен',single&&res.verified?'<p>Чертёж уже связан с этой моделью. Программа перечитала его, замечание о связи снято.</p>':html)
   modal('Восстановить связи',html,()=>{
    let apply=[...document.querySelectorAll('.link45:checked')].map(x=>x.value)
    if(!apply.length)return false
@@ -179,11 +281,14 @@ function repairLinks88(args={}){
     const result=await request('/repair45',{...args,apply}),open=drawingsOpen
     if(result.done.length){
      drawingDrafts.delete(snapshot.project)
-     const view=drawingViews77.get(snapshot.project)
+     const view=drawingViews77.get(snapshot.project),kept=single&&view?.stamp===snapshot.stamp&&view.items
      if(view)view.items=null
      loadSnapshot(await request('/state'))
+     if(single)await reread200(args.key,kept)
      if(open){drawingMode(false);await showDrawings(await readDrawings77())}
     }
+    // The window the repair was asked from comes back with what is left: no window about the success in between.
+    if(single&&fixBack200&&result.done.length&&!result.issues.length)return noteStatus('Связь исправлена · '+result.done.join(', '))
     modal('Восстановлено · '+result.done.length,'<div class="review">'+result.done.map(f=>'<p>'+esc(f)+'</p>').join('')+issues(result)+'</div>')
    }),0)
   },'Восстановить')
@@ -193,7 +298,7 @@ $('repair45').onclick=()=>repairLinks88()
 // «Слои»: what the rows show. Each view keeps its own set (the user's request 2026-12-23): «Структура» in the fields of always
 // (look.marks98, look.block200…), the second «Структура» and «Чертежи» in look.layers200[view]. A view that was never set by
 // itself follows «Структура», until the two stand side by side and one of them is changed.
-const layerBase200={check:true,links:true,count:true,specs:true,pos:false,rows42:false,block200:true,bracket200:true,sections200:true}
+const layerBase200={check:true,links:true,count:true,specs:true,pos:false,rows42:false,block200:true,bracket200:true,sections200:true,notices200:false}
 const layerField200={rows42:'showSpecs42',block200:'block200',bracket200:'bracket200',sections200:'sections200'}
 function layer200(key,view=side200===2?'tree2':'tree'){
  const own=view==='tree'?undefined:look.layers200?.[view]?.[key]
@@ -210,7 +315,7 @@ function setLayer200(view,key,on){
  putLayer200(view,key,on)
  savePrefs();syncLayers98()
  if(key==='block200'||key==='bracket200')paintBlocks200()
- else if(view!=='dw'&&['specs','pos','rows42','sections200'].includes(key))inSide200(view==='tree2'?2:1,renderOwn200)
+ else if(view!=='dw'&&['specs','pos','rows42','sections200','notices200'].includes(key))inSide200(view==='tree2'?2:1,renderOwn200)
 }
 // The second table left alone takes the place of the first one with its layers.
 function swapLayers200(){for(const key of Object.keys(layerBase200)){const a=layer200(key,'tree'),b=layer200(key,'tree2');putLayer200('tree',key,b);putLayer200('tree2',key,a)}syncLayers98()}
@@ -222,7 +327,7 @@ function syncLayers98(){
   box.classList.toggle('sections200',view!=='dw'&&layer200('sections200',view))
  }
 }
-const layerItems200=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
+const layerItems200=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['notices200','Показывать извещения в структуре','Строки готовящихся извещений под деталями и сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
 function openLayers200(view,button){
  const panel=$('layersMenu98')
  if(panel.matches(':popover-open')||panel.from200===button&&performance.now()-(panel.closed200||0)<250)return panel.hidePopover()

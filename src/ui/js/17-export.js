@@ -1,10 +1,10 @@
 function pages42(dock,b,key){
- dock.querySelector('.pages42')?.remove()
+ dock.querySelector('.pages42')?.remove();dock.classList.remove('turn200')
  let count=key&&snapshot.pdfFormats?.[key]?.trim().split(/\s+/).length
  if(!key)return
  count=count||1
  let n=0,p=document.createElement('div')
- p.count=count;p.dataset.count=count
+ p.count=count;p.dataset.count=count;dock.classList.toggle('turn200',count>1)
  p.className='pages42 line';p.innerHTML='<button>←</button><span></span><button>→</button>'
  dock.append(p)
  function update(){
@@ -34,7 +34,7 @@ function specs42(){
 async function exported200(res){
  const state=await request('/state')
  if(state.stamp!==snapshot.stamp)return
- snapshot.files=state.files;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf
+ snapshot.files=state.files;snapshot.archive200=state.archive200;snapshot.pdfFormats=res.pdfFormats;snapshot.specPdf=res.specPdf
  for(const r of state.rows)if(initial[r.id]?.uid===r.uid){initial[r.id].pdf=r.pdf;data[r.id].pdf=r.pdf}
  render()
  if(drawShown200())$('dwBody').refresh42?.(res.links42)
@@ -86,11 +86,12 @@ function mainSpecs42(fold){
  el.dataset.spw42=key
  el.dataset.owner42=r.id
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
+ if(only)el.classList.add('onlySpec200')
  // «Лист» opens the editable SPW sheet of the assembly in the preview panel (sheetButton150 in 33-spec-editor.js).
- let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button>'+icon('doc')+'<span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
+ let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button><button type="button" class="plain open modelSlot64" data-speccard200 title="Карточка спецификации" aria-label="Карточка спецификации">'+icon('card105')+'</button><span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
- if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-first200]'))specCard170(key);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
- el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))openFile(key)}
+ if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-first200],[data-speccard200]'))specCard170(key);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
+ el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))specCard170(key)}
  $('rows').insertBefore(el,before)
  }
  }

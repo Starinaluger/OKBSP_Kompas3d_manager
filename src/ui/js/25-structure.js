@@ -144,7 +144,7 @@ function textField111(t){
  const el=t.closest?.('input,textarea')
  return el&&!el.disabled&&(el.tagName==='TEXTAREA'||textTypes111.has(el.type))?el:null
 }
-async function copyText111(text,field,cut=false){
+async function copyField111(text,field,cut=false){
  try{
   if(field){field.focus();if(document.execCommand(cut?'cut':'copy'))return}
   await navigator.clipboard.writeText(text)
@@ -169,7 +169,10 @@ window.addEventListener('contextmenu',e=>{
  if(field){
   const some=field.selectionStart==null||field.selectionStart!==field.selectionEnd,locked=field.readOnly
   const row=e.target.closest(':is(#rows,#rows2) tr[data-id],#dwBody tr[data-copy]'),{clientX,clientY}=e
-  const actions=[['Вырезать',()=>copyText111('',field,true),!some||locked],['Копировать',()=>copyText111('',field),!some],['Вставить',()=>pasteText111(field),locked],null,['Выделить всё',()=>{field.focus();field.select()},!field.value]]
+  const actions=[['Вырезать',()=>copyField111('',field,true),!some||locked],['Копировать',()=>copyField111('',field),!some],['Вставить',()=>pasteText111(field),locked],null,['Выделить всё',()=>{field.focus();field.select()},!field.value]]
+  if(regKey200(field.dataset.spstamp150||''))actions.push(null,...regActs200(e,Math.floor((field.dataset.spstamp150-10000)/10)))
+  const number=noticeCell200(field.dataset.spstamp150||'')&&noticeText200(field.value)
+  if(number)actions.push(null,['Извещение '+number+'…',()=>noticeOfField200(field,number,e,false)])
   // The row has its own menu, the field covers it.
   if(row)actions.push(null,['Меню строки…',()=>(row.querySelector('.document69,.indexText63')||row.cells[1]).dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX,clientY}))])
   e.stopImmediatePropagation()

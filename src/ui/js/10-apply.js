@@ -23,7 +23,7 @@ if(seenFiles.has(r.file))return false
 seenFiles.add(r.file);return true
 }).map(({r,k,old})=>({uid:r.uid,k,old:k==='note200'?notes200.map.get(r.uid)||'':old,value:r[k],r}))
 if(!changes.length)return
-let pack=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:sheetEdits200.has(uid+'|'+k)?{uid,k,value,sheet:true}:{uid,k,value}
+let pack=({uid,k,value,old})=>k==='note200'?{uid,k,value,old}:{uid,k,value}
 task('Проверяю доступ к файлам…',async()=>{
 let errors=await request('/preflight',{changes:changes.map(pack)})
 let html='<p>Снимите отметки с правок, которые нужно пропустить. После записи пропущенные правки будут сброшены.</p><div class="review plan22">'+changes.map(({r,k,old,value,uid},i)=>{
@@ -37,24 +37,28 @@ html+='<p class="muted">'+esc(file)+' → <b>'+esc(planned)+'</b></p>'
 }
 if(changes.some(x=>x.k==='idx'))html+='<p class="err">Проверка ссылок ограничена папкой проекта и её подпапками. Связи из других проектов могут потеряться.</p>'
 if(changes.some(x=>x.k==='note200'))html+='<p>Примечание пишется в сборке, где стоит деталь. Потом её СП откроется в КОМПАСе на несколько секунд, чтобы взять новый текст, и сохранится.</p>'
-html+='<p class="muted">Перед записью создаётся резервная копия. Комментарии общие, заливка сохраняется на этом компьютере.</p>'
+html+='<div id="graph200"></div>'
+html+='<p class="muted">Перед записью создаётся резервная копия. Если хоть один документ не обновится, все файлы вернутся как были. Комментарии общие, заливка сохраняется на этом компьютере.</p>'
 modal('Применить изменения · '+changes.length,html,()=>{
 let chosen=[...document.querySelectorAll('.plan22 input:checked')].map(e=>pack(changes[e.value]))
 if(!chosen.length){$('error').textContent='Нет доступных правок для записи';return false}
 let payload={stamp:snapshot.stamp,root:root.filename,changes:chosen}
-setTimeout(()=>task('Проверяю связи и записываю изменения…',async()=>{
+const write200=async()=>{
 let result
 try{result=await request('/apply',payload)}
 catch(e){
+ if(paperStop200(e,again=>{payload.partial200=again;setTimeout(()=>task('Проверяю связи и записываю изменения…',write200),0)}))return
  modal('Не удалось записать изменения','<p>'+esc(e.message)+'</p><p>Можно исключить проблемный файл в списке правок. При ошибке восстановления сначала проверьте резервную копию.</p>',()=>{setTimeout(submitReview,0)},'Выбрать файлы…')
  return
 }
 for(const c of chosen)if(c.k==='note200')notes200.map.set(result.mapping?.[c.uid]||c.uid,c.value)
 loadMappedSnapshot(result)
 modal('Изменения применены','<p>Пропущено правок · '+(changes.length-chosen.length)+'</p>'+esc(result.noteWarning||'')+'<p>Проверено документов · '+result.count+' · '+result.seconds+' с</p><p>Связи из индекса · '+result.hits+'</p><p>Резервная копия</p><p class="muted">'+esc(result.backup)+'</p>')
-}),0)
+}
+setTimeout(()=>task('Проверяю связи и записываю изменения…',write200),0)
 },'Записать в КОМПАС')
-let tally=()=>{let n=document.querySelectorAll('.plan22 input:checked').length;$('ok').textContent='Записать · '+n+' / '+changes.length}
+const chosen200=()=>new Set([...document.querySelectorAll('.plan22 input:checked')].map(x=>+x.value)),graph=graphInto200(changes,chosen200())
+let tally=()=>{graph(chosen200());let n=document.querySelectorAll('.plan22 input:checked').length;$('ok').textContent='Записать · '+n+' / '+changes.length}
 document.querySelector('.plan22').onclick=e=>{
  let b=e.target.closest('button[data-skipfile]');if(!b)return
  e.preventDefault()
@@ -79,6 +83,6 @@ let s=await request('/update');tabs.set(s.project,s);loadSnapshot(s);filters=sav
 sc.scrollTop=top;sc.scrollLeft=left
 if(on){busy('Проверяю зависимости проекта…');await auditNow()}else $('msg').textContent='Обновлено · '+s.stamp.split(' ')[1]
 })}
-if(diffs().length)modal('Обновить данные?','<p>Правки свойств заменятся данными КОМПАСа. Заливка и комментарии сохранятся.</p>',()=>{setTimeout(act,0)},'Обновить');else act()
+if(diffs().length)modal('Обновить данные?','<p>Правки свойств заменятся данными КОМПАСа. Вписанное на листах СП, заливка и комментарии сохранятся.</p>',()=>{setTimeout(act,0)},'Обновить');else act()
 }
 

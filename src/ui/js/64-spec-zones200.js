@@ -5,13 +5,15 @@ const specCols200={format:[20,6],zone:[26,6],position:[32,8],mark:[40,70],name:[
 const specStamp200={2:['Обозначение',85,252,120,15],1:['Наименование',85,267,70,25],25:['Перв. примен.',5,5,15,60],1500:['Код проекта',5,125,15,22]}
 // The specification of a page: its own page, or a PDF of a specification that stands among the drawings of the assembly.
 function specPage200(p){
+ // The picture came from the SPW itself: its rows are read there too.
+ if(p?.file200&&p.spec)return {key:p.spw,spw:p.spw,r:p.r}
  const spw=p?.pdf&&(p.spw||p.r?.spw?.[0]&&normSpec200(p)&&p.r.spw[0])
  return spw?{key:p.key,spw,r:p.r}:null
 }
 function specEntry200(p){
  const q=specPage200(p)
  if(!q)return null
- const z=zones200,sign=snapshot.stamp+'|'+pdfVersion200(q.key)
+ const z=zones200,sign=snapshot.stamp+'|'+(p.file200||pdfVersion200(q.key))
  z.specs??=new Map()
  let e=z.specs.get(q.key)
  if(e?.sign!==sign||data[e.r.id]!==e.r){e={...q,sign,state:'',error:''};z.specs.set(q.key,e)}

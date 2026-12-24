@@ -53,6 +53,7 @@ def tabs_action(path,params):
         sid=params['sid']
         require(len(projects)>1 and sid in projects,'Оставьте хотя бы одну вкладку.')
         del projects[sid]
-        if current==sid:select_tab(next(iter(projects)))
+        # As in a browser, the neighbour takes the place of the closed tab.
+        if current==sid:select_tab(params['next'] if params.get('next') in projects else next(iter(projects)))
         save_tabs()
         return dict(active=current)

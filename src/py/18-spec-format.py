@@ -105,12 +105,24 @@ def spec_formats200(params):
         if not live and pathstat(spw)==version:
             try:SB_SHEETS180.mkdir(parents=True,exist_ok=True);saved.write_text(json.dumps(lines,ensure_ascii=False),'utf8')
             except OSError:pass
-    return dict(issues=format_issues200(lines,parts,files),rows=format_links200(lines,parts))
+    # The form the SPW was saved with: when it is not there, КОМПАС silently takes the standard one, without the project code.
+    form=stamp_form200(spw)
+    return dict(issues=format_issues200(lines,parts,files),rows=format_links200(lines,parts),form=dict(name=Path(form).name if form else '',found=bool(form) and Path(form).is_file()))
 
 def linked200(d):
     """The assembly and the drawings of an open SPW: КОМПАС writes their files too when the SPW is saved."""
     att=CastTo(d,'ISpecificationDocument').AttachedDocuments
     return [p for p in (Path(att.Item(i).Name or '') for i in range(att.Count)) if p.suffix.lower() in ('.a3d','.cdw') and p.is_file()]
+
+def linked_keep200(d,folder,backup):
+    """Keeps the copies of the files that the saving of an open SPW writes along. Returns {file: version before}."""
+    kept={}
+    for p in linked200(d):
+        if not p.is_relative_to(folder):continue
+        copy=backup/p.relative_to(folder)
+        if not copy.exists():copy.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,copy)
+        kept[p]=pathstat(p)
+    return kept
 
 def new_versions200(paths):
     """The table was read from these very files: only their version is new, so the edits that wait in the table stay."""
@@ -326,11 +338,11 @@ def spec_documents200(params):
     # why: the rows were not read (off) or the file cannot be written now (dirty); the window tells what to do about it.
     cached=spec_doc_rows_cache200.get(spw);why=''
     if cached and cached[0]==version:
-        rows=cached[1]
+        rows,plain=cached[1:]
     else:
         try:connect()
         except ValueError:why='off'
-        rows=[]
+        rows=[];plain=[]
         if not why:
             docs=opened()
             # Unsaved edits do not hinder the reading: the open document is read as it is.
@@ -338,11 +350,13 @@ def spec_documents200(params):
             hide=app.HideMessage
             app.HideMessage=1
             try:
-                with document(spw,docs) as d:rows=format_rows200(d,sections=(5,))
+                with document(spw,docs) as d:
+                    rows=format_rows200(d,sections=(5,))
+                    plain=[x for x in spec_doc_lines200(d) if x[0]==5]
             finally:app.HideMessage=hide
         if not why and pathstat(spw)==version:
             if len(spec_doc_rows_cache200)>=64:spec_doc_rows_cache200.pop(next(iter(spec_doc_rows_cache200)))
-            spec_doc_rows_cache200[spw]=(version,rows)
+            spec_doc_rows_cache200[spw]=(version,rows,plain)
     root=project_base(rootfile()).resolve()
     paths,missing,attached=spec_doc_candidates200(spw,root,rows,params.get('mark'),params.get('name'),
         spec_doc_also200(spw,spec_doc_owner200(params.get('spw')),params.get('mark')))
@@ -354,5 +368,7 @@ def spec_documents200(params):
             attached=attached,inProject=p.is_relative_to(root)))
     match=spec_doc_matches200(rows,params.get('mark'),params.get('name'))
     edit=dict(row=match[0]['row_key'],version=version,links=match[0]['docs']) if len(match)==1 and match[0]['row_key'] else None
-    if not why and not edit:why='many' if len(match)>1 else 'new'
-    return dict(files=files,missing=missing,edit=edit,why=why,unread=why=='off')
+    # aux: the line is there, but as plain text, not as an object of the specification.
+    aux=[] if match else spec_doc_aux200(plain,params.get('mark'),params.get('name'))
+    if not why and not edit:why='many' if len(match)>1 or len(aux)>1 else 'aux' if aux else 'new'
+    return dict(files=files,missing=missing,edit=edit,why=why,unread=why=='off',version=version)

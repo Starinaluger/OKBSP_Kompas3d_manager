@@ -8,7 +8,7 @@
 #rows .branch:has(.indexText63) .rail.joint:after{width:14px}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)),
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) :is(.branch>.plain,.branch>.plain svg,.modelSlot64 svg,.indexText63,.indexName63,.indexCode63,.note){color:var(--ui-text)!important}
-body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)){background-color:color-mix(in srgb,#e5ae38 var(--edited99,18%),var(--ui-surface))!important}
+body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)){background-color:color-mix(in srgb,var(--state-warn) var(--edited99,18%),var(--ui-surface))!important}
 body[data-palette] #rows tr.edited99{--rootInk:var(--ui-text);--assembly-ink64:var(--ui-text)}
 #rows tr.edited99:hover{--edited99:24%}
 #rows tr.sel.edited99{--edited99:32%}
@@ -19,7 +19,7 @@ body #rows tr.sel>td:first-child{background-image:radial-gradient(circle at 12.5
 #rows tr>td:first-child{position:relative}
 /* The current row: 22-halves.css. */
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail:is(.joint,.lineage):before,
-body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail.joint:after{border-color:color-mix(in srgb,#e5ae38 55%,var(--ui-text))!important}
+body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail.joint:after{border-color:color-mix(in srgb,var(--state-warn) 55%,var(--ui-text))!important}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .indexName63{opacity:1}
 body[data-palette] #rows td .inline60{background:var(--ui-surface)!important;color:var(--ui-text)!important;caret-color:currentColor}
 #tools65{display:grid;grid-template-columns:minmax(0,1fr) clamp(160px,24vw,288px);align-items:center;gap:6px;min-height:44px;flex:none;padding-right:8px;background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:6px 6px 0 0}

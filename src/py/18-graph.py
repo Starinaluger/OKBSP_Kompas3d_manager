@@ -141,6 +141,8 @@ def around200(state,folder,uid,links=None):
         p=Path(files.get(key,''))
         if not p.suffix or not p.is_file():return
         at=put(p,1,start)
+        # The views of a drawing older than its models (late_models200, 18-spec-preview.py).
+        if p.suffix.lower()=='.cdw' and late_models200(p,state):nodes[p]['views']=True
         for pk in prints200(rows,state,key):
             q=Path(files[pk]);put(q,2,at)
             # Two seconds: the program writes the document and its PDF one right after the other.

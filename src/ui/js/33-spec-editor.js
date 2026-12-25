@@ -304,7 +304,7 @@ function pending150(s){
  return out
 }
 // A line moved on the sheet to another section: its components take the section in the table, as an ordinary edit that
-// waits for «Применить изменения». The table and the sheet are taken back together.
+// waits for «Записать». The table and the sheet are taken back together.
 function sectionToTree200(s,before){
  const was=new Map(before.map(row=>[row.id,row.section])),byUid=new Map([...s.sources].map(id=>[data[id]?.uid,data[id]]))
  const steps=new Map();let shut=0
@@ -333,7 +333,7 @@ function moveSection200(fn){
  if(session150===s)drawSheet150()
 }
 // A cell of a component typed on the sheet is an edit of its model (the designation, the name) or of the assembly (the note):
-// it goes to «Структура» and waits for «Применить изменения». The sheet and the table are taken back together.
+// it goes to «Структура» and waits for «Записать». The sheet and the table are taken back together.
 function cellToTree200(s,id,k){
  const row=s.draft.rows.find(x=>x.id===id)
  if(!row||!s.layout||handRow200(s,row))return
@@ -364,7 +364,8 @@ function treeValue200(s,row,k){
 // just been written into the model, from the card or from the table, replaces what was typed on the sheet before.
 function sheetMapped200(result){
  const to=uid=>result.mapping?.[uid]||uid,fresh=new Map(result.snapshot.rows.map(r=>[r.uid,r])),wrote=new Map()
- for(const r of initial){const now=fresh.get(to(r.uid)),keys=now?['name','mark'].filter(k=>now[k]!==r[k]):[];if(keys.length)wrote.set(r.uid,keys)}
+ // Only read again (99-reread200.js): what is typed on the sheets waits on.
+ if(!result.reread200)for(const r of initial){const now=fresh.get(to(r.uid)),keys=now?['name','mark'].filter(k=>now[k]!==r[k]):[];if(keys.length)wrote.set(r.uid,keys)}
  const follow=d=>{
   const was=new Map((d.base?.rows||[]).map(r=>[r.id,r]))
   for(const row of d.rows)for(const uid of row.src||[])for(const k of wrote.get(uid)||[])if(was.has(row.id))row[k]=was.get(row.id)[k]
@@ -498,7 +499,7 @@ function line150(item,index){
     ' aria-label="'+fields150.find(f=>f[0]===k)[1]+'"'+(will?' title="Правка в «Структуре»: '+esc(will.to.replace(/\n/g,' ')||'пусто')+'\nНа листе: '+esc(String(row[k]||'').replace(/\n/g,' ')||'пусто')+'\nВ КОМПАС ещё не записана"':'')+' value="'+esc(value)+'"'+at150(x,0,w,8)+'>'+
     (k==='mark'&&abbr?'<span class="spAt150 spText150 spAbbrText150"'+at150(x,0,w,8)+'>'+esc(suffix[2])+'</span>':'')
   }).join('')
-  return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+(s.moved200?.has(row.id)?' spMoved200':'')+'"'+(s.moved200?.has(row.id)?' title="Раздел изменён: был «'+esc(s.moved200.get(row.id))+'» · ждёт «Применить изменения»"':'')+' data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
+  return '<div class="spAt150 spLine150 spRow150'+(part?' spMore150':'')+(leaving?' spLeaving150':'')+(s.moved200?.has(row.id)?' spMoved200':'')+'"'+(s.moved200?.has(row.id)?' title="Раздел изменён: был «'+esc(s.moved200.get(row.id))+'» · ждёт «Записать»"':'')+' data-sprow150="'+row.id+'" data-spgroup150="'+item.section+'"'+
    (p?' title="'+esc(pendingTitle150(p))+'"':'')+at150(20,y,185,8)+'>'+
    (part?'':'<span class="spGrip150" draggable="true" data-spdrag150="'+row.id+'" title="'+(s.strip?'Перетащить строку. Щелчок — меню':'Перетащить строку')+'" aria-label="Перетащить строку">⠿</span>'+
     (s.strip?'<button type="button" class="liveAdd200" tabindex="-1" data-liveadd200 title="Добавить строку ниже" aria-label="Добавить строку ниже">+</button>':''))+cells+(part?'':rowActs200(s,row))+
@@ -704,7 +705,8 @@ function mountDock150(assembly,box=dockBox150){
   '<button type="button" id="spMissingAdd150" class="bad" hidden></button><button type="button" id="spPend150" class="spPendButton150" hidden></button></div>'+
   '<div id="spIssues200" class="spIssues200" hidden></div>'+
   '<div class="spPaperScroll150 spDockScroll150" id="spSheets150" aria-label="Лист спецификации"></div>'+
-  '<div class="dotKey200" id="spDotKey200" aria-label="Что значат цвета точек">'+dotHtml200('rows')+'</div>'
+  '<div class="dotKey200" id="spDotKey200" aria-label="Что значат цвета точек">'+dotHtml200('rows')+'</div>'+
+  '<div class="fileLine200" id="spFileLine200" aria-label="Какой файл показан"></div>'
  commands150(s)
  $('spMissingAdd150').onclick=addMissing150
  $('spKompas200').onclick=takePrint200

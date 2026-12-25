@@ -187,10 +187,34 @@ def history_action(params):
     pdfs,left=pdf_back200(step)
     if pdfs:keepstate()
     return dict(snapshot=snapshot,pdfs=pdfs,pdfLeft=left)
+def stale_files200(params):
+    """The names of the files the writing would reach that were saved after the table was read: {changes: [{uid, k}], all}.
+    The page reads the project again before it writes (99-reread200.js). КОМПАС is not asked."""
+    rows=snapshot['rows'];byid={r['uid']:r for r in rows};touched=set()
+    changes=params.get('changes') or []
+    if params.get('all') or any(ch['k']=='idx' for ch in changes):touched={r['filename'] for r in rows if r['file']}
+    else:
+        for ch in changes:
+            r=byid.get(ch['uid'])
+            if not r:continue
+            inside=ch['k'] in ('layer','section130','note200','tie200','spec200') or r.get('virtual46')
+            if not inside:touched.add(r['filename'])
+            elif r['parent'] is not None:touched.add(rows[r['parent']]['filename'])
+        # Every assembly above is written too, as in apply_changes.
+        for r in reversed(rows):
+            if r['file'] and r['filename'] in touched and r['parent'] is not None:touched.add(rows[r['parent']]['filename'])
+    seen={}
+    for r in rows:
+        p=r['filename']
+        if r['file'] and p in touched and r.get('version'):
+            if p not in seen:seen[p]=pathstat(Path(p))
+            if seen[p] and seen[p]!=r['version']:touched.discard(p);seen[p]=None
+    return dict(stale=[Path(p).name for p,v in seen.items() if v is None])
 def preflight(params):
+    if params.get('stale'):return stale_files200(params)
     byid={r['uid']:r for r in snapshot['rows']}
     folder=project_base(rootfile())  # the whole folder of the project, as in apply_changes
-    errors={}
+    errors={};replaceable={}
     connect()
     docs=opened()
     density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
@@ -204,10 +228,14 @@ def preflight(params):
         if not r['file'] or not p.is_file():reason='Нет отдельного файла'
         elif not p.is_relative_to(folder) or p.resolve()!=p:reason='Внешний файл защищён'
         elif not os.access(p,os.W_OK):reason='Только чтение'
-        elif r.get('version') and r['version']!=pathstat(p):reason='Изменён после считывания'
-        elif p in docs and docs[p].Changed:reason='Есть несохранённые изменения'
+        # A file saved after the reading does not stop the writing: the page reads the project again first (stale_files200).
+        elif p in docs and docs[p].Changed:reason='Сохраните в КОМПАСе, есть несохранённые изменения'
         elif ch['k']=='idx' and re.search(r'[<>:"/\\|?*\x00-\x1f]',ch['value']):reason='В имени файла нельзя < > : " / \\ | ? *'
-        elif ch['k']=='idx' and p.with_name(ch['value'].strip()+p.suffix).exists():reason='Имя уже занято'
+        elif ch['k']=='idx' and p.with_name(ch['value'].strip()+p.suffix).exists():
+            to=p.with_name(ch['value'].strip()+p.suffix)
+            if not any(Path(x['filename'])==to for x in snapshot['rows'] if x.get('file')) and all(Path(f)!=to for f in (snapshot.get('files') or {}).values()):
+                replaceable[ch['uid']+':'+ch['k']]=to.name
+            else:reason='Имя занято: файл используется в проекте'
         elif ch['k']=='mat' and not density.get(ch['value'].strip(),0)>0:reason='Нет плотности материала'
         if reason:errors[ch['uid']+':'+ch['k']]=reason+' · '+p.name
-    return errors
+    return dict(errors=errors,replaceable=replaceable)

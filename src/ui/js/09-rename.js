@@ -19,8 +19,8 @@
   const stem=path=>path.split(/[\\/]/).pop().slice(0,-4)
   const selector=manual?'<input type="text" style="width:100%" id="stem70" required value="'+esc(stem(r.file))+'">':
    '<select id="model70" required style="width:100%">'+(models.length>1?'<option value="">Выберите связанную модель</option>':'')+models.map(path=>'<option value="'+esc(path)+'">'+esc(path)+'</option>').join('')+'</select>'
-  modal(reverse?'Переименовать модель':'Переименовать чертёж','<div style="overflow-wrap:anywhere">'+esc(snapshot.files[r.key])+'</div><p>'+selector+'</p><p id="target70" style="overflow-wrap:anywhere"></p>Ссылки проверяются в пределах проекта. PDF останется под старым именем.',()=>{
-   const args={mode,key:r.key,version:r.version,model:$('model70')?.value,stem:$('stem70')?.value}
+  modal(reverse?'Переименовать модель':'Переименовать чертёж','<div style="overflow-wrap:anywhere">'+esc(snapshot.files[r.key])+'</div><p>'+selector+'</p><p id="target70" style="overflow-wrap:anywhere"></p>Ссылки проверяются в пределах проекта. PDF останется под старым именем. <label class="option"><input type="checkbox" id="replace70"> Заменить файл, если имя уже занято</label>',()=>{
+   const args={mode,key:r.key,version:r.version,model:$('model70')?.value,stem:$('stem70')?.value,replace:$('replace70')?.checked||false}
    const payload={stamp:snapshot.stamp,root:root.filename,changes:[],drawingRename:args}
    setTimeout(()=>task('Переименовываю файл и проверяю ссылки…',async()=>{
     $('dwBody').keepView77()

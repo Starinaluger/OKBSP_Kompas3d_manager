@@ -88,12 +88,12 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
   if(e.target.closest('.halfMax190'))maximize190(w==='main'?'left':'right')
  })
  bar.addEventListener('dblclick',e=>{if(which(e)&&!e.target.closest('button,select'))maximize190(which(e)==='main'?'left':'right')})
- bar.addEventListener('change',e=>{
+ for(const line of [bar,rows])line.addEventListener('change',e=>{
   if(e.target.matches('.halfRoot190'))chooseHalf200(which(e),e.target.value)
  })
  // One notch is one step; the tail of a fast turn is dropped, or the views would run past.
  let last=0
- bar.addEventListener('wheel',e=>{
+ for(const line of [bar,rows])line.addEventListener('wheel',e=>{
   const w=which(e),list=e.target.closest('.halfRoot190')
   if(!w||e.ctrlKey||!e.deltaY||!list)return
   e.preventDefault()
@@ -156,14 +156,17 @@ function syncHalves190(){
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
    list.sign200=sign+decimal+all
-   list.innerHTML=(all?'<option value="">Все</option>':'')+data.filter(r=>r.a&&!r.excluded).map(r=>'<option value="'+r.id+'">'+'　'.repeat(modelDepth64(r))+esc([code190(r,decimal),r.name].filter(Boolean).join(' · '))+'</option>').join('')
+   list.innerHTML=(all?'<option value="">Все сборки</option>':'')+data.filter(r=>r.a&&!r.excluded).map(r=>'<option value="'+r.id+'">'+'　'.repeat(modelDepth64(r))+esc([code190(r,decimal),r.name].filter(Boolean).join(' · '))+'</option>').join('')
   }
   for(const el of h.bar.querySelectorAll('[data-half190]')){
    const w=el.dataset.half190,view=halfView200(w),r=headerRoot200(w,view),decimal=decimal200(view)
-   fill(el.querySelector('.halfRoot190'),decimal,['tree','tree2','dw','strip','strip2'].includes(view))
-   el.querySelector('.halfRoot190').value=r?String(r.id):''
+   const list=rootList200(w)
+   fill(list,decimal,['tree','tree2','dw','strip','strip2'].includes(view))
+   list.value=r?String(r.id):''
    el.querySelector('.halfCode190').textContent=decimal?'Децим.':'Внутр.'
    el.querySelector('.halfCode190').disabled=view==='files'||view==='graph'
+   // «Структура» and «Чертежи» have this choice in the heads of their columns, «Граф» and «Проводник» have no use for it.
+   el.querySelector('.halfCode190').hidden=document.body.classList.contains('topBar200')&&['tree','tree2','dw','graph','files'].includes(view)
    el.querySelector('.halfFiles200').setAttribute('aria-pressed',String(view==='files'))
   }
  }

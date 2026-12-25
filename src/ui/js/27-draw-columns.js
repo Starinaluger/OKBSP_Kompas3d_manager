@@ -1,5 +1,5 @@
 // The buttons of the columns above the table of the drawings. Which of them are shown is chosen in the settings.
-const quickDefault111=['preview','name','mat','stampMass','ra','first','tt','parent','modified','state']
+const quickDefault111=['preview','name','mat','stampMass','ra','first',drawCode200,'tt','parent','modified','state']
 const quickBar111=document.createElement('div')
 quickBar111.id='quickCols111'
 quickBar111.setAttribute('role','group')

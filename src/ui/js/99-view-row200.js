@@ -99,12 +99,47 @@ function rowKey200(key){
  if(i===at)return
  stripGo190(i);stripTree190(s.pages[i])
 }
+// The sheet the wheel aims at: the one under the mouse, between the sheets the nearest one. The point of its paper is kept for the whole
+// turn (aim200): at the ends of the strip and on its way over the scale 1 the sheet cannot stand under the mouse, and a point measured
+// anew at every notch would slide to a neighbour.
+function zoomAim200(e,dir){
+ const st=strip190,was=st.aim200
+ if(was&&was.dir===dir&&e.timeStamp-was.time<700&&Math.hypot(e.clientX-was.x,e.clientY-was.y)<6){was.time=e.timeStamp;return was}
+ let i=pageUnder200(e)
+ if(!e.target.closest?.('[data-page190],.specLive200')){
+  let best=Infinity
+  for(const el of st.scroll.querySelectorAll('[data-page190]')){
+   const r=el.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right),Math.max(r.top-e.clientY,0,e.clientY-r.bottom))
+   if(d<best){best=d;i=+el.dataset.page190}
+  }
+ }
+ const r=paperRect200(i),part=(v,from,size)=>Math.max(0,Math.min(1,(v-from)/Math.max(1,size)))
+ return st.aim200={dir,i,x:e.clientX,y:e.clientY,time:e.timeStamp,fx:part(e.clientX,r.left,r.width),fy:part(e.clientY,r.top,r.height)}
+}
+// Coming nearer makes the aimed sheet the one in place at once, so its frame shows where the wheel leads.
+function rowAim200(zoom,e){
+ const st=strip190,s=st.scroll,a=zoomAim200(e,zoom>st.zoom?1:-1)
+ rowScale200(zoom)
+ stripPlaceAll190();livePlace200()
+ const r=paperRect200(a.i)
+ ;(rowOf200(a.i)||s).scrollLeft+=r.left+a.fx*r.width-a.x;s.scrollTop+=r.top+a.fy*r.height-a.y
+ livePlace200();actsPlace200()
+ if(a.dir>0&&a.i!==st.current){stripCurrent190(a.i);stripTreeLater200(st.pages[a.i])}
+ // The whole sheet stands even in the view when the wheel rests there, not on its way through.
+ clearTimeout(st.even200);st.even200=0
+ if(zoom===1)st.even200=setTimeout(()=>{st.even200=0;if(st.zoom===1&&!st.box.hidden&&st.pages[a.i]){stripGo190(a.i);stripTreeLater200(st.pages[a.i])}},260)
+}
+function rowScale200(zoom){
+ const st=strip190,s=st.scroll
+ st.zoom=zoom;s.style.setProperty('--z190',zoom);s.classList.toggle('zoomed200',zoom>1);s.classList.toggle('far200',zoom<1)
+}
 // The place under the mouse (the middle of the sheet in place without it) stays where it is.
 function rowZoom200(zoom,e){
- const st=strip190,s=st.scroll,b=s.getBoundingClientRect(),x=e?e.clientX:b.left+s.clientWidth/2,y=e?e.clientY:b.top+s.clientHeight/2
- const el=s.querySelector('[data-page190="'+(e?pageUnder200(e):st.current)+'"]'),r=el?.getBoundingClientRect()
+ if(e)return rowAim200(zoom,e)
+ const st=strip190,s=st.scroll,b=s.getBoundingClientRect(),x=b.left+s.clientWidth/2,y=b.top+s.clientHeight/2
+ const el=s.querySelector('[data-page190="'+st.current+'"]'),r=el?.getBoundingClientRect()
  const fx=r?(x-r.left)/r.width:0,fy=r?(y-r.top)/r.height:0
- st.zoom=zoom;s.style.setProperty('--z190',zoom);s.classList.toggle('zoomed200',zoom>1);s.classList.toggle('far200',zoom<1)
+ rowScale200(zoom)
  if(el){const n=el.getBoundingClientRect();(el.closest('.docRow200')||s).scrollLeft+=n.left+fx*n.width-x;s.scrollTop+=n.top+fy*n.height-y}
  stripPlaceAll190();livePlace200();actsPlace200()
 }

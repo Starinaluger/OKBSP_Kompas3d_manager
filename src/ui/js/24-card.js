@@ -1,4 +1,20 @@
 // The card of a component: everything the program knows about it in one window.
+// The layers of an assembly are asked only when the list is opened: КОМПАС opens the whole assembly for them, and till then everything
+// else stood in its line (three times 12 seconds before a graph, the log of 2026-12-25).
+function lazyLayers200(select,parent,now){
+ if(!select||!parent)return
+ let asked=false
+ const ask=()=>{
+  if(asked)return
+  asked=true
+  const wait=new Option('Читаю слои сборки…','');wait.disabled=true;select.add(wait)
+  request('/layers',{parents:[parent]}).then(list=>{
+   wait.remove()
+   for(const name of new Set(list))if(name&&name!==now&&select.isConnected)select.add(new Option(name,name))
+  }).catch(error=>{wait.textContent=error.message;asked=false})
+ }
+ for(const type of ['pointerdown','focus'])select.addEventListener(type,ask)
+}
 function card105(r){
  const old=initial[r.id]||r,inside=data.filter(x=>x.parent===r.id),key=typeKey64(r)
  const same=(r.file?data.filter(x=>x.file===r.file):[r]).filter(x=>!x.excluded),count=same.reduce((n,x)=>n+x.total,0)
@@ -96,11 +112,7 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
   }
  })
  if(haveLayer){
-  const select=$('card105-layer')
-  request('/layers',{parents:[parent.uid]}).then(layers=>{
-   if(!select.isConnected)return
-   for(const name of new Set(layers))if(name&&name!==r.layer)select.add(new Option(name,name))
-  }).catch(error=>{if(select.isConnected)select.title=error.message})
+  lazyLayers200($('card105-layer'),parent.uid,r.layer)
  }
  if(links)bindLinks88($('cardLinks105'),r)
  // The drawings may not have been looked at yet: they come from what was read before, without КОМПАС.

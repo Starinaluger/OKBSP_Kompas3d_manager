@@ -18,7 +18,7 @@ drawFull70 layerRules71 bars72 outside75 tableSide75 fillSet76 specCols specDocs
 marks98 rowsOpen80 matColor78 specOwnerMode77 wheel107 fold107 docOrder110 mainGap36 folder111
 openH111 asmOpen111 dwOpen111 brackets111 dwQuickOff111 sharpSpw111 sbSep33 dwOrder111 dwAfter111
 nameSep77 outSep77 outName77 excel122 indexExamples122 checks130 decimal130 typo130
-typeColors64 barShots75 sheetDock150 stripDock190 interactiveDock190 pinCols190 halfViews190 beforeFiles200
+split200 typeColors64 barShots75 sheetDock150 stripDock190 interactiveDock190 pinCols190 halfViews190 beforeFiles200
 chips182 chipsNew200 decimal200 sections200 bracket200 block200 norm200 outFormat200 zones200 docsSpw200
 bars200 spaces200 spacesOff200 layers200 sbLook200 strip2200 mouse200 graphKind200 cardMore200 webMore200
 specParts200 menus200 stripDark200 buttons200 drawParts200 viewRow200 stripCdw200 stripOne200 halfRow200

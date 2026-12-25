@@ -294,6 +294,7 @@ async function openHome56(stashCurrent=true){
  $('welcome').hidden=true
  $('projectHome56').hidden=false
  paintTabs()
+ homeTip200(1)
  try{drawHome56((await request('/home56')).items)}
  catch(error){$('homeStatus56').textContent=error.message}
 }

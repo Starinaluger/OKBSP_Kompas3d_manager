@@ -128,6 +128,7 @@ def scan(active,expected=None,later=False,show_progress=False):
         if show_progress and raw and time.monotonic()-last_progress>=.4:
             last_progress=time.monotonic()
             show_scan_progress122('Читаю',raw)
+        if raw:do200('Читаю '+Path(raw).name,True)
         local=depth and raw.startswith('>')
         p=path if not depth else (Path(raw) if raw and not local else None)
         if p and not p.is_absolute():p=owner/p

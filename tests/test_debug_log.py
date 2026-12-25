@@ -43,6 +43,119 @@ class Log(unittest.TestCase):
         self.assertEqual(self.app['logged200']('/spwSheet200', {}, lambda: 5), 5)
         self.assertNotIn('готово', self.text())
 
+    def test_laps_fill_the_whole_time(self):
+        clock = [0.0]
+        said = []
+        part, asm = Path('Вал.m3d'), Path('Блок.a3d')
+
+        def work():
+            clock[0] = 2
+            self.app['lap200']('открытие', part)      # before the plan nothing is said
+            self.app['lap_plan200']([part, asm])
+            clock[0] = 5
+            self.app['lap200']('сохранение', part)
+            was = self.app['lap_now200']()
+            clock[0] = 6
+            self.app['lap200']('чтение', asm)
+            clock[0] = 10
+            self.app['lap200'](*was)
+            self.app['lap200']('открытие', asm)
+            clock[0] = 11
+        native = SimpleNamespace(run_js=said.append)
+        with patch.object(self.g['time'], 'perf_counter', lambda: clock[0]), patch.dict(self.g, native=native):
+            self.app['logged200']('/apply', {}, work)
+        text = self.text()
+        self.assertIn('время 4.0 с · Вал.m3d: открытие 3.0 · сохранение 1.0', text)
+        self.assertIn('время по шагам, всего 11.0 с: открытие 4.0 · чтение 4.0 · подготовка 2.0 · сохранение 1.0', text)
+        feed = [json.loads(x.split('(', 1)[1][:-1]) for x in said if x.startswith('window.doing200')]
+        self.assertIn(['lap', 'Открываю для записи Вал.m3d'], feed)
+        self.assertIn(['lap', 'Сохраняю Вал.m3d'], feed)
+        said = [json.loads(x.split('(', 1)[1][:-1]) for x in said if 'showScanProgress122' in x]
+        self.assertEqual(said, ['Пишу 1 из 2 · деталь Вал · сохраняю', 'Проверяю записанное · Блок',
+                                'Пишу 1 из 2 · деталь Вал · сохраняю', 'Пишу 2 из 2 · сборка Блок · открываю'])
+
+    def test_feed_says_what_is_done(self):
+        said = []
+        clock = [10.0]
+        do, text = self.app['do200'], self.app['do_text200']
+
+        def work():
+            do(text('name', 'Крышка\n верхняя'))
+            do(text('mark', ''))
+            do('Читаю 1', True)
+            do('Читаю 2', True)      # sooner than 0.4 s after the former one
+            clock[0] += 1
+            do('Читаю 3', True)
+        native = SimpleNamespace(run_js=said.append)
+        with patch.object(self.g['time'], 'monotonic', lambda: clock[0]), patch.dict(self.g, native=native):
+            self.app['logged200']('/apply', {}, work)
+            lines = [json.loads(x.split('(', 1)[1][:-1]) for x in said]
+            self.assertEqual(lines, [['do', 'наименование → «Крышка верхняя»'], ['do', 'обозначение → пусто'], ['live', 'Читаю 1'], ['live', 'Читаю 3']])
+            self.app['logged200']('/update', {}, work)
+            do('после записи')
+            self.assertEqual(len(said), 4)
+        self.assertEqual(self.text().count('наименование → «Крышка верхняя»'), 1)
+        self.assertNotIn('Читаю 1', self.text())
+
+    def test_notice_and_sound(self):
+        calls = []
+        front = [False]
+        with patch.dict(self.g, notify_front200=lambda: front[0], notify_toast200=lambda *a: calls.append(a[:3]),
+                        notify_sound200=lambda ok: calls.append(ok)):
+            ask = self.app['notify200']
+            self.assertEqual(ask({'ok': False, 'text': 'Файл занят'}), {'toast': True, 'sound': True})
+            self.assertEqual(ask({'ok': True, 'toast': False, 'sound': False}), {'toast': False, 'sound': False})
+            front[0] = True
+            self.assertEqual(ask({'ok': True, 'seconds': 4}), {'toast': False, 'sound': False})
+            self.assertEqual(ask({'ok': True, 'seconds': 40}), {'toast': False, 'sound': True})
+        for t in __import__('threading').enumerate():
+            if t.daemon and t is not __import__('threading').current_thread():
+                t.join(1)
+        self.assertIn((False, 'Не записано', 'Файл занят'), calls)
+        waves = [self.app['notify_wave200'](ok) for ok in (True, False)]
+        self.assertNotEqual(*waves)
+
+    def test_card_and_layers_open_a_file_once(self):
+        spw, asm = self.base / 'Блок.spw', self.base / 'Блок.a3d'
+        for p in (spw, asm):
+            p.write_bytes(b'1')
+        opened = []
+
+        def open_(path, *_):
+            opened.append(Path(path).name)
+            return SimpleNamespace(PathName=str(path), Changed=False, Close=lambda how: None)
+        layers = SimpleNamespace(Count=1, Layer3D=lambda i: SimpleNamespace(Name='Корпус', Number=0))
+        app = SimpleNamespace(Documents=SimpleNamespace(Open=open_, Count=0), HideMessage=0)
+        with patch.dict(self.g, app=app, connect=lambda *a: None, opened=lambda: {}, card_read200=lambda d: {'rows': [], 'sheets': []},
+                        attached170=lambda d: (None, [Path('Блок СБ.cdw')]), getlayers=lambda d: layers, SB_SHEETS180=self.base / 'кэш',
+                        snapshot={'rows': [{'a': True, 'uid': 'a', 'file': 'f', 'filename': str(asm)}]}):
+            for _ in range(2):
+                self.assertEqual(self.app['card_facts200'](spw, {}, False)['attached'], ['Блок СБ.cdw'])
+                self.assertEqual(self.app['layer_list42']({'parents': ['a']}), ['Корпус'])
+            self.assertEqual(opened, ['Блок.spw', 'Блок.a3d'])
+            spw.write_bytes(b'longer')
+            self.app['card_facts200'](spw, {}, False)
+            self.assertEqual(opened[2:], ['Блок.spw'])
+
+    def test_files_saved_after_the_reading(self):
+        names = ['Блок.a3d', 'Узел.a3d', 'Вал.m3d', 'Гайка.m3d']
+        rows = []
+        for i, (name, parent) in enumerate(zip(names, (None, 0, 1, 0))):
+            p = self.base / name
+            p.write_bytes(b'1')
+            rows.append(dict(uid=name, id=i, parent=parent, file='f' + str(i), filename=str(p), version=self.app['pathstat'](p)))
+        with patch.dict(self.g, snapshot={'rows': rows}, connect=lambda: self.fail('КОМПАС не нужен')):
+            ask = lambda uid, k, **more: self.app['preflight'](dict(stale=True, changes=[dict(uid=uid, k=k)], **more))['stale']
+            self.assertEqual(ask('Вал.m3d', 'name'), [])
+            Path(rows[1]['filename']).write_bytes(b'longer')
+            # The assembly above is written too; a part beside it does not touch the file.
+            self.assertEqual(ask('Вал.m3d', 'name'), ['Узел.a3d'])
+            self.assertEqual(ask('Гайка.m3d', 'name'), [])
+            self.assertEqual(ask('Вал.m3d', 'note200'), ['Узел.a3d'])
+            self.assertEqual(ask('Узел.a3d', 'note200'), [])
+            # A new name of a file reaches every file with a link to it.
+            self.assertEqual(ask('Гайка.m3d', 'idx'), ['Узел.a3d'])
+
     def test_old_days_go(self):
         folder = self.app['log_folder200']()
         folder.mkdir(parents=True)

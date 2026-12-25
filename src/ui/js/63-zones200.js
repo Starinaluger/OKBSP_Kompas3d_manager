@@ -7,7 +7,7 @@
 // - An edit waits in zones200.rows (draft); «Записать» shows the list and writes through /cdw, with a backup and a check.
 //   The PDF stays old until «PDF»: the new text lies over the sheet till then.
 var zones200={key:'',project:'',rows:new Map(),byPdf:new Map(),stale:new Map(),issues:null,loading:null,pop:null,later:0,said:''}
-const zoneCode200='stamp:0:1500'
+const zoneCode200=drawCode200
 const zoneNames200={...typoNames130,...drawFields,ra:'Шероховатость',[zoneCode200]:'Код проекта'}
 function zonesOn200(){return look.zones200!==false}
 // ---- the data
@@ -23,7 +23,8 @@ function zoneTake200(items,sure){
   if(old){
    const patch=drawPatch(old)
    if(Object.keys(patch).length){
-    if(old.version===row.version)Object.assign(row.draft,patch)
+    // Another version with the same former text: only something else in the file has changed, the edit still fits.
+    if(old.version===row.version||Object.keys(patch).every(k=>(row.original[k]||'')===(old.original[k]||'')))Object.assign(row.draft,patch)
     else z.said='Файл '+row.file+' изменился на диске, правки на листе сняты'
    }
   }
@@ -238,6 +239,8 @@ function zoneJump200(step){
 // ---- editing
 function zoneClose200(){zones200.pop?.remove();zones200.pop=null}
 function zoneSet200(row,k,v){
+ // The drawings may have been read again while the text was typed.
+ row=zones200.rows.get(row.key)||row
  if(k in row.original||v)row.draft[k]=v;else delete row.draft[k]
  row.failed='';zones200.issues=null
  zonesPaint200()
@@ -331,25 +334,43 @@ function zoneSave200(form='',only=null){
  zoneClose200()
  const table=new Set((drawingDrafts.get(snapshot.project)?.rows||[]).filter(r=>Object.keys(drawPatch(r)).length).map(r=>r.key))
  const all=only||zonePending200(),rows=all.filter(r=>!table.has(r.key)),busy200=all.filter(r=>table.has(r.key))
- const show=(k,v)=>esc(zoneText200(k,v)||'пусто'),own=new Map(rows.map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
+ const spare=look.templates200?.drawForm||'',show=(k,v)=>esc(zoneText200(k,v)||'пусто'),own=new Map(rows.map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
  const html=rows.map(r=>'<p><b>'+esc(r.file)+'</b>'+(r.opened?' <span class="muted">открыт в КОМПАСе, будет закрыт</span>':'')+Object.entries(drawPatch(r)).map(([k,v])=>'<br>'+esc(zoneNames200[k]||k)+': '+show(k,r.original[k])+' → <b>'+show(k,v)+'</b>').join('')+(own.has(r.key)?stampOwnHtml200(r,own.get(r.key)):'')+stampLone200(r)+'</p>').join('')+
   (own.size?'<label class="option"><input type="checkbox" id="own200" checked> Изменить и сами модели: сборки, СП и штампы других их документов обновятся вместе с ними. Без галочки текст останется только в штампе и связь с моделью порвётся</label>':'')+
   (form?'<p>Будет поставлен бланк '+esc(form)+'. Тексты штампа сохранятся. На копии чертежа проверено: код проекта встаёт на лист.'+(look.templates200?.drawForm!==form?' Этот бланк запомнится в настройках.':'')+'</p>':'')+
+  (!form&&spare&&rows.some(r=>drawPatch(r)[zoneCode200])?'<p class="muted">Где в бланке нет графы «Код проекта», встанет бланк из настроек: '+esc(baseName77(spare))+'. Тексты штампа сохранятся.</p>':'')+
   busy200.map(r=>'<p class="muted">'+esc(r.file)+' · сначала запишите его правки в «Чертежах»</p>').join('')
  modal(form?'Сменить бланк и записать':'Записать в чертежи · '+rows.length,'<div class="review">'+html+'</div><p class="muted">Перед записью программа сделает резервную копию. После записи сразу выпустит PDF, прежние уйдут в папку Old.</p>',rows.length?()=>{
   const mine=$('own200')?.checked?own:new Map()
   setTimeout(()=>task('Записываю чертежи…',()=>zoneWrite200(rows,form,mine)),0)
  }:null,form?'Сменить бланк и записать':'Записать')
 }
+// The rows as their files are now. The program may have written a drawing since its edit was typed (a PDF, a name, a mass): the edit
+// kept the old version of the file and was refused for ever. An edit that is in the file already is done, one whose place has
+// another text now is not written over it. КОМПАС reads only the files that have changed.
+async function zoneNow200(rows){
+ const z=zones200,want=new Map(rows.map(r=>[r.key,drawPatch(r)])),said=z.said,lost=[]
+ const {items}=await request('/cdw',{keys:rows.map(r=>r.key),quiet:true})
+ zoneTake200(items.filter(x=>x.fields&&!x.error),true);z.said=said
+ return {lost,rows:rows.map(r=>{
+  const now=z.rows.get(r.key)
+  if(!now||now===r)return r
+  now.tie200=r.tie200
+  const patch=want.get(r.key),gone=Object.keys(patch).filter(k=>drawPatch(now)[k]!==patch[k]&&(now.original[k]||'')!==patch[k])
+  if(gone.length)lost.push(r.file+' · чертёж изменился, правка снята: '+gone.map(k=>zoneNames200[k]||k).join(', ')+'. Впишите её ещё раз')
+  return now
+ })}
+}
 async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
- const z=zones200,mine=r=>fresh200.get(r.key)||{}
+ const z=zones200,mine=r=>fresh200.get(r.key)||{},now200=await zoneNow200(rows),spare=look.templates200?.drawForm
+ rows=now200.rows
  // A new name of a model goes to all its files at once (89-record200.js), the rest is of this drawing alone.
- const edits=rows.map(r=>({key:r.key,version:r.version,patch:Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r)))),closeClean:!!r.opened,...form?{form}:{},...r.tie200?.length?{tie200:r.tie200}:{}})).filter(x=>x.tie200||Object.keys(x.patch).length)
+ const edits=rows.map(r=>({key:r.key,version:r.version,patch:Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r)))),closeClean:!!r.opened,...form?{form}:spare?{spare}:{},...r.tie200?.length?{tie200:r.tie200}:{}})).filter(x=>x.tie200||Object.keys(x.patch).length)
  for(const r of rows)r.tie200=false
  const result=edits.length?await request('/cdw',{edits,quiet:true}):{items:[]}
  if(result.step)z.step=result.step
  let own='',lateStep=''
- const bad=[],noCell=[],fresh=[],late=new Set(),notes=[],view=drawingViews77.get(snapshot.project)
+ const bad=now200.lost,noCell=[],fresh=[],late=new Set(),notes=[],view=drawingViews77.get(snapshot.project)
  for(const x of result.items){
   const r=rows.find(y=>y.key===x.key)
   if(x.error){if(x.form&&x.form!==form||!form&&/нет графы «Код проекта»/.test(x.error)){noCell.push(r);own=x.form||own}else bad.push(r.file+' · '+x.error);r.failed=x.error;continue}

@@ -98,6 +98,8 @@ function mountBars72(){
   prefs.rows=prefs.rows.map(row=>row.map(g=>({...g,ids:g.ids.filter(id=>ids.includes(id)&&!used.has(id)&&used.add(id))})).filter(g=>g.ids.length))
   while(prefs.rows.length<6)prefs.rows.push([])
   prefs.hidden=prefs.hidden.filter(id=>ids.includes(id))
+  // What is not on the one bar is in its «Ещё».
+  if(prefs.top200)return
   defaults.forEach((row,i)=>row.forEach(g=>{const missing=g.ids.filter(id=>!used.has(id)&&ids.includes(id));if(missing.length)prefs.rows[over?0:i].push(over?{ids:missing}:{...g,ids:missing})}))
  }
  normalize75()
@@ -108,6 +110,11 @@ function mountBars72(){
   const out=rows.find(g=>g.ids.includes('quick42'))
   if(out)rows.push({...rows.splice(rows.indexOf(out),1)[0],x:1})
   return {split200:true,heights:from.heights.slice(),hidden:from.hidden.filter(id=>!localTools200.has(id)),rows:[rows,[],[],[],[],[]],extra:[false,false,false],left73:from.left73.slice(),right73:from.right73.slice(),outside75:true,migrated:true}
+ }
+ // One bar for everything over the halves: the main commands on it, the rest in «Ещё» (topMore200, 20-position.js).
+ function topBar200(from){
+  const rows=[['undo','dwRevert72','review','dwSave'],['update','dwRead','read','dwFill'],['dwOwners','dwOnly','dwEditedOnly','dwStamp130'],['status']].map(ids=>({ids}))
+  return {top200:true,heights:[40,40,40],hidden:[],rows:[rows,[],[],[],[],[]],extra:[false,false,false],left73:[],right73:[],outside75:true,migrated:true}
  }
  const labels={search73:'Поиск',folder111:'Папка проекта',preview55:'Предпросмотр',water42:'PDF с водяным знаком',dwGrouping:'Дерево / список',flat:'Дерево / список',fold:'Свернуть всё',dwFoldAll:'Свернуть всё',status:'Счётчик выделения'}
  for(const id of ids){

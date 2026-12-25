@@ -493,7 +493,7 @@ body[data-palette] .toolCell200 button[aria-pressed=true]{background:var(--ui-ac
 .halves190>.panel.tooled200,.halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200{margin-top:31px}
 .halves190>.panel.tooled200.under200,.halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200.under200{margin-top:56px}
 /* One bar of the common commands (20-position.js): the same in every view. */
-main .rail72.rail72.rail72.void200,main #tools65#tools65 #toolbar#toolbar.void200{display:none!important}
+main .rail72.rail72.rail72.void200,main>#modeBar55#modeBar55.rail72.void200,main #tools65#tools65 #toolbar#toolbar.void200{display:none!important}
 main.drawMode .rail72.common200.common200 .model72:not(.retired200,.spill200,[hidden]):not(:has(>[hidden])){display:inline-flex!important}
 main .rail72.rail72 .item72.spill200{display:none!important}
 main .rail72.common200.common200[data-level="0"]{overflow:hidden}

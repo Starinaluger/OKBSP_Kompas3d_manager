@@ -15,13 +15,49 @@ function graphHtml200(plan,chosen=null){
  return (html?'<div class="places200">'+html+'</div>':'')+(plan.unread?'<p class="muted">Ссылки прочитаны не у всех файлов папки: '+plan.unread+'. Перед записью программа проверит и их.</p>':'')
 }
 // Fills #graph200 of the open window. Returns a function that draws it anew for the chosen changes.
-// keep: which of the files are worth a line in this window.
-function graphInto200(changes,chosen=null,keep=null){
+// keep: which of the files are worth a line in this window. said: gets the number of the files that will be written.
+function graphInto200(changes,chosen=null,keep=null,said=null){
  const box=$('graph200')
  let plan=null
- const draw=()=>{if(plan&&box?.isConnected)box.innerHTML=graphHtml200(plan,chosen)}
+ const draw=()=>{
+  if(!plan||!box?.isConnected)return
+  box.innerHTML=graphHtml200(plan,chosen)
+  said?.(new Set(plan.files.filter(x=>x.act==='write'&&(!chosen||x.by.some(i=>chosen.has(i)))).map(x=>x.file)).size)
+ }
  if(box&&local&&changes.length)request('/graph200',{changes:changes.map(({uid,k})=>({uid,k}))}).then(x=>{plan=keep?{...x,files:x.files.filter(keep)}:x;draw()}).catch(e=>console.warn('graph200',e))
  return next=>{chosen=next;draw()}
+}
+// One edit is one property of one file, however many places the part stands in: the same for every «Записать».
+function editId200(r,k){
+ const p=data[r.parent]
+ return k==='note200'?[k,p?.file,p?.emb,r.filename,r.emb,r.name,r.mark,r.excluded].join('|'):r.file&&k==='idx'?r.file+'|idx':r.file&&['name','mark','mat','color','finish'].includes(k)?webKey200(r)+'|'+k:r.uid+'|'+k
+}
+function tableEdits200(){
+ const seen=new Map()
+ for(const d of diffs()){const id=editId200(d.r,d.k);if(!seen.has(id))seen.set(id,d)}
+ return [...seen.values()]
+}
+const editsText200=n=>n+' '+(n%10===1&&n%100!==11?'правка':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'правки':'правок')
+const writeText200=(edits,files)=>editsText200(edits)+(files?' · '+filesText200(files):'')
+// How many files the writing of the changes reaches, with the files of more. null until the server has answered: again() is called then.
+var writeSums200=new Map()
+function writeFiles200(changes,more,again){
+ const own=more.filter(Boolean).map(f=>f.toLowerCase())
+ if(!changes.length)return new Set(own).size
+ if(!local)return null
+ const key=[snapshot.project,snapshot.stamp,...changes.map(c=>c.uid+':'+c.k).sort()].join('|')
+ let sum=writeSums200.get(key)
+ if(!sum){
+  if(writeSums200.size>30)writeSums200.clear()
+  writeSums200.set(key,sum={wait:new Set()})
+  request('/graph200',{changes:changes.map(({uid,k})=>({uid,k}))}).then(x=>{
+   sum.files=x.files.filter(f=>f.act==='write').map(f=>f.file.toLowerCase())
+   for(const fn of sum.wait)fn()
+   sum.wait.clear()
+  }).catch(e=>console.warn('graph200',e))
+ }
+ if(!sum.files){sum.wait.add(again);return null}
+ return new Set([...sum.files,...own]).size
 }
 
 // The graph of one object is the place where it is edited (the user's decision of 2026-12-24: it is to replace the card and «Связи»).
@@ -33,7 +69,7 @@ function graphInto200(changes,chosen=null,keep=null){
 const graphActs200={write:['запишется','write'],old:['останется прежним','old'],outside:['проверьте сами','out']}
 const webFields200=['mark','name','idx','mat']
 // Every edited property has a colour of its own: the field, the word at each file it reaches, the new text there and the line to it.
-const webTags200={mark:'обозначение',name:'наименование',idx:'имя файла',mat:'материал',color:'цвет',finish:'цвет',section130:'раздел СП',tie200:'связь с моделью',spec200:'строка СП',layer:'слой',virtualMass46:'масса'}
+const webTags200={mark:'обозначение',name:'наименование',idx:'имя файла',mat:'материал',color:'цвет',finish:'цвет',section130:'раздел СП',tie200:'связь с моделью',spec200:'строка СП',layer:'слой',virtualMass46:'масса',[drawCode200]:'код проекта',1500:'код проекта'}
 const webHue200=k=>k==='link'?'idx':webFields200.includes(k)?k:'other'
 let web200=null
 // The choices that are not edits of the table: heal — a name that is right in the model and is written once more to the files that
@@ -47,6 +83,21 @@ function webWaitOf200(r){
  const k=webKey200(r)
  return webWait200.get(k)||webWait200.set(k,{heal:new Set(),stamps:new Map(),keep:new Set(),ties:new Map(),draws:new Map(),spec:new Map()}).get(k)
 }
+// What goes into a writing is noted at its beginning: after it only that leaves, a choice made meanwhile waits on.
+function webTake200(){return new Map([...webWait200].map(([k,x])=>[k,{heal:new Set(x.heal),keep:new Set(x.keep),stamps:new Map([...x.stamps].map(([f,v])=>[f,JSON.stringify(v)])),draws:new Map([...x.draws].map(([f,s])=>[f,[...s].join()])),ties:new Map([...x.ties].map(([u,s])=>[u,[...s].join()])),spec:new Map(x.spec)}]))}
+function webDone200(sent,mapping){
+ const to=uid=>mapping?.[uid]||uid
+ for(const [k,was] of sent){
+  const x=webWait200.get(k);if(!x)continue
+  for(const v of was.heal)x.heal.delete(v)
+  for(const v of was.keep)x.keep.delete(v)
+  for(const [f,v] of was.stamps)if(JSON.stringify(x.stamps.get(f))===v)x.stamps.delete(f)
+  for(const [f,v] of was.draws)if([...x.draws.get(f)||[]].join()===v)x.draws.delete(f)
+  for(const [u,v] of was.ties)if([...x.ties.get(to(u))||[]].join()===v)x.ties.delete(to(u))
+  for(const [u,v] of was.spec)if(x.spec.get(to(u))===v)x.spec.delete(to(u))
+  if(!['heal','stamps','keep','ties','draws','spec'].some(n=>x[n].size))webWait200.delete(k)
+ }
+}
 function webStamps200(r,mat=r.mat){
  const wait=webWaitOf200(r),out=new Map([...wait.stamps].map(([k,v])=>[k,{...v}]))
  // The new material of a part goes on to the stamps of its own drawings.
@@ -57,7 +108,7 @@ function webStamps200(r,mat=r.mat){
 function webJobs200(){
  const jobs=new Map(),seen=new Set(),job=r=>jobs.get(webKey200(r))||jobs.set(webKey200(r),{r,changes:[]}).get(webKey200(r))
  for(const {r,k,old} of diffs()){
-  const p=data[r.parent],id=k==='note200'?[k,p?.file,p?.emb,r.filename,r.emb,r.name,r.mark].join('|'):r.file&&k==='idx'?r.file+'|idx':r.file&&['name','mark','mat','color','finish'].includes(k)?webKey200(r)+'|'+k:r.uid+'|'+k
+  const id=editId200(r,k)
   if(!seen.has(id)){seen.add(id);job(r).changes.push({uid:r.uid,k,value:r[k]??'',old:k==='note200'?notes200.map.get(r.uid)||'':old??''})}
  }
  for(const r of data){
@@ -70,6 +121,12 @@ function webJobs200(){
  }
  for(const j of jobs.values()){j.stamps=webStamps200(j.r);j.draws=new Map([...webWaitOf200(j.r).draws].map(([k,s])=>[k,new Set(s)]))}
  return [...jobs.values()]
+}
+// The count of «Записать» in the graph: the edits, the texts and the links chosen for the stamps, and all the files they reach.
+// The stamps that only follow a new material are files, not edits.
+function webText200(jobs,again){
+ const all=jobs.flatMap(j=>j.changes),n=all.length+jobs.reduce((sum,j)=>sum+[...webWaitOf200(j.r).stamps.values()].reduce((s,v)=>s+Object.keys(v).length,0)+[...j.draws.values()].reduce((s,v)=>s+v.size,0),0)
+ return n?writeText200(n,writeFiles200(all,jobs.flatMap(j=>[...j.stamps.keys(),...j.draws.keys()]).map(k=>snapshot.files[k]),again)):''
 }
 const outerHtml200='<span class="outer200" title="Файл из другого проекта">внешний</span>'
 // Why a field of the object is unusual, by the rules of «Замечания»: {mark, name, idx}.
@@ -154,7 +211,14 @@ function bondOf200(r,n){
 // What a file is: a dot of the colour of its type, square for an assembly (the user's choice of 2026-12-24 over badges with words).
 // The list of the composition has the legend, the nodes say the type in words under the name.
 const graphTypes200={root:'сборка',sub:'сборка',part:'деталь',fastener:'крепёж',bought:'покупное',other:'прочее',virtual:'виртуальная',spec:'спецификация',draw:'чертёж',doc:'документ'}
+function typeName200(r){const t=graphTypes200[typeKey64(r)];return t[0].toUpperCase()+t.slice(1)}
 const graphType200=(kind,row)=>{const k=row?typeKey64(row):{spec:'spec',draw:'draw',asm:'sub',pdf:'doc'}[kind]||'part';return k==='root'?'sub':k}
+// The PDF of a document on a graph, one short line: its name opens it, the sign makes it anew.
+const printLine200=(key,path,late,redo)=>{
+ const name=esc(path.split('\\').pop())
+ return '<div class="print200'+(late?' late200':'')+'">'+(key?'<button type="button" data-web200="seepdf" data-print200="'+key+'" title="'+esc(path)+'\nЩелчок — открыть PDF">'+name+'</button>':'<span title="'+esc(path)+'">'+name+'</span>')+
+  (redo?'<button type="button" data-web200="redopdf" title="'+(late?'PDF старше документа · обновить':'Обновить PDF')+'" aria-label="Обновить PDF · '+name+'">'+icon('refresh')+'</button>':'')+'</div>'
+}
 function graphBadge200(kind,row){
  const k=graphType200(kind,row)
  return '<span class="dot200" data-type200="'+k+'" role="img" aria-label="'+graphTypes200[k]+'" title="'+graphTypes200[k]+'"></span>'
@@ -243,28 +307,33 @@ function trail200(back,x){
  const n=back.length,crumb=i=>'<button type="button" data-web200="crumb" data-i200="'+i+'" title="Вернуться · '+esc(webName200(back[i]))+'">'+esc(webName200(back[i]))+'</button>'
  const parts=back.map((b,i)=>n>2&&i>0&&i<n-1?'':crumb(i)).filter(Boolean)
  if(n>2)parts.splice(1,0,'<button type="button" class="mid200" data-web200="mid" title="Ещё шагов · '+(n-2)+'" aria-label="Ещё шагов · '+(n-2)+'">…</button>')
- return '<nav class="trail200" aria-label="Ваш путь по графу"><button type="button" data-web200="back" class="'+(n?'':'off200')+'" title="Назад · '+esc(webName200(back.at(-1)))+' · Backspace" aria-label="Назад">'+icon('back105')+'</button>'+[...parts,'<b title="'+esc(webName200(x))+(n?'\nСлева ваш путь по графу, а не место в сборке':'')+'">'+esc(webName200(x))+'</b>'].join(icon('right'))+'</nav>'
+ const arrow=(act,say,to,key)=>'<button type="button" data-web200="'+act+'"'+(to?'':' class="off200" disabled')+' title="'+say+(to?' · '+esc(webName200(to))+' · '+key:'')+'" aria-label="'+say+'">'+icon('back105')+'</button>'
+ return '<nav class="trail200" aria-label="Ваш путь по графу">'+arrow('back','Назад',back.at(-1),'Backspace')+arrow('ahead','Вперёд',back.ahead200?.[0],'Alt+→')+[...parts,'<b title="'+esc(webName200(x))+(n?'\nСлева ваш путь по графу, а не место в сборке':'')+'">'+esc(webName200(x))+'</b>'].join(icon('right'))+'</nav>'
 }
-// A click on a step; go(object, the way before it).
+// A click on a step or on the arrow forward; go(object, the way before it).
 function trailGo200(e,b,back,go){
  const step=i=>{const x=webAt200(back[i]);if(x)go(x,back.slice(0,i))}
- if(b.dataset.web200==='crumb')step(+b.dataset.i200)
+ if(b.dataset.web200==='ahead'){const x=webAt200(back.ahead200?.[0]);if(x)go(x,[...back,back.here200])}
+ else if(b.dataset.web200==='crumb')step(+b.dataset.i200)
  else openMenu(e,'Ваш путь по графу',back.slice(1,-1).map((x,i)=>[webName200(x),()=>step(i+1)]))
 }
-// Backspace and the side button of the mouse go back, as in «Проводник»: in the graph that was touched last.
+// Backspace, Alt+← and the side button of the mouse go back, Alt+→ and the other side button forward, as in «Проводник»: in the graph
+// that was touched last.
 let graphLast200=''
 addEventListener('pointerdown',e=>{graphLast200=graphWin200.contains(e.target)?'win':$('graphPanel200').contains(e.target)?'half':''},true)
-function graphBack200(){
- const el=graphLast200==='win'&&!graphWin200.hidden&&!graphAt200().fold?graphWin200:graphLast200==='half'&&hosted200($('graphPanel200'))?$('graphPanel200'):null,b=el?.querySelector('[data-web200=back]:not(.off200)')
+function graphBack200(act='back'){
+ const el=graphLast200==='win'&&!graphWin200.hidden&&!graphAt200().fold?graphWin200:graphLast200==='half'&&hosted200($('graphPanel200'))?$('graphPanel200'):null,b=el?.querySelector('.trail200 [data-web200='+act+']:not(.off200)')
  b?.click()
  return !!b
 }
 document.addEventListener('keydown',e=>{
- if(e.key!=='Backspace'||e.defaultPrevented||e.ctrlKey||e.altKey||e.shiftKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return
- if(graphBack200())e.preventDefault()
+ const act=e.altKey?{ArrowLeft:'back',ArrowRight:'ahead'}[e.key]:e.key==='Backspace'&&'back'
+ if(!act||e.defaultPrevented||e.ctrlKey||e.shiftKey||e.metaKey||document.querySelector('dialog[open]')||e.target.closest?.('input:not([type=checkbox]),textarea,select,[contenteditable]'))return
+ if(graphBack200(act))e.preventDefault()
 })
-addEventListener('mouseup',e=>{if(e.button===3&&(graphWin200.contains(e.target)||$('graphPanel200').contains(e.target))&&graphBack200())e.preventDefault()})
-// The way of one place of the graph (the window or the half) outlives a new reading of the project and a refusal: el.way200={uid,back,at}.
+addEventListener('mouseup',e=>{if([3,4].includes(e.button)&&(graphWin200.contains(e.target)||$('graphPanel200').contains(e.target))&&graphBack200(e.button===3?'back':'ahead'))e.preventDefault()})
+// The way of one place of the graph (the window or the half) outlives a new reading of the project and a refusal: el.way200={uid,back,ahead,at}.
+// ahead: the objects left by going back, the nearest first; another object opened from here drops them. The answer carries them for the strip.
 // A row chosen in the table is a step too, as a folder chosen in the tree of «Проводник»; a graph passed in a moment by the arrows is not.
 function way200(el,r,back){
  const was=el.way200?.project===snapshot.project?el.way200:null
@@ -273,8 +342,10 @@ function way200(el,r,back){
   // The object left just now and chosen again is a step back, not a new one.
   if(was&&was.uid!==r.uid&&was.back.at(-1)?.uid===r.uid)back=was.back.slice(0,-1)
  }
- el.way200={project:snapshot.project,uid:r.uid,x:r,back,at:was?.uid===r.uid?was.at:Date.now()}
- return back
+ const same=was?.uid===r.uid,behind=was&&back.length<was.back.length&&was.back[back.length].uid===r.uid&&back.every((b,i)=>b.uid===was.back[i].uid)
+ const ahead=(!was?[]:same?was.ahead:behind?[...was.back.slice(back.length+1),was.x,...was.ahead]:was.ahead[0]?.uid===r.uid?was.ahead.slice(1):[]).filter(webAt200)
+ el.way200={project:snapshot.project,uid:r.uid,x:r,back,ahead,at:same?was.at:Date.now()}
+ return Object.assign([...back],{ahead200:ahead,here200:r})
 }
 // No graph came: the way stays over the reason, so that there is where to go from here.
 function lostGraph200(body,x,back,message,show){
@@ -283,7 +354,7 @@ function lostGraph200(body,x,back,message,show){
  box.addEventListener('click',e=>{
   const b=e.target.closest('[data-web200]'),act=b?.dataset.web200
   if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
-  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
+  else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
  })
  body.replaceChildren(box)
 }
@@ -367,13 +438,12 @@ function webMount200(box,r,net,host){
  for(const n of rest){
   if(n.kind==='pdf'||n.ghost)continue
   n.bond=bondOf200(r,n)
-  for(const p of n.prints||[])n.bond.facts.push({k:'pdf',title:'PDF',now:p.name,raw:'',print:p,state:p.late?(n.bond.own?'warn':'info'):'ok',tip:p.late?'документ сохранён позже':''})
  }
  // Many files that say only «другая сборка с этим файлом» are one node with their number; a click opens it.
  const groups=[]
  {
   const plain=new Map()
-  for(const n of rest)if(!n.bond.facts.length&&!n.bond.note&&!n.bond.own&&n.file!==snapshot.files[key]&&!edges.some(e=>e[0]===n.id)){const k=n.col+n.bond.say;plain.get(k)?.push(n)||plain.set(k,[n])}
+  for(const n of rest)if(!n.bond.facts.length&&!n.prints&&!n.bond.note&&!n.bond.own&&n.file!==snapshot.files[key]&&!edges.some(e=>e[0]===n.id)){const k=n.col+n.bond.say;plain.get(k)?.push(n)||plain.set(k,[n])}
   for(const list of plain.values())if(list.length>3){const g={id:'g'+groups.length,col:list[0].col,list,kind:list[0].kind,name:filesText200(list.length),bond:{say:list[0].bond.say,facts:[]},from:edges.find(e=>e[1]===list[0].id)?.[0]??me.id};for(const n of list)n.group=g;groups.push(g)}
  }
  // ---- what the edits reach
@@ -426,10 +496,20 @@ function webMount200(box,r,net,host){
  const rowOf=n=>data.find(x=>x.file&&x.filename===n.file),open=n=>n.key?'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(n.name)+'">'+icon('box')+'</button>':''
  // A library or a local component has no model of the project behind it: a tick would say nothing.
  const ticked=up&&own&&!r.excluded&&!baseName77(r.filename).toLowerCase().startsWith('plib_'),tick=k=>!ticked?'':r.src200?.[k]===false&&(r[k]||r.own200?.[k])&&['name','mark'].includes(k)&&canSection130(r)?'<button type="button" class="tick200" data-web200="tie" data-tie200="'+k+'"></button>':tickHtml200(r[k]==null||r[k]===''?null:r.src200?.[k],'в сборке',k==='mass'||k==='mat'?'. Вернуть связь можно в КОМПАСе: свойства компонента, галочка «Источник»':'')||'<span class="tick200 none"></span>'
+ // «Код проекта» of the object's own drawing and specification is typed right here (the user's request of 2026-12-25). It waits with
+ // the other texts of the stamps. null — the file is not read, not ours, or of another object.
+ const codeOf=n=>{
+  if(!local||!n?.key||!n.bond?.own||!filePlace200(n.file).inside)return null
+  if(n.kind==='draw'){const y=zones200.rows.get(n.key);return y&&zoneRead200(y)?{k:drawCode200,now:(y.draft[drawCode200]||'').trim(),lock:y.lock||''}:null}
+  const code=n.kind==='spec'?record200.facts?.specs?.[n.key]?.code:null
+  return code==null?null:{k:'1500',now:code,lock:''}
+ }
+ const codeHtml=n=>{const c=codeOf(n);return c?'<label class="in200 code200" data-edit200="other"><i>Код проекта</i><input type="text" data-code200="'+n.id+'" list="'+ID+'codes" maxlength="250" autocomplete="off" spellcheck="false" value="'+esc(w.stamps.get(n.key)?.[c.k]??c.now)+'"'+(c.lock?' readonly':' placeholder="вписать…"')+'></label>':''}
+ const codeNode=f=>net.nodes[+f.dataset.code200]
  const fieldHtml=k=>{
   const ro=!writable||k==='idx'&&!own,id=ID+k
-  return '<label for="'+id+'">'+(k==='idx'?'Имя файла':esc(labels[k]))+'</label><span class="in200"><span class="txt200"><input type="text" id="'+id+'" data-in200="'+k+'" value="'+esc(r[k]??'')+'" spellcheck="false" autocomplete="off" maxlength="250"'+(ro?' readonly':' placeholder="вписать…"')+(k==='mat'?' list="'+ID+'mats"':'')+'><span class="full200" aria-hidden="true"></span></span>'+
-   (k==='idx'?'<i>'+esc(r.filename.slice(-4))+'</i>':k==='mat'&&writable?'<button type="button" data-web200="mat" title="Справочник материалов" aria-label="Справочник материалов">'+icon('list')+'</button>':'')+tick(k)+(own&&webWhy200.includes(k)?'<button type="button" class="why200" data-why200="'+k+'" hidden>'+signSvg200('bad')+'</button>':'')+'</span>'
+  return '<label for="'+id+'"'+(k==='idx'?' title="Имя файла">Файл':'>'+esc(labels[k]))+'</label><span class="in200"><span class="txt200"><input type="text" id="'+id+'" data-in200="'+k+'" value="'+esc(r[k]??'')+'" spellcheck="false" autocomplete="off" maxlength="250"'+(ro?' readonly':' placeholder="вписать…"')+(k==='mat'?' list="'+ID+'mats"':'')+'><span class="full200" aria-hidden="true"></span></span>'+
+   (k==='idx'?'<i class="ext200">'+esc(r.filename.slice(-4))+'</i>':k==='mat'&&writable?'<button type="button" data-web200="mat" title="Справочник материалов" aria-label="Справочник материалов">'+icon('list')+'</button>':'')+tick(k)+(own&&webWhy200.includes(k)?'<button type="button" class="why200" data-why200="'+k+'" hidden>'+signSvg200('bad')+'</button>':'')+'</span>'
  }
  // «Создавать объекты спецификации» of the component in its assembly (the user's request of 2026-12-24).
  const inSpecNow=()=>w.spec.get(r.uid)??!was().noSpec200
@@ -437,8 +517,8 @@ function webMount200(box,r,net,host){
  const propsHtml=count=>{
   const flat=(title,text,k)=>text?'<span>'+title+'</span><span class="in200 flat200"><span>'+esc(text)+'</span>'+tick(k)+'</span>':'',has=k=>fields.includes(k)?fieldHtml(k):''
   const formats=r.fmt200||(r.docs||[]).map(k=>zones200.rows.get(k)?.sheetFormat).find(Boolean)||''
-  return has('mark')+has('name')+(up?flat('Количество',r.qty+' шт.'+(count!==r.qty?' · во всём изделии '+count:'')):'')+has('mat')+(fields.includes('virtualMass46')?fieldHtml('virtualMass46'):r.mass!=null?flat('Масса',massText200(r.mass)+' г'+(count>1?' · всего '+massText200(r.mass*count)+' г':''),'mass'):'')+
-   (up?flat('Позиция',r.pos130||'—')+'<label>Раздел СП</label><span class="in200">'+sectionSelect130(r)+tick('')+'</span>'+(r.excluded?'':'<label for="'+ID+'spec">В СП</label><span class="in200 inSpec200"><label><input type="checkbox" id="'+ID+'spec" data-spec200'+(inSpecNow()?' checked':'')+(canSection130(r)?'':' disabled')+'>Включить в спецификацию</label></span>'):'')+flat('Форматы',formats)+has('idx')
+  return has('idx')+has('mark')+has('name')+(up?flat('Количество',r.qty+' шт.'+(count!==r.qty?' · во всём изделии '+count:'')):'')+has('mat')+(fields.includes('virtualMass46')?fieldHtml('virtualMass46'):r.mass!=null?flat('Масса',massText200(r.mass)+' г'+(count>1?' · всего '+massText200(r.mass*count)+' г':''),'mass'):'')+
+   (up?flat('Позиция',r.pos130||'—')+'<label>Раздел СП</label><span class="in200">'+sectionSelect130(r)+tick('')+'</span>'+(r.excluded?'':'<label for="'+ID+'spec">В СП</label><span class="in200 inSpec200"><label><input type="checkbox" id="'+ID+'spec" data-spec200'+(inSpecNow()?' checked':'')+(canSection130(r)?'':' disabled')+'>Включить в спецификацию</label></span>'):'')+flat('Форматы',formats)
  }
  const moreHtml=()=>{
   const layered=own&&up&&inProject83(up),note=noteSession?.items.get(r.noteKey),line=(id,name,html)=>'<label for="'+id+'">'+name+'</label><span class="in200">'+html+'</span>'
@@ -474,9 +554,9 @@ function webMount200(box,r,net,host){
  const paperHtml=n=>'<section class="node200'+(n.ghost?' ghost200 noSheet200':'')+'" data-node200="'+n.id+'"'+(n.doc?' title="'+esc(n.doc.path)+'"':'')+'><div class="head200">'+graphBadge200('pdf')+(n.ghost?'<button type="button" data-web200="pickpdf" title="Перетащите PDF сюда или на карточку изделия, щелчок — выбрать файл. Программа положит его в папку «Даташит» проекта">перетащите PDF или выберите…</button>':'<button type="button" data-web200="see" title="Открыть PDF">'+esc(n.name)+'</button>')+'</div><span class="say200"></span>'+
   (n.doc&&local?'<div class="acts200"><button type="button" data-web200="unpdf" title="Файл останется в папке">Отвязать</button></div>':'')+'</section>'
  const ghostHtml=n=>{
-  if(n.kind==='spec')return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('spec')+'<button type="button" data-web200="newspec" title="Создать спецификацию этой сборки">файла нет · создать…</button></div><span class="say200"></span></section>'
+  if(n.kind==='spec')return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('spec')+'<b class="bad">файла нет</b></div><span class="say200"></span><div class="acts200"><button type="button" data-web200="newspec" title="Создать спецификацию этой сборки">Создать…</button></div></section>'
   const listed=places200(r).find(p=>p.kind==='spec'&&p.now?.docs?.length)?.now.docs[0],twin=!listed&&r.mark&&data.find(x=>x.file&&x.file!==r.file&&x.docs.length&&drawCompare(x.mark)===drawCompare(r.mark))
-  return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('draw')+'<button type="button" data-web200="attach" title="Выбрать файл чертежа для этого объекта">файла нет · подключить…</button></div><span class="say200"></span>'+(canDraw200(r)?'<div class="acts200"><button type="button" data-web200="newdraw">Создать чертёж…</button></div>':'')+
+  return '<section class="node200 ghost200" data-node200="'+n.id+'"><div class="head200">'+graphBadge200('draw')+'<b class="bad">файла нет</b></div><span class="say200"></span><div class="acts200">'+(canDraw200(r)?'<button type="button" data-web200="newdraw" title="Создать чертёж этого объекта">Создать…</button>':'')+'<button type="button" data-web200="attach" title="Выбрать файл чертежа для этого объекта">Подключить…</button></div>'+
    (listed||twin?'<p>'+(listed?'В строке СП стоит «'+esc(listed)+'», но этой модели программа в нём не видит':'То же обозначение у «'+esc(baseName77(twin.filename))+'», его чертёж «'+esc(baseName77(snapshot.files[twin.docs[0]]||''))+'»')+'</p>':'')+'</section>'
  }
  const meHtml=()=>{
@@ -489,8 +569,6 @@ function webMount200(box,r,net,host){
    (inside.length?'<details data-fold200="parts"'+(w.parts?' open':'')+'><summary>Состав · '+inside.length+(signed.size?' · расходятся '+signed.size:'')+'</summary>'+graphLegend200(inside)+'<div class="kids200">'+branchOrder(inside).map(x=>'<button type="button" data-kid200="'+x.id+'" title="'+esc((signed.get(x.id)?.why||'Расхождений нет')+'\n\nЩелчок — граф этого объекта')+'">'+graphBadge200('',x)+'<span>'+esc(webName200(x))+'</span><i>'+x.qty+' шт.</i>'+signSvg200(signed.get(x.id)?.state||'ok')+'</button>').join('')+'</div></details>':'')+
    '<details data-fold200="more"'+(w.more?' open':'')+'><summary>'+(own?'Слой, цвет, комментарий':'Комментарий')+(notes[r.uid]?' · есть комментарий':'')+'</summary>'+moreHtml()+'</details></section>'
  }
- // A PDF older than its document is made anew by one click on its line, without a menu (the user's word).
- const oldPdf=(n,f)=>local&&f.k==='pdf'&&!!f.print?.late&&!!n.key&&['draw','spec'].includes(n.kind)
  const nodeHtml=n=>{
   if(n.list)return '<section class="node200 group200" data-node200="'+n.id+'"><button type="button" data-web200="group" aria-expanded="'+w.open.has(n.kind+n.bond.say)+'">'+esc(n.name)+icon('down')+'</button><span class="say200"></span></section>'
   if(n.kind==='pdf')return paperHtml(n)
@@ -499,14 +577,14 @@ function webMount200(box,r,net,host){
   const name=esc(n.name),hot=n.bond.facts.some(f=>['bad','warn','wait'].includes(f.state))
   // In the half of the window only what differs is seen at once. The drawing of the object itself always shows the properties
   // of КОМПАС: its mass and material are looked for even when they agree.
-  const fold=host.fold&&n.bond.facts.length>1,line=(f,i)=>{const on=['bad','warn','wait'].includes(f.state)||oldPdf(n,f)||n.bond.own&&n.kind==='draw'&&(f.k==='mat'||f.src===false),tag=on?'button':'span';return '<'+tag+(on?' type="button"':'')+' class="fact200" data-fact200="'+i+'"><i>'+esc(f.title)+'</i><u></u><em></em></'+tag+'>'}
+  const fold=host.fold&&n.bond.facts.length>1,line=(f,i)=>{const on=['bad','warn','wait'].includes(f.state)||n.bond.own&&n.kind==='draw'&&(f.k==='mat'||f.src===false),tag=on?'button':'span';return '<'+tag+(on?' type="button"':'')+' class="fact200" data-fact200="'+i+'"><i>'+esc(f.title)+'</i><u></u><em></em></'+tag+'>'}
   const lines=n.bond.facts.map((f,i)=>({html:line(f,i),calm:!f.main&&!['bad','warn','wait'].includes(f.state)})),calm=lines.filter(x=>x.calm)
-  return '<section class="node200'+(key&&n.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+n.id+'" title="'+esc(n.file+'\n\nЩелчок — показать в «Просмотре»'+(row&&row!==r||['spec','draw'].includes(n.kind)&&n.key?', двойной — граф этого объекта':''))+'"><div class="head200">'+graphBadge200(n.kind,n.kind==='draw'||n.kind==='spec'?null:row)+'<button type="button" data-web200="see">'+name+'</button>'+(outer?outerHtml200:'')+open(n)+'</div><span class="say200"></span>'+(outer||at.inside&&dir(n.file)!==dir(own?r.filename:up?.filename||'')?'<span class="path200">'+esc(at.text)+'</span>':'')+
+  return '<section class="node200'+(key&&n.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+n.id+'" title="'+esc(n.file+'\n\nЩелчок — показать в «Просмотре»'+(row&&row!==r||['spec','draw'].includes(n.kind)&&n.key?', двойной — граф этого объекта':''))+'"><div class="head200">'+graphBadge200(n.kind,n.kind==='draw'||n.kind==='spec'?null:row)+'<button type="button" data-web200="see">'+name+'</button>'+(outer?outerHtml200:'')+(n.kind==='draw'&&n.key?renewHtml200(n.views,outer):'')+open(n)+'</div><span class="say200"></span>'+(outer||at.inside&&dir(n.file)!==dir(own?r.filename:up?.filename||'')?'<span class="path200">'+esc(at.text)+'</span>':'')+
    (n.bond.note?'<button type="button" class="read200" data-web200="read">Прочитать</button>':'')+
-   (fold&&calm.length>1?lines.filter(x=>!x.calm).map(x=>x.html).join('')+'<details data-fold200="'+esc(n.file)+'"'+(w.open.has(n.file)?' open':'')+'><summary>'+(hot?'Остальное сходится':'Сходится')+' · '+calm.length+'</summary>'+calm.map(x=>x.html).join('')+'</details>':lines.map(x=>x.html).join(''))+'</section>'
+   (fold&&calm.length>1?lines.filter(x=>!x.calm).map(x=>x.html).join('')+'<details data-fold200="'+esc(n.file)+'"'+(w.open.has(n.file)?' open':'')+'><summary>'+(hot?'Остальное сходится':'Сходится')+' · '+calm.length+'</summary>'+calm.map(x=>x.html).join('')+'</details>':lines.map(x=>x.html).join(''))+codeHtml(n)+(n.prints||[]).map(p=>printLine200(p.key,p.file,p.late,local&&!!n.key&&['draw','spec'].includes(n.kind))).join('')+'</section>'
  }
- box.innerHTML=trail200(back,r)+'<div class="webBox200"><div class="stage200"><svg aria-hidden="true"></svg>'+meHtml()+[...groups,...rest].map(nodeHtml).join('')+'</div></div><div class="webBar200"><p role="status"></p><button type="button" data-web200="undo">Отменить правки</button><button type="button" class="primary" data-web200="write"></button>'+'</div>'
- const el=n=>box.querySelector('[data-node200="'+n.id+'"]'),tight=host.fold&&box.clientWidth<800,wide=tight?[318,288,220]:[390,330,240],gapX=tight?30:58,gapY=10
+ box.innerHTML=trail200(back,r)+'<div class="webBox200"><div class="stage200"><svg aria-hidden="true"></svg>'+meHtml()+[...groups,...rest].map(nodeHtml).join('')+'</div></div><datalist id="'+ID+'codes">'+zoneCodes200().slice(0,8).map(([v])=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><div class="webBar200"><p role="status"></p><button type="button" data-web200="undo">Отменить правки</button><button type="button" class="primary" data-web200="write"></button>'+'</div>'
+ const el=n=>box.querySelector('[data-node200="'+n.id+'"]'),tight=host.fold&&box.clientWidth<800,wide=tight?[326,296,228]:[398,338,248],gapX=tight?30:58,gapY=12
  const seen=()=>[...groups.flatMap(g=>[g,...w.open.has(g.kind+g.bond.say)?g.list:[]]),...rest.filter(n=>!n.group)]
  // The hand is shown when there is something to move (03-pan.js moves it).
  const pad=box.querySelector('.webBox200'),grip=()=>pad.classList.toggle('grab200',pad.scrollWidth>pad.clientWidth+1||pad.scrollHeight>pad.clientHeight+1)
@@ -526,9 +604,11 @@ function webMount200(box,r,net,host){
   }
   const high=Math.max(...foot.filter(Boolean)),svg=stage.querySelector('svg')
   stage.style.width=right+'px';stage.style.height=high+'px';grip();svg.setAttribute('width',right);svg.setAttribute('height',high)
-  svg.innerHTML=lines.map(([a,b])=>{const A=net.nodes[a],B=net.nodes[b]||groups.find(g=>g.id===b),x1=x(A.col)+(wide[A.col]||wide[2]),y1=y.get(a)+18,x2=x(B.col),y2=y.get(b)+18,m=Math.max(22,(x2-x1)/2);return '<g data-to200="'+b+'" data-d="M'+(x1-5)+' '+y1+'H'+x1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2+'H'+(x2+5)+'"></g>'}).join('')
+  svg.innerHTML=lines.map(([a,b])=>{const A=net.nodes[a],B=net.nodes[b]||groups.find(g=>g.id===b),x1=x(A.col)+(wide[A.col]||wide[2]),y1=y.get(a)+20,x2=x(B.col),y2=y.get(b)+20,m=Math.max(22,(x2-x1)/2);return '<g data-to200="'+b+'" data-d="M'+(x1-5)+' '+y1+'H'+x1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2+'H'+(x2+5)+'"></g>'}).join('')
   paint()
  }
+ w.fileOf=el=>net.nodes[+el.dataset.node200]?.file||''
+ const recount=()=>{if((web200===w||$('graphPanel200').web200===w)&&box.isConnected&&!w.busy)paint()}
  const paint=()=>{
   const raw=touchedKeys(),keys=touched(),stamps=stampsOf(),drawn=[],live=keys.size>0||stamps.size>0||w.draws.size>0,list=edited(),changes=list.length||w.heal.size||stamps.size||w.draws.size||w.ties.get(r.uid)?.size||w.spec.has(r.uid),count={write:0,old:0,outside:0}
   // A section, a layer and a tie live in the assembly, the file of the object stays as it is.
@@ -543,12 +623,12 @@ function webMount200(box,r,net,host){
    drawn.push(tags.join());wire(g.id,state,hues)
   }
   for(const n of rest){
-   const node=el(n),does=act(n,keys,stamps),worst=n.kind==='pdf'?n.bond.gone&&'bad':n.ghost?'bad':['bad','warn'].find(s=>n.bond.facts.some(f=>f.state===s))
+   const node=el(n),does=act(n,keys,stamps),worst=n.kind==='pdf'?n.bond.gone&&'bad':n.ghost?'bad':['bad','warn'].find(s=>n.bond.facts.some(f=>f.state===s))||n.bond.own&&(n.views||n.prints?.some(p=>p.late))&&'warn'
    if(does)count[does[0]]++
    if(live)for(const p of n.prints||[])if(does?.[0]==='write'&&!stamps.has(n.key))count.old++
    const writes=does?.[0]==='write',tags=writes?tagsOf(n,raw,stamps):[],hues=huesOf(tags),state=!live?worst||'calm':!does?'none':writes?(tags.length?'write':'again'):graphActs200[does[0]][1]
    node.dataset.act200=state;hueNode(node,hues)
-   node.querySelector('.say200').innerHTML=esc(n.bond.say)+(live?' · '+(tagHtml(tags)||(writes?'перестроится':does?graphActs200[does[0]][0]:'не меняется')):n.bond.note&&!n.bond.gone?' · '+esc(n.bond.note):'')+(n.bond.gone?' · <b class="bad">файла нет</b>':'')
+   node.querySelector('.say200').innerHTML=esc(n.bond.say)+(live?' · '+(tagHtml(tags)||(writes?'перестроится':does?graphActs200[does[0]][0]:'не меняется')):n.bond.note&&!n.bond.gone?' · '+esc(n.bond.note):'')+(n.bond.gone?' · <b class="bad">файла нет</b>':'')+(n.views&&!live?viewsHtml200:'')
    wire(n.id,state==='out'?'old':state,hues)
    const fold=node.querySelector(':scope>details'),calm=f=>!f.main&&!['bad','warn','wait'].includes(f.state)
    n.bond.facts.forEach((f,i)=>{
@@ -561,19 +641,20 @@ function webMount200(box,r,net,host){
      else if(!out&&!inFold)fold.insertBefore(line,[...fold.querySelectorAll('[data-fact200]')].find(x=>+x.dataset.fact200>i)||null)
     }
     line.children[1].innerHTML=to!=null&&!same?'<s>'+esc(f.now)+'</s><b>'+esc(to||'пусто')+'</b>':esc(f.now)+(tie&&f.k==='mass'?' · <b>в модели '+esc(massText200(was().mass))+' г</b>':'')
-    line.children[2].innerHTML=tie||to!=null&&!same?icon('edit'):f.state==='wait'?icon('refresh'):oldPdf(n,f)?'<span class="redo200 '+f.state+'">'+icon('refresh')+'</span>':f.state&&!(f.src!=null&&f.state==='ok')?signSvg200(f.state):''
+    line.children[2].innerHTML=tie||to!=null&&!same?icon('edit'):f.state==='wait'?icon('refresh'):f.state&&!(f.src!=null&&f.state==='ok')?signSvg200(f.state):''
     // One sign in a line: a difference, else the tick (green) or the broken link of a value that agrees. A click on the broken link ties the property to the model again.
     if(!tie&&f.state==='ok')line.children[2].innerHTML+=tickHtml200(f.src,'в чертеже','')
     line.children[2].classList.toggle('quick200',!!fast)
-    line.children[2].title=fast&&f.k==='pdf'?'':fast?tie||to!=null?'Щёлкните знак, чтобы отменить':'Щёлкните знак, чтобы '+(f.fix&&!['mat','name','mark'].includes(f.k)?f.fix[0].toLowerCase():'взять из модели'):''
-    line.title=f.title+' · '+f.now+(tie?'\nСтанет браться из модели':to!=null&&!same?'\nСтанет · '+(to||'пусто'):f.tip?'\n'+f.tip:'')+(line.tagName==='BUTTON'?'\nЩёлкните, чтобы '+(oldPdf(n,f)?'выпустить PDF заново':to!=null&&!same?'отменить или изменить':f.state==='ok'?'изменить':'исправить'):'')
+    line.children[2].title=fast?tie||to!=null?'Щёлкните знак, чтобы отменить':'Щёлкните знак, чтобы '+(f.fix&&!['mat','name','mark'].includes(f.k)?f.fix[0].toLowerCase():'взять из модели'):''
+    line.title=f.title+' · '+f.now+(tie?'\nСтанет браться из модели':to!=null&&!same?'\nСтанет · '+(to||'пусто'):f.tip?'\n'+f.tip:'')+(line.tagName==='BUTTON'?'\nЩёлкните, чтобы '+(to!=null&&!same?'отменить или изменить':f.state==='ok'?'изменить':'исправить'):'')
    })
    const left=fold?fold.querySelectorAll('[data-fact200]').length:0
    if(fold){fold.hidden=!left;fold.firstChild.textContent=(left<n.bond.facts.length?'Остальное сходится':'Сходится')+' · '+left}
    drawn.push(tags.join()+left)
   }
   el(me).dataset.act200=live&&mine?'write':'calm';hueNode(el(me),huesOf(raw))
-  for(const f of box.querySelectorAll('[data-in200]')){const k=f.dataset.in200;f.closest('.in200').classList.toggle('new200',String(now(k))!==String(was()[k]??''));f.closest('.in200').dataset.edit200=webHue200(k);f.title=String(now(k))!==String(was()[k]??'')?'Было · '+(was()[k]||'—'):f.type==='text'?f.value:'';const full=f.nextElementSibling;if(full?.matches('.full200'))full.textContent=f.value}
+  for(const f of box.querySelectorAll('[data-in200]')){const k=f.dataset.in200;f.closest('.in200').classList.toggle('new200',String(now(k))!==String(was()[k]??''));f.closest('.in200').dataset.edit200=webHue200(k);f.title=String(now(k))!==String(was()[k]??'')?'Было · '+(was()[k]||'—'):f.type==='text'?f.value:'';const full=f.nextElementSibling;if(full?.matches('.full200'))full.textContent=f.value+(k==='idx'&&f.value?r.filename.slice(-4):'')}
+  for(const f of box.querySelectorAll('[data-code200]')){const n=codeNode(f),c=codeOf(n),on=!!c&&w.stamps.get(n.key)?.[c.k]!=null;f.parentNode.classList.toggle('new200',on);f.title=c?.lock||(on?'Было · '+(c.now||'пусто'):'Код проекта в штампе')}
   const spec=box.querySelector('[data-spec200]')
   if(spec){const cell=spec.closest('.in200'),on=inSpecNow();spec.checked=on;cell.classList.toggle('new200',w.spec.has(r.uid));cell.dataset.edit200='other';cell.title=(on?'Деталь даёт строку в СП сборки':'Строки в СП нет, в сборке деталь остаётся')+(spec.disabled?'\nСборка вне проекта, изменить нельзя':w.spec.has(r.uid)?'\nЗапишется кнопкой «Записать»':'')}
   for(const b of box.querySelectorAll('[data-tie200]')){
@@ -590,11 +671,11 @@ function webMount200(box,r,net,host){
   }
   const bar=box.querySelector('.webBar200'),say=bar.querySelector('p'),go=bar.querySelector('[data-web200=write]'),undo=bar.querySelector('[data-web200=undo]')
   go.classList.toggle('off200',!any);undo.classList.toggle('off200',!changes)
-  go.textContent=others.length?'Записать · '+all.length+' '+(all.length%10===1&&all.length%100!==11?'объект':all.length%10>1&&all.length%10<5&&(all.length%100<12||all.length%100>14)?'объекта':'объектов'):'Записать · '+filesText200(count.write);go.title=others.length?'Ждут записи: '+all.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):'';go.disabled=undo.disabled=!!w.busy||!!w.typed?.bad
+  const sum=webText200(all,recount);go.textContent=sum?'Записать · '+sum:'Записать';go.title=others.length?'Ждут записи: '+all.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):'';go.disabled=undo.disabled=!!w.busy||!!w.typed?.bad
   say.className=w.error?'bad':''
-  say.textContent=w.busy||w.error||w.see||(changes||w.at||w.typed?[(changes?'':'Затронет: ')+filesText200(count.write),count.old?'прежними останутся PDF и штампы · '+count.old:'',count.outside?'проверьте сами · '+count.outside:'',keys.has('idx')?'новое имя файла: несколько минут, чертежи перестраиваются':'',others.length?'ещё ждут объектов · '+others.length:''].filter(Boolean).join(' · '):
+  say.textContent=w.busy||w.error||w.see||(changes||w.at||w.typed?[changes?'':'Затронет: '+filesText200(count.write),count.old?'прежними останутся PDF и штампы · '+count.old:'',count.outside?'проверьте сами · '+count.outside:'',keys.has('idx')?'новое имя файла: несколько минут, чертежи перестраиваются':'',others.length?'ещё ждут объектов · '+others.length:''].filter(Boolean).join(' · '):
    others.length?'Ждут записи: '+others.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):net.unread?'Ссылки прочитаны не у всех файлов папки: '+net.unread+'. Перед записью программа проверит и их':'Щёлкните поле, чтобы увидеть, что затронет правка')
-  say.title=say.textContent
+  say.textContent=say.textContent.replace(/^./,x=>x.toUpperCase());say.title=say.textContent
   // Other words and lines make other heights: the nodes are put anew, once.
   const look200=[...drawn,...[me,...seen()].map(n=>el(n).offsetHeight)].join('|')
   if(w.drawn!==look200){w.drawn=look200;place()}
@@ -605,10 +686,17 @@ function webMount200(box,r,net,host){
   if(k==='mat'&&!mats.includes(value)&&!known78.has(value)&&!data.some(x=>x.mat===value))throw Error('Выберите материал из списка или из справочника')
   if(value!==(r[k]??''))applyEdit60([r],k==='mat'?materialChanges78(known78.get(value)||{name:value}):{[k]:value})
  }
- const refill=()=>{for(const f of box.querySelectorAll('[data-in200]')){f.value=f.type==='color'?r.color||'#808080':r[f.dataset.in200]??'';f.removeAttribute('aria-invalid')};const s=box.querySelector('.me200 [data-section130]');if(s)s.value=section130(r)}
+ const refill=()=>{for(const f of box.querySelectorAll('[data-in200]')){f.value=f.type==='color'?r.color||'#808080':r[f.dataset.in200]??'';f.removeAttribute('aria-invalid')};for(const f of box.querySelectorAll('[data-code200]'))if(document.activeElement!==f){const n=codeNode(f),c=codeOf(n);if(c)f.value=w.stamps.get(n.key)?.[c.k]??c.now};const s=box.querySelector('.me200 [data-section130]');if(s)s.value=section130(r)}
  box.addEventListener('focusin',e=>{const k=e.target.dataset.in200;if(k&&!e.target.readOnly){w.at=k;w.error='';w.see='';paint()}})
  box.addEventListener('focusout',e=>{if(e.target.dataset.in200&&!w.typed?.bad){w.at='';w.typed=null;paint()}})
- box.addEventListener('input',e=>{const k=e.target.dataset.in200;if(k&&e.target.type!=='color'){w.typed={k,v:e.target.value.trim()};w.error='';e.target.removeAttribute('aria-invalid');paint()}else if(e.target.matches('[data-note200]'))typeNote105(r,e.target.value)})
+ const typeCode=f=>{
+  const n=codeNode(f),c=codeOf(n),v=f.value.trim(),mine={...w.stamps.get(n.key)}
+  if(!c||c.lock)return
+  if(v===c.now)delete mine[c.k];else mine[c.k]=v
+  Object.keys(mine).length?w.stamps.set(n.key,mine):w.stamps.delete(n.key)
+  w.error='';w.see='';paint()
+ }
+ box.addEventListener('input',e=>{if('code200' in e.target.dataset)return typeCode(e.target);const k=e.target.dataset.in200;if(k&&e.target.type!=='color'){w.typed={k,v:e.target.value.trim()};w.error='';e.target.removeAttribute('aria-invalid');paint()}else if(e.target.matches('[data-note200]'))typeNote105(r,e.target.value)})
  box.addEventListener('change',e=>{
   if(e.target.matches('[data-spec200]')){const on=e.target.checked;on===!was().noSpec200?w.spec.delete(r.uid):w.spec.set(r.uid,on);w.error='';paint();return}
   const k=e.target.dataset.in200||(e.target.matches('[data-section130]')?'section130':'')
@@ -617,21 +705,20 @@ function webMount200(box,r,net,host){
   catch(error){w.error=error.message;w.typed={k,v:e.target.value.trim(),bad:true};e.target.setAttribute('aria-invalid','true')}
   paint()
  })
- box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[data-in200]')){e.preventDefault();e.target.blur()}})
+ box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input:is([data-in200],[data-code200])')){e.preventDefault();e.target.blur()}})
  // Esc takes back the field that is being typed; the window goes with the next one.
  w.esc=()=>{
   const f=document.activeElement
   if(!box.contains(f)||!f.dataset.in200||!w.typed&&!w.error)return false
   f.value=r[f.dataset.in200]??'';f.removeAttribute('aria-invalid');w.typed=null;w.error='';paint();return true
  }
- const again=(error='')=>{const x=data.find(y=>y.uid===r.uid);if(x)host.show(x,key,back,error)}
+ const again=(error='')=>{const x=data.find(y=>y.uid===r.uid)||data.find(y=>y.uid===moved200?.[r.uid]);if(x)host.show(x,key,back,error)}
  const away=fn=>{fixFrom200(()=>again());fn()}
  // The sign itself is the quickest repair: a click takes the value of the model, the second one takes it back. null — there is a choice
  // to make or nothing to do, the click opens the menu.
  const quick=(n,f,stamps)=>{
   const to=next(n,f,stamps),row=zones200.rows.get(n.key),mine=(k,v)=>{w.stamps.set(n.key,{...w.stamps.get(n.key),[k]:v});w.keep.delete(n.key);paint()}
   if(f.state==='wait'||!local)return null
-  if(oldPdf(n,f))return ()=>pdf(n)
   if(f.k!=='mat'&&tying(n,f,stamps))return ()=>unput(n,f)
   if(canTie(n,f))return ()=>tie(n,f)
   if(tying(n,f,stamps)||to!=null&&to!==f.now&&(w.heal.has(f.k)||stamps.get(n.key)?.[f.k]!=null))return ()=>unput(n,f)
@@ -640,7 +727,7 @@ function webMount200(box,r,net,host){
   return f.fix&&!row?.lock?()=>mine(f.k,f.fix[1]):null
  }
  // The property of the object's own drawing was typed by hand: the program can put «Источник» back.
- const canTie=(n,f)=>n.kind==='draw'&&n.bond.own&&f.src===false&&!zones200.rows.get(n.key)?.lock&&(['name','mark'].includes(f.k)?f.state==='ok':f.k==='mass'&&!!was().mass&&['ok','warn'].includes(f.state))
+ const canTie=(n,f)=>n.kind==='draw'&&n.bond.own&&!zones200.rows.get(n.key)?.lock&&!!was().mass&&oldMass200(zones200.rows.get(n.key),f)||n.kind==='draw'&&n.bond.own&&f.src===false&&!zones200.rows.get(n.key)?.lock&&(['name','mark'].includes(f.k)?f.state==='ok':f.k==='mass'&&!!was().mass&&['ok','warn'].includes(f.state))
  const tie=(n,f)=>{(w.draws.get(n.key)||w.draws.set(n.key,new Set()).get(n.key)).add(f.k);w.error='';paint()}
  const unput=(n,f)=>{const s=w.draws.get(n.key);if(s?.delete(f.k)&&!s.size)w.draws.delete(n.key);const mine=w.stamps.get(n.key);if(mine){delete mine[f.k];if(!Object.keys(mine).length)w.stamps.delete(n.key)}w.heal.delete(f.k);if(f.k==='mat')w.keep.add(n.key);paint()}
  // The menu of a line that differs: which side is right.
@@ -650,46 +737,47 @@ function webMount200(box,r,net,host){
   const put=(k,v)=>{mine[k]=v;w.keep.delete(n.key);paint()},drop=()=>unput(n,f)
   if(!Object.keys(mine).length)w.stamps.delete(n.key)
   const model=(v)=>{w.stamps.set(n.key,mine);put(f.k,v)}
-  if(f.state==='wait')items.push(['Сверить с КОМПАСом',read,false,'','прочитать файлы этого объекта'])
+  if(f.state==='wait')items.push(['Сверить с КОМПАСом',read,watchOn200,'','прочитать файлы этого объекта'])
   else if(f.k==='mat'){
    items.push(['Взять из модели',()=>model(r.mat),!!row?.lock||!r.mat||f.src!==false&&drawCompare(f.raw)===drawCompare(r.mat),'',r.mat||'в модели не задан'])
    const have=f.raw&&(mats.includes(f.raw.trim())||known78.has(f.raw.trim()))
    if(f.state==='bad'&&f.raw)items.push(['Взять из чертежа',()=>take('mat',f.raw.trim()),!writable||!have,'',have?f.raw:f.raw+' · нет в списке материалов'])
   }
-  else if(canTie(n,f))items.push(['Брать из модели',()=>tie(n,f),wait,'','галочка «Источник» в чертеже'])
+  else if(canTie(n,f))items.push(f.src===false?['Брать из модели',()=>tie(n,f),wait,'','галочка «Источник» в чертеже']:['Обновить из модели',()=>tie(n,f),wait,'',massText200(was().mass)+' г · связь есть, число в штампе старое'])
   else if(['name','mark'].includes(f.k)){
    const core=stampCore200(f.raw,'',r[f.k],f.k)
    items.push(['Взять из модели',()=>{w.heal.add(f.k);paint()},!writable,'',was()[f.k]])
    if(core)items.push([n.kind==='asm'?'Взять из сборки':n.kind==='spec'?'Взять из СП':'Взять из чертежа',()=>take(f.k,core),!writable,'',core])
   }
   else if(f.fix)items.push([f.fix[0],()=>model(f.fix[1])])
-  if(f.k==='link'){const x=linkFix200(n.key);if(x)items.push([x[0],()=>away(x[1]),x[2]]);items.push(['Указать модель вручную…',()=>away(()=>relink88(n.key,r))])}
-  if(f.k==='pdf')items.push(['Выпустить PDF заново',()=>pdf(n),!n.key||!['draw','spec'].includes(n.kind)])
-  if(f.k==='row')items.push(['Подключить к строке СП…',()=>away(()=>links200(r,{owner:up,attach:true})),!up?.spw?.length])
+  if(f.k==='link'){const x=linkFix200(n.key);if(x)items.push([x[0],()=>away(x[1]),x[2]||watchOn200]);items.push(['Указать модель вручную…',()=>away(()=>relink88(n.key,r)),watchOn200])}
+  if(f.k==='row')items.push(['Подключить к строке СП…',()=>away(()=>links200(r,{owner:up,attach:true})),watchOn200||!up?.spw?.length])
   if(f.k==='mass')items.push(['В штампе · '+f.now,()=>{},true,'',(f.tip||'совпадает')+(f.src===false?'. Вписана вручную':'. Массу КОМПАС обновит, когда перестроите чертёж')])
   if(wait)items.push(null,['Оставить как было',drop,false,'',f.now])
   if(n.kind==='draw')items.push(null,['Просмотр чертежа',()=>drawingWindow200(n.key)])
-  if(n.key)items.push(['Открыть в КОМПАСе',()=>openFile(n.key)])
+  if(n.key)items.push(['Открыть в КОМПАСе',()=>openFile(n.key),watchOn200])
   openMenu(e,f.title+(f.state==='ok'?'':' · '+(f.tip||'не совпадает')),items)
  }
  // A red field: where its text can be taken from. The variants are shown whole, a click puts one into the field, the file waits for «Записать».
  const mend=(e,k)=>{
   const field=box.querySelector('[data-in200="'+k+'"]'),at=field.closest('.in200').getBoundingClientRect(),tie=box.querySelector('[data-tie200="'+k+'"]')
-  const [code,title]=splitTitle88(r.idx||''),name=(r.name||'').trim(),mark=(r.mark||'').trim(),had=String(was()[k]??''),seen=new Set([String(r[k]??'')])
+  const [code,title]=splitTitle88(r.idx||''),name=(r.name||'').trim(),mark=(r.mark||'').trim(),had=String(was()[k]??''),number=k==='name'?'':decimalRest130(mark)?.code||'',seen=new Set([String(r[k]??'')])
   const from=(say,v)=>{if(!v||seen.has(v))return [];seen.add(v);return [[say,()=>take(k,v),!writable,'',v]]}
   const list=k==='name'?[...from('Из модели',had),...from('Из имени файла',title),...from('Из обозначения',mark)]:
-   k==='mark'?[...from('Из модели',had),...from('Из имени файла',title),...from('Из наименования',name)]:
-   [...from('Как сейчас на диске',had),...from('Из наименования',name&&code+name),...from('Из обозначения',mark&&(decimal130().test(mark)?name&&mark+' '+name:code+mark))]
+   k==='mark'?[...from('Оставить только номер',number),...from('Из модели',had),...number?[]:[...from('Из имени файла',title),...from('Из наименования',name)]]:
+   [...from('Как сейчас на диске',had),...from('Из наименования',name&&code+name),...from('Из обозначения',mark&&(number||decimal130().test(mark)?name&&(number||mark)+' '+name:code+mark))]
   openMenu({target:e.target,clientX:at.left,clientY:at.bottom+2,preventDefault:()=>e.preventDefault(),composedPath:()=>e.composedPath()},whyOf200(r)[k]||webTags200[k],[...list,
    ['Вписать вручную',()=>{field.focus();field.select()},!writable],
    ...(tie?[['Брать из модели',()=>tie.click(),w.ties.get(r.uid)?.has(k),'',r.own200?.[k]||'связь компонента с файлом детали']]:[]),null,
-   ['Не проверять · '+webTags200[k],()=>{setRule190(r,k,true);paint()},false,'','у этого объекта'],['Все проверки объекта…',()=>away(()=>problems88(r))]])
+   ['Не проверять · '+webTags200[k],()=>{setRule190(r,k,true);paint()},false,'','у этого объекта'],['Все проверки объекта…',()=>away(()=>problems88(r)),watchOn200]])
  }
  const run=async(text,fn)=>{
   w.busy=text;w.error='';box.inert=true;paint()
   let error='',shown=true
   await task(text,async()=>{try{shown=await fn()}catch(e){error=e.message}})
   w.busy='';box.inert=false
+  // During the writing another object may have been brought here: it stays.
+  if(web200!==w&&$('graphPanel200').web200!==w)return error&&modal('Не удалось записать изменения','<p>'+esc(error)+'</p>')
   if(shown===false)return paint()
   again(error)
  }
@@ -709,12 +797,15 @@ function webMount200(box,r,net,host){
   typed.length?away(()=>askStamps200(typed,go)):go()
  }
  const write=(partial=false,all=null)=>{
-  const jobs=all||webJobs200(),above=new Set(jobs.flatMap(j=>j.changes.filter(c=>['tie200','spec200'].includes(c.k)).flatMap(c=>data[data.find(x=>x.uid===c.uid)?.parent]?.spw||[]))),typed={},stamps=new Map(),tied=new Map(),changes=jobs.flatMap(j=>j.changes)
+  const sent=webTake200(),jobs=all||webJobs200(),above=new Set(jobs.flatMap(j=>j.changes.filter(c=>['tie200','spec200'].includes(c.k)).flatMap(c=>data[data.find(x=>x.uid===c.uid)?.parent]?.spw||[]))),typed={},stamps=new Map(),tied=new Map(),changes=jobs.flatMap(j=>j.changes)
   for(const j of jobs){
    for(const p of places200(j.r))if(p.state==='bad'&&['stamp','sheet'].includes(p.kind))for(const b of p.bad)if(j.changes.some(c=>c.k===b.k))(typed[p.key]??={})[b.k==='name'?1:2]=stampWith200(p.now[b.k],j.r[b.k],b.k,p.kind==='stamp'?p.key:'')
    for(const [k,v] of j.stamps){stamps.set(k,{...stamps.get(k),...v});if(v.mat&&v.mat===j.r.mat)tied.set(k,[...tied.get(k)||[],'mat'])}
    for(const [k,s] of j.draws){if(!stamps.has(k))stamps.set(k,{});tied.set(k,[...tied.get(k)||[],...s])}
   }
+  // The stamps of the specifications go their own way (writeStamp200).
+  const specs=[...stamps].filter(([k])=>/\.spw$/i.test(snapshot.files[k]||''))
+  for(const [k] of specs)stamps.delete(k)
   run('Записываю и проверяю файлы…',async()=>{
    let result=null
    if(changes.length){
@@ -731,7 +822,18 @@ function webMount200(box,r,net,host){
     for(const [k,patch] of stamps){const row=zones200.rows.get(k);if(row&&!row.error&&!row.lock){Object.assign(row.draft,patch);row.tie200=[...new Set(tied.get(k)||[])];if(row.tie200.length||Object.keys(drawPatch(row)).length)rows.push(row)}else throw Error((row?.file||'Чертёж')+' · '+(row?.lock||row?.error||'не прочитан'))}
     if(rows.length)await zoneWrite200(rows,'')
    }
-   webWait200.clear()
+   const left=[],hints=[]
+   for(const [k,v] of specs){
+    try{
+     const got=await writeStamp200(k,Object.fromEntries(Object.entries(v).map(([c,to])=>[c,{from:record200.facts?.specs?.[k]?.code||'',to}])))
+     if(session150?.assembly.spw?.[0]===k)print200(session150)
+     if(got.hint)hints.push(baseName77(snapshot.files[k])+' · '+got.hint)
+     recordTake200(await request('/record200',{read:[k]}))
+    }catch(e){left.push([k,v,e.message])}
+   }
+   busy('Записываю и проверяю файлы…')
+   webDone200(sent,result?.mapping)
+   for(const [k,v] of left){const owner=data.find(y=>y.spw?.includes(k));if(owner)webWaitOf200(owner).stamps.set(k,v)}
    // A stamp that was refused waits here on, not on its sheet; the window of the writer says the same and is not needed.
    const refused=rows.filter(x=>x.failed)
    if(refused.length){
@@ -744,8 +846,10 @@ function webMount200(box,r,net,host){
     if($('dlg').open)$('dlg').close()
     throw Error('Не записано: '+refused.map(x=>x.file+' · '+x.failed).join('; '))
    }
+   if(left.length)throw Error('Не записано: '+left.map(x=>baseName77(snapshot.files[x[0]])+' · '+x[2]).join('; '))
+   if(hints.length)throw Error('Записано, проверьте лист: '+hints.join('; '))
    if(result?.noteWarning)throw Error('Записано, проверьте документы: '+result.noteWarning)
-   noteStatus('Записано и проверено · файлов '+((result?.count||0)+rows.length))
+   noteStatus('Записано и проверено · файлов '+((result?.count||0)+rows.length+specs.length))
   })
  }
  // A click chooses an object and shows it in «Просмотр» (92-graph-pick200.js), the second one goes to its graph.
@@ -760,7 +864,7 @@ function webMount200(box,r,net,host){
  const attach=()=>away(()=>links200(r,lacks&&up?.spw?.length?{owner:up,attach:true}:{}))
  const seeNode=(node,n)=>{
   if(n.kind==='pdf')return n.ghost?pickDatasheet200(r):n.key&&openFile(n.key)
-  if(n.ghost)return n.kind==='spec'?away(()=>newSpec130(r)):attach()
+  if(n.ghost)return
   if(['draw','spec'].includes(n.kind)){
    const has=x=>(n.kind==='draw'?x.docs:x.spw)?.includes(n.key),x=n.key&&(has(r)?r:data.find(x=>has(x)&&!x.excluded)||data.find(has))
    return see(node,x,n.key,false,'Этого файла нет в составе сборки. Правая кнопка — просмотр и другие действия')
@@ -783,7 +887,7 @@ function webMount200(box,r,net,host){
   if(w.busy)return
   const to=x=>{if(x)host.show(x,undefined,[...back,r])}
   if(line){
-   const f=n.bond.facts[+line.dataset.fact200],fast=(e.target.closest('em')||oldPdf(n,f))&&quick(n,f,stampsOf())
+   const f=n.bond.facts[+line.dataset.fact200],fast=e.target.closest('em')&&quick(n,f,stampsOf())
    return fast?fast():fix(e,n,f)
   }
   // The list leads into the graph of the object; the nodes are looked at in «Просмотр» first.
@@ -792,10 +896,13 @@ function webMount200(box,r,net,host){
   if(!b)return
   const act=b.dataset.web200
   if(act==='back'){const x=webBack200(back);if(x)host.show(x,undefined,back.slice(0,-1))}
-  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(x,way)=>host.show(x,undefined,way))
+  else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(x,way)=>host.show(x,undefined,way))
   else if(act==='tie'){const k=b.dataset.tie200,s=w.ties.get(r.uid)||w.ties.set(r.uid,new Set()).get(r.uid);s.has(k)?s.delete(k):s.add(k);if(!s.size)w.ties.delete(r.uid);w.error='';paint()}
   else if(act==='group'){const g=groups.find(g=>g.id===node.dataset.node200),k=g.kind+g.bond.say;w.open.has(k)?w.open.delete(k):w.open.add(k);b.setAttribute('aria-expanded',String(w.open.has(k)));place()}
   else if(act==='open')openFile(n.key)
+  else if(act==='renew')renewDraw200(n.key,()=>again())
+  else if(act==='seepdf')openFile(b.dataset.print200)
+  else if(act==='redopdf')pdf(n)
   else if(act==='mat')away(()=>pickMaterial78([r]))
   else if(act==='read')read()
   else if(act==='names')away(()=>problems88(r))
@@ -815,9 +922,9 @@ function webMount200(box,r,net,host){
  })
  box.addEventListener('toggle',e=>{const k=e.target.dataset?.fold200;if(!k)return;if(k in w)w[k]=e.target.open;else e.target.open?w.open.add(k):w.open.delete(k);if(k==='more'&&look.webMore200!==w.more){look.webMore200=w.more;savePrefs()}place()},true)
  bindSkip113(box,r,()=>again())
- if(box.querySelector('[data-in200=layer]'))request('/layers',{parents:[up.uid]}).then(list=>{const s=box.querySelector('[data-in200=layer]');if(s)for(const name of new Set(list))if(name&&name!==r.layer)s.add(new Option(name,name))}).catch(()=>{})
+ lazyLayers200(box.querySelector('[data-in200=layer]'),up?.uid,r.layer)
  // The words under the names are a line each: they have to stand before the heights are taken.
- paint();place()
+ paint();place();if(watchOn200)setTimeout(watchNodes200,0)
  // The table has been changed outside the graph: the fields and the lines follow it.
  w.refresh=()=>{const x=data.find(y=>y.uid===w.uid);if(!x||w.busy||w.typed||box.contains(document.activeElement)&&document.activeElement.dataset.in200)return;r=x;refill();paint()}
  w.place=place;w.again=()=>again()
@@ -840,13 +947,17 @@ function webPanel200(force){
  else if(hold&&hold.from!==pick?.uid)el.hold200=null
  const r=el.hold200&&(isPaper200(hold.center)?paperOf200(hold.center):data.find(x=>x.uid===hold.center))||(pick&&(pick.file||pick.parent!=null)&&!pick.out182?pick:root),sign=[snapshot.project,snapshot.stamp,r.uid].join('|')
  if(el.sign200===sign&&!force)return el.web200?.refresh()
- if(el.web200?.busy)return
+ if(el.web200?.busy&&!watchOn200)return
  el.sign200=sign
  const next=el.next200?.uid===r.uid?el.next200:null,project=snapshot.project,back=way200(el,r,next?.back)
  if(el.project200!==project){el.project200=project;el.open200=new Set()}
  clearTimeout(el.timer200)
  // The arrows run over the rows: only the row they stop at is drawn.
  el.timer200=setTimeout(async()=>{
+  // What takes long says so: without a word a double click seems to do nothing.
+  const wait=document.createElement('p')
+  wait.className='graphWait200';wait.setAttribute('role','status');wait.textContent=(r.spec200?'Читаю спецификацию':r.draw200?'Читаю чертёж':'Собираю граф')+' · '+(r.paper200?r.name:baseName77(r.filename||'')||plain150(r.name||''))+'…'
+  const slow=setTimeout(()=>{if(el.sign200===sign)el.append(wait)},300)
   try{
    if(r.paper200){
     const info=r.draw200?await drawRead200(r):await request('/specCard170',{spw:r.spec200,action:'info',cdw:'',stamp:snapshot.stamp})
@@ -861,12 +972,13 @@ function webPanel200(force){
    const net=await request('/graph200',{uid:r.uid})
    if(r.docs?.some(k=>!zones200.rows.has(k)))await zonesLoad200()
    if(el.sign200!==sign||!hosted200(el))return
-   const row=data.find(x=>x.uid===r.uid),old=el.firstElementChild,box=document.createElement('div')
+   const row=data.find(x=>x.uid===r.uid),old=el.querySelector(':scope>:not(.graphWait200)'),box=document.createElement('div')
    if(!row)return
    el.next200=null;box.className='web200';box.style.visibility='hidden';el.append(box)
    el.web200=webMount200(box,row,net,{id:'webHalf200-',fold:true,open:el.open200,back,error:next?.error||'',show:webCenter200,hold:(x,center)=>holdGraph200(x.uid,center.uid)})
    old?.remove();box.style.visibility=''
   }catch(e){if(el.sign200===sign){el.sign200='';el.next200=null;el.web200=null;lostGraph200(el,r,back,e.message,webCenter200)}}
+  finally{clearTimeout(slow);wait.remove()}
  },force?0:120)
 }
 function webCenter200(r,key,back=[],error=''){

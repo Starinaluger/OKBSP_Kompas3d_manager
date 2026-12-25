@@ -329,7 +329,7 @@ function sheetText200(box,s,mm){
  box.style.setProperty('--row',h);box.style.setProperty('--drop',drop(h,h>6?6.5:5.8));box.style.setProperty('--dropHead',drop(5.08,5.8))
 }
 // The stamp goes into the SPW itself: a copy of the file first, then the cells are read again (18-spw-stamp.py).
-// The sheets with cells that are typed but not written: [{s, assembly, spw, patch}]. «Применить изменения» counts them too.
+// The sheets with cells that are typed but not written: [{s, assembly, spw, patch}]. «Записать» counts them too.
 function stampDrafts200(){
  if(!window.stampReady200||!snapshot?.project||!local)return []
  const out=[]
@@ -343,8 +343,8 @@ function stampDrafts200(){
  return out
 }
 function reviewCount200(){
- const n=diffs().length+stampDrafts200().reduce((sum,x)=>sum+Object.keys(x.patch).length,0)
- $('review').textContent='Применить изменения · '+n;$('review').disabled=!n
+ const edits=tableEdits200(),sheets=stampDrafts200(),n=edits.length+sheets.reduce((sum,x)=>sum+Object.keys(x.patch).length,0)
+ $('review').textContent=n?'Записать · '+writeText200(n,writeFiles200(edits.map(x=>({uid:x.r.uid,k:x.k})),sheets.map(x=>snapshot.files[x.spw]),reviewCount200)):'Записать';$('review').disabled=!n
 }
 // next: what goes on after the writing, a PDF for one (17-export.js). It may also go on without the writing.
 function askStamps200(list,next){
@@ -353,7 +353,7 @@ function askStamps200(list,next){
  modal(next?'Надписи ещё не записаны в СП':'Записать надписи в СП',(next?'<p>Без записи в PDF их не будет.</p>':'')+list.map((x,i)=>'<p><b>'+esc(baseName77(snapshot.files[x.spw]))+'</b></p><table class="stampDiff200"><tr><th></th><th>Графа</th><th>Сейчас</th><th>Станет</th></tr>'+
   Object.entries(x.patch).map(([k,v])=>'<tr><td><input type="checkbox" checked data-stamp200="'+i+':'+k+'" aria-label="Записать: '+title(k)+'"></td><td>'+title(k)+'</td><td>'+esc(v.from||'—')+'</td><td><b>'+esc(v.to.replace(/\n/g,' ')||'—')+'</b></td></tr>').join('')+'</table>').join('')+
   (list.some(x=>x.patch[1]||x.patch[2])?'<p class="muted">Наименование и обозначение меняются только в штампе СП. В модели сборки их меняют в «Структуре».</p>':'')+
-  (rest?'<p>Остальные правки · '+rest+' — после этого нажмите «Применить изменения» ещё раз.</p>':'')+
+  (rest?'<p>Остальные правки · '+rest+' — после этого нажмите «Записать» над таблицами ещё раз.</p>':'')+
   '<p class="muted">Сначала сохраняется резервная копия SPW.</p>'+(next?'<button type="button" id="stampSkip200">PDF без надписей</button>':''),()=>{
    const on=new Set([...document.querySelectorAll('[data-stamp200]:checked')].map(e=>e.dataset.stamp200))
    const jobs=list.map((x,i)=>({...x,patch:Object.fromEntries(Object.entries(x.patch).filter(([k])=>on.has(i+':'+k)))})).filter(x=>Object.keys(x.patch).length)

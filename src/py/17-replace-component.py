@@ -131,8 +131,38 @@ def tie_wrong200(values,ticks,fields,masses,keys):
         if k!='mass':
             if flat(v)!=flat(fields.get(k)):return 'Галочка «Источник» не поставлена · '+title+': модель даёт «'+(flat(v) or 'пусто')+'», а в штампе «'+flat(fields.get(k))+'»'
         elif not isinstance(v,(int,float)) or not any(abs(v*1000-m)<=m*.01 for m in masses if m):
-            return 'Галочка «Источник» не поставлена · масса: чертёж получает '+(('%.4g'%(v*1000)).replace('.',',')+' г' if isinstance(v,(int,float)) else 'пустое значение')+', а в модели '+' / '.join(('%.4g'%m).replace('.',',')+' г' for m in masses)
+            return 'Галочка «Источник» не поставлена · масса: чертёж получает '+(('%.4g'%(v*1000)).replace('.',',')+' г' if isinstance(v,(int,float)) else 'пустое значение')+', а в модели '+' / '.join(('%.4g'%m).replace('.',',')+' г' for m in masses)+'. Откройте модель в КОМПАСе, пересчитайте массу и сохраните'
     return ''
+def grams200(text):
+    """(grams, one unit of the last figure) of a mass typed in a stamp, or None. The same as grams200 of 23-links.js."""
+    m=re.match(r'(\d+(?:[.,](\d+))?)(мг|mg|г|g|кг|kg|т|t)?\.?$',re.sub(r'\s','',str(text or '')).lower())
+    if not m:return None
+    unit={'мг':.001,'mg':.001,'г':1,'g':1,'т':1e6,'t':1e6}.get(m.group(3),1000)
+    return float(m.group(1).replace(',','.'))*unit,unit/10**len(m.group(2) or '')
+def mass_late200(text,value):
+    """The stamp shows another number than the mass the drawing gets from the model (kg). A text that is no number is left alone."""
+    if not isinstance(value,(int,float)) or not value:return False
+    if not str(text or '').strip():return True
+    got=grams200(text)
+    return bool(got) and abs(got[0]-value*1000)>max(got[1],value*10)*1.001
+def mass_again200(p,masses,rebuilt):
+    """RebuildDocument renews the mass of a stamp only when the file of the model has changed: an old number under a standing tick stays old.
+    So the number is written anew and the tick is put back, as one does it by hand. The caller has the backup and checks the result."""
+    def seen():
+        with document(p,{}) as d:
+            prop_=props_by_id200(d).get(TICKS200['mass'])
+            return get_prop200(CastTo(d,'IPropertyKeeper'),prop_)[1] if prop_ is not None else None,stamp_mass(d)
+    right=lambda v:isinstance(v,(int,float)) and any(abs(v*1000-m)<=m*.01 for m in masses if m)
+    v,text=seen()
+    if not rebuilt and not right(v):
+        do200('перестраиваю чертёж, чтобы он взял массу модели')
+        with writing(p) as d:CastTo(d,'IKompasDocument2D1').RebuildDocument()
+        v,text=seen()
+    if not right(v) or not mass_late200(text,v):return
+    do200('масса в штампе старая: '+(text or 'пусто')+', вписываю заново и возвращаю связь')
+    with writing(p) as d:
+        require(CastTo(d,'IPropertyKeeper').SetPropertyValue(props_by_id200(d)[TICKS200['mass']],v,False),'Масса не записана в чертёж')
+    tie_file200(p,['mass'])
 def props_by_id200(doc):
     try:return {p.Id:p for p in (CastTo(q,'IProperty') for q in CastTo(app,'IPropertyMng').GetProperties(doc) or ())}
     except Exception:return {}

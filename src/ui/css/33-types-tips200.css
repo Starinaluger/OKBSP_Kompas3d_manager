@@ -1,0 +1,33 @@
+/* The icon of the graph in the rows has the colour of the type, the same as the dot on the card of the graph (25-notices200.css). */
+:is(#keyGuide,#dwBody,.assemblyPreview64) :is(.modelSlot64,.dwGraph200,.typeIcon200)[data-type200] svg{color:var(--type200)}
+/* The head assembly stands on a dark strip and an edited row on a tinted one: their icon keeps the ink of the row. */
+:is(#rows,#rows2):is(#rows,#rows2) tr:not(.edited99) .branch>.modelSlot64[data-type200]:not([data-type200=root]) svg{color:var(--type200)!important}
+[data-type200=part]{--type200:var(--dot-part)}
+:is([data-type200=sub],[data-type200=root]){--type200:var(--dot-sub)}
+[data-type200=fastener]{--type200:var(--dot-fastener)}
+[data-type200=bought]{--type200:var(--dot-bought)}
+[data-type200=other]{--type200:var(--dot-other)}
+[data-type200=virtual]{--type200:var(--dot-virtual)}
+[data-type200=spec]{--type200:var(--dot-spec)}
+[data-type200=draw]{--type200:var(--dot-draw)}
+.typeIcons200{display:flex;flex-wrap:wrap;gap:6px 14px}
+.typeIcon200{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.typeIcon200 svg{width:16px;height:16px}
+/* The tip on «Домой» stands at the bottom, the tiles scroll above it. Its arrows are the last line, so they keep their places
+   whatever the length of the text. */
+#projectHome56:not([hidden]){display:flex;flex-direction:column;overflow:hidden}
+#projectHome56>#homeTiles56{flex:1;min-height:0;width:100%;max-width:none;box-sizing:border-box;padding-inline:max(0px,(100% - 1180px)/2);margin-bottom:0;overflow:auto;align-content:flex-start}
+#homeTip200{flex:none;box-sizing:border-box;width:min(100%,860px);max-height:45%;margin:12px auto 0;display:flex;flex-direction:column;align-items:center;text-align:center}
+#homeTip200>div{flex:none;display:grid;grid-template-columns:32px 110px 32px;align-items:center;margin-top:4px}
+#projectHome56>#homeStatus56{margin:0}
+#homeTip200[hidden]{display:none}
+#homeTip200 b{font-size:14px;font-weight:600;line-height:24px}
+#homeTip200 p{min-height:0;overflow:auto;margin:0;max-width:680px;font-size:13px;line-height:19px;color:var(--ui-muted);white-space:pre-line;text-wrap:pretty}
+#homeTip200 p.list200{max-width:none;text-align:left}
+#homeTip200 small{font-size:12px;color:var(--ui-muted)}
+#homeTip200 button{width:32px;height:32px;min-width:0;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--ui-muted)}
+#homeTip200 button:hover{background:var(--ui-shade);color:var(--ui-text)}
+#homeTip200 button svg{width:18px;height:18px}
+.help200 details p{white-space:pre-line}/* The graph is being read: a word over the former one, which stays till the new one is there. */
+#graphPanel200{position:relative}
+#graphPanel200>.graphWait200{position:absolute;z-index:5;left:50%;bottom:52px;transform:translateX(-50%);max-width:90%;margin:0;padding:8px 14px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);overflow-wrap:anywhere;pointer-events:none}

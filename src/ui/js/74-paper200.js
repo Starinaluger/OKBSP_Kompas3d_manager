@@ -25,6 +25,7 @@ function fileSwitch200(){
  paper.title=tips[0];file.title=tips[1]
  file.setAttribute('aria-pressed',String(cdw));paper.setAttribute('aria-pressed',String(!cdw))
  s.box.classList.toggle('pdf200',!cdw)
+ renewPaint200(s)
  stripDark200();marksShow200()
 }
 function swapSheets200(){

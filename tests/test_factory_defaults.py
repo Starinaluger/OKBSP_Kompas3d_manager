@@ -37,3 +37,6 @@ class FactoryDefaults(unittest.TestCase):
             self.assertFalse(loaded['okbsp3']['dark'])
             self.assertEqual(loaded['okbsp3']['width'],{'idx':130})
             self.assertEqual(loaded['okbspLook']['bars72'],factory['okbspLook']['bars72'])
+            # A switch turned off by the user does not come back from the factory settings.
+            self.assertTrue(factory['okbspLook']['stripCdw200'])
+            self.assertNotIn('stripCdw200',loaded['okbspLook'])

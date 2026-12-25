@@ -16,11 +16,11 @@ function cardForm200(r){
  if(!f.own)return '<p>Стандартный бланк КОМПАСа'+(name?' «'+esc(name)+'»':'')+'. Графы для кода проекта в нём нет.'+change+'</p>'
  return cardFile200({name,path:f.path,exists:f.found})+'<p>'+(f.found?'Свой бланк, файл на месте.':'<span class="bad">КОМПАС открывает СП в стандартном бланке, код проекта не печатается.</span>')+change+'</p>'
 }
-function cardSheets200(r){
+function cardSheets200(r,bare=false){
  const runs=[]
  r.sheets.forEach((s,i)=>{const last=runs.at(-1),t=[s.format.replace('A','А'),sheetKinds200[s.kind]].filter(Boolean).join(' · ');if(last?.t===t)last.to=i+1;else runs.push({t,from:i+1,to:i+1})})
  return '<ul class="cardList200">'+runs.map(x=>'<li>'+(x.to>x.from?'Листы '+x.from+'–'+x.to:'Лист '+x.from)+' · '+esc(x.t)+'</li>').join('')+'</ul>'+
-  (r.pdf?'<p class="muted">PDF</p>'+cardFile200({name:r.pdf.path.split('\\').pop(),path:r.pdf.path,exists:r.pdf.exists}):'<p class="muted">PDF ещё не выпущен</p>')
+  (bare?'':r.pdf?'<p class="muted">PDF</p>'+cardFile200({name:r.pdf.path.split('\\').pop(),path:r.pdf.path,exists:r.pdf.exists}):'<p class="muted">PDF ещё не выпущен</p>')
 }
 // The rows by the sections of the specification, each with the files attached to it.
 function cardRows200(r){

@@ -288,14 +288,17 @@ def cdw_apply(d,patch):
     if 'tt' in patch:
         write_tt(CastTo(d,'IDrawingDocument').TechnicalDemand,patch)
 CODE_CELL200=1500  # «Код проекта» on the left, between the frames: only the user's own form has it
-def cdw_code200(d,patch,form):
+def cdw_code200(d,patch,form,spare=None):
     """cdw_apply for a patch that may hold the project code. КОМПАС takes the text of a cell the form does not have and
     forgets it in the file, so the list of the cells is asked (docs/SPEC-API.md). With `form` the drawing gets this form,
-    every sheet keeps its style. True when the form was changed."""
+    every sheet keeps its style; `spare` is taken only where there is no cell. True when the form was changed."""
     wanted=[k for k,v in patch.items() if re.fullmatch(r'stamp:\d+:'+str(CODE_CELL200),k) and v]
     there=lambda:{key for key,_,_ in stamp_slots(d)}
     cdw_apply(d,patch)
     if not wanted or not form and set(wanted)<=there():return False
+    if not form and spare:
+        try:form=str(form_file200(spare))
+        except ValueError:pass
     require(form,'В бланке чертежа нет графы «Код проекта»')
     form=form_file200(form);sheets=d.LayoutSheets
     for n in range(sheets.Count):

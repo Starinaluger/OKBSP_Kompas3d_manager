@@ -32,7 +32,7 @@ function pickMaterial78(targets,skipped=0){
   '<p class="muted">Масса пересчитается после применения.</p></div>',()=>{
    if(!chosen)return false
    applyEdit60(targets,materialChanges78(chosen))
-   $('msg').textContent='Материал внесён в таблицу · нажмите «Применить изменения»'
+   $('msg').textContent='Материал внесён в таблицу · нажмите «Записать»'
   })
  const list=$('list78'),find=$('find78')
  function choose(index,scroll=true){

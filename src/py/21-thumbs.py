@@ -100,10 +100,10 @@ def preview_request(handler):
     hq='hq=1' in handler.path.partition('?')[2].split('&')
     if not p.is_file() or not (pdf or spec or drawing and hq or row and p.suffix.lower() in ('.a3d','.m3d')):return handler.reply(404,'')
     if (spec or drawing) and hq:
-        p=drawing_sheet132(p) if drawing else spec_sheet(p);pdf=True
+        p=drawing_sheet132(p,state) if drawing else spec_sheet(p);pdf=True
         if not p.is_file():return handler.reply(404,'')
     large=pdf and hq
-    index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if large else 0
+    index=next((int(v[5:]) for v in handler.path.partition('?')[2].split('&') if v.startswith('page=') and v[5:].isdigit() and len(v)<12),0) if pdf else 0
     asked=handler.path.partition('?')[2].split('&');wide,big=large and 'wide=1' in asked,large and 'big=1' in asked
     token=(p,pathstat(p) if pdf or spec else row.get('version'),large,index,wide,big)
     send_thumb(handler,token,(lambda:pdf_thumb(p,large,index,wide,big)) if pdf else own_file200(lambda:model_thumb(p)),large)

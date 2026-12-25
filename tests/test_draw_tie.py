@@ -65,6 +65,17 @@ class DrawTie(unittest.TestCase):
         self.assertIn('в модели', wrong(dict(mass=0.0018), on, {}, [3.04], ['mass']))
         self.assertIn('пустое', wrong(dict(mass=''), on, {}, [3.04], ['mass']))
 
+    def test_old_mass_under_a_standing_tick(self):
+        late = self.app['mass_late200']
+        self.assertTrue(late('1 г', 0.0242))
+        self.assertTrue(late('', 0.0242))
+        self.assertFalse(late('24 г', 0.0242))
+        self.assertFalse(late('0,024', 0.0242))
+        self.assertFalse(late('1,2 кг', 1.2049))
+        self.assertTrue(late('1,2 кг', 1.4))
+        self.assertFalse(late('см. табл.', 0.0242))
+        self.assertFalse(late('24 г', None))
+
 
 if __name__ == '__main__':
     unittest.main()

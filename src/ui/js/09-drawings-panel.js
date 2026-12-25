@@ -23,6 +23,14 @@ async function showDrawings(items,session){
   let checked=new Set(rows.flatMap((r,i)=>kept?.checked.has(r.key)?[i]:[])),lastLine34=null
  rebuild33=build
  $('dwFill33').onclick=()=>drawFill33(rows,checked,paintChecks)
+ // The digits (99-digits200.js): the chosen drawings take a colour or lose it.
+ $('dwBody').repaint200=paintChecks
+ $('dwBody').fill200=color=>{
+  const map=look.drawingPaint??={}
+  for(const i of checked)if(color)map[rows[i].key]=color;else delete map[rows[i].key]
+  if(checked.size){savePrefs();paintChecks()}
+  return checked.size
+ }
  function eligibleDrawings(g=null){
   let ids=new Set()
   placements.forEach(({i,g:parent},j)=>{

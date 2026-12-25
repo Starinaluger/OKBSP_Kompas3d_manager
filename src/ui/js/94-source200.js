@@ -73,10 +73,10 @@ function tornAll200(){
    shut.add(key)
    const row=zones200.rows.get(key)
    if(!row||row.unread200||row.error||row.lock){unread++;continue}
-   const keys=(drawFacts200(r,key)||[]).filter(f=>row.src200?.[f.k]===false&&(f.state==='ok'||f.k==='mass'&&f.state==='warn')&&(f.k!=='mass'||initial[r.id].mass)).map(f=>f.k)
+   const keys=(drawFacts200(r,key)||[]).filter(f=>!r.a&&initial[r.id].mass&&oldMass200(row,f)||row.src200?.[f.k]===false&&(f.state==='ok'||f.k==='mass'&&f.state==='warn')&&(f.k!=='mass'||initial[r.id].mass)).map(f=>f.k)
    if(!keys.length)continue
    // The stamp of an assembly has «СБ» and «Сборочный чертеж», the model does not give them: such a link would spoil the stamp.
-   if(r.a)assemblies++;else draws.push({key,keys})
+   if(r.a)assemblies++;else draws.push({key,keys,mass:keys.includes('mass')&&(row.stampMass||'пусто')+' → '+massText200(initial[r.id].mass)+' г'})
   }
  }
  return {parts,draws,unread,assemblies}
@@ -92,7 +92,7 @@ async function tieAll200(){
  modal('Вернуть все связи с моделью','<div id="tieAll200">'+
   block('Текст изменится · '+other.length,'возьмётся из модели',other.map(partLine).join(''))+
   block('Текст останется тем же · '+same.length,'вернётся только связь',same.map(partLine).join(''))+
-  block('Чертежи · '+draws.length,'их PDF выпустятся заново',draws.map((x,i)=>line('draw200',i,baseName77(snapshot.files[x.key]),x.keys.map(k=>k==='mass'?'Масса':drawFields[k]).join(', '))).join(''))+
+  block('Чертежи · '+draws.length,'их PDF выпустятся заново',draws.map((x,i)=>line('draw200',i,baseName77(snapshot.files[x.key]),x.keys.map(k=>k==='mass'?'Масса: '+esc(x.mass):drawFields[k]).join(', '))).join(''))+
   (unread||assemblies?'<p class="muted">'+[assemblies?'Сборочные чертежи не войдут · '+assemblies+': в их штампе есть «СБ», модель его не даёт.':'',unread?'Чертежи не прочитаны или заняты · '+unread+'.':''].filter(Boolean).join(' ')+'</p>':'')+
   '<p class="muted">Сначала сохранится резервная копия. Отменить можно в «Истории».</p></div>',()=>{
    const on=kind=>[...document.querySelectorAll('#tieAll200 [data-'+kind+']:checked')].map(b=>+b.getAttribute('data-'+kind))

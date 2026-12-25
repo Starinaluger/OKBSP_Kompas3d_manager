@@ -16,6 +16,10 @@ function hoverUids200(target){
  if(lead){const d=hoverDrawings200().find(d=>d.box.contains(lead));return d?leaderHl180(lead,d).uids:null}
  const line=target.closest('[data-sprow150]')
  if(line&&session150?.links)return [...session150.links.byRow.get(line.dataset.sprow150)||[]]
+ // A line of «Состав» on a card of the graph, or a card itself: its position is lit on the drawing beside.
+ const kid=target.closest('[data-kid200]'),node=target.closest('.node200')
+ if(kid)return data[+kid.dataset.kid200]?[data[+kid.dataset.kid200].uid]:null
+ if(node){const w=[web200,$('graphPanel200')?.web200].find(w=>w?.box?.contains(node)),x=w&&cardOf200(w,node);return x?.ids?x.ids.map(id=>data[id].uid):null}
  const tr=target.closest('tr[data-id]')
  return tr&&tr.closest('#rows,#rows2,#dwBody')&&data[+tr.dataset.id]?[data[+tr.dataset.id].uid]:null
 }

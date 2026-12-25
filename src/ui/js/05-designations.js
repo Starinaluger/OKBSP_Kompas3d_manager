@@ -50,7 +50,7 @@ function importDesignations121(){
  modal('Децимальные номера','<div id="designations121"><label>Список номеров<textarea class="edit" id="designationText121" rows="4" placeholder="АШСД.713562.019-Оправа фильтра защитного"></textarea></label>'+
   '<div class="line"><button type="button" id="designationFind121">Найти соответствия</button><input class="edit" id="designationSearch121" type="search" placeholder="Найти деталь или сборку" aria-label="Найти деталь или сборку"><label><input type="checkbox" id="designationAll121"> Все модели</label></div>'+
   '<div id="designationResults121" hidden><p class="muted" id="designationStatus121" role="status"></p><div id="designationPool121" title="Сюда можно вернуть назначенный номер"></div><div class="designationGrid121"><table><thead><tr><th>Деталь или сборка</th><th>Новый децимальный номер</th></tr></thead><tbody id="designationRows121"></tbody></table></div><details id="designationRejected121" hidden><summary>Пропущенные строки</summary><pre></pre></details>'+
-  '<p class="muted">Перетащите номер в нужную строку или нажмите на номер, затем на ячейку справа. Для записи в модели используйте «Применить изменения» в структуре.</p></div></div>',()=>{
+  '<p class="muted">Перетащите номер в нужную строку или нажмите на номер, затем на ячейку справа. Для записи в модели используйте «Записать» в структуре.</p></div></div>',()=>{
    if(!parsed||!assigned.size||snapshot.project!==project)return false
    const changes=[...assigned].filter(([id,index])=>groups[id].items.some(row=>row.mark!==entries[index].code))
    if(!changes.length)return false

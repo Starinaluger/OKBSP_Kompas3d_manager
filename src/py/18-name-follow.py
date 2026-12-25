@@ -53,6 +53,7 @@ def follow_tie200(p,keys,was,ticks):
     for k in [k for k in keys if ticks.get(k) is False]:
         raw=p.read_bytes()
         try:
+            do200('возвращаю связь штампа с моделью: '+DO_NAMES200.get(k,k))
             require(tie_file200(p,[k]),'')
             now,fields,values=follow_ticks200(p,keys)
             wrong=tie_wrong200(values,now,fields,[],[k]);require(not wrong,wrong)
@@ -98,20 +99,21 @@ def follow_write200(p,texts,marks,typed,folder,backup,seen=None,mat=()):
                 if to is None and was and follow_text200(was,new,'\x01',mark) is None:
                     to=None if mark else follow_stale200(was,new,whose,marks)
                     if n==0 or to is not None:notices.append(('В штампе стояло другое имя, оно заменено: ' if to else 'В штампе другой текст, он не тронут: ')+p.name+' — '+' '.join(was.split()))
-                if to is not None:text.Str=to;own=True;wanted[n,cell]=to
+                if to is not None:do200('штамп, лист '+str(n+1)+': '+do_text200({1:'name',2:'mark'}.get(cell,cell),to));text.Str=to;own=True;wanted[n,cell]=to
             for cell,to in typed.items() if n==0 else ():
                 text=stamp.Text(cell)
-                if flat200(text.Str)!=flat200(to):text.Str=to;own=True;wanted[n,cell]=to
+                if flat200(text.Str)!=flat200(to):do200('штамп: '+do_text200({1:'name',2:'mark',3:'mat'}.get(cell,cell),to));text.Str=to;own=True;wanted[n,cell]=to
             if own:stamp.Update()
         if wanted or tied or d.Changed:
             kept=linked_keep200(d,folder,backup) if p.suffix.lower()=='.spw' else {}
-            d.Save();require(not d.Changed,'КОМПАС его не сохранил')
+            lap200('сохранение',p);d.Save();require(not d.Changed,'КОМПАС его не сохранил');lap200('правка',p)
             done.add(p);done.update(q for q,v in kept.items() if pathstat(q)!=v)
-    finally:d.Close(0)
+    finally:lap200('закрытие',p);d.Close(0);lap200('программа')
     seen['after']=seen['before']
     if wanted:
         with document(p,opened()) as d:
             seen['after']=ticks(d)
+            do200('проверяю штамп в сохранённом файле')
             for (n,cell),to in wanted.items():
                 now=d.LayoutSheets.Item(n).Stamp.Text(cell).Str
                 require(flat200(now)==flat200(to),'в файле осталось «'+' '.join(str(now or '').split())+'»')

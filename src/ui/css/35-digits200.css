@@ -1,0 +1,65 @@
+/* The digits of the fill (99-digits200.js): the keys with their colours in the window «Заливка». */
+#dlg .digits200{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+#dlg .digits200 button{height:34px;min-height:0;padding:0;justify-content:center;border:1px solid var(--ui-edge);border-radius:6px;font-weight:600;color:var(--ui-text);background:color-mix(in srgb,var(--paint,transparent) var(--fill76,40%),var(--ui-surface))!important}
+#dlg .digits200 button:hover{border-color:var(--ui-text)}
+/* A painted card of the graph. At most 30 %: its small muted words have to stay readable. */
+:is(#graphWin200 #web200,#graphPanel200) .node200.fill200{background-color:color-mix(in srgb,var(--paint) min(var(--fill76,40%),30%),var(--ui-surface))}
+/* The label of a sheet whose models are newer: a click builds the sheet again. */
+.strip190 .page190 .label190.late200{pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.strip190 .page190 .label190.late200:focus-visible{outline:2px solid var(--ui-accent)}
+/* A model saved within the last day (freshRow200). */
+:is(#rows,#rows2) tr.fresh200>td:not(.painted,.changed,.nameMismatch){background-image:linear-gradient(color-mix(in srgb,var(--state-ok) 16%,transparent),color-mix(in srgb,var(--state-ok) 16%,transparent))!important}
+/* «Имя файла» on a card of the graph: the whole name in one line; the ending is apart only while the name is typed. */
+:is(#graphWin200 #web200,#graphPanel200) .in200:not(:has([data-in200=idx]:focus))>.ext200{display:none}
+/* The short label gives its place to the name: most names of a project then fit one line. */
+:is(#graphWin200 #web200,#graphPanel200) .fields200>.in200:has([data-in200=idx]){margin-left:-58px}
+:is(#graphWin200 #web200,#graphPanel200) .in200:has([data-in200=idx]) .full200{padding-right:0}
+/* A sheet that is being made anew: a word in place of the old PDF. */
+.strip190 .sheetWait200{padding:12px;color:var(--ui-muted);font-size:13px}
+/* An assembly put out by the eye (99-eye200.js): a low grey row. */
+.iso200.eye200{margin-left:0}
+.iso200.eye200 svg{width:17px;height:17px;margin:0}
+body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77{--row33:25px}
+body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77>td{height:25px!important;border-top-width:1px}
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200{--off200:color-mix(in srgb,var(--ui-muted) 72%,var(--ui-surface));--state-bad:var(--off200);--state-bad-ink:var(--off200);--state-warn:var(--off200);--state-warn-ink:var(--off200)}
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200:not(.sel)>td:not(.painted,.changed){background-color:var(--ui-surface)!important;color:var(--off200)!important}
+/* No red on it: its remarks stay in the list of remarks. A change not yet written keeps its colour. */
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200>td.nameMismatch:not(.painted,.changed){background-image:none!important}
+:is(#rows,#rows2) tr.eyeOff200>td.nameMismatch:after,:is(#rows,#rows2) tr.eyeOff200 .count85:not(.good88){display:none}
+:is(#rows,#rows2) tr.eyeOff200:not(.sel)>td:not(.changed) :is(.badge,.type64,.typeBadge64,button:not(.eye200),.count200){filter:grayscale(1);opacity:.6}
+:is(#rows,#rows2) tr.eyeOff200>td.painted:not(.changed){filter:grayscale(1)}
+:is(#rows,#rows2) tr.asm.eyeOff200+tr[data-spw42]:not(.sel)>td:not(.changed)>*{filter:grayscale(1);opacity:.6}
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200 :is(.indexCode63,.indexName63){font-size:1em!important;font-weight:400}
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200:not(.sel) :is(.indexCode63,.indexName63,.ndText,.ownerText){color:var(--off200)!important}
+:is(#rows,#rows2) tr.eyeOff200 :is(.modelSlot64,.docGrid61,.preview36,img){filter:grayscale(1);opacity:.6}
+#dwBody tr.dwGroup.eyeOff200>td{color:var(--ui-muted)!important;filter:grayscale(1)}
+/* The choice of the assembly above the table (syncPaths200): larger than the rest, in the accent while only a part is shown. */
+.halfBar190.rows200:has(.halfRoot190){height:40px}
+.cell200>.halfRoot190{pointer-events:auto;flex:0 1 460px;min-width:150px;height:34px;min-height:0;padding:0 9px;border-radius:6px;font-size:17px;font-weight:700;color:var(--ui-text)}
+body[data-palette] .cell200>.halfRoot190.part200{border-color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 22%,var(--ui-surface));box-shadow:inset 0 0 0 1px var(--ui-accent)}
+body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main]>.halfRoot190,body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]>.halfRoot190{order:9}
+body:not(.small200) .halves190>.panel.under200,body:not(.small200) .halves190>.half200:is(#drawingPanel,#tree2Panel200).under200{margin-top:39px}
+body:not(.small200) .halves190>.panel.tooled200.under200,body:not(.small200) .halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200.under200{margin-top:70px}
+/* The chosen rows: brighter than any row of an assembly. --ui-sel had nearly the colour of a subassembly. */
+body[data-palette] :is(#rows,#rows2,#specRows,#dwBody) tr.sel:not(.edited99)>td:not(.changed,.painted){--pick200:color-mix(in srgb,var(--ui-accent) 40%,var(--ui-surface));background-color:var(--pick200)!important;color:var(--ui-text)!important}
+body #rows tr.cursor40.sel>td,body #rows2 tr.cursor40.sel>td{box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent)!important}
+body #rows tr.cursor40.sel>td:first-child,body #rows2 tr.cursor40.sel>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent)!important}
+/* «Обновить» beside the CDW (99-renew200.js): amber while the CDW is older than its model. */
+body .fileSwitch200 [data-renew200]{width:28px}
+body[data-palette] .strip190 .sbBar180 .fileSwitch200 [data-renew200].late200{color:var(--state-warn)}
+.fileSwitch200 [data-renew200] svg{width:14px;height:14px}
+@container (max-width:795px){body .fileSwitch200 [data-renew200]{width:24px}}
+@container (max-width:610px){
+ .strip190 .sbBar180{column-gap:2px}
+ .fileSwitch200 button{width:32px}
+ body .fileSwitch200 [data-renew200]{width:20px}
+ body[data-palette] .strip190 .sbBar180 .viewMenu200{padding:0 3px}
+}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .renew200{margin-right:0}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .renew200 svg{width:14px;height:14px}
+:is(#graphWin200 #web200,#graphPanel200) .node200 .renew200.late200{color:var(--state-warn)}
+:is(#graphWin200 #web200,#graphPanel200) .say200 b.warn{font-weight:600;color:var(--state-warn)}
+/* «Код проекта» on the card of a drawing or a specification stands as a line of the file. */
+:is(#graphWin200 #web200,#graphPanel200) .code200{gap:0;min-height:26px;font-size:12.5px;border-top:1px solid color-mix(in srgb,var(--ui-muted) 24%,transparent)}
+:is(#graphWin200 #web200,#graphPanel200) .code200 i{flex:0 0 92px}
+:is(#graphWin200 #web200,#graphPanel200) .code200 input::placeholder{color:var(--ui-muted);opacity:1}

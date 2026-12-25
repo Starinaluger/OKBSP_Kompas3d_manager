@@ -1,0 +1,24 @@
+/* One bar over the halves (topBar200, 20-layout.js; top200now, 20-position.js). Commands that take each other's place in «Структура»
+   and «Чертежи» have one width, so nothing moves when the half is changed. */
+main .rail72.top200.top200 .item72:is([data-tool=undo],[data-tool=dwRevert72])>button:not(#_#_){min-width:112px}
+main .rail72.top200.top200 .item72:is([data-tool=review],[data-tool=dwSave])>button:not(#_#_){min-width:244px;font-weight:600}
+main .rail72.top200.top200 .item72:is([data-tool=update],[data-tool=dwRead])>button:not(#_#_){min-width:112px}
+main .rail72.top200.top200 .item72:is([data-tool=read],[data-tool=dwFill])>button:not(#_#_){min-width:176px}
+@media(max-width:700px){main .rail72.top200.top200 .item72:is([data-tool=undo],[data-tool=dwRevert72],[data-tool=review],[data-tool=dwSave],[data-tool=update],[data-tool=dwRead],[data-tool=read],[data-tool=dwFill])>button:not(#_#_){min-width:0}}
+main .rail72.top200 #undo::after{content:'Отменить'}
+main>#modeBar55#modeBar55.rail72.top200{overflow:hidden}
+main .rail72.rail72.top200 .more72{margin-left:auto;display:inline-flex;align-items:center;padding:0 12px}
+/* The folder is the chip «Проводник», «Внутр. / Децим.» of the tables is in the heads of their columns. The list of the assemblies
+   takes the room, so its neighbours stay where they are. */
+body.topBar200 .halfHead190 .halfFiles200{display:none}
+body.topBar200 .halfHead190 .pair200:has(.halfCode190[hidden]){display:none}
+body.topBar200 .halfHead190 .pair200{order:1}
+body.topBar200 .halfHead190 .halfTools200{order:0}
+body.topBar200 .halfHead190 .halfRoot190{order:2}
+body.topBar200 .halfHead190 :is(.halfOut200,.halfMax190){order:3}
+body.topBar200 .halfHead190:has(.halfCode190[hidden]) .halfRoot190{flex-basis:496px}
+.remarks181 .kind200{display:flex;align-items:center;gap:10px;margin:10px 0 2px;font-size:13px;font-weight:600;color:var(--ui-muted)}
+/* Small signs answer around themselves: the look and the widths stay, the place to press is 24 px or more. */
+#workspace :is(thead,.head) :is(.sort60,.filter,.modes80 button),.node200 .open200{position:relative}
+#workspace :is(thead,.head) .modes80{overflow:visible}
+#workspace :is(thead,.head) :is(.sort60,.filter,.modes80 button)::after,.node200 .open200::after{content:'';position:absolute;inset:-3px -2px}

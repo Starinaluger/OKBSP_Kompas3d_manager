@@ -107,6 +107,7 @@ async function recordAsk200(){
   if(z.project!==project){z.seen=new Set();z.asked=new Set();z.off='';unfinished200()}
   if(fresh){z.actual=new Map();z.project=project;z.stamp=stamp}
   if(!res.same)recordTake200(res)
+  sheetNews200()
   // A graph that was drawn before these facts came has bare lines: no quantity, no position, no names.
   if(fresh)for(const w of new Set([web200,$('graphPanel200')?.web200]))if(w&&!w.busy&&!w.typed)w.again?.()
   await recordCatchUp200()
@@ -164,9 +165,9 @@ function recordNews200(){
 // ---- the card
 function recordEdits200(r){return diffs().filter(d=>d.r===r||r.file&&d.r.file===r.file&&d.r.emb===r.emb&&['name','mark','mat','color','finish','idx'].includes(d.k)).filter((d,i,all)=>all.findIndex(x=>x.k===d.k)===i).map(({k})=>k)}
 function recordHtml200(r,only=false){
- const all=places200(r),issue=compareNames(r)
+ const all=places200(r),issue=compareNames(r),onlyMark=!!issue?.markFix&&!issue.fields.includes('name')
  if(!record200.facts)return only?'':'<h4>Где записано</h4><p class="muted">Смотрю файлы…</p>'
- if(r.file&&!only)all.splice(1,0,{kind:'file',title:'Имя файла',file:r.filename,state:issue?'bad':'ok',bad:issue?[{k:'idx',now:issue.fileTitle}]:[]})
+ if(r.file&&!only)all.splice(1,0,{kind:'file',title:'Имя файла',file:r.filename,state:issue&&!onlyMark?'bad':'ok',bad:issue&&!onlyMark?[{k:'idx',now:issue.fileTitle}]:[]})
  const list=only?all.filter(p=>p.state==='bad'):all,bad=all.filter(p=>p.state==='bad').length,open=all.filter(p=>['old','unread'].includes(p.state)).length
  if(only&&!list.length)return ''
  const words={ok:'совпадает',old:'файл новее, сверьте',unread:'не прочитано',none:'строки нет',shared:'чертёж другой детали',gone:'файла нет'}
@@ -258,9 +259,7 @@ async function applyModels200({changes,typed={},partial=false,before=null,soft=f
  const to=uid=>result.mapping?.[uid]||uid
  for(const x of changes)if(x.k==='note200')notes200.map.set(to(x.uid),x.value)
  before?.(result,to)
- loadMappedSnapshot(result)
- for(const x of rest){const r=data.find(y=>y.uid===to(x.uid));if(r)r[x.k]=x.value}
- if(rest.length)render()
+ loadMappedSnapshot({...result,rest200:rest})
  setTimeout(recordAsk200,0)
  return result
 }

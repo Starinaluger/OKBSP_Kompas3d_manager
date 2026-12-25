@@ -176,7 +176,7 @@
    if(id){
     if(id==='water42')actions.push(['Водяной знак…',()=>watermark43(e)])
     if(exports.includes(id))actions.push(['Папки экспорта…',exportSettings43],null)
-    actions.push(['Скрыть кнопку',()=>{prefs.hidden.push(id);rebuild()}])
+    actions.push(prefs.top200?['Убрать в «Ещё»',()=>{for(const row of prefs.rows)for(const g of row)g.ids=g.ids.filter(k=>k!==id);prefs.rows=prefs.rows.map(row=>row.filter(g=>g.ids.length));rebuild()}]:['Скрыть кнопку',()=>{prefs.hidden.push(id);rebuild()}])
     for(const [key,side] of [['left73','слева'],['right73','справа']]){
      const has=prefs[key].includes(id)
      actions.push([(has?'Убрать':'Добавить')+' разделитель '+side,()=>{
@@ -189,17 +189,19 @@
     const columns=drawingsOpen?'dwColumns':specMode?'specChoose':buy||outside?null:'choose'
     if(columns)actions.push(['Столбцы…',()=>$(columns).click()],null)
     for(const k of prefs.hidden)actions.push(['Показать · '+title(k),()=>{prefs.hidden=prefs.hidden.filter(t=>t!==k);rebuild()}])
-    if(prefs.hidden.length)actions.push(null)
+    if(prefs.top200)for(const k of topMore200().filter(k=>!prefs.rows.flat().some(g=>g.ids.includes(k))))actions.push(['Вынести на полосу · '+title(k),()=>{prefs.rows[0].push({ids:[k]});rebuild()}])
+    if(prefs.hidden.length||prefs.top200)actions.push(null)
+    if(look.split200===false&&halves190?.split.offsetWidth)actions.push([(prefs.top200?'✓ ':'')+'Одна полоса с «Ещё»',()=>topBars200(!!look.topOff200)])
     if(halves190?.split.offsetWidth)actions.push(['Кнопки таблиц у каждой половины',()=>splitBars200(look.split200===false)].map((x,j)=>j||look.split200===false?x:'✓ '+x))
     actions.push(['Снимки расстановки…',()=>{$('settings').click();$('barsTab').click()}])
     const base=i%3
-    actions.push([prefs.extra[base]?'Собрать в один ряд':'Добавить второй ряд',()=>{
+    if(!prefs.top200)actions.push([prefs.extra[base]?'Собрать в один ряд':'Добавить второй ряд',()=>{
      if(prefs.extra[base])prefs.rows[base].push(...prefs.rows[base+3].splice(0))
      prefs.extra[base]=!prefs.extra[base]
      rebuild()
     }])
     actions.push(['Высота полосы…',()=>modal('Высота полосы','<input id="level72" type="number" min="34" max="76" value="'+prefs.heights[base]+'"> пикс.',()=>{height(bars[base],base,+$('level72').value);savePrefs()})],
-     ['Восстановить панели…',()=>modal('Восстановить панели?','Вернуть стандартное расположение кнопок и высоту трёх полос?',()=>{const base={heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[]};Object.assign(prefs,prefs.split200?common200(base):base);rebuild()})])
+     ['Восстановить панели…',()=>modal('Восстановить панели?','Вернуть стандартное расположение кнопок и высоту трёх полос?',()=>{const base={heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[]};Object.assign(prefs,prefs.split200?common200(base):prefs.top200?topBar200():base);rebuild()})])
    }
    openMenu(e,id?title(id):'Полоса '+(i%3+1),actions)
   },true)
@@ -210,9 +212,13 @@
  const standard75=()=>({heights:sizes.slice(),hidden:[],rows:presets(),extra:[false,false,false],left73:[],right73:[],outside75:true,...copy75(factoryLook132.bars72||{})})
  $('toolbar').layouts75={
   builtin:()=>[...builtinBars75(),{name:'Стандартная',hint:'Исходное расположение кнопок',bars:standard75()}],
-  take:()=>copy75({...Object.fromEntries(fields75.map(k=>[k,prefs[k]])),...(prefs.split200?{split200:true,tools200:look.tools200||null}:{})}),
+  take:()=>copy75({...Object.fromEntries(fields75.map(k=>[k,prefs[k]])),...(prefs.top200?{top200:true}:{}),...(prefs.split200?{split200:true,tools200:look.tools200||null}:{})}),
   apply:bars=>{
-   if(bars.split200){
+   if(bars.top200){
+    look.split200=false;delete look.topOff200
+    look.topBar200=Object.assign(topBar200(),copy75(bars))
+    if(top200now())prefs=look.topBar200
+   }else if(bars.split200){
     // Saved with the commands in the halves: the three bars of the former look are not touched.
     const {tools200,...own}=copy75(bars)
     look.bars200=prefs=Object.assign(common200(standard75()),own)
@@ -221,6 +227,7 @@
    }else{
     prefs=Object.assign(look.bars72,standard75(),stepBar130(print112(folder111(layers98(outside75(copy75(bars)))))))
     normalize75()
+    if(look.split200===false)look.topOff200=true
     look.bars200=common200(prefs);delete look.tools200
     if(split200now())prefs=look.bars200
    }

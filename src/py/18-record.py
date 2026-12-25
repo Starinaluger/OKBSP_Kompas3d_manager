@@ -63,7 +63,7 @@ def record_facts200(folder):
     for key,p in specs.items():
         data=record_spec200(p,versions[p]) if versions[p] else None;owner=owners.get(key)
         parts=[r for r in rows if owner and r.get('parent')==owner['id'] and not r.get('excluded')]
-        found[key]=dict(dict(name=data['cells'].get('1',''),mark=data['cells'].get('2',''),rows=record_rows200(data['rows'],parts)) if data else {},now=None if not versions[p] else bool(data),v=versions[p])
+        found[key]=dict(dict(name=data['cells'].get('1',''),mark=data['cells'].get('2',''),code=data['cells'].get('1500',''),rows=record_rows200(data['rows'],parts)) if data else {},now=None if not versions[p] else bool(data),v=versions[p])
     state={rs[0]['file']:None if not versions[p] else not rs[0].get('version') or rs[0]['version']==versions[p] or versions[p] for p,rs in models.items()}
     return dict(sig=sig,stamps=stamps,specs=found,models=state)
 

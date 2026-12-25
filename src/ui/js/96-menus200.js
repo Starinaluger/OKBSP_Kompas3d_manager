@@ -12,21 +12,21 @@ const menuGroups200=[
   ['pdf','Открыть PDF',/^Открыть PDF/],['spec','Открыть спецификацию',/^Открыть (спецификацию|СП)/],['newspec','Создать спецификацию…',/^Создать спецификацию/],['newdraw','Создать чертёж…',/^Создать чертёж/],['exppdf','Экспорт PDF из чертежей',/^Экспорт PDF/],
   ['expstep','Экспорт STEP',/^Экспорт STEP/],['pdfobj','PDF на объект',/^PDF на объект/],['pdfall','PDF на сборку с входящими',/^PDF на сборку/],['izv','Создать извещение…',/^Создать извещени/],
   ['form','Применить шаблон СП…',/^Применить шаблон СП/],['links','Прочитать ссылки чертежа…',/^Прочитать ссылки/]]],
- ['Штамп и текст',[['stamp','Штамп и ТТ…',/^Штамп и ТТ/],['tt','Добавить пункт ТТ…',/^Добавить пункт ТТ/],['first','Перв. примен.…',/^Перв\. примен/],['text','Заменить текст…',/^Заменить текст/]]],
+ ['Штамп и текст',[['stamp','Штамп и ТТ…',/^Штамп и ТТ/],['tt','Добавить пункт ТТ…',/^Добавить пункт ТТ/],['first','Перв. примен.…',/^Перв\. примен/],['code','Код проекта…',/^Код проекта/],['text','Заменить текст…',/^Заменить текст/]]],
  ['Файл',[['inproject','Показать в папке проекта',/^Показать в папке проекта/],['explorer','Показать в проводнике Windows',/^Показать в проводнике/],['path','Копировать путь',/^Копировать (путь|пути)$/],
   ['pathdraw','Копировать путь чертежа',/^Копировать путь чертежа/],['pathmodel','Копировать путь модели',/^Копировать путь модели/],['files','Папка и путь файла ›',/^Папка и путь файла/],
   ['rename','Переименовать…',/^Переименовать (файл|чертёж)…/],['namefrom','Дать чертежу имя модели…',/^Дать чертежу/],['nameto','Дать модели имя чертежа…',/^Дать модели/],['take','Забрать в проект…',/^Забрать в проект/]]],
  ['Таблица',[['row','Свернуть или развернуть строку',/^(Развернуть|Сжать|Свернуть) строку/],['all','Свернуть или развернуть всё',/^(Развернуть|Свернуть) всё/],['branch','Выбрать видимую ветку',/^Выбрать видимую ветку/],
-  ['owner','Отобрать по сборке…',/^Отобрать по сборке/],['clear','Снять фильтры',/^Снять фильтры/],['rowmenu','Меню строки…',/^Меню строки/],['several','Отметить несколько…',/^Отметить несколько/]]],
+  ['eye','Погасить сборку',/^(Погасить|Вернуть) сборку/],['eyeouter','Погасить внешние сборки',/^(Погасить|Вернуть) внешние/],['owner','Отобрать по сборке…',/^Отобрать по сборке/],['fresh','Подсвечивать изменённые за сутки',/^(✓ )?Подсвечивать изменённые/],['clear','Снять фильтры',/^Снять фильтры/],['rowmenu','Меню строки…',/^Меню строки/],['several','Отметить несколько…',/^Отметить несколько/]]],
  ['Цвет и слой',[['asmcolor','Цвет сборки…',/^Цвет сборки/],['paint','Заливка ячеек…',/^Заливка/],['paintbranch','Залить ячейки ветки…',/^Залить ячейки ветки/],['layer','Цвет и слой модели…',/^Цвет и слой модели/],
   ['layers','Перенести на слой…',/^Перенести на слой/],['look3d','Настройки предпросмотра ›',/^Настройки предпросмотра/]]],
  ['Состав',[['virtual','Добавить виртуальную позицию…',/^Добавить виртуальную/],['topart','Преобразовать в деталь…',/^Преобразовать в деталь/],['untrash','Вернуть последнее из Trash…',/^Вернуть последнее/]]]
 ]
 const menuKinds200={
- row:['Строка таблицы','fix attach card graph graphwin sheet compass preview look draw pdf spec newspec newdraw exppdf expstep izv form inproject explorer path pathdraw rename take row all branch owner clear asmcolor paint paintbranch layer layers virtual topart'],
+ row:['Строка таблицы','fix attach card graph graphwin sheet compass preview look draw pdf spec newspec newdraw exppdf expstep izv form inproject explorer path pathdraw rename take row all branch eye eyeouter owner fresh clear asmcolor paint paintbranch layer layers virtual topart'],
  file:['Значок файла','fix attach look open graph graphwin sheet pdfobj pdfall inproject explorer path rowmenu'],
  linked:['Лист и картинка в «Просмотре»','fix attach inspec openmodel draw pdf spec look card graph graphwin sheet files look3d'],
- drawing:['Строка «Чертежей»','fix attach model graph graphwin sheet links row stamp tt first text rename namefrom nameto pathdraw pathmodel paint'],
+ drawing:['Строка «Чертежей»','fix attach model graph graphwin sheet links row stamp tt first code text rename namefrom nameto pathdraw pathmodel paint'],
  graph:['Карточка графа','fix card compass read pdfobj pdfall explorer path'],
  spw:['Строка спецификации','fix speccheck form spec speccard graph graphwin explorer path'],
  out:['Файл «Вне сборки»','compass open inproject explorer path several untrash']

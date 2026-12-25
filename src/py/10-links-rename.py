@@ -20,14 +20,14 @@ def layerid(d,text):
 @contextmanager
 def writing(p):
     require(p not in opened(),'Файл уже открыт в КОМПАСе: '+p.name)
-    log_file200(p,'пишу')
+    log_file200(p,'пишу');was=lap_now200()
     d=open_sure200(p,False,False)
     try:
         require(not d.ReadOnly,'Только чтение: '+p.name)
         yield d
-        d.Save()
+        lap200('сохранение',p);d.Save()
         require(not d.Changed,'Не удалось сохранить '+p.name)
-    finally:d.Close(0)
+    finally:lap200('закрытие',p);d.Close(0);lap200(*was)
 def useemb(d,num):
     top=CastTo(d,'IKompasDocument3D').TopPart
     mgr=CastTo(top,'IEmbodimentsManager')
@@ -63,5 +63,9 @@ def drawing_rename(request, folder, rows, files):
             'Проверьте имя файла без расширения.')
     target=source.with_name(stem+source.suffix)
     require(source!=target,'Имена уже совпадают.')
-    require(not target.exists() and not target.is_reserved(),'Имя занято или недопустимо: '+target.name)
+    if target.exists():
+        require(request.get('replace'),'Имя занято: '+target.name+'. Отметьте замену файла.')
+        require(not any(Path(r['filename'])==target for r in rows if r.get('file')) and all(Path(f)!=target for f in files.values()),'Файл с этим именем используется в проекте: '+target.name)
+    else:
+        require(not target.is_reserved(),'Имя недопустимо: '+target.name)
     return drawing,models,source,target

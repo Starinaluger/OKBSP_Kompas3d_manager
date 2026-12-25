@@ -92,6 +92,11 @@ function advanced33(){
   switch74('centerSearch65','Поле поиска по центру')+
   switch74('hidePki38','Скрыть кнопку «ПКИ»',look.hidePki38)+
   switch74('hideOther38','Скрыть кнопку «Прочие»',look.hideOther38))+
+ card74('Уведомления и советы',
+  switch74('toast200','Уведомление Windows, когда запись закончится',!look.toastOff200,'Появляется, если окно менеджера не впереди. Щелчок по нему открывает программу')+
+  switch74('sound200','Звук, когда запись закончится',!look.soundOff200,'Разный для «Записано» и «Не записано». Если окно впереди, звучит только после записи дольше 10 секунд')+
+  switch74('feed200','Во время записи показывать, что делается',!look.feedOff200,'Список внизу окна: файл, действие, секунды. Щелчок по строке хода вверху тоже показывает и скрывает его')+
+  switch74('homeTips200','Советы на «Домой»',!look.homeTipsOff200))+
  card74('Предпросмотр моделей',
   switch74('dock36','Панель предпросмотра',look.dock36)+
   setting74('Источник',select('geo36',opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')))+
@@ -149,6 +154,8 @@ function read33(){
  look.geo36=$('geo36').value==='draw'
  if(sideChoice39()!==$('side36').value||look.geo36!==previous36||$('pair41').checked!==(look.pair41!==false)||$('thumbStyle').value!==look.thumbStyle&&!!look.thumbStyle)overrides36.clear()
  look.pair41=$('pair41').checked
+ for(const [id,key] of [['toast200','toastOff200'],['sound200','soundOff200'],['homeTips200','homeTipsOff200'],['feed200','feedOff200']])if($(id).checked)delete look[key];else look[key]=true
+ if(homeVisible56)homeTip200(0)
  look.orientation39=$('side36').value
  if(views36.includes(look.orientation39))look.side36=look.orientation39
  for(let id of ['hoverCol','thumbStyle'])look[id]=$(id).value
@@ -302,13 +309,13 @@ function paintDialog(p){
    if($('repaint33').checked)r.color=a.rule.hex.toLowerCase()
    if($('finish33').checked)r.finish=a.values
   }
-  render();$('msg').textContent='Подготовлено моделей · '+edits.length+' · Нажмите «Применить изменения»'
+  render();$('msg').textContent='Подготовлено моделей · '+edits.length+' · Нажмите «Записать»'
  },'Внести в таблицу')
  $('scope33').value=scope
  function partKey(r){return (r.file||r.uid)+'/'+(r.emb||0)}
  function tally(){
   let n=plans.filter(x=>!x.reason&&!skip.has(x.key)).length
-  $('stat33').textContent='К изменению · '+n+' из '+plans.length+'  ·  Сохранение через «Применить изменения»'
+  $('stat33').textContent='К изменению · '+n+' из '+plans.length+'  ·  Сохранение через «Записать»'
   $('ok').disabled=!n
  }
  function refreshPaint(){

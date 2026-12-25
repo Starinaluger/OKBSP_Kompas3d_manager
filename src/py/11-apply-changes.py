@@ -16,7 +16,7 @@ def apply_changes(params):
     layerplans=defaultdict(list)
     positionplans=defaultdict(dict)
     noted={}
-    renames={}
+    renames={};replaced200={}
     density=known_densities() if any(ch['k']=='mat' for ch in params['changes']) else {}
     def protected(p):
         return not p.is_file() or p.resolve()!=p or not p.is_relative_to(folder) or p.suffix.lower() not in ('.m3d','.a3d')
@@ -60,7 +60,14 @@ def apply_changes(params):
             require(not re.search(r'[<>:"/\\|?*\x00-\x1f]',v) and not v.endswith('.') and not v.startswith('.') and not v.lower().endswith(('.m3d','.a3d')),'Введите имя без расширения и недопустимых символов.')
             to=p.with_name(v+p.suffix)
             require(to!=p,'Этот файл уже имеет указанное имя. Обновите таблицу.')
-            require(not to.is_reserved() and not to.exists() and (to not in renames.values() or renames.get(p)==to),'Файл уже существует: '+to.name)
+            require(not to.is_reserved(),'Имя недопустимо: '+to.name)
+            if to.exists():
+                require((r['uid']+':'+k) in (params.get('replaceNames') or ()),'Имя занято: '+to.name+'. Отметьте замену файла.')
+                require(not any(Path(x['filename'])==to for x in snapshot['rows'] if x.get('file')),'Файл с этим именем используется в проекте: '+to.name)
+                require(all(Path(f)!=to for f in (snapshot.get('files') or {}).values()),'Файл с этим именем известен проекту: '+to.name)
+                replaced200[to]=p
+            else:
+                require(to not in renames.values() or renames.get(p)==to,'Файл уже существует: '+to.name)
             require(p not in renames or renames[p]==to,'Заданы разные имена одного файла.')
             renames[p]=to
             continue
@@ -79,6 +86,7 @@ def apply_changes(params):
         require(not params['changes'],'Примените изменения отдельно.')
         drawing,models,source,target=drawing_rename(rename_request,folder,snapshot['rows'],snapshot['files'])
         renames[source]=target
+        if rename_request.get('replace') and target.exists():replaced200[target]=source
     affected=set(edits)|set(layerplans)|set(positionplans)|set(renames)
     require(affected,'Нет изменений')
     named={p:x for p,x in edits.items() if any({'name','mark','mat'}.intersection(v) for v in x.values())}
@@ -90,10 +98,16 @@ def apply_changes(params):
     papers=papers200(snapshot['rows'],snapshot['files'],named,noted,typed)
     busy=papers_busy200(papers,folder,active);strict=not params.get('partial200')
     require(not strict or not busy,PAPERS200+'; '.join(p.name+' — '+x for p,x in sorted(busy.items()))+'. Ничего не записано.')
+    # What the graph expects, to be compared with what the writing has really changed.
+    try:plan200=touch200(snapshot,folder,params['changes']);before200=versions_all200(snapshot)
+    except Exception as error:plan200=None;log200('  граф не построен: '+str(error))
     refs={};hits=0;unread=[]
     if renames:
+        lap200('поиск ссылок')
         table={Path(r['filename']) for r in snapshot['rows'] if r['file']}|{Path(f) for f in snapshot['files'].values()}
-        refs,unread,hits=dependency_index(folder,active,wanted={p.name for p in renames},needed=table)
+        # Only the files the graph marks as written (touch200) and the renamed ones are indexed.
+        scope=({Path(x['file']) for x in plan200['files'] if x['act']=='write'}|set(renames)) if plan200 else set()
+        refs,unread,hits=dependency_index(folder,active,wanted={p.name for p in renames},needed=scope or table)
         if rename_request and source!=drawing:
             require(source in refs.get(drawing,set()),'Индекс не подтвердил ссылку чертежа.')
         affected.update(f for f,targets in refs.items() if targets.intersection(renames))
@@ -108,9 +122,7 @@ def apply_changes(params):
         require(p.is_relative_to(folder) and p.resolve()==p and p.is_file(),'Недоступен '+p.name)
         require(not any(x.get('version') and x['version']!=pathstat(p) for x in rows if x['filename']==str(p)),'Файл изменён после считывания: '+p.name+'. Обновите таблицу.')
         if p in active:require(not active[p].Changed,'Сохраните открытый документ с несохранёнными правками: '+p.name)
-    # What the graph expects, to be compared with what the writing has really changed.
-    try:plan200=touch200(snapshot,folder,params['changes']);before200=versions_all200(snapshot)
-    except Exception as error:plan200=None;log200('  граф не построен: '+str(error))
+    lap200('резервная копия')
     backup=newfolder(storage,'Резервные копии')
     for p in affected|{p for p in papers if p.is_relative_to(folder)}:
         dest=backup/p.relative_to(folder)
@@ -121,6 +133,7 @@ def apply_changes(params):
     oldaliases=readaliases()
     created=[]
     started=False
+    lap200('программа');lap_plan200(affected|{p for p in papers if p.is_relative_to(folder)})
     def after(p):return renames.get(p,p)
     def reopen_docs(success):
         for p,ro in reopen:
@@ -135,7 +148,13 @@ def apply_changes(params):
         require(not set(opened()).intersection(affected),'Закройте изменяемые файлы в КОМПАСе и повторите')
         writing_note200(backup,folder,renames)
         started=True
+        for to,p in replaced200.items():
+            do200('файл с занятым именем уходит в резервную копию: '+to.name)
+            dest=backup/'Заменённые'/to.relative_to(folder)
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            shutil.move(str(to),str(dest))
         for p,q in renames.items():
+            do200('копия под новым именем: '+p.name+' → '+q.name)
             with q.open('xb') as out:
                 created.append(q)
                 with p.open('rb') as src:shutil.copyfileobj(src,out)
@@ -152,6 +171,7 @@ def apply_changes(params):
                     # Always verify the saved link after reopening every affected document.
                     if old in links(d):
                         replaced.add(p)
+                        do200('ссылка: '+old.name+' → '+after(old).name)
                         CastTo(d,'IKompasDocument1').ReplaceExternalFilesNames(False,str(old),str(after(old)))
                 if p.suffix.lower()=='.cdw' and relevant.intersection(links(d)):nested.append(p)
                 if p.suffix.lower() not in ('.m3d','.a3d'):continue
@@ -159,6 +179,7 @@ def apply_changes(params):
                 start=CastTo(doc.TopPart,'IEmbodimentsManager').CurrentEmbodimentIndex
                 for num,changes in edits.get(p,{}).items():
                     t=useemb(d,num)
+                    for k,v in changes.items():do200(do_text200(k,v))
                     if 'name' in changes:t.Name=changes['name']
                     if 'mark' in changes:t.Marking=changes['mark']
                     if 'mat' in changes:
@@ -181,6 +202,7 @@ def apply_changes(params):
                 for num,r,v in layerplans.get(p,[]):
                     t=useemb(d,num)
                     n=layerid(d,v)
+                    do200('слой → '+str(v)+' · '+r['name'])
                     layer_hits=0
                     for i in range(t.Parts.Count):
                         c=CastTo(t.Parts.Item(i),'IPart7')
@@ -206,7 +228,7 @@ def apply_changes(params):
                     # The other property is linked again too, when nothing is seen to change by it.
                     same=[k for k in ('name','mark') if k not in text and (r.get('src200') or {}).get(k) is False and r[k] and (r.get('own200') or {}).get(k)==r[k]]
                     renamed200[parent['emb'] or 0][Path(r['filename']),r['emb'] or 0]=(text,same)
-                if renamed200:require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
+                if renamed200:lap200('перестроение',target);require(doc.RebuildDocument(),'Не удалось перестроить '+p.name);lap200('правка',target)
                 props=props_by_id200(d) if renamed200 else {}
                 for num,models in renamed200.items():
                     for c in components46(useemb(d,num)):
@@ -214,6 +236,7 @@ def apply_changes(params):
                         text=next((v for (f,e),v in models.items() if origin in (f,after(f)) and e==CastTo(c,'IEmbodimentsManager').CurrentEmbodimentIndex),None)
                         if not text:continue
                         text,same=text
+                        do200('имя и обозначение берутся из модели · '+origin.stem)
                         # An excluded component does not tell its ticks: nothing to put back there.
                         if not CastTo(c,'IFeature7').Excluded:tie200(c,props,[*text,*same],[k for k,v in text.items() if not v])
                         if all((c.Name if k=='name' else c.Marking)==v for k,v in text.items()):continue
@@ -238,6 +261,10 @@ def apply_changes(params):
                         if (c.Name or (r['name'] if r.get('noName200') else '')) not in (r['name'],edits_for_model.get('name')) or c.Marking not in (r['mark'],edits_for_model.get('mark')):continue
                         items.append(c)
                     require(len(items)==r['qty'],'Не найдены вхождения позиции: '+r['name'])
+                    for k,v in patch.items():
+                        if k in DO_NAMES200:do200(do_text200(k,v)+' · '+r['name'])
+                        elif k=='tie200' and v:do200('возвращаю связь с моделью · '+r['name'])
+                        elif k=='spec200':do200(('включаю в спецификацию' if v=='1' else 'убираю из спецификации')+' · '+r['name'])
                     # «Создавать объекты спецификации»: on before the rest, the section and the note need the row; off after it.
                     if patch.get('spec200')=='1':
                         spec_flag200(items,True,r['name'])
@@ -293,7 +320,7 @@ def apply_changes(params):
                         require(not left,'КОМПАС не вернул связь с моделью: '+r['name']+'. Проверьте, вписано ли '+' и '.join({'name':'наименование','mark':'обозначение'}[k] for k in sorted(left))+' в файле детали')
                     if patch.get('spec200')=='0':spec_flag200(items,False,r['name'])
                     actual_positions[uid]=patch
-                useemb(d,start)
+                useemb(d,start);lap200('перестроение',target)
                 require(doc.RebuildDocument(),'Не удалось перестроить '+p.name)
         # A drawing of an assembly keeps the parts inside of it too. КОМПАС does not replace them by hand: they are renewed from the
         # assembly when the drawing is rebuilt, or when it is opened in a window, as the names in the stamp are. The rebuild without a
@@ -307,11 +334,12 @@ def apply_changes(params):
                         d=open_sure200(target,shown,False)
                         try:
                             require(not d.ReadOnly,'Только чтение: '+target.name)
+                            lap200('перестроение',target)
                             if set(renames).intersection(links(d)):CastTo(d,'IKompasDocument2D1').RebuildDocument()
                             if not shown and set(renames).intersection(links(d)):continue
-                            d.Save();require(not d.Changed,'Не удалось сохранить '+target.name)
+                            lap200('сохранение',target);d.Save();require(not d.Changed,'Не удалось сохранить '+target.name)
                             break
-                        finally:d.Close(0)
+                        finally:lap200('закрытие',target);d.Close(0);lap200('программа')
             finally:app.HideMessage=hide
         for p in order:
             if any('finish' in patch for patch in edits.get(p,{}).values()):
@@ -336,6 +364,7 @@ def apply_changes(params):
                 for old in refs[p].intersection(renames):
                     require(old not in check and after(old) in check,'Не подтверждена ссылка: '+p.name)
         for p in renames:
+            do200('прежний файл уходит в резервную копию: '+p.name)
             dest=backup/'До переименования'/p.relative_to(folder)
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.move(str(p),str(dest))
@@ -348,7 +377,7 @@ def apply_changes(params):
                 check=links(d)
                 for old in refs[root].intersection(renames):
                     require(old not in check and after(old) in check,'Не подтверждена ссылка: '+root.name)
-            fresh=scan(d,after(root))
+            lap200('чтение проекта',after(root));fresh=scan(d,after(root))
         if rename_request:
             with document(after(drawing),{}) as probe:
                 require({p for p in links(probe) if p.suffix.lower() in ('.m3d','.a3d')}=={after(p) for p in models},'Изменились связи чертежа.')
@@ -359,6 +388,7 @@ def apply_changes(params):
                 if Path(r['filename']) in owners and key not in r['docs']:r['docs'].append(key)
             match43(fresh,True)
         newrows=fresh['rows']
+        do200('сверяю записанное с таблицей, строк: '+str(len(newrows)))
         require(sum(x['total'] for x in newrows)==sum(x['total'] for x in rows),'Изменилось число вхождений')
         mapping={}
         for r in rows:
@@ -411,7 +441,7 @@ def apply_changes(params):
         try:reopen_docs(False)
         except Exception as again:log200('  не открыт снова: '+str(again))
         raise ValueError(str(error)+(' · Ошибка восстановления: '+', '.join(problems) if problems else ' · Операция отменена.')+' Резервная копия: '+str(backup))
-    writing_done200(backup)
+    writing_done200(backup);lap200('завершение')
     if plan200:
         missed=unforeseen200(plan200,before200,affected|set(papers)|synced)
         if missed:log200('  граф не предвидел: '+', '.join(missed))
@@ -427,6 +457,7 @@ def apply_changes(params):
     try:
         log=[dict(file=Path(byid[ch['uid']]['filename']).name,field=ch['k'],before=ch.get('old','') if ch['k'] in ('note200','spec200') else byid[ch['uid']].get(ch['k'],''),after=ch['value']) for ch in params['changes']]
         if rename_request:log.append(dict(file=source.name,field='idx',before=source.name,after=target.name))
+        for to in replaced200:log.append(dict(file=to.name,field='replaced',before=str(to),after='Резервная копия'))
         record_step('Переименование' if rename_request else 'Модели',folder,backup,oldpaths|synced,renames,log,oldaliases);step=backup.name
     except Exception as e:warnings.append('История не записана. '+str(e))
     try:datasheet_moved200(rows,fresh,mapping)

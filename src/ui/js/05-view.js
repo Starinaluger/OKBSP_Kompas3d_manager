@@ -81,6 +81,8 @@ function toggleFlat200(){flat=!flat;if(!flat){sortKey='';direction=1}renderOwn20
 $('fold').onclick=()=>{
  clearSelection()
  let state=specMode?specClosed:foldSet
+// The assemblies put out by the eye are folded again.
+eyeDone200?.delete(state)
  if(state.structure&&state.size){state.clear();state.structure=false}
  else{
   state.clear();state.structure=true

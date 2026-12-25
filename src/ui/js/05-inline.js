@@ -6,7 +6,7 @@ function branchIds60(rootId){
 // Rows take one line. What was squeezed or opened by hand stays as it is.
 const manual77=new Map()
 let issues80=new Map(),pairs83=new Set(),notes88=new Map()
-function isCompact80(r){return r?manual77.get(r.uid)??(sections200()&&!!r.a||!look.rowsOpen80&&!keepsOpen111(r)):false}
+function isCompact80(r){return r?manual77.get(r.uid)??(!!eyeBranch200(r)||sections200()&&!!r.a||!look.rowsOpen80&&!keepsOpen111(r)):false}
 function foldRow60(row){
  const id=row.a?row.id:row.parent
  if(flat||id==null||!data.some(item=>item.parent===id))return
@@ -36,7 +36,7 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  input.placeholder=targets.length>1?'Материал для '+targets.length+' деталей':''
  const tip=document.createElement('div')
  tip.className='inlineTip60'
- tip.textContent=targets.length>1?'Материал для '+targets.length+' деталей':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Применить изменения»':String(row[key]??'')
+ tip.textContent=targets.length>1?'Материал для '+targets.length+' деталей':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Записать»':String(row[key]??'')
  document.body.append(tip)
  const bounds=cell.getBoundingClientRect()
  tip.style.left=Math.max(4,Math.min(bounds.left,innerWidth-tip.offsetWidth-6))+'px'
@@ -122,8 +122,8 @@ if(k==='name')html+='<p class="muted">Файл · '+esc(first.filename.split('\\
 if(k==='idx'&&proposal!==undefined)html+='<p class="muted">Сохранены исходный префикс и расширение. Обозначение и наименование в КОМПАСе не изменятся.</p>'
 else if(k==='idx')html+='<p class="muted">Исходный файл · '+esc(first.filename)+'<br>'+(shortIndex(first)?'Выделен индекс.':'Индекс в начале имени не найден.')+' Можно изменить и остальную часть имени. Расширение файла, наименование и обозначение сохранятся.</p>'
 }
-if(proposal!==undefined)html+='<p>Запись на диск произойдёт после нажатия «Применить изменения».</p>'
-modal(proposal!==undefined?(keys[0]==='idx'?'Переименовать файл по наименованию':'Взять наименование из имени файла'):keys.length>1?'Цвет и слой':labels[keys[0]],html,()=>{
+if(proposal!==undefined)html+='<p>Запись на диск произойдёт после нажатия «Записать».</p>'
+modal(proposal!==undefined?(keys[0]==='idx'?'Переименовать файл по наименованию':keys[0]==='mark'?'Оставить в обозначении только номер':'Взять наименование из имени файла'):keys.length>1?'Цвет и слой':labels[keys[0]],html,()=>{
 let changes={}
 for(let k of keys){
 let input=$('f'+k),v=input.value.trim()

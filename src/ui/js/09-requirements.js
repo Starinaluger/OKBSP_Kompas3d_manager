@@ -64,4 +64,22 @@
   $('firstPick34').onchange=e=>{if(e.target.value)$('dwFirstValue').value=e.target.value}
  }
 
-
+ // One code for the drawings with a tick: in a project it is the same nearly everywhere.
+ function codeBatch200(){
+  const ids=[...eligibleDrawings()].filter(i=>checked.has(i)&&!rows[i].lock&&!rows[i].error)
+  if(!ids.length)return
+  const known=[...new Set([...zoneCodes200().map(x=>x[0]),...rows.map(r=>(r.draft[drawCode200]||'').trim())])].filter(Boolean)
+  modal('Код проекта · '+ids.length+' черт.','<label>Код проекта<input class="edit" id="dwCode200" list="dwCodes200" autocomplete="off" maxlength="250" value="'+esc(known[0]||'')+'"></label><datalist id="dwCodes200">'+known.map(v=>'<option value="'+esc(v)+'"></option>').join('')+'</datalist><label class="option"><input type="checkbox" id="dwCodeEmpty200"> Заполнить только пустые</label><p class="muted">В файлы попадёт после «Применить и обновить».</p>',()=>{
+   const value=$('dwCode200').value.trim(),undo=[]
+   if(!value){$('error').textContent='Введите код';return false}
+   for(const i of ids){
+    const before=rows[i].draft[drawCode200]||''
+    if(before===value||$('dwCodeEmpty200').checked&&before.trim())continue
+    undo.push([i,drawCode200,before]);rows[i].draft[drawCode200]=value;updateLine(rows[i],i)
+   }
+   if(!undo.length){$('error').textContent='Нет полей для изменения';return false}
+   drawUndo.push(undo);checked.clear();refresh()
+   status.textContent='Код проекта · изменено '+undo.length+' · Ctrl+Z для отмены'
+  },'Внести в таблицу')
+  $('dwCode200').select()
+ }

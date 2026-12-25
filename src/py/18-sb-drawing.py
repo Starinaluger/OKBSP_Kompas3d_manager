@@ -74,15 +74,22 @@ def sb_drawing180(params):
     p=next((f for f in found if want and same_path170(f,want)),found[0])
     require(p.is_file(),'Нет файла '+p.name)
     version=pathstat(p)
-    key=(str(p).casefold(),version)
-    if key in sb_cache180:return dict(sb_cache180[key],choices=[str(f) for f in found])
+    # Models newer than the drawing: the rebuilt sheet, once the user has asked for it (rebuilt_sheet200).
+    late=late_models200(p);fresh=SB_SHEETS180/(ident((str(p).casefold(),version,late))+'.pdf') if late else None
+    renewed=bool(late) and fresh.is_file() and fresh.with_suffix('.json').is_file()
+    if late and not renewed and params.get('fresh') is True:
+        leaders,complete=rebuilt_sheet200(p,fresh,sb_leaders180)
+        fresh.with_suffix('.json').write_text(json.dumps([leaders,complete],ensure_ascii=False),'utf8');renewed=True
+    old='' if not late else 'fresh' if renewed else 'late'
+    key=(str(p).casefold(),version,late if renewed else '')
+    if key in sb_cache180:return dict(sb_cache180[key],late=old,choices=[str(f) for f in found])
     try:connect()
     except ValueError:raise ValueError('Запустите КОМПАС-3D: чертёж читается через него.')
     docs=opened()
     active=docs.get(p)
     require(not(active and active.Changed),'Чертёж открыт в КОМПАСе с несохранёнными правками. Сохраните его.')
     SB_SHEETS180.mkdir(parents=True,exist_ok=True)
-    pdf=SB_SHEETS180/(ident(key)+'.pdf')
+    pdf=fresh if renewed else SB_SHEETS180/(ident(key[:2])+'.pdf')
     if not pdf.is_file():
         temp=pdf.with_name(uuid.uuid4().hex+'.pdf')
         try:
@@ -91,13 +98,15 @@ def sb_drawing180(params):
             require(pathstat(p)==version,'Чертёж изменился во время чтения')
             temp.replace(pdf)
         finally:temp.unlink(missing_ok=True)
-        for old in sorted(SB_SHEETS180.glob('*.pdf'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[60:]:
-            try:old.unlink()
+        for past in sorted(SB_SHEETS180.glob('*.pdf'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[60:]:
+            try:past.unlink();past.with_suffix('.json').unlink(missing_ok=True)
             except OSError:pass
-    hide=app.HideMessage;app.HideMessage=1
-    try:
-        with document(p,docs) as d:leaders,complete=sb_leaders180(d)
-    finally:app.HideMessage=hide
+    if renewed:leaders,complete=json.loads(fresh.with_suffix('.json').read_text('utf8'))
+    else:
+        hide=app.HideMessage;app.HideMessage=1
+        try:
+            with document(p,docs) as d:leaders,complete=sb_leaders180(d)
+        finally:app.HideMessage=hide
     import fitz,base64
     with pdfLock,fitz.open(str(pdf)) as doc:
         k=72/25.4;sheets=[]
@@ -108,4 +117,4 @@ def sb_drawing180(params):
                 image='data:image/png;base64,'+base64.b64encode(pic.tobytes('png')).decode()))
         result=dict(file=str(p),name=p.name,version=version,sheets=sheets,leaders=leaders,complete=complete)
     sb_cache180.clear();sb_cache180[key]=result
-    return dict(result,choices=[str(f) for f in found])
+    return dict(result,late=old,choices=[str(f) for f in found])

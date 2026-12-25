@@ -59,6 +59,10 @@ function splitBars200(on){
  if(on)delete look.split200;else look.split200=false
  savePrefs();$('modeBar55').place200?.();syncTools200()
 }
+function topBars200(on){
+ if(on)delete look.topOff200;else look.topOff200=true
+ savePrefs();$('modeBar55').place200?.();syncHalves190()
+}
 {
  const h=halves190
  h.tools=document.createElement('div')

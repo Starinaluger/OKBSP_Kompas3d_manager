@@ -58,7 +58,7 @@ def rows_plan200(sd,jobs,tied):
             old=by_section.get(int(m['section']));title=row_title200(job['rows'][m['i']])
             o,own=look(old,m['from']) if old else (None,[])
             require(o and own,'Строка не найдена в СП КОМПАСа: '+title+'. Обновите СП и повторите.')
-            if any(b['key'] in tied for b in own):out['skipped'].append(title+' · раздел этой строки задаётся в сборке: кнопка «Применить изменения»')
+            if any(b['key'] in tied for b in own):out['skipped'].append(title+' · раздел этой строки задаётся в сборке: кнопка «Записать» над таблицами')
             else:out['moved'][int(job['section']),m['i']]=own
     return out
 

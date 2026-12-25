@@ -32,7 +32,7 @@ function materialDrop113({stage,x,y,material}){
  const name=material.name.trim()
  known78.set(name,{...material,name})
  applyEdit60(rows,materialChanges78({...material,name}))
- const text='Материал «'+material.name+'» внесён · деталей '+rows.length+' · нажмите «Применить изменения»'
+ const text='Материал «'+material.name+'» внесён · деталей '+rows.length+' · нажмите «Записать»'
  $('msg').textContent=text
  return {ok:true,count:rows.length,text}
 }

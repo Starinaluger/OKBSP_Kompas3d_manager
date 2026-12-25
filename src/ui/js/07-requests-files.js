@@ -4,8 +4,10 @@ function paintProgress122(){
  const seconds=Math.floor((performance.now()-busySince122)/1000)
  // The seconds must stay in sight, so the long label of the writing is short here and whole in the hint.
  const time=seconds>0?' · '+seconds+' с':''
- progress.textContent=(watchOn200?busyLabel122.replace(/^Проверяю связи и записываю.*|^Записываю.*/,'Записываю…'):busyLabel122)+time
- progress.title=busyLabel122+time+(watchOn200?'\nМожно листать, искать и открывать карточки. Правки подождут':'')
+ // The step of the writing (step200, 03-debug-log.py) has the name of a file at its end: the time stands before it.
+ const label=watchOn200?busyLabel122.replace(/^Проверяю связи и записываю.*|^Записываю.*/,'Записываю…'):busyLabel122,cut=watchOn200&&/^(Пишу|Проверяю записанное)/.test(label)?label.indexOf(' · '):-1
+ progress.textContent=cut<0?label+time:label.slice(0,cut)+time+label.slice(cut)
+ progress.title=busyLabel122+time+(watchOn200?'\nСерые файлы записываются. Остальное можно смотреть и править, правки уйдут со следующей записью':'')+(watchOn200?'\nЩелчок — показать или скрыть, что делается':'')
 }
 window.showScanProgress122=label=>{
  if(!busyClock122)return
@@ -14,7 +16,7 @@ window.showScanProgress122=label=>{
 }
 // watchOn200: КОМПАС writes, the window is open for looking. locked200: the window waits altogether.
 var watchOn200=false
-const WATCH_WORK200=/^(Проверяю связи и записываю|Записываю|Вписываю новые графы|Делаю PDF|Выпускаю PDF|Экспорт|Создаю Excel|Возвращаю связь|Подключаю к строкам|Применяю шаблон|Привязываю|Отвязываю)/
+const WATCH_WORK200=/^(Перестраиваю чертёж|Проверяю связи и записываю|Записываю|Вписываю новые графы|Делаю PDF|Выпускаю PDF|Экспорт|Создаю Excel|Возвращаю связь|Подключаю к строкам|Применяю шаблон|Привязываю|Отвязываю)/
 const locked200=()=>document.body.classList.contains('busy')&&!watchOn200
 function busy(text){
  // The first label of a work decides; its later ones (the PDFs after a writing) keep the way it has begun.
@@ -87,7 +89,7 @@ $('clipboard131').onclick=async()=>{
 
 async function task(text,fun){
 // Something asked by looking (a list to be read) during a writing: it must not take the lock of the writing off.
-if(watchOn200){try{await fun()}catch(e){noteStatus(fault200(e).text)}return}
+if(watchOn200){if(WATCH_WORK200.test(text))return watchSay200();try{await fun()}catch(e){noteStatus(fault200(e).text)}return}
 busy(text)
 try{await flushNotes();await fun()}catch(e){modal('Не удалось выполнить операцию',faultHtml200(e))}finally{busy('')}
 }

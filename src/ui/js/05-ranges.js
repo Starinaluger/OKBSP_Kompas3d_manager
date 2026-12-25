@@ -65,11 +65,12 @@ function fillPanel76(){
 }
 function fillDialog76(keys){
 let colors=fillSets76[fillSet76()][1].split(' ')
-modal('Заливка ячеек · '+keys.length,'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="--paint:#'+c+'"></button>').join('')+'</div>'+
+modal('Заливка ячеек · '+keys.length,digitLegend200()+'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="--paint:#'+c+'"></button>').join('')+'</div>'+
  setting74('Насыщенность','<span class="fill76"><input type="range" id="fillAlpha76" min="10" max="100" step="5" value="'+fillAlpha76()+'"><output>'+fillAlpha76()+' %</output></span>','Чем меньше, тем прозрачнее. Действует на все залитые ячейки сразу')+
  '<p class="muted">Набор цветов меняется в «Настройки» → «Оформление».</p><div class="line"><button type="button" id="erase">Без заливки</button><span class="grow"></span>Свой цвет <input id="custom" type="color" value="#ffeb78"></div>',()=>apply($('custom').value))
 function apply(c){saveStep();keys.forEach(k=>{if(c)paint[k]=c;else delete paint[k]});persist();render();$('dlg').close()}
 $('erase').onclick=()=>apply(null)
+$('body').querySelector('.digits200').onclick=e=>{const b=e.target.closest('[data-digit200]');if(b){digitRows200([...new Set(keys.map(k=>+k.split('-')[0]))],digitColors200[b.dataset.digit200]?.[1]);$('dlg').close()}}
 $('fillAlpha76').oninput=e=>{look.fillAlpha76=+e.target.value;e.target.nextElementSibling.value=e.target.value+' %';tintCells76()}
 $('fillAlpha76').onchange=()=>savePrefs()
 $('body').querySelectorAll('[data-color]').forEach(x=>x.onclick=()=>apply(x.dataset.color))

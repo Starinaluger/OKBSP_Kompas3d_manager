@@ -57,6 +57,15 @@ function decimalRules130(set=decimalLook130()){
  decimalCache130={key,rules}
  return rules
 }
+// «АШСД.741314.011 граф»: the number is right, the rest is a text typed after it. {code, rest}, or null when there is nothing after it.
+function decimalRest130(mark){
+ const text=String(mark||'').trim()
+ for(const m of [...text.matchAll(/[\s_,;]+/gu)].reverse()){
+  const code=text.slice(0,m.index),rest=text.slice(m.index+m[0].length)
+  if(rest&&decimal130().test(code)&&!decimal130().test(text))return {code,rest}
+ }
+ return null
+}
 // Has the same face as a RegExp for compareNames: decimal130().test(mark).
 function decimal130(){return {test:mark=>decimalRules130().some(r=>r.re.test(String(mark||'').trim()))}}
 function checksFields130(){

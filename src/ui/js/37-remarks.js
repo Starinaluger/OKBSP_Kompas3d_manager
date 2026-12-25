@@ -10,7 +10,7 @@ function structureRemarks181(){
   if(r.parent==null||unchecked113(r))continue
   const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length
   const text=[...(issue?issue.tip.split('\n⚠ '):[]),note,...tornBad200(r),lost?'Виды чертежа построены не из этой модели':''].filter(Boolean)
-  if(text.length)out.push({r,text})
+  if(text.length)out.push({r,text,kind:issue?0:note?1:2})
  }
  return out
 }
@@ -111,7 +111,11 @@ function showRemarks181(again){
  const rows=structureRemarks181(),draws=drawingRemarks181(),specs=specList181()
  const name=r=>esc([shortIndex(r),r.name].filter(Boolean).join(' · ')||r.filename||'—')
  const block=(title,count,html,tip)=>'<section class="remarks181"><h4>'+title+'<small class="'+(count?'bad':'muted')+'">'+(count==null?tip:count?count:'нет')+'</small></h4>'+html+'</section>'
- const part1=rows.map(({r,text},i)=>'<div class="remark181"><button type="button" class="plain grow name181" data-remark181="'+i+'" title="Показать строку в «Структуре»">'+name(r)+'<small>'+esc(text.join(' · '))+'</small></button><button type="button" data-fix181="'+i+'">Исправить…</button></div>').join('')
+ const kinds=['Имена и обозначения','Индексы и повторы','Связи с чертежами'],names=data.filter(compareNames).length
+ // «Расхождения» of the toolbar: the table keeps only the rows with them.
+ const only=filters.nameCheck||names||!nameTypes.size?' <button type="button" id="namesOnly200">'+(filters.nameCheck?'Показать все строки':nameTypes.size?'Показать в таблице · '+names:'Проверка имён выключена · настроить')+'</button>':''
+ const part1=kinds.map((title,k)=>{const n=rows.filter(x=>x.kind===k).length;return !n&&!(k===0&&only)?'':'<h5 class="kind200">'+title+' · '+n+(k?'':only)+'</h5>'+rows.map((x,i)=>x.kind===k?remarkRow(x,i):'').join('')}).join('')
+ function remarkRow({r,text},i){return '<div class="remark181"><button type="button" class="plain grow name181" data-remark181="'+i+'" title="Показать строку в «Структуре»">'+name(r)+'<small>'+esc(text.join(' · '))+'</small></button><button type="button" data-fix181="'+i+'">Исправить…</button></div>'}
  const part2=draws.length?draws.map(({item,text})=>'<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[item.key]||item.file||''))+'<small>'+esc(text.join(' · '))+'</small></span></div>').join(''):
   '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Чертежи» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
  const part3=[...specs].map(([key,owner])=>{
@@ -143,6 +147,10 @@ function showRemarks181(again){
   const place=e.target.closest('[data-place181]')
   if(place)return goRemark200(place.dataset.place181,+place.dataset.at181)
   if(spec)return runSpec181([spec.dataset.spec181])
+  if(e.target.id==='namesOnly200'){
+   if(look.dock36&&!/^tree/.test(halfView200('main')+' '+halfView200('other'))&&halfView200('other')!=='tree')chooseView190('other','tree')
+   $('nameCheck').click();return showRemarks181(true)
+  }
   if(e.target.id==='tieAllGo200')return tieAll200()
   if(e.target.id==='specAll181')return runSpec181([...specs.keys()])
  }

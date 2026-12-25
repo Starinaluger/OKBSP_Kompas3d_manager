@@ -47,15 +47,18 @@
   modal('В штампах новые имена','<div class="review">'+pending().filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними. Если записать только штампы, их связь с моделью порвётся.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own),0)},'Изменить и модели')
   $('only200').onclick=()=>{$('dlg').close();setTimeout(()=>dwWrite200(new Map()),0)}
  }
- const dwWrite200=async(own,partial=false)=>{
+ const dwWrite200=async(own,partial=false,form='',only=null)=>{
   const mine=r=>own.get(r.key)||{},other=r=>Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r))))
-  let closeClean=pending().some(r=>r.opened&&!r.lock)
-  let edits=pending().map(r=>({key:r.key,version:r.version,patch:other(r),closeClean:!!r.opened&&!r.lock})).filter(x=>Object.keys(x.patch).length)
-  if(!edits.length&&!own.size||edits.length&&!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? Будут сохранены правки всех строк, включая скрытые фильтром. При изменении числа пунктов ТТ может измениться форматирование текста.'))return
+  const mine200=()=>pending().filter(r=>!only||only.has(r.key)),spare=look.templates200?.drawForm
+  let closeClean=mine200().some(r=>r.opened&&!r.lock)
+  let edits=mine200().map(r=>({key:r.key,version:r.version,patch:other(r),closeClean:!!r.opened&&!r.lock,...form?{form}:spare?{spare}:{}})).filter(x=>Object.keys(x.patch).length)
+  if(!edits.length&&!own.size||edits.length&&!form&&!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? Будут сохранены правки всех строк, включая скрытые фильтром. При изменении числа пунктов ТТ может измениться форматирование текста.'))return
   saving=true;busy('Сохраняю чертежи…');status.textContent='Сохраняю и проверяю файлы…'
   try{
    let result=edits.length?await request('/cdw',{edits}):{items:[]}
    let errors=0,fresh=[]
+   // «Код проекта» needs a form with this cell; the server has found one that suits.
+   const noCell=result.items.filter(x=>x.error&&x.form&&x.form!==form)
    if(result.step)zones200.step=result.step
    drawUndo=[]
    for(let x of result.items){
@@ -63,7 +66,7 @@
     r.failed=x.error||''
     if(x.error){errors++;continue}
     track71(savedKey(r),r,x.version,other(r))
-    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={...x.fields};r.draft={...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}
+    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={[drawCode200]:'',...x.fields};r.draft={[drawCode200]:'',...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}
    }
    status.textContent='Записано и проверено · '+(edits.length-errors)+' · Пропущено · '+errors+' '+(result.warning||'')
    if(errors<edits.length)pdfRevision132++
@@ -76,6 +79,11 @@
      status.textContent=said+' · PDF обновлены · '+pdf.made
      if(pdf.bad.length)modal('PDF не сделаны','<div class="review">'+pdf.bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
     }catch(e){status.textContent=said+' · PDF не сделаны · '+e.message}
+   }
+   if(form&&fresh.length&&look.templates200?.drawForm!==form){look.templates200={...look.templates200,drawForm:form};savePrefs()}
+   if(noCell.length&&!own.size){
+    const to=noCell[0].form,keys=new Set(noCell.map(x=>x.key))
+    modal('Сменить бланк и записать','<div class="review">'+rows.filter(r=>keys.has(r.key)).map(r=>'<p>'+esc(r.file)+'</p>').join('')+'</div><p>В бланке этих чертежей нет графы «Код проекта». Будет поставлен бланк '+esc(to)+', тексты штампа сохранятся. На копии чертежа проверено: код встаёт на лист.</p>',()=>{setTimeout(()=>dwWrite200(new Map(),false,to,keys),0)},'Сменить бланк и записать')
    }
    if(own.size){
     // The table of the drawings is read again: the models and the stamps of their other documents are new.

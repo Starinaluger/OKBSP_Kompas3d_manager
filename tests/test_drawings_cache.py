@@ -95,6 +95,12 @@ class DrawingsCache(unittest.TestCase):
         d, sheet = self.code_drawing({1, 2})
         self.assertTrue(write(d, dict(edit), str(form)))
         self.assertEqual((sheet.LayoutLibraryFileName, sheet.LayoutStyleNumber), (str(form), 1))
+        # The form of the settings is taken at the first go, but only where the cell is missing.
+        d, sheet = self.code_drawing({1, 2})
+        self.assertTrue(write(d, dict(edit), None, str(form)))
+        self.assertEqual(sheet.LayoutLibraryFileName, str(form))
+        d, sheet = self.code_drawing({1, 2, 1500})
+        self.assertFalse(write(d, dict(edit), None, str(form)))
 
     def test_project_code_stays_on_the_sheet(self):
         """В бланке графа есть, но нарисована за листом: такой бланк отклоняется, старый мусор за листом не мешает."""

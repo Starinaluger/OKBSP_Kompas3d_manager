@@ -59,7 +59,7 @@ body:not([data-view190]) .halves190>.dock36:is([data-half190view=strip],[data-ha
  body .docSide200 .openSp200.sbSide200{width:74px}
  body .docSide200 .openSp200.spSide200:not(.sbSide200){width:56px}
 }
-@container (max-width:785px){
+@container (max-width:795px){
  :is(.strip190 .sbBar180,.halves190 .spDockBar150){gap:6px}
  body .docSwitch200 .openSp200.openSp200{width:36px}
  body .docSide200 .openSp200.spSide200:not(.sbSide200){width:50px;gap:4px}
@@ -70,7 +70,7 @@ body:not([data-view190]) .halves190>.dock36:is([data-half190view=strip],[data-ha
  .seg200 button{width:26px}
 }
 /* The number of the sheet is on the sheet itself too: here it gives its place to the scale. */
-@container (max-width:675px){
+@container (max-width:705px){
  :is(.strip190 .sbBar180,.halves190 .spDockBar150){column-gap:4px}
  .strip190 .count190{display:none}
  .fileSwitch200 button{width:38px}

@@ -127,7 +127,7 @@ function editBuyName111(button){
   close()
   if(e.key==='Enter'&&r.items.some(x=>x.name!==name)){
    applyEdit60(r.items,{name})
-   $('msg').textContent='Наименование изменено · вхождений '+r.items.length+' · Запишите кнопкой «Применить изменения»'
+   $('msg').textContent='Наименование изменено · вхождений '+r.items.length+' · Запишите кнопкой «Записать»'
   }
  }
  input.oninput=()=>input.setCustomValidity('')

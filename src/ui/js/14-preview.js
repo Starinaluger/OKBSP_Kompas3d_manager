@@ -4,6 +4,15 @@ let pdfRevision132=0
 // The PDFs written by an export: only their pictures are read again (freshPdf200, 17-export.js).
 var pdfFresh200=new Map()
 function pdfVersion200(key){return pdfRevision132+(pdfFresh200.has(key)?'.'+pdfFresh200.get(key):'')}
+// The models of a drawing are part of what it shows: a new model asks for its sheet again.
+// The table keeps the versions of its reading; what was saved in КОМПАС since then comes with the facts of 89-record200.js. The drawing of
+// an assembly shows the parts below it too.
+function modelsOf200(key){
+ const seen=window.record200?.facts?.models||{},newer=r=>typeof seen[r.file]==='string'?seen[r.file]:''
+ const own=data.filter(r=>r.docs?.includes(key)),out=own.map(r=>newer(r)||r.version||''),tops=new Set(own.filter(r=>r.a).map(r=>r.id))
+ if(tops.size)for(const r of data)if(newer(r))for(let p=data[r.parent];p;p=data[p.parent])if(tops.has(p.id)){out.push(newer(r));break}
+ return out.join(',')
+}
 function viewKey35(k){return snapshot.project+'|'+k+'|'+snapshot.stamp+'|'+pdfVersion200(k)}
 function preview35(b,img,title){
  modal(title,'<div id="bigThumb"></div>')
@@ -111,7 +120,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
 const sharp111=new Map()
 function sharpSpec111(b,key,valid,options={}){
  if(!local||(!options.force&&!options.drawing&&look.sharpSpw111===false))return
- const id=viewKey35(key)+'|'+(options.pdf||''),known=sharp111.get(id)
+ const id=viewKey35(key)+'|'+(options.pdf||'')+modelsOf200(key),known=sharp111.get(id)
  const done=known&&(known.formats||performance.now()-known.at<30000)?known:null
  clearTimeout(b.sharp111)
  b.sharp111=setTimeout(async()=>{

@@ -122,17 +122,24 @@ def check_layers71(params):
         except OSError:pass
     return dict(names=names,unread=unread,left=left)
 
+layerNames200={}
 def layer_list42(params):
     if params.get('checks71'):return check_layers71(params)
     connect()
     names=set()
     for r in snapshot['rows']:
         if r['a'] and r['uid'] in params['parents'] and r['file']:
-            with document(Path(r['filename']),opened()) as d:
-                layers=getlayers(d)
-                for i in range(layers.Count):
-                    item=layers.Layer3D(i)
-                    names.add(item.Name or str(item.Number))
+            # Kept by the version of the file: to open a large assembly for its layers takes ten seconds.
+            p=Path(r['filename']);docs=opened();live=p in docs and docs[p].Changed;mark=(str(p),pathstat(p))
+            if live or mark not in layerNames200:
+                with document(p,docs) as d:
+                    layers=getlayers(d);own=[]
+                    for i in range(layers.Count):
+                        item=layers.Layer3D(i)
+                        own.append(item.Name or str(item.Number))
+                if live:names.update(own);continue
+                layerNames200[mark]=own
+            names.update(layerNames200[mark])
     return sorted(names)
 
 

@@ -71,12 +71,12 @@ async function drawingLoad200(){
  el.querySelector('.dwTitle200 b').textContent=[r&&code190(r,decimal200('strip')),r?.name].filter(Boolean).join(' · ')||baseName77(snapshot.files[w.key])
  img.hidden=true;img.removeAttribute('src');drawingSay200('Строю лист из чертежа…');drawingBar200('')
  let got
- try{got=await request('/specPreview',{key:w.key,drawing:true,beyond:true})}catch(e){got={text:e.message}}
+ try{got=await request('/specPreview',{key:w.key,drawing:true,beyond:true,live:true})}catch(e){got={text:e.message}}
  if(turn!==w.turn)return
  let source
  if(got.formats){
   w.url=previewUrl37(w.key,got.version)+'&hq=1';w.count=got.formats.trim().split(/\s+/).length;w.beyond=got.beyond||[]
-  source='Из файла CDW, как он сохранён'
+  source=got.late==='fresh'?'CDW старше модели, вид построен по новой':got.late?'CDW старше модели, вид старый'+(got.why?': '+got.why:''):'Из файла CDW, как он сохранён'
  }else{
   const why=got.state==='off'?'КОМПАС закрыт':got.state==='dirty'?'в КОМПАСе есть несохранённые правки':got.text||'КОМПАС не подготовил лист'
   if(!w.pdf){drawingBar200('');return drawingSay200('Лист не построен: '+why+'. PDF у чертежа тоже нет.')}

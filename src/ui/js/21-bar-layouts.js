@@ -64,7 +64,7 @@ function builtinBars75(){
   [],[],[]]}}]
 }
 function barsPanel75(){
- return '<section id="bars75" hidden>'+card74('Кнопки таблиц','<label><input type="checkbox" id="split200"> Свои кнопки у каждой половины</label><p class="muted">«Дерево», «Слои», «Расхождения» и команды чертежей стоят в шапке своей таблицы, общие команды — в одной полосе. Без галочки возвращаются прежние три полосы, их расстановка сохранена.</p>')+card74('Пространства','<label><input type="checkbox" id="spacesOn200"> Ряд пространств</label><p class="muted">Кнопки с готовыми парами окон над рабочей областью. Без галочки ряда нет, окна и столбцы остаются как на экране, ваши пространства сохраняются.</p>')+card74('Снимки расстановки','<p class="muted">Снимок хранит места, длину и порядок кнопок, скрытые кнопки, разделители и высоту полос. Применяется сразу, во всех вкладках.</p><div id="shots75"></div>')+
+ return '<section id="bars75" hidden>'+card74('Кнопки таблиц','<label><input type="checkbox" id="split200"> Свои кнопки у каждой половины</label><p class="muted">«Дерево», «Слои», «Расхождения» и команды чертежей стоят в шапке своей таблицы, общие команды — в одной полосе.</p><label><input type="checkbox" id="topOn200"> Одна полоса над половинами</label><p class="muted">Главные команды на виду, редкие под «Ещё». Работает, когда у половин нет своих кнопок. Без галочки возвращаются прежние три полосы, их расстановка сохранена.</p>')+card74('Пространства','<label><input type="checkbox" id="spacesOn200"> Ряд пространств</label><p class="muted">Кнопки с готовыми парами окон над рабочей областью. Без галочки ряда нет, окна и столбцы остаются как на экране, ваши пространства сохраняются.</p>')+card74('Снимки расстановки','<p class="muted">Снимок хранит места, длину и порядок кнопок, скрытые кнопки, разделители и высоту полос. Применяется сразу, во всех вкладках.</p><div id="shots75"></div>')+
   card74('Сохранить текущую расстановку','<div class="saveShot75"><input type="text" id="shotName75" maxlength="40" placeholder="Название снимка" aria-label="Название снимка"><button type="button" id="saveShot75">Сохранить снимок</button></div><p class="muted" id="shotNote75" role="status">Снимок с тем же названием будет перезаписан.</p>')+
   card74('Значки в столбце «Документы»','<p class="muted">Перетащите значки или сдвиньте их стрелками. Меняется сразу. Кнопка СП есть у сборок в «Структуре», выключается в «Слоях».</p><div id="docOrder110"></div>')+
   card74('Как двигать кнопки','<p class="muted">Блок переносится за точки слева, кнопка — за саму кнопку. Потяните за левый или правый край блока, чтобы изменить его длину: кнопки растянутся или сожмутся. Двойной щелчок по краю возвращает обычную длину. Разделитель добавляется по ПКМ на кнопке, его можно перетащить между другими кнопками блока. Блок, привязанный к краю таблицы, следует за ней при изменении ширины предпросмотра. С клавишей Alt привязка отключена.</p>')+'</section>'
@@ -103,7 +103,10 @@ function bindDocOrder110(){
 function bindBars75(){
  bindDocOrder110()
  $('split200').checked=look.split200!==false
- $('split200').onchange=e=>splitBars200(e.target.checked)
+ const topOn=()=>{$('topOn200').checked=!look.topOff200;$('topOn200').disabled=look.split200!==false}
+ topOn()
+ $('split200').onchange=e=>{splitBars200(e.target.checked);topOn()}
+ $('topOn200').onchange=e=>topBars200(e.target.checked)
  $('spacesOn200').checked=spacesOn200()
  $('spacesOn200').onchange=e=>switchSpaces200(e.target.checked)
  const api=$('toolbar').layouts75,own=()=>look.barShots75??=[],note=text=>{$('shotNote75').textContent=text}

@@ -82,6 +82,7 @@ function paintIssues200(){
  const all=[...paintDots200(s).values()],states=all.filter(x=>x!=='own'&&x!=='none'),mine=s.draft.rows.filter(r=>s.originRows.get(r.id)?.state==='own')
  const state=stateHtml200(s,!list.length&&!s.issueError),own=(mine.length?'<span class="muted" title="'+esc('Вписаны в СП вручную, в сборке их нет. Это нормально:\n'+mine.map(r=>factText200([r.mark,r.name].filter(Boolean).join(' '))).join('\n'))+'">Только в СП · '+mine.length+'</span>':''),line=state||own?'<div class="stateLine200">'+state+own+'</div>':''
  if(strip190.box&&!strip190.box.hidden)zonesPaint200()
+ specLine200()
  if(!bar)return
  bar.hidden=!on||!list.length&&!s.issueError&&!line
  if(!list.length){bar.innerHTML=line+(s.issueError?'<span class="muted">Формат не проверен: '+esc(s.issueError)+'</span>':'');return}

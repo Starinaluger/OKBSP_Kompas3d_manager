@@ -107,7 +107,7 @@ def drop200(d,p,before,shown=False):
     return text+'. Помогает перезапуск КОМПАСа.'
 def open_sure200(p,shown,readonly):
     """Documents.Open for writing. КОМПАС can give a file of the same name from another folder: nothing may be written there."""
-    before=count200();d=app.Documents.Open(str(p),shown,readonly)
+    before=count200();lap200('открытие',p);d=app.Documents.Open(str(p),shown,readonly);lap200('правка',p)
     if not d:raise ValueError(not_open200(p))
     if not alive200(d,p):raise ValueError(drop200(d,p,before,shown))
     return d
@@ -125,9 +125,9 @@ def copy_names200(p):
         except OSError:pass
 @contextmanager
 def document(p,docs):
-    own=not alive200(docs.get(p),p)
+    own=not alive200(docs.get(p),p);was=lap_now200()
     if own:
-        log_file200(p,'открываю')
+        log_file200(p,'открываю');lap200('открытие для чтения',p)
         # The preview may be closing the same file at this moment: КОМПАС gives nothing then, a moment later it does.
         for wait in (0,.3,.7):
             time.sleep(wait);before=count200();d=app.Documents.Open(str(p),False,True)
@@ -135,9 +135,11 @@ def document(p,docs):
             if d:raise ValueError(drop200(d,p,before))
     else:d=docs[p]
     if not alive200(d,p):raise ValueError(not_open200(p))
+    lap200('чтение',p)
     try:yield d
     finally:
-        if own:d.Close(0)
+        if own:lap200('закрытие после чтения',p);d.Close(0)
+        lap200(*was)
 def rootfile():return Path(snapshot['rows'][0]['filename'])
 def update(later=False):
     global snapshot
@@ -177,7 +179,9 @@ def dependency_index(folder,active,failfast=True,wanted=None,needed=()):
             tmp.write_text(json.dumps(found,ensure_ascii=False),encoding='utf8')
             tmp.replace(path)
         except OSError:pass
-    files=list(projectfiles(folder))
+    # For a write or a rename the caller gives the table of the project (needed): only its files are indexed.
+    # The whole folder is walked only for an audit that must find the files outside the tree.
+    files=[p for p in sorted(set(needed)) if p.is_file()] if needed else list(projectfiles(folder))
     for p in files:
         k=str(p);digest='';opened_now=False
         try:

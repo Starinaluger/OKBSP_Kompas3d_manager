@@ -49,7 +49,8 @@
   const key200=narrow200(),more200=new Set(),find=q&&$('dwQuery').value.trim().toLowerCase(),models=find||find200.chips.dw.size?drawModels200():null
   let focused=document.activeElement?.closest('#dwBody tr')
   let filtering=chosen.size||find200.chips.dw.size||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
-  groups.forEach(g=>{g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size||narrow200()?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
+  if(!filtering)eyeFold200(folded,true)
+  groups.forEach(g=>{g.el.classList.toggle('eyeOff200',!!eyeBranch200(data[g.id]));g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size||narrow200()?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
   placements.forEach((p,j)=>{
    let r=rows[p.i],tr=lines[j]
    const own200=p.g?relevant(p.g):[...owners[p.i]].some(relevant)

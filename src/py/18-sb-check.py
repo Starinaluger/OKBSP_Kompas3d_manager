@@ -349,6 +349,7 @@ def sync_notes200(noted,rows,files,folder,backup,strict=False):
                     notices.append('СП не обновлена: '+p.name+'. '+str(error));continue
                 try:
                     require(d and not d.ReadOnly,'Только чтение: '+p.name)
+                    do200('спецификация берёт примечания из сборки')
                     form=form_lost200(d,p)
                     chosen=form_file200('') if form else None
                     if chosen:form_apply200(d,chosen)
@@ -356,10 +357,12 @@ def sync_notes200(noted,rows,files,folder,backup,strict=False):
                         require(not strict,PAPERS200+p.name+' — потерян её бланк '+form.name+', укажите бланк СП: «Настройки» → «Шаблоны»')
                         notices.append('Правки записаны в сборку, а СП не сохранена, чтобы не потерять её бланк: '+p.name+'. Укажите бланк СП: «Настройки» → «Шаблоны»');continue
                     kept=linked_keep200(d,folder,backup)
-                    d.Save();done.add(p)
+                    lap200('сохранение',p);d.Save();done.add(p);lap200('правка',p)
                     done.update(q for q,v in kept.items() if pathstat(q)!=v)
                 finally:
+                    lap200('закрытие',p)
                     if d and not was:d.Close(0)
+                    lap200('программа')
             with document(p,opened()) as d:lines=spw_notes200(d)
             found=match_notes200([byid[u] for u in notes],lines)
             missed=[byid[u]['name'] for u,text in notes.items() if note_key200(found.get(u))!=note_key200(note_text200(text))]

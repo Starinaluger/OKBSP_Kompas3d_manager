@@ -19,7 +19,7 @@ async function specWinLoad200(x,back,error,turn){
 // host as in webMount200: show, hold, id; alive(w) — this graph is still the one on the screen.
 function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  const key=x.spec200,owner=data.find(d=>d.spw?.includes(key)),byPath=new Map(data.filter(d=>d.file).map(d=>[d.filename.toLowerCase(),d]))
- const w={box,uid:x.uid,busy:'',typed:null,error,open:open||new Map()}
+ const w={box,uid:x.uid,busy:'',typed:null,error,open:open||new Map(),cardFile200:el=>el.matches('.me200')?r.path:el.dataset.path200||data[+el.querySelector('.head200 [data-web200=go]')?.dataset.go200]?.filename||''}
  const own=r.links.find(l=>l.kind==='a3d'),same=own&&own.path.toLowerCase()===(r.assembly.file||'').toLowerCase()
  const line=(title,text,state='',tip='')=>'<span class="fact200"'+(state==='bad'?' data-state200="bad"':'')+' title="'+esc(title+' · '+text+(tip?'\n'+tip:''))+'"><i>'+esc(title)+'</i><u>'+esc(text)+'</u><em>'+(state?signSvg200(state):'')+'</em></span>'
  const file=f=>f.inner?'<span class="muted">'+esc(f.name)+' · внутри сборки</span>':'<button type="button" class="file200" data-file200="'+esc(f.path)+'" title="'+esc(f.path)+'">'+esc(f.name)+'</button>'+(f.exists===false?' <b class="bad">файла нет</b>':'')
@@ -55,7 +55,7 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  for(const l of cdw.values())node(!l.exists?'bad':l.other?'warn':'calm',l.name,where(l.other?'чертёж другой сборки · '+l.other:l.sb?'сборочный чертёж':'чертёж',l.path),
   line('Связь с СП',...tieOf(l),l.path)+
   '<div class="acts200">'+file(l).replace(esc(l.name)+'</button>','Файл…</button>')+'<button type="button" data-'+(l.linked?'detach':'attach')+'200="'+esc(l.path)+'">'+(l.linked?'Отвязать':'Привязать')+'</button></div>','',l.path,l===sbMain?'sb':'')
- if(!ownSb.length)nodes.push('<section class="node200 ghost200"'+(sbMain?'':' data-at200="sb"')+' data-act200="bad"><div class="head200">'+graphBadge200('draw')+(owner?'<button type="button" data-web200="links" title="Выбрать файл сборочного чертежа">файла нет · подключить…</button>':'<b class="bad">файла нет</b>')+'</div><span class="say200">сборочный чертёж</span><p>Рядом с моделью сборки нет CDW с «СБ» в имени</p>'+(canDraw200(owner)?'<div class="acts200"><button type="button" data-web200="newdraw">Создать чертёж…</button></div>':'')+'</section>')
+ if(!ownSb.length)nodes.push('<section class="node200 ghost200"'+(sbMain?'':' data-at200="sb"')+' data-act200="bad"><div class="head200">'+graphBadge200('draw')+'<b class="bad">файла нет</b>'+'</div><span class="say200">сборочный чертёж</span><p>Рядом с моделью сборки нет CDW с «СБ» в имени</p>'+(owner?'<div class="acts200">'+(canDraw200(owner)?'<button type="button" data-web200="newdraw" title="Создать сборочный чертёж">Создать…</button>':'')+'<button type="button" data-web200="links" title="Выбрать файл сборочного чертежа">Подключить…</button></div>':'')+'</section>')
  for(const l of r.links)if(!['a3d','cdw'].includes(l.kind))node(l.exists?'calm':'bad',l.name,where('документ, подключён ко всей СП',l.path),'<div class="acts200">'+file(l).replace(esc(l.name)+'</button>','Файл…</button>')+'</div>')
  // The rows by sections, as in the SPW, in one node: a section is not a file and needs no line of its own.
  const rowHtml=y=>{
@@ -76,8 +76,8 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  const sums='<div class="sums200">'+sum('asm','Сборка',...asm)+sum('sb','Чертёж СБ',...sbMain?sbMain.other?['подключён от другой сборки','warn']:tieOf(sbMain):['файла нет','bad'])+
   sum('rows','Строки',r.rows.length?r.rows.length+(lost?' · нет на месте файлов: '+lost:filesIn(r.rows)?' · файлы на месте':''):'пока нет',lost?'bad':r.rows.length?'ok':'info')+'</div>'
  const parts=part('form','Бланк',f.own&&!f.found?'bad':'ok',f.path?f.path.split('\\').pop():'стандартный КОМПАСа',cardForm200(r))+
-  part('sheets','Листы и PDF',r.pdf?!r.pdf.exists?'bad':r.pdf.old?'warn':'ok':'info',r.sheets.length+' · '+(r.pdf?r.pdf.exists?r.pdf.old?'PDF старше СП':'PDF выпущен':'PDF не найден':'PDF ещё не выпущен'),cardSheets200(r))+
-  '<div class="acts200"><button type="button" data-file200="'+esc(r.path)+'" title="'+esc(r.path)+'">Файл…</button>'+(local?'<button type="button" data-web200="pdf">Выпустить PDF</button>':'')+'</div>'
+  part('sheets','Листы','',String(r.sheets.length),cardSheets200(r,true))+(r.pdf?.exists?printLine200(Object.keys(snapshot.files).find(k=>snapshot.files[k].toLowerCase()===r.pdf.path.toLowerCase())||'',r.pdf.path,r.pdf.old,local):'')+
+  '<div class="acts200"><button type="button" data-file200="'+esc(r.path)+'" title="'+esc(r.path)+'">Файл…</button>'+(local&&!r.pdf?.exists?'<button type="button" data-web200="pdf">Выпустить PDF</button>':'')+'</div>'
  const me='<section class="node200 me200" data-act200="calm"><div class="head200">'+graphBadge200('spec')+'<b>'+esc(r.name)+'</b><button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(r.name)+'">'+icon('box')+'</button></div><span class="say200">'+esc(where('спецификация',r.path))+'</span>'+
   (r.live?'<p class="warn200">СП открыта в КОМПАСе с несохранёнными правками, показано то, что в ней сейчас.</p>':'')+
   (r.cells?'<div class="fields200">'+field(25,'Перв. примен.')+(r.parent&&r.parent!==r.cells[25]?'<span></span><button type="button" class="link200" data-web200="parent" title="Обозначение сборки, в которую входит эта">Подставить '+esc(r.parent)+'</button>':'')+field(1500,'Код проекта')+'</div>':'')+
@@ -87,14 +87,14 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
  const grip=()=>pad.classList.toggle('grab200',pad.scrollWidth>pad.clientWidth+1||pad.scrollHeight>pad.clientHeight+1)
  pad.addEventListener('pointerenter',grip)
  w.place=()=>{
-  const list=[...stage.querySelectorAll('.node200')],first=list.shift(),left=330,right=400,gap=44,svg=stage.querySelector('svg')
+  const list=[...stage.querySelectorAll('.node200')],first=list.shift(),left=338,right=408,gap=44,svg=stage.querySelector('svg')
   first.style.width=left+'px'
   let y=0,path=''
   for(const n of list){
    n.style.width=right+'px';n.style.left=left+gap+'px';n.style.top=y+'px'
-   path+='<path class="'+n.dataset.act200+'" d="M'+left+' 18C'+(left+gap/2)+' 18 '+(left+gap/2)+' '+(y+18)+' '+(left+gap)+' '+(y+18)+'"/>';y+=n.offsetHeight+10
+   path+='<path class="'+n.dataset.act200+'" d="M'+left+' 20C'+(left+gap/2)+' 20 '+(left+gap/2)+' '+(y+20)+' '+(left+gap)+' '+(y+20)+'"/>';y+=n.offsetHeight+12
   }
-  const wide=left+gap+right,high=Math.max(first.offsetHeight,y-10)
+  const wide=left+gap+right,high=Math.max(first.offsetHeight,y-12)
   stage.style.width=wide+'px';stage.style.height=high+'px';svg.setAttribute('width',wide);svg.setAttribute('height',high);svg.innerHTML=path;grip()
  }
  const patch=()=>Object.fromEntries(cells.filter(c=>c.value.trim()!==(r.cells[c.dataset.cell200]||'')).map(c=>[c.dataset.cell200,{from:r.cells[c.dataset.cell200]||'',to:c.value.trim()}]))
@@ -170,9 +170,10 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
   const act=b.dataset.web200
   if(act==='go'){const to=data[+b.dataset.go200];if(to&&b.matches('.row200'))show(to,undefined,[...back,x]);else see(b.closest('.node200'),to,'',true)}
   else if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
-  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
+  else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
   else if(act==='open')openFile(key)
-  else if(act==='pdf')pdf()
+  else if(act==='pdf'||act==='redopdf')pdf()
+  else if(act==='seepdf')openFile(b.dataset.print200)
   else if('cardform200' in b.dataset){fixFrom200(()=>again());askForm200([key])}
   else if(act==='newdraw'){fixFrom200(()=>again());newDraw200(owner)}
   else if(act==='links'){fixFrom200(()=>again());links200(owner)}

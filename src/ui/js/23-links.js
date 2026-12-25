@@ -67,7 +67,7 @@ function problems88(r){
   try{
    const changes={}
    for(const k of fields){const v=value(k);if(v!==r[k])changes[k]=validateEdit60(r,k,v,false)}
-   if(Object.keys(changes).length){applyEdit60([r],changes);$('msg').textContent='Исправлено · нажмите «Применить изменения»';if(lost.length||dups.some(x=>x[1]))again()}
+   if(Object.keys(changes).length){applyEdit60([r],changes);$('msg').textContent='Исправлено · нажмите «Записать»';if(lost.length||dups.some(x=>x[1]))again()}
   }catch(error){$('error').textContent=error.message;return false}
  }:null,'Внести в таблицу')
  const again=()=>{const typed=fields.length?fields.map(k=>[k,value(k)]):[];fixFrom200(()=>{
@@ -91,10 +91,11 @@ function problems88(r){
   small.textContent=left?'Расхождение'+(what.length?' · '+what.join(', '):''):'Совпадают';small.classList.toggle('bad',!!left);$('error').textContent=''
   const [code,current]=splitTitle88(value('idx')),pair=left?.fields.includes('name')?pairText80(value('name'),current):null
   // The designation is right when it is a decimal number (АШСД.468242.001) or the same as the title of the file (compareNames).
-  const marks=left?.fields.includes('mark')?pairText80(value('mark'),current):null
+  const marks=left?.fields.includes('mark')?pairText80(value('mark'),left.markFix||current):null
   backText97(input('name'),pair?.[0]);backText97(input('idx'),pair&&esc(code)+pair[1])
   backText97(input('mark'),marks?.[0])
-  if(marks)small.textContent+=' · нужен децимальный номер или «'+current.trim()+'»'
+  if(left?.markFix)small.textContent+=' · после номера лишний текст'
+  else if(marks)small.textContent+=' · нужен децимальный номер или «'+current.trim()+'»'
   input('mark').closest('.field97').classList.toggle('bad97',!!marks)
   input('name').closest('.field97').classList.toggle('bad97',!!pair)
   const title=splitTitle88(source.idx)[1],differ=source.name.trim()!==title
@@ -144,6 +145,8 @@ function grams200(text){
  // The last figure of the stamp is rounded: one unit of it is not a difference.
  return {g:Number(m[1].replace(',','.'))*unit,step:unit/10**(m[2]?.length||0)}
 }
+// «Источник» stands, but the number in the stamp is not that of the model: КОМПАС renews it only when the file of the model changes.
+const oldMass200=(row,f)=>f.k==='mass'&&f.state==='warn'&&row?.src200?.mass===true&&(!String(row.stampMass||'').trim()||!!grams200(row.stampMass))
 function drawFacts200(r,key){
  const row=zones200.rows.get(key),was=initial[r.id]
  if(!row||row.unread200||row.error||!was)return null

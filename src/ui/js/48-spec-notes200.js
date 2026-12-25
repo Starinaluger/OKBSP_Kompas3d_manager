@@ -89,9 +89,10 @@ function headerRoot200(which,view){
 // brings the whole scope back with the search and the filters as they were. The click does not fold the branch
 // (selection skips buttons) and does not select the row.
 // On the head assembly it folds all its subassemblies and leaves the rest; the second click brings back the branches as they were.
-// The sign: a spotlight over one part (the user chose it out of six, 2026-12-24). The beam is paler than the lamp and the part.
-const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ray200" stroke="none" d="M12.500 8 23 3V21L12.500 16Z"/><path d="M1.500 9.500H7L11.500 7V17L7 14.500H1.500ZM3.800 12H5"/></svg>'
-function isoBadge200(r){
+// The sign: a street lamp (the user's request of 2026-12-25, before it a torch). It shines while the branch stands alone.
+const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ray200" stroke="none" d="M11.500 8.500H18.500L22 21.500H8Z"/><path d="M2 21.500H7M4.500 21.500V6A3.500 3.500 0 0 1 8 2.500H15V4.500M11 8.500 12.800 4.500H17.200L19 8.500Z"/></svg>'
+function isoBadge200(r){return lampBadge200(r)+eyeBadge200(r)}
+function lampBadge200(r){
  if(!r.a||specMode||outside||buy||flat)return ''
  const head=r.id===root.id
  if(head?!headParts200().length:look.openAll200)return ''
@@ -118,6 +119,8 @@ function isolateHead200(){
  render()
 }
 $('rows').addEventListener('click',e=>{
+ const eye=e.target.closest('[data-eye200]')
+ if(eye){e.stopPropagation();return eyeTurn200([data[+eye.dataset.eye200]])}
  const b=e.target.closest('[data-iso200]')
  if(!b)return
  e.stopPropagation()
@@ -140,6 +143,14 @@ function switchOnly200(){
  if(row)centerRow200($('rows').querySelector('tr[data-id="'+row.id+'"]'))
  syncHalves190()
 }
+// The choice of the assembly. It stands right above the table, large, so that a part of the project is not taken for all of it
+// (the user's request of 2026-12-25: with an assembly chosen «Чертежи» looked as if the drawings were lost). The other views and
+// the small window keep it in the header.
+function rootList200(which){
+ const h=halves190
+ h.lists200??={main:h.bar.querySelector('[data-half190=main] .halfRoot190'),other:h.bar.querySelector('[data-half190=other] .halfRoot190')}
+ return h.lists200[which]
+}
 // The path above each table: «Все › … › the assembly» and what the search has found outside it.
 function syncPaths200(){
  if(side200!==1)return inSide200(1,syncPaths200)
@@ -151,7 +162,7 @@ function syncPaths200(){
   const which=cell.dataset.half190,view=views[which]
   if(!which)continue
   const area=view==='tree'?treeArea200():view==='dw'?drawArea200():view==='tree2'?inSide200(2,treeArea200):null
-  const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36),rows=view==='dw'?initial:data
+  const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36||!small200),rows=view==='dw'?initial:data
   if(which==='other')h.panel.classList.toggle('under200',!!on&&view==='tree')
   if(view==='dw')dwPanel.classList.toggle('under200',!!on)
   if(view==='tree2')twoPanel200().classList.toggle('under200',!!on)
@@ -160,11 +171,15 @@ function syncPaths200(){
    const chain=[]
    for(let p=area&&rows[area.id];p;p=rows[p.parent])chain.unshift(p)
    const more=view==='dw'?scope200.moreDraw:view==='tree2'?inSide200(2,()=>scope200.more):scope200.more
-   html=(chain.length?'<button type="button" class="plain" data-path200="">Все</button>':'<b>Все сборки</b>')+
-    chain.map((p,i)=>'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
+   html=(chain.length?'<button type="button" class="plain" data-path200="">Все</button>':small200?'<b>Все сборки</b>':'')+
+    chain.map((p,i)=>!small200&&i===chain.length-1?'':'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
     (area&&more?'<button type="button" class="more200" data-path200="" title="Показать все сборки">Найдено ещё '+more+' в других сборках</button>':'')
   }
-  if(cell.html200!==html){cell.html200=html;cell.innerHTML=html}
+  const list=rootList200(which),here=on&&!small200
+  if(cell.html200!==html){list.parentNode===cell&&list.remove();cell.html200=html;cell.innerHTML=html}
+  if(here&&list.parentNode!==cell)cell.prepend(list)
+  if(!here&&!list.closest('.halfHead190'))h.bar.querySelector('[data-half190='+which+'] .halfTools200').after(list)
+  list.classList.toggle('part200',here&&!!area)
  }
 }
 halves190.rows.addEventListener('click',e=>{
@@ -176,7 +191,7 @@ halves190.rows.addEventListener('click',e=>{
 // «Прим.»: the note of the row in the specification of its assembly (/specNotes200, 18-sb-check.py).
 // КОМПАС reads one specification at a time, only while the column is shown.
 var notes200={key:'',map:new Map(),wait:new Set(),error:''}
-// An edited note is r.note200 until it is written (05-inline.js, «Применить изменения»); without edits the row has no such field.
+// An edited note is r.note200 until it is written (05-inline.js, «Записать»); without edits the row has no such field.
 function specNote200(r){return r.note200??notes200.map.get(r.uid)??''}
 function noteEdit200(r,text){return text===(notes200.map.get(r.uid)??'')?undefined:text}
 function loadNotes200(){

@@ -124,7 +124,7 @@ function rowSheet200(step){
  }
  const rows=arrowRows200(body),at=arrowAt200(body,rows)
  let i=at+step
- if(body===$('rows'))while(rows[i]&&!rows[i].dataset.spw42&&!hasSheet200(data[+rows[i].dataset.id]||{}))i+=step
+ if(body===$('rows'))while(rows[i]&&(eyePass200(rows[i])||!rows[i].dataset.spw42&&!hasSheet200(data[+rows[i].dataset.id]||{})))i+=step
  return rows[i]?wheelRows200(i-at):leaveArea200(step,r=>hasSheet200(r))||none()
 }
 // The document before or after.

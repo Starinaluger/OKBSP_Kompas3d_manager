@@ -193,7 +193,8 @@ function listed83(r,issue){
 }
 function pairs80(r,issue){
  const result={}
- for(const k of ['mark','name'])if(issue.fields.includes(k)){const [own,file]=pairText80(r[k],issue.fileTitle);result[k]=own;result.file=file}
+ if(issue.markFix){result.mark=pairText80(r.mark,issue.markFix)[0];result.file=esc(issue.fileTitle)}
+ for(const k of ['mark','name'])if(issue.fields.includes(k)&&!(k==='mark'&&issue.markFix)){const [own,file]=pairText80(r[k],issue.fileTitle);result[k]=own;result.file=file}
  return result
 }
 // The label of a text in the windows of the checks and in the drawings. With an arrow it puts this text in place of the other one.
@@ -220,7 +221,9 @@ let fields=[]
 if(!ignored33(r,'name')&&clean(r.name)!==expected)fields.push('name')
 if(!decimal130().test(mark)&&!ignored33(r,'mark')&&clean(mark)!==expected)fields.push('mark')
 if(!fields.length)return null
-return {fields,fileTitle,tip:[...(fields.includes('name')?[nameDiff77(r.name,fileTitle)]:[]),...(fields.includes('mark')?['Обозначение «'+(mark||'—')+'» не совпадает с именем файла']:[])].join('\n⚠ ')}
+// markFix: the number alone, when something is typed after it. The name of the file has nothing to do with such a mistake.
+const after=fields.includes('mark')?decimalRest130(mark):null
+return {fields,fileTitle,markFix:after?.code||'',tip:[...(fields.includes('name')?[nameDiff77(r.name,fileTitle)]:[]),...(fields.includes('mark')?[after?'В обозначении после номера лишнее: «'+after.rest+'»':mark?'Обозначение «'+mark+'» — не децимальный номер и не «'+fileTitle.trim()+'», как в имени файла':'Обозначение не заполнено']:[])].join('\n⚠ ')}
 }
 const nameViews=new Map()
 $('nameCheck').onclick=()=>{

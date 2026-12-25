@@ -124,7 +124,7 @@ for(let r of rows){
 let all=[...groups.values()],valid=all.filter(g=>!g.error)
 let html='<div id="batchNames"><p>Выбрано строк · '+rows.length+'　К исправлению · <b>'+valid.length+'</b>　Конфликты · '+(all.length-valid.length)+'</p>'
 if(skipped)html+='<p class="muted">Без расхождения в наименовании · '+skipped+'. Эти строки пропущены.</p>'
-html+='<div class="review">'+all.map(({r,value,error,items})=>'<p><b>'+esc(fullFileName(r))+'</b>'+(items.length>1?' · Вхождений '+items.length:'')+'<br>'+esc(rename?fullFileName(r):r[k]||'—')+' → <b>'+esc(value+(rename?r.filename.slice(-4):''))+'</b>'+(error?'<br><strong>Пропуск · '+esc(error)+'</strong>':'')+'</p>').join('')+'</div><p class="muted">Изменения затронут все вхождения модели. Обозначения сохранятся. Для записи на диск нажмите «Применить изменения».</p></div>'
+html+='<div class="review">'+all.map(({r,value,error,items})=>'<p><b>'+esc(fullFileName(r))+'</b>'+(items.length>1?' · Вхождений '+items.length:'')+'<br>'+esc(rename?fullFileName(r):r[k]||'—')+' → <b>'+esc(value+(rename?r.filename.slice(-4):''))+'</b>'+(error?'<br><strong>Пропуск · '+esc(error)+'</strong>':'')+'</p>').join('')+'</div><p class="muted">Изменения затронут все вхождения модели. Обозначения сохранятся. Для записи на диск нажмите «Записать».</p></div>'
 modal(rename?'Переименовать файлы по наименованиям':'Взять наименования из имён файлов',html,valid.length?()=>{
  saveStep()
  for(let {items,value} of valid)for(let item of items)item[k]=value
@@ -143,6 +143,7 @@ let actions=[
  ['Взять наименование из имени файла…',()=>edit([r.id],['name'],issue.fileTitle),!issue.fields.includes('name')],
  ['Переименовать файл по наименованию…',()=>edit([r.id],['idx'],stem),!title||stem===r.idx]
 ]
+if(issue.markFix)actions.push(['Оставить в обозначении только номер…',()=>edit([r.id],['mark'],issue.markFix)])
 if(issue.fields.includes('mark'))actions.push(['Изменить обозначение…',()=>edit([r.id],['mark'])])
 return [...actions,null]
 }

@@ -2668,7 +2668,8 @@
     "stripCdw200": true,
     "spacesOff200": true,
     "stripOne200": true,
-    "halfRow200": true
+    "halfRow200": true,
+    "split200": false
   },
   "okbsp.tree.order": {
     "order": [

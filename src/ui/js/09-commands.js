@@ -71,6 +71,7 @@
     ['Штамп и ТТ…',()=>invoke('dwStamp130')],
     ['Добавить пункт ТТ…',()=>invoke('dwTTBatch')],
     ['Перв. примен.…',()=>invoke('dwBatch')],
+    ['Код проекта…',()=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};codeBatch200()}],
     ['Заменить текст…',()=>{if(!checked.has(i)){checked.clear();checked.add(i);refresh()};replaceDrawingText()}],
     null,
     ['Переименовать чертёж…',()=>rename70(rows[i],'manual'),!!(rows[i].lock||rows[i].error)],

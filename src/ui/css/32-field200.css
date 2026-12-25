@@ -1,0 +1,29 @@
+/* «Поле чертежей» (99-field200.js): a layer over the sheets of «Просмотр». --inv is one point of the screen in millimetres of the field. */
+.field200{position:absolute;z-index:20;display:flex;flex-direction:column;background:var(--ui-bg);color:var(--ui-text)}
+.fieldHead200{display:flex;flex:none;align-items:center;gap:10px;height:34px;font-size:12px;white-space:nowrap}
+.fieldHead200 b{font-size:13px}
+.fieldHead200 button{flex:none;height:26px;min-height:0;padding:0 10px}
+.fieldSay200{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.fieldBad200:not([hidden]){display:inline-flex;align-items:center;gap:6px}
+.fieldBad200 i{width:9px;height:9px;border-radius:50%;background:var(--state-bad)}
+.fieldView200{position:relative;flex:1;min-height:0;overflow:hidden;cursor:grab;touch-action:none;user-select:none;border:1px solid var(--ui-edge);border-radius:6px;box-sizing:border-box}
+.fieldView200.drag200,.fieldView200.drag200 *{cursor:grabbing!important}
+.fieldWorld200{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.fieldGroup200{position:absolute;box-sizing:border-box;border-radius:calc(8px*var(--inv,1));background:var(--ui-surface);box-shadow:0 0 0 calc(1px*var(--inv,1)) var(--ui-edge)}
+.fieldGroup200 h3{position:absolute;left:40px;right:40px;top:0;height:82px;margin:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:min(62px,calc(15px*var(--inv,1)));line-height:82px;color:var(--ui-text)}
+body[data-palette] .field200 button.fieldSheet200.fieldSheet200{position:absolute;display:block;padding:0;border:0;border-radius:0;min-width:0;min-height:0;overflow:visible;background:#fff!important;color:#333!important;cursor:pointer;scale:none;transition:none;box-shadow:0 0 0 calc(1px*var(--inv,1)) var(--ui-edge)}
+.fieldSheet200 img{display:block;width:100%;height:100%;pointer-events:none}
+.strip190.dark200 .fieldSheet200 img{filter:invert(.88) hue-rotate(180deg)}
+body[data-palette] .field200 button.fieldSheet200.bad200{box-shadow:0 0 0 calc(2px*var(--inv,1)) var(--state-bad)}
+body[data-palette] .field200 button.fieldSheet200.fieldSheet200:hover{outline:calc(2px*var(--inv,1)) solid var(--ui-muted);outline-offset:calc(2px*var(--inv,1))}
+body[data-palette] .field200 button.fieldSheet200.now200.now200{outline:calc(3px*var(--inv,1)) solid var(--ui-accent);outline-offset:calc(2px*var(--inv,1))}
+/* Near by the name stands over the sheet; from afar it lies on the upper edge of a sheet, off the title block, that has the room. */
+.fieldCap200{display:none;position:absolute;left:0;right:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;pointer-events:none;font-size:calc(11px*var(--inv,1));line-height:1.35}
+.fieldCap200 i{font-style:normal}
+/* The number is the longer half of a name and the group says most of it. */
+.fieldWorld200:not(.near200) .fieldCap200 i{display:none}
+.near200 .fieldCap200{display:block;bottom:calc(100% + 4px*var(--inv,1));color:var(--ui-text)}
+.fieldWorld200:not(.near200) .wide200>.fieldCap200{display:block;top:0;padding:calc(1px*var(--inv,1)) calc(4px*var(--inv,1));background:var(--ui-surface);color:var(--ui-text)}
+.fieldNone200{position:absolute;inset:0;display:grid;place-items:center;font-size:min(40px,calc(12px*var(--inv,1)))}
+.fieldEmpty200{position:absolute;left:0;top:0;width:360px}
+@container (max-width:620px){.fieldHead200>.fieldSay200{visibility:hidden}.fieldHead200>.fieldSum200{display:none}}

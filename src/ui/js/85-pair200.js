@@ -88,6 +88,15 @@ function fileLine200(){
   }
   if(el.html200!==html)el.innerHTML=el.html200=html
  }
+ specLine200()
+}
+// The same line under the sheet in the half «СП»: the file of the specification and the drawing it is compared with.
+function specLine200(){
+ const el=$('spFileLine200'),owner=session150?.assembly
+ if(!el||!owner)return
+ const key=(owner.spw||[]).find(k=>snapshot.files[k])
+ const html=key?fileHtml200({path:snapshot.files[key],key})+'<span class="kind200">SPW</span>'+filePair200({r:owner},{spec:key}).map(f=>'<span class="with200">'+f.label+':</span>'+fileHtml200(f)).join(''):'<span class="kind200">Файла СП ещё нет, лист собран по сборке</span>'
+ if(el.html200!==html)el.innerHTML=el.html200=html
 }
 document.addEventListener('click',e=>{
  const key=e.target.closest('[data-fileline200]')?.dataset.fileline200

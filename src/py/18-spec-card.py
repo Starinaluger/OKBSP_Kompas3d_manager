@@ -45,13 +45,17 @@ def card_read200(d):
         sheets.append(dict(format='A'+str(int(f.Format))+('x'+str(int(f.FormatMultiplicity)) if int(f.FormatMultiplicity or 1)>1 else ''),form=str(s.LayoutLibraryFileName or '')))
     return dict(rows=list(rows.values()),sheets=sheets)
 
-def card_facts200(d,spw,live):
-    """card_read200, kept by the version of the file: a hundred rows take КОМПАС three seconds."""
-    version=pathstat(spw);saved=SB_SHEETS180/(ident(('card200',str(spw).casefold(),version))+'.json')
+def card_facts200(spw,docs,live):
+    """card_read200 and the attached documents, kept by the version of the file. A file not changed since is not opened at all:
+    a large SPW takes КОМПАС ten seconds, and the graph waited for them at every double click."""
+    version=pathstat(spw);saved=SB_SHEETS180/(ident(('card201',str(spw).casefold(),version))+'.json')
     if not live:
         try:return json.loads(saved.read_text('utf8'))
         except (OSError,ValueError):pass
-    out=card_read200(d)
+    hide=app.HideMessage;app.HideMessage=1
+    try:
+        with document(spw,docs) as d:out=dict(card_read200(d),attached=[str(p) for p in attached170(d)[1]])
+    finally:app.HideMessage=hide
     if not live and pathstat(spw)==version:
         try:SB_SHEETS180.mkdir(parents=True,exist_ok=True);saved.write_text(json.dumps(out,ensure_ascii=False),'utf8')
         except OSError:pass
@@ -133,11 +137,7 @@ def spec_card170(params):
         finally:
             if own and d is not None:d.Close(0)
     docs=opened();live=spw in docs and bool(docs[spw].Changed)
-    hide=app.HideMessage;app.HideMessage=1
-    try:
-        with document(spw,docs) as d:
-            _,names=attached170(d);facts=card_facts200(d,spw,live)
-    finally:app.HideMessage=hide
+    facts=card_facts200(spw,docs,live);names=[Path(p) for p in facts['attached']]
     if action!='info':
         linked=any(same_path170(p,cdw) for p in names)
         require(linked==(action=='attach'),'После сохранения связь не подтвердилась. Резервная копия · '+backup)

@@ -50,7 +50,9 @@ function drawingRows(items){
   let pdf33=pdfs.find(k=>stem(snapshot.files[k])===stem(item.file))||Object.keys(snapshot.files).find(k=>/\.pdf$/i.test(snapshot.files[k])&&stem(snapshot.files[k])===stem(item.file)&&!a4(k))||archivePdf200(item.key)||(pdfs.length===1&&refs.every(x=>x.docs.length===1)?pdfs[0]:null)
   const linked=links.size?initial.filter(x=>links.has(x.filename.toLowerCase())):owners
   if(links.size>new Set(linked.map(x=>x.filename.toLowerCase())).size)linked.push({id:-1})
-  return {...item,owners71:linked.map(x=>x.id),pdf33,previewModel:model?.file?model:sameFile?refs[0]:null,model,reason,canFill:!!(exact.length&&model),original:{...item.fields},draft:{...item.fields},error:item.error||''}
+  // A form without this cell gives nothing: an empty text and no text are the same.
+  const fields=item.fields&&Object.keys(item.fields).length?{[drawCode200]:'',...item.fields}:item.fields
+  return {...item,owners71:linked.map(x=>x.id),pdf33,previewModel:model?.file?model:sameFile?refs[0]:null,model,reason,canFill:!!(exact.length&&model),original:{...fields},draft:{...fields},error:item.error||''}
  })
 }
 // The drawing of an assembly (СБ): no roughness and no material, the mark may end with СБ, the name with «Сборочный чертёж».
@@ -69,6 +71,7 @@ function drawFlag(row,k){
  return flag&&!skipOn200(row.key,drawSign200(row,k))?flag:''
 }
 function drawFlagAll200(row,k){
+ if(k===drawCode200)return ''
  if(ignored33(row,k))return ''
  let v=drawCompare(row.draft[k]),target=drawCompare(drawTarget(row,k))
  if(!v)return k==='mat'&&row.model?.a?'':'Пусто'
@@ -128,9 +131,11 @@ function paintDeltas77(fields){
  }
 }
 const dwPanel=$('drawingPanel'),dwGrid=dwPanel.querySelector('.dwGrid'),dwTable=dwGrid.querySelector('table')
-const drawTitles={ra:'Ra / Rz',file:'Файл',preview:'Предпросмотр',stampMass:'Масса',...drawFields,idx:'Внутр. индекс',parent:'Вхождение',path:'Путь сборки',modified:'Дата изменения',state:'Замечания'}
-const drawSizes={pdf:82,sheetFormat:105,ra:111,file:210,preview:159,stampMass:114,name:170,mark:160,mat:175,first:156,tt:355,idx:150,parent:220,path:330,modified:170,state:180}
-const drawDefault=['file','preview','name','mat','stampMass','ra','first','tt']
+// «Код проекта» on the left between the frames (CODE_CELL200, 13-stamp-tt.py): written here, but an empty one is no remark of its own.
+const drawCode200='stamp:0:1500'
+const drawTitles={ra:'Ra / Rz',file:'Файл',preview:'Предпросмотр',stampMass:'Масса',...drawFields,[drawCode200]:'Код проекта',idx:'Внутр. индекс',parent:'Вхождение',path:'Путь сборки',modified:'Дата изменения',state:'Замечания'}
+const drawSizes={pdf:82,sheetFormat:105,ra:111,file:210,preview:159,stampMass:114,name:170,mark:160,mat:175,first:156,[drawCode200]:150,tt:355,idx:150,parent:220,path:330,modified:170,state:180}
+const drawDefault=['file','preview','name','mat','stampMass','ra','first',drawCode200,'tt']
 if(Array.isArray(look.dwKeys)&&look.dwKeys.includes('mark')&&!look.dwKeys.includes('file'))look.dwKeys=look.dwKeys.map(k=>k==='mark'?'file':k)
 let drawKeys=[...new Set((Array.isArray(look.dwKeys)?look.dwKeys:drawDefault).map(k=>['pdf','sheetFormat'].includes(k)?'file':k).filter(k=>k!=='mark'&&Object.hasOwn(drawTitles,k)))]
 if(!drawKeys.length)drawKeys=drawDefault.filter(k=>k!=='pdf')
@@ -139,6 +144,11 @@ if(!look.columns33){
 
  look.columns33=true
 }
+// The column comes once after «Перв. примен.», with its button above the table; hidden by hand it stays hidden.
+if(!look.codeCol200){
+ for(const list of [drawKeys,look.dwQuick111])if(Array.isArray(list)&&!list.includes(drawCode200))list.splice(list.includes('first')?list.indexOf('first')+1:list.length,0,drawCode200)
+ look.codeCol200=true
+}
 look.dwKeys=drawKeys
 if(!look.preview26){if(!drawKeys.includes('preview'))drawKeys.splice(1,0,'preview');if(!drawKeys.includes('stampMass'))drawKeys.splice(drawKeys.includes('mat')?drawKeys.indexOf('mat')+1:drawKeys.length,0,'stampMass');look.preview26=true;look.dwKeys=drawKeys}
 if(!look.autoWidth29){look.dwWidths={};look.autoWidth29=true;look.dwKeys=drawKeys.slice()}
@@ -146,7 +156,7 @@ look.dwWidths??={}
 let drawFitted={}
 function fitDrawings(rows,placements,valueAt){
  let measure=measureCells(dwTable)
- let limits={file:415,tt:510,mat:270,name:280,first:220,idx:210,parent:275,path:320,state:220}
+ let limits={file:415,tt:510,mat:270,name:280,first:220,[drawCode200]:220,idx:210,parent:275,path:320,state:220}
  for(let k of drawKeys){
   let minimum=measure(drawTitles[k])+(k==='stampMass'?27:k==='parent'?110:62)
   let measured={preview:120,file:185,tt:320}[k]||0
@@ -207,7 +217,7 @@ function dwFilter(k,values,filters,refresh,commit,switchField){
  if(k==='ra'){delete modes.empty;delete modes.filled}
  if(k==='ra')Object.assign(modes,{need35:'Есть местные, нет знака в скобках',local35:'Есть местные обозначения',noSign:'Нет общего знака',otherRa:'Отличается от выбранного Ra',mixedRa:'Со знаком в скобках',singleRa:'Без знака в скобках'})
  if(k==='file')modes.warn='Есть замечания'
- if(Object.hasOwn(drawFields,k))modes.changed='Изменённые в таблице'
+ if(Object.hasOwn(drawFields,k)||k===drawCode200)modes.changed='Изменённые в таблице'
  modal('Фильтр · '+drawTitles[k],'<div class="line"><select id="dwCondition">'+Object.entries(modes).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'</select><button type="button" class="plain" id="remove">Снять фильтр</button></div><input id="find" class="edit" placeholder="Поиск значений"><div class="line"><label><input id="every" type="checkbox"> Все видимые</label><span class="grow"></span><button type="button" class="plain" id="hide">Скрыть столбец</button></div><div id="options" class="dwOptions">'+list.map((v,i)=>'<label title="'+esc(v)+'"><input type="checkbox" value="'+i+'" '+(!old?.values||old.values.has(v)?'checked':'')+'>'+esc(v||'Пусто')+'</label>').join('')+'</div>',()=>{
   let selected=new Set(visible().filter(n=>n.checked).map(n=>list[n.value]))
   if(!selected.size&&list.length){$('error').textContent='Выберите значение';return false}

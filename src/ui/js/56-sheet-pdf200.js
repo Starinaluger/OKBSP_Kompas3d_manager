@@ -1,5 +1,5 @@
 // «PDF без связи»: the sheet as it stands, with the edits that are written nowhere yet (POST /sheetPdf200, 18-sheet-pdf.py).
-// The edits of the table that wait for «Применить изменения» are taken as accepted. The highlight is not printed.
+// The edits of the table that wait for «Записать» are taken as accepted. The highlight is not printed.
 function sheetGeometry200(s){
  const now=session150,copy={...s,draft:structuredClone(s.draft),undo:[],section:0}
  const box=document.createElement('template')

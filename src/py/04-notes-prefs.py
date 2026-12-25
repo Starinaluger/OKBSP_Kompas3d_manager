@@ -106,6 +106,8 @@ def factory_prefs132():
         return result if isinstance(result,dict) else {}
     except (OSError,ValueError):return {}
 
+# Switches the page turns by taking the key away: for a user with settings of his own a missing key is his choice.
+switches200=('split200','spacesOff200','stripDark200','stripCdw200','stripOne200','halfRow200')
 def prefs_load():
     # Damaged user settings are skipped. Factory settings fill in fields added in new versions.
     factory=factory_prefs132()
@@ -120,7 +122,7 @@ def prefs_load():
                     except OSError:pass
                 merged=dict(factory)
                 for key,value in result.items():
-                    if isinstance(value,dict):merged[key]={**factory.get(key,{}),**value}
+                    if isinstance(value,dict):merged[key]={**{k:v for k,v in factory.get(key,{}).items() if key!='okbspLook' or k not in switches200},**value}
                 return merged
         except (OSError,ValueError):pass
     return factory

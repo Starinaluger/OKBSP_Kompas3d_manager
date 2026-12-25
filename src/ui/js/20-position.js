@@ -5,7 +5,7 @@
  // Screen edges of the main table. Modes without the preview keep the edges of the last table shown beside it.
  let tableCache75=null
  function tableEdges75(){
-  const r=bars[0].getBoundingClientRect(),whole={left:r.left+6,right:r.right-6}
+  const r=(bars.find(b=>b.clientWidth)||bars[0]).getBoundingClientRect(),whole={left:r.left+6,right:r.right-6}
   if(!look.dock36)return whole
   for(const dock of docks36.values()){
    const pane=dock.offsetWidth&&[...dock.parentNode.children].find(el=>el!==dock&&el.offsetWidth)
@@ -54,10 +54,13 @@
   return config.ids.reduce((sum,id)=>sum+(gone[id]||0),0)
  }
  function position(){
-  if(!bars[0].clientWidth)return
+  if(!bars.some(b=>b.clientWidth||b.classList.contains('void200')))return
   // Over the halves the common commands stand in one bar, on the pages over the whole window (Крепёж, ПКИ, Вне сборки) in the
   // three bars of always.
-  const want=split200now()?look.bars200??=common200(look.bars72):look.bars72
+  const top=top200now(),want=split200now()?look.bars200??=common200(look.bars72):top?look.topBar200??=topBar200(look.bars72):look.bars72
+  if(document.body.classList.contains('topBar200')!==headOnce200()){document.body.classList.toggle('topBar200',headOnce200());syncHalves190()}
+  // «Применить» is the main command of the bar: it lights up with the first edit, so «Считать из КОМПАСа» beside it stays quiet.
+  flag200($('read'),'primary',!top)
   if(want!==prefs){prefs=want;normalize75();return rebuild(false)}
   // Commands unavailable in the current mode keep their place, so the bars do not shift.
   const shop=$('toolbar').classList.contains('shop')
@@ -71,7 +74,8 @@
   if(small200)for(const id of [...exports,'status','nameCheck','excel','designationsButton121'])nodes.get(id)?.classList.add('retired200')
   // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
   const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190
-  for(const id of ['preview55','search73','clear','dwClear'])nodes.get(id)?.classList.toggle('retired200',over200)
+  // The issue of files stands in the header of each half as signs (99-half-export200.js; the user's request of 2026-12-25).
+  for(const id of ['preview55','search73','clear','dwClear',...exports])nodes.get(id)?.classList.toggle('retired200',over200)
   // «Дерево | ⇕ | Слои» stand in the header of each half (drawHalfTools200, 72-tools200.js).
   for(const id of ['flat','fold','layers98','dwGrouping'])nodes.get(id)?.classList.toggle('retired200',over200&&look.split200===false)
   for(const [id,n] of nodes){
@@ -102,6 +106,20 @@
   }
  }
  function split200now(){return look.split200!==false&&!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190}
+ // One bar over the halves instead of three (the user's word of 2026-12-25; look.topOff200 brings the three back). The rare
+ // commands are in «Ещё», «Расхождения» is a group of «Замечания» (37-remarks.js), Excel is a sign of each half.
+ function headOnce200(){return !look.topOff200&&!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190}
+ function top200now(){return look.split200===false&&headOnce200()}
+ const topIds200=['undo','dwRevert72','review','dwSave','update','dwRead','read','dwFill','status','dwOwners','dwOnly','dwEditedOnly','dwStamp130','dwReplace49','dwFill33','dwFoldAll','dwCloseDocs','fill','fold','reset','repair45','historyBtn','designationsButton121']
+ // In «Чертежи» these stay in «Ещё» as well: they are about the whole project.
+ const always200=['repair45','historyBtn','designationsButton121'],topSpill200=['status','dwStamp130','dwEditedOnly','dwOnly','dwOwners','read','dwFill','update','dwRead']
+ function topMore200(){
+  const draw=main.classList.contains('drawMode'),placed=new Set(prefs.rows.flat().flatMap(g=>g.ids))
+  return topIds200.filter(id=>{
+   const n=nodes.get(id)
+   return id!=='status'&&(drawing.includes(id)===draw||always200.includes(id))&&!n.matches('.retired200')&&!n.firstElementChild.hidden&&(!placed.has(id)||n.matches('.spill200')||draw&&!drawing.includes(id))
+  })
+ }
  // The bar over the halves never scrolls: first the captions get shorter, then the rare commands go to «Ещё».
  const spill200=['designationsButton121','repair45','historyBtn','print112','formats42','step130','water42','quick42','read','reset']
  const short200={read:'Считать',repair45:'Связи',designationsButton121:'Децим. №',water42:'PDF©',formats42:'Эксп.',historyBtn:'Истор.'}
@@ -109,16 +127,34 @@
  const more200=document.createElement('button')
  more200.type='button';more200.className='more72';more200.textContent='Ещё ▾';more200.title='Команды, которым не хватило места'
  more200.onclick=()=>{
-  const r=more200.getBoundingClientRect(),list=spill200.filter(id=>nodes.get(id).classList.contains('spill200')).reverse()
-  openMenu({preventDefault(){},target:more200,clientX:r.left,clientY:r.bottom+3},'Ещё',list.map(id=>[$(id).textContent.trim()||labels[id],()=>$(id).click(),$(id).disabled]))
+  const r=more200.getBoundingClientRect(),list=prefs.top200?topMore200():spill200.filter(id=>nodes.get(id).classList.contains('spill200')).reverse()
+  openMenu({preventDefault(){},target:more200,clientX:r.left,clientY:r.bottom+3},'Ещё',list.map(id=>[($(id).checked?'✓ ':'')+($(id).textContent.trim()||labels[id]),()=>$(id).click(),$(id).disabled]))
  }
  function flag200(el,name,on){if(el.classList.contains(name)!==on)el.classList.toggle(name,on)}
  const seen200=id=>{const n=nodes.get(id);return !n.hidden&&!n.matches('.retired200,.spill200')&&!n.firstElementChild.hidden}
+ // Over the halves a bar without a button to show takes no room: «Структура» and «Чертежи» fill different bars of one height,
+ // so the tables do not move when the half is changed. Were all of them empty, the first stays for its menu.
+ const full200=i=>{const other=main.classList.contains('drawMode')?'.model72':'.draw72';return prefs.rows[i].some(g=>g.ids.some(id=>seen200(id)&&!nodes.get(id).matches(other)))}
  function fitCommon200(){
   const on=!!prefs.split200,bar=bars[0]
-  bars.forEach((b,i)=>{flag200(b,'common200',on);flag200(b,'void200',on&&(i===1||i===2)&&!prefs.rows[i].some(g=>g.ids.some(seen200)))})
+  const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190,any=bars.some((b,i)=>full200(i))
+  bars.forEach((b,i)=>{flag200(b,'common200',on);flag200(b,'void200',on?(i===1||i===2)&&!prefs.rows[i].some(g=>g.ids.some(seen200)):over200&&!full200(i)&&(any||i>0))})
   for(const n of nodes.values())flag200(n,'spill200',false)
   flag200(bar,'tight200',false);more200.remove()
+  bars.forEach(b=>flag200(b,'top200',!!prefs.top200))
+  if(prefs.top200){
+   const groups=[...bar.querySelectorAll('.group72')]
+   for(const g of groups)flag200(g,'empty72',false)
+   // «Ещё» keeps the end of the bar in every view.
+   bar.append(more200)
+   const over=()=>groups.reduce((n,g)=>n+(g.getBoundingClientRect().width&&g.getBoundingClientRect().width+6),0)+more200.offsetWidth+14>bar.clientWidth-12
+   for(const id of topSpill200){
+    if(!over())break
+    if(nodes.get(id).offsetWidth)flag200(nodes.get(id),'spill200',true)
+    for(const g of groups)if(![...g.querySelectorAll('.item72')].some(n=>n.offsetWidth))flag200(g,'empty72',true)
+   }
+   return
+  }
   if(!on)return
   const groups=()=>[...bar.querySelectorAll('.group72')].filter(g=>g.config.ids.some(seen200))
   const over=()=>{const list=groups();return list.reduce((n,g)=>n+g.getBoundingClientRect().width+6,-6)>bar.clientWidth-13}
@@ -138,7 +174,7 @@
    const sizeOf=g=>g.getBoundingClientRect().width
    fit75(bar,groups)
    const gap=6,total=groups.reduce((n,g)=>n+sizeOf(g),0)+gap*Math.max(0,groups.length-1)
-   const room=bar.clientWidth-12,space=Math.max(0,room-total-.1)
+   const room=bar.clientWidth-12-(prefs.top200&&more200.parentNode===bar?more200.offsetWidth+14:0),space=Math.max(0,room-total-.1)
    // If the drawing or the model commands need a scrollbar, keep its height in both modes.
    const needs=bar.needs74??={}
    needs[main.classList.contains('drawMode')?'draw':'model']=total

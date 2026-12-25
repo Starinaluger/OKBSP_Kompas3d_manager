@@ -72,15 +72,15 @@
 | Крепёж | 11-purchases.js:55 | purchaseMode · 11-purchases.js:48 | — | — |
 | ПКИ | 11-purchases.js:57 | purchaseMode · 11-purchases.js:48 | — | — |
 | Чертежи | 10-tabs-home.js:93 | openDrawings · 10-tabs-home.js:1 | /cdw | cdw_action · `14-drawings.py`:109 |
-| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:95 | /cdw | cdw_action · `14-drawings.py`:109 |
+| Применить и обновить | 09-save.js:44 | drawPatch · 08-drawings-base.js:98 | /cdw | cdw_action · `14-drawings.py`:109 |
 | Закрыть чертежи | 09-save.js:14 | — | /cdw | cdw_action · `14-drawings.py`:109 |
 | Заменить текст | 09-replace.js:114 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:109 |
-| Применить изменения | 10-apply.js:78 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
-| PDF | 17-export.js:161 | export42 · 17-export.js:116 | /export | export · `08-export-pdf.py`:139 |
+| Применить изменения | 10-apply.js:67 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
+| PDF | 17-export.js:161 | export42 · 17-export.js:116 | /export | export · `08-export-pdf.py`:146 |
 | Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:33 |
 | Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:33 |
-| Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:261 |
-| Проверить свойства | 10-apply.js:28 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:190 |
+| Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:291 |
+| Проверить свойства | 10-apply.js:13 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:213 |
 | Папка проекта | 26-folder.js:72 | folderMode111 · 26-folder.js:38 | /files111 | files_action · `19-storage.py`:1 |
 | Вставить / переместить | 26-files-actions.js:143 | paste111 · 26-files-actions.js:137 | /files111 | files_action · `19-storage.py`:1 |
 | STEP в деталь | 26-step.js:18 | stepToPart111 · 26-step.js:2 | /files111 | step_action · `19-step.py`:23 |
@@ -98,9 +98,10 @@
 | --- | --- | --- | --- |
 | `/links112` | `links_next` | `08-export-pdf.py`:70 | 07-requests-files.js |
 | `/home56` | `home_action` | `26-home.py`:59 | 10-browse.js, 10-projects.js, 26-files-actions.js |
+| `/notify200` | `notify200` | `28-notify200.py`:71 | 99-notify200.js |
 | `/clipboard` | `clipboard_text` | `19-thumbs.py`:29 | 25-structure.js |
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js, 38-tree-search.js |
-| `/specPreview` | `spec_preview` | `18-spec-preview.py`:11 | 14-preview.js, 26-files-look.js, 42-strip190.js, 65-drawing-window200.js, 75-links200.js, 80-sheet-state200.js |
+| `/specPreview` | `spec_preview` | `18-spec-preview.py`:151 | 14-preview.js, 26-files-look.js, 42-strip190.js, 65-drawing-window200.js, 75-links200.js, 80-sheet-state200.js |
 | `/spwSheet200` | `spw_sheet200` | `18-spw-sheet.py`:174 | 52-sheet200.js, 64-spec-zones200.js |
 | `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:136 | 52-sheet200.js, 53-templates200.js |
 | `/notices200` | `notices_action200` | `18-notices.py`:106 | 83-notices200.js, 86-notice-journal200.js, 88-notice-groups200.js |
@@ -108,23 +109,23 @@
 | `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
 | `/specNumber200` | `spec_number200` | `18-spec-number.py`:179 | 55-number200.js, 76-spec-live200.js |
 | `/record200` | `record200` | `18-record.py`:114 | 89-record200.js, 90-graph200.js |
-| `/graph200` | `graph200` | `18-graph.py`:177 | 90-graph200.js, 95-watch200.js, 99-draw-graph200.js |
+| `/graph200` | `graph200` | `18-graph.py`:179 | 90-graph200.js, 95-watch200.js, 99-draw-graph200.js |
 | `/datasheet200` | `datasheet_action200` | `18-datasheets.py`:54 | 93-datasheet200.js |
 | `/specFormats200` | `spec_formats200` | `18-spec-format.py`:90 | 54-spec-issues200.js, 75-links200.js |
 | `/specDocuments200` | `spec_documents200` | `18-spec-format.py`:303 | 71-spec-documents200.js, 80-sheet-state200.js |
 | `/specOrigin200` | `spec_origin200` | `18-spec-origin.py`:80 | 54-spec-issues200.js |
 | `/templates200` | `templates_action200` | `18-spw-stamp.py`:104 | 53-templates200.js |
 | `/project79` | `project_action` | `25-archive.py`:61 | 10-projects.js |
-| `/change46` | `change46` | `17-replace-component.py`:261 | 19-component-dialogs.js |
+| `/change46` | `change46` | `17-replace-component.py`:291 | 19-component-dialogs.js |
 | `/repair45` | `repair45` | `16-repair.py`:5 | 23-links.js |
 | `/views` | `custom_views` | `15-projections.py`:136 | 16-dock.js |
 | `/projection` | `projection35` | `15-projections.py`:151 | 14-preview.js |
 | `/savePalette` | `save_palette35` | `15-projections.py`:222 | 13-paint-settings.js |
-| `/preflight` | `preflight` | `12-excel-history.py`:190 | 10-apply.js, 76-spec-live200.js, 89-record200.js, 90-graph200.js, 94-source200.js |
+| `/preflight` | `preflight` | `12-excel-history.py`:213 | 10-apply.js, 76-spec-live200.js, 89-record200.js, 90-graph200.js, 94-source200.js |
 | `/materials` | `material_action` | `09-materials.py`:170 | 22-materials.js |
 | `/history` | `history_action` | `12-excel-history.py`:121 | 10-tabs-home.js, 63-zones200.js, 89-record200.js |
-| `/cdw` | `cdw_action` | `14-drawings.py`:109 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js, 23-links.js, 63-zones200.js, 89-record200.js, 90-graph200.js, 94-source200.js, 99-draw-graph200.js |
-| `/prefs` | `prefs_save` | `04-notes-prefs.py`:127 | 01-core.js |
+| `/cdw` | `cdw_action` | `14-drawings.py`:109 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js, 23-links.js, 63-zones200.js, 89-record200.js, 90-graph200.js, 94-source200.js, 99-draw-graph200.js, 99-renew200.js |
+| `/prefs` | `prefs_save` | `04-notes-prefs.py`:129 | 01-core.js |
 | `/notes` | `note_action` | `04-notes-prefs.py`:70 | 01-core.js, 49-find200.js |
 | `/tabs` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js, 98-small200.js |
 | `/add` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js |
@@ -133,14 +134,14 @@
 | `/excel` | `excel_export` | `12-excel-history.py`:8 | 11-purchases.js |
 | `/pin` | `pin_window` | `04-notes-prefs.py`:3 | 01-core.js |
 | `/apply` | `apply_changes` | `11-apply-changes.py`:4 | 09-rename.js, 10-apply.js, 26-files-actions.js, 89-record200.js |
-| `/update` | `update` | `03-kompas.py`:142 | 10-apply.js, 10-tabs-home.js, 89-record200.js |
+| `/update` | `update` | `03-kompas.py`:144 | 10-tabs-home.js, 89-record200.js, 99-reread200.js |
 | `/audit` | `audit` | `06-specs-audit.py`:70 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
 | `/remove` | `remove_component` | `07-remove-trash.py`:1 | 12-row-menu.js |
 | `/trash` | `trash` | `07-remove-trash.py`:130 | 07-requests-files.js, 12-row-menu.js, 38-tree-search.js |
 | `/restore` | `restore` | `07-remove-trash.py`:143 | 07-requests-files.js, 38-tree-search.js |
-| `/layers` | `layer_list42` | `08-export-pdf.py`:125 | 05-inline.js, 06-order-colors.js, 07-requests-files.js, 24-card.js, 90-graph200.js |
+| `/layers` | `layer_list42` | `08-export-pdf.py`:126 | 05-inline.js, 06-order-colors.js, 07-requests-files.js, 24-card.js |
 | `/print` | `print_action` | `22-print.py`:95 | 18-viewer.js |
-| `/export` | `export` | `08-export-pdf.py`:139 | 01-core.js, 17-export.js, 63-zones200.js, 76-spec-live200.js |
+| `/export` | `export` | `08-export-pdf.py`:146 | 01-core.js, 17-export.js, 63-zones200.js, 76-spec-live200.js |
 
 Адреса без своей функции (`/palette`, `/showExcel`, `/folder43`) обрабатываются прямо в `operation()`. `/state`, `/open/…`, `/ping` и GET-запросы (`/`, `/pdf/…`, `/preview/…`, `/file111/…`) — в `23-http.py`.
 
@@ -156,26 +157,26 @@
 ### 02-scan.py
 Чтение сборки: свойства, обозначения, индекс файлов проекта (`scan`, `index`)
 
-`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `kind200`:36, `show_scan_progress122`:44, `scan`:53, `materials`:218
+`ident`:1, `prop`:2, `token`:5, `update_index_examples122`:9, `index`:29, `kind200`:36, `show_scan_progress122`:44, `scan`:53, `materials`:219
 
 Меняет общие переменные: `_index_rules122`
 
 ### 03-debug-log.py
 Журнал отладки: запросы на запись, открытые файлы, время и полный текст ошибок (`logged200`, `log200`), папка «Журнал» рядом с настройками
 
-`log_folder200`:10, `log200`:11, `log_file200`:21, `logged200`:24
+`log_folder200`:10, `log200`:11, `log_file200`:21, `lap200`:27, `lap_now200`:35, `lap_plan200`:39, `step200`:42, `feed_say200`:59, `do200`:63, `do_text200`:74, `laps_log200`:75, `logged200`:87
 
 ### 03-kompas.py
 Связь с КОМПАС (`connect`, `app`), открытие документов, `snapshot` и `update`, индекс зависимостей
 
-`kompas_front200`:5, `close_doc200`:17, `open_for_edit`:33, `connect`:52, `opened`:57, `held200`:65, `not_open200`:72, `kompas_asks200`:82, `alive200`:91, `count200`:95, `drop200`:98, `open_sure200`:108, `copy_names200`:114, `document`:127, `rootfile`:141, `update`:142, `projectfiles`:152, `refcachefile`:159, `filehash`:161, `dependency_index`:166
+`kompas_front200`:5, `close_doc200`:17, `open_for_edit`:33, `connect`:52, `opened`:57, `held200`:65, `not_open200`:72, `kompas_asks200`:82, `alive200`:91, `count200`:95, `drop200`:98, `open_sure200`:108, `copy_names200`:114, `document`:127, `rootfile`:143, `update`:144, `projectfiles`:154, `refcachefile`:161, `filehash`:163, `dependency_index`:168
 
 Меняет общие переменные: `app`, `snapshot`
 
 ### 04-notes-prefs.py
 Закрепление окна, заметки к файлам, настройки пользователя (`prefs_load`/`prefs_save`)
 
-`pin_window`:3, `note_key`:32, `note_catalog`:40, `note_read`:44, `note_save`:51, `note_action`:70, `copy_notes`:79, `client_file`:93, `factory_prefs132`:103, `prefs_load`:109, `prefs_save`:127
+`pin_window`:3, `note_key`:32, `note_catalog`:40, `note_read`:44, `note_save`:51, `note_action`:70, `copy_notes`:79, `client_file`:93, `factory_prefs132`:103, `prefs_load`:111, `prefs_save`:129
 
 ### 05-export-find.py
 Форматы листов PDF, поиск папок экспорта и готовых PDF для чертежей
@@ -197,7 +198,7 @@
 ### 08-export-pdf.py
 Водяной знак, публикация и архив PDF, проверка слоёв, экспорт (`export`)
 
-`watermark42`:1, `publish42`:23, `archive42`:44, `links_next`:70, `links_finish`:79, `check_layers71`:84, `layer_list42`:125, `export`:139
+`watermark42`:1, `publish42`:23, `archive42`:44, `links_next`:70, `links_finish`:79, `check_layers71`:84, `layer_list42`:126, `export`:146
 
 ### 09-material-drop.py
 Перенос материала мышью из базы крепежа: POST /dropMaterial113 → экран в окно → materialDrop113 в странице (`material_drop113`)
@@ -229,14 +230,14 @@
 ### 12-excel-history.py
 Выгрузка в Excel, история шагов и отмена, предпроверка (`preflight`)
 
-`excel_export`:8, `history_path`:63, `history_read`:65, `record_step`:68, `pdf_step200`:77, `pdf_back200`:88, `history_action`:121, `preflight`:190
+`excel_export`:8, `history_path`:63, `history_read`:65, `record_step`:68, `pdf_step200`:77, `pdf_back200`:88, `history_action`:121, `stale_files200`:190, `preflight`:213
 
 Меняет общие переменные: `snapshot`
 
 ### 13-stamp-tt.py
 Штамп и ТТ в CDW, поиск и массовая замена текста, чтение и запись чертежей
 
-`stamp_slots`:4, `spw_read`:15, `replacement_scope`:18, `search_replacements`:24, `delete_tt_lines`:64, `set_tt_line200`:80, `like_line200`:101, `write_tt_lines200`:107, `write_tt`:126, `apply_formatted_replacements`:167, `drawing_text_slots`:241, `apply_text_slots`:250, `cdw_read`:270, `cdw_continued`:278, `cdw_apply`:281, `cdw_code200`:291, `off_page200`:307, `off_sheet200`:317, `code_place200`:328, `code_form200`:331, `same_fields200`:351, `stamp_mass`:359, `close_drawings`:362
+`stamp_slots`:4, `spw_read`:15, `replacement_scope`:18, `search_replacements`:24, `delete_tt_lines`:64, `set_tt_line200`:80, `like_line200`:101, `write_tt_lines200`:107, `write_tt`:126, `apply_formatted_replacements`:167, `drawing_text_slots`:241, `apply_text_slots`:250, `cdw_read`:270, `cdw_continued`:278, `cdw_apply`:281, `cdw_code200`:291, `off_page200`:310, `off_sheet200`:320, `code_place200`:331, `code_form200`:334, `same_fields200`:354, `stamp_mass`:362, `close_drawings`:365
 
 ### 14-drawings.py
 Список чертежей и их кэш, операции с CDW (`cdw_action`)
@@ -256,7 +257,7 @@
 ### 17-replace-component.py
 Замена компонента в сборке (`change46`)
 
-`components46`:3, `sequence46`:5, `same46`:7, `geometry46`:9, `use46`:13, `get_prop200`:26, `get_prop46`:35, `ticks200`:38, `tie200`:50, `spec_flag200`:71, `tie_mat200`:77, `tie_xml200`:91, `tie_file200`:109, `tie_wrong200`:124, `props_by_id200`:136, `props46`:139, `write_props46`:156, `build46`:177, `section46`:229, `standard_target46`:253, `change46`:261
+`components46`:3, `sequence46`:5, `same46`:7, `geometry46`:9, `use46`:13, `get_prop200`:26, `get_prop46`:35, `ticks200`:38, `tie200`:50, `spec_flag200`:71, `tie_mat200`:77, `tie_xml200`:91, `tie_file200`:109, `tie_wrong200`:124, `grams200`:136, `mass_late200`:142, `mass_again200`:148, `props_by_id200`:166, `props46`:169, `write_props46`:186, `build46`:207, `section46`:259, `standard_target46`:283, `change46`:291
 
 Меняет общие переменные: `snapshot`
 
@@ -275,12 +276,12 @@
 ### 18-graph.py
 Граф сборки: что затронет правка (`touch200`, `paper_keys200`, `/graph200`); запись и окна перед ней спрашивают его
 
-`own_papers200`:9, `holders200`:12, `paper_keys200`:15, `above200`:26, `saved_links200`:37, `prints200`:55, `touch200`:65, `around200`:129, `graph200`:177, `versions_all200`:186, `unforeseen200`:188
+`own_papers200`:9, `holders200`:12, `paper_keys200`:15, `above200`:26, `saved_links200`:37, `prints200`:55, `touch200`:65, `around200`:129, `graph200`:179, `versions_all200`:188, `unforeseen200`:190
 
 ### 18-name-follow.py
 Новое имя или обозначение модели — в штампы её чертежей и СП (`follow_names200`), вызывает `apply_changes`
 
-`flat200`:4, `follow_text200`:6, `follow_stale200`:23, `torn_after200`:33, `follow_ticks200`:42, `follow_tie200`:48, `follow_write200`:66, `follow_names200`:120
+`flat200`:4, `follow_text200`:6, `follow_stale200`:23, `torn_after200`:33, `follow_ticks200`:42, `follow_tie200`:48, `follow_write200`:67, `follow_names200`:122
 
 ### 18-notice-groups.py
 Извещения, которые готовятся: группы по строкам «Структуры», имена, номер изменения (`notice_groups_action200`)
@@ -310,7 +311,7 @@
 ### 18-sb-check.py
 Диагностика «СП ↔ СБ» по ключам, только чтение: таблица соответствий SPW, СП на листе CDW и выносок; связь выноски со строкой — у КОМПАСа (`sb_check190`, `match190`, POST /sbCheck190); примечания СП для столбца «Прим.» (`spec_notes200`, POST /specNotes200)
 
-`spw_pairs190`:11, `line200`:21, `match190`:23, `spec_columns190`:99, `spw_base200`:108, `spw_read190`:117, `cdw_read190`:128, `sb_check190`:154, `lead_rows200`:201, `sb_keys200`:218, `note_text200`:271, `note_key200`:275, `match_notes200`:277, `spw_notes200`:295, `note_write200`:309, `sync_notes200`:324, `spec_notes200`:371
+`spw_pairs190`:11, `line200`:21, `match190`:23, `spec_columns190`:99, `spw_base200`:108, `spw_read190`:117, `cdw_read190`:128, `sb_check190`:154, `lead_rows200`:201, `sb_keys200`:218, `note_text200`:271, `note_key200`:275, `match_notes200`:277, `spw_notes200`:295, `note_write200`:309, `sync_notes200`:324, `spec_notes200`:374
 
 ### 18-sb-drawing.py
 Интерактивный чертёж: лист СБ сборки картинкой и позиционные выноски с местом на листе, только чтение (`sb_drawing180`, POST /sbDrawing180)
@@ -325,7 +326,7 @@
 ### 18-spec-card.py
 Карточка спецификации: подключённые документы SPW, привязка и отвязка СБ сборки (`spec_card170`, POST /specCard170)
 
-`same_path170`:6, `spec_owner170`:8, `sb_other200`:18, `attached170`:29, `card_read200`:34, `card_facts200`:48, `card_pages200`:60, `card_file200`:66, `pdf_older200`:72, `card_more200`:77, `spec_card170`:94
+`same_path170`:6, `spec_owner170`:8, `sb_other200`:18, `attached170`:29, `card_read200`:34, `card_facts200`:48, `card_pages200`:64, `card_file200`:70, `pdf_older200`:76, `card_more200`:81, `spec_card170`:98
 
 ### 18-spec-check.py
 Проверка «СП ↔ СБ» только чтением: SPW, СП на листе и выноски сборочного чертежа (`spec_check160`, POST /specCheck160)
@@ -360,7 +361,7 @@
 ### 18-spec-preview.py
 Предпросмотр листов спецификации SPW
 
-`spec_sheet`:7, `drawing_sheet132`:8, `spec_preview`:11, `prepare_spec_sheet200`:35
+`spec_sheet`:7, `drawing_sheet132`:8, `views_file200`:17, `views_read200`:18, `views_keep200`:22, `views_time200`:27, `late_models200`:31, `rebuilt_sheet200`:50, `fresh_drawing200`:80, `renew_drawings200`:93, `spec_preview`:151, `prepare_spec_sheet200`:187
 
 ### 18-spec-rows.py
 Строки СП из сборки и ручные: удаление, правка граф, перенос раздела, «Вернуть в СП» (часть `spec_number200`)
@@ -475,6 +476,11 @@ files_action — навигация, открытие, переименован�
 
 Меняет общие переменные: `mini_window200`
 
+### 28-notify200.py
+Уведомление Windows и два звука, когда запись закончилась (`notify200`)
+
+`notify_wave200`:5, `notify_sound200`:15, `notify_front200`:20, `notify_open200`:25, `notify_icon200`:36, `notify_toast200`:48, `notify200`:71
+
 ### 28-run.py
 Сервер, вторая копия программы, окно pywebview, запуск (`run`)
 
@@ -494,7 +500,7 @@ files_action — навигация, открытие, переименован�
 ### 02-names.js
 Имена файлов, обозначения, вхождение, дата изменения
 
-`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:41, `saveStep`:48, `changeParentMode`:49, `indexExample122`:65, `standardIndex122`:70, `shortIndex`:88, `setFileMode`:92, `fullFileName`:103, `prepare43`:105, `filenameColumn`:122, `baseName77`:123, `indexTooltip63`:124, `nameDiff77`:130, `tidy`:131, `cut`:140, `pairText80`:147, `words`:148, `flush`:153, `edited103`:180, `inProject83`:184, `listed83`:190, `pairs80`:194, `label86`:200, `sepClass77`:205, `sepStrip77`:206, `fileTitle77`:207, `compareNames`:211, `clean`:217, `parentNumber`:245, `modelDepth64`:250, `railMarkup64`:255, `outer200`:259, `parentCell`:260, `parentLabel`:265, `modifiedTime`:275, `modifiedLabel`:283, `section130`:288, `canSection130`:289, `sectionSelect130`:290, `massText200`:299, `value`:300, `names77`:303, `opt`:305, `readNames77`:315, `bindNames77`:316, `draw`:317
+`decorate`:1, `typeNote105`:17, `loadSnapshot`:27, `showLinked`:41, `saveStep`:48, `changeParentMode`:49, `indexExample122`:65, `standardIndex122`:70, `shortIndex`:88, `setFileMode`:92, `fullFileName`:103, `prepare43`:105, `filenameColumn`:122, `baseName77`:123, `indexTooltip63`:124, `nameDiff77`:130, `tidy`:131, `cut`:140, `pairText80`:147, `words`:148, `flush`:153, `edited103`:180, `inProject83`:184, `listed83`:190, `pairs80`:194, `label86`:201, `sepClass77`:206, `sepStrip77`:207, `fileTitle77`:208, `compareNames`:212, `clean`:218, `parentNumber`:248, `modelDepth64`:253, `railMarkup64`:258, `outer200`:262, `parentCell`:263, `parentLabel`:268, `modifiedTime`:278, `modifiedLabel`:286, `section130`:291, `canSection130`:292, `sectionSelect130`:293, `massText200`:302, `value`:303, `names77`:306, `opt`:308, `readNames77`:318, `bindNames77`:319, `draw`:320
 
 ### 03-pan.js
 Прокрутка правой и средней кнопкой мыши
@@ -514,17 +520,17 @@ files_action — навигация, открытие, переименован�
 ### 04-render.js
 Отрисовка строк и иерархии
 
-`renderSide200`:2, `quick200`:32, `match`:33, `visit`:51, `emptyText180`:105, `btn`:106
+`renderSide200`:2, `quick200`:32, `match`:33, `visit`:52, `emptyText180`:106, `btn`:107
 
 ### 04-selection.js
 Выделение и фон ячеек
 
-`fillAlpha76`:2, `tintCells76`:3, `part`:9, `syncSide200`:14, `selectObject180`:45, `onSelect180`:46, `selectInTree180`:48, `line`:51, `line`:70, `tone`:71
+`fillAlpha76`:2, `tintCells76`:3, `part`:10, `syncSide200`:15, `selectObject180`:46, `onSelect180`:47, `selectInTree180`:49, `line`:52, `line`:71, `tone`:72
 
 ### 05-edit.js
 Диалоги, сверка имён и подготовка правок
 
-`modal`:1, `moveDialog134`:22, `again`:50, `placeDialog130`:56, `batchNames`:90, `dir`:92, `path`:93, `key`:94, `nameActions`:135, `validateEdit60`:149, `sameNote200`:167, `applyEdit60`:171, `materialShort60`:182
+`modal`:1, `moveDialog134`:22, `again`:50, `placeDialog130`:56, `batchNames`:90, `dir`:92, `path`:93, `key`:94, `nameActions`:135, `validateEdit60`:150, `sameNote200`:168, `applyEdit60`:172, `materialShort60`:183
 
 ### 05-appearance.js
 Цвета сборок, подписи типов и их предпросмотр
@@ -564,17 +570,17 @@ files_action — навигация, открытие, переименован�
 ### 07-requests-files.js
 `busy`, `request`, `task`, модели вне дерева, сравнение, правила слоёв
 
-`paintProgress122`:2, `locked200`:18, `busy`:19, `request`:41, `fault200`:54, `faultHtml200`:58, `chooseLibrary130`:64, `task`:88, `setOutside`:94, `drawReport`:105, `eligible`:113, `outCount`:114, `auditNow`:121, `quickMatch`:138, `tallyFiles`:149, `unique`:151, `matchForCount`:160, `selectBranch`:161, `fracCode200`:173, `fracRead200`:181, `fracShow200`:182, `drawCompare`:187, `parseLayers71`:188, `key113`:192, `unchecked113`:193, `off`:196, `setUnchecked113`:200, `fileExcluded72`:206, `drawingCheckOff133`:209, `setDrawingChecks133`:212, `excluded71`:221, `skip`:228, `skipped71`:232, `rest112`:240, `idle112`:241, `settle112`:246, `settleRead200`:250, `loadLayers71`:274, `track71`:290, `compactLine71`:297
+`paintProgress122`:2, `locked200`:20, `busy`:21, `request`:43, `fault200`:56, `faultHtml200`:60, `chooseLibrary130`:66, `task`:90, `setOutside`:96, `drawReport`:107, `eligible`:115, `outCount`:116, `auditNow`:123, `quickMatch`:140, `tallyFiles`:151, `unique`:153, `matchForCount`:162, `selectBranch`:163, `fracCode200`:175, `fracRead200`:183, `fracShow200`:184, `drawCompare`:189, `parseLayers71`:190, `key113`:194, `unchecked113`:195, `off`:198, `setUnchecked113`:202, `fileExcluded72`:208, `drawingCheckOff133`:211, `setDrawingChecks133`:214, `excluded71`:223, `skip`:230, `skipped71`:234, `rest112`:242, `idle112`:243, `settle112`:248, `settleRead200`:252, `loadLayers71`:276, `track71`:292, `compactLine71`:299
 
 ### 08-drawings-base.js
 Данные чертежей, ширины, миниатюры, масштаб
 
-`linkTale200`:3, `say`:6, `linkRead200`:12, `linkOwner200`:17, `unlinked200`:18, `linkFix200`:23, `drawingRows`:28, `stem`:44, `a4`:48, `asmDraw33`:57, `sbMark33`:58, `sbName33`:59, `drawTarget`:60, `drawFlag`:67, `drawFlagAll200`:71, `posMiss130`:84, `posText130`:94, `drawPatch`:95, `readDrawings77`:104, `paintDeltas77`:117, `fitDrawings`:147, `drawWidths`:161, `scheduleTT`:175, `dwChoose`:194, `dwFilter`:203, `update`:226, `thumbCell`:240, `loadThumb`:247, `observeThumbs`:267, `drawBadge`:282, `drawingMode`:288, `zoomDraw`:311, `reveal70`:348, `find`:354, `rowToTop42`:362, `loadMappedSnapshot`:368
+`linkTale200`:3, `say`:6, `linkRead200`:12, `linkOwner200`:17, `unlinked200`:18, `linkFix200`:23, `drawingRows`:28, `stem`:44, `a4`:48, `asmDraw33`:59, `sbMark33`:60, `sbName33`:61, `drawTarget`:62, `drawFlag`:69, `drawFlagAll200`:73, `posMiss130`:87, `posText130`:97, `drawPatch`:98, `readDrawings77`:107, `paintDeltas77`:120, `fitDrawings`:157, `drawWidths`:171, `scheduleTT`:185, `dwChoose`:204, `dwFilter`:213, `update`:236, `thumbCell`:250, `loadThumb`:257, `observeThumbs`:277, `drawBadge`:292, `drawingMode`:298, `zoomDraw`:321, `reveal70`:358, `find`:364, `rowToTop42`:372, `loadMappedSnapshot`:378
 
 ### 09-drawings-panel.js
 showDrawings — состояние панели и выбор строк
 
-`showDrawings`:2, `controls`:11, `pending`:20, `eligibleDrawings`:26, `paintChecks`:33, `mark`:45, `toggleDraw`:67
+`showDrawings`:2, `controls`:11, `pending`:20, `eligibleDrawings`:34, `paintChecks`:41, `mark`:53, `toggleDraw`:75
 
 ### 09-roughness.js
 Знаки шероховатости, Ra и Rz
@@ -584,7 +590,7 @@ showDrawings — состояние панели и выбор строк
 ### 09-requirements.js
 Групповые ТТ и первое применение
 
-`clean`:4, `key`:5, `existing`:6, `preview`:30
+`clean`:4, `key`:5, `existing`:6, `preview`:30, `codeBatch200`:68
 
 ### 09-stamp130.js
 —
@@ -629,17 +635,17 @@ showDrawings — состояние панели и выбор строк
 ### 09-commands.js
 Контекстное меню, заголовки и группировка
 
-`toggle71`:2, `drawingCheckActions133`:8, `action`:13, `fill`:31, `invoke`:46, `list`:66, `openFilter`:108, `clearDrop`:118
+`toggle71`:2, `drawingCheckActions133`:8, `action`:13, `fill`:31, `invoke`:46, `list`:66, `openFilter`:109, `clearDrop`:119
 
 ### 09-events.js
 Правки полей, выбор строк и сворачивание
 
-`set`:1, `redraw`:5, `foldGroup42`:50, `foldCards73`:130
+`set`:1, `redraw`:5, `foldGroup42`:51, `foldCards73`:131
 
 ### 09-save.js
 Обновление из моделей, закрытие, перечитывание и запись
 
-`dwWrite200`:50, `mine`:51, `own`:110
+`dwWrite200`:50, `mine`:51, `mine200`:52, `own`:118
 
 ### 10-tabs-home.js
 Открытие и перечитывание чертежей, история
@@ -649,12 +655,12 @@ showDrawings — состояние панели и выбор строк
 ### 10-apply.js
 Проверка и применение правок, обновление проекта
 
-`submitReview`:5, `pack`:26, `write200`:46, `chosen200`:60, `tally`:61, `act`:80
+`submitReview`:5, `pack`:11, `write200`:32, `said200`:48, `chosen200`:49, `tally`:50, `act`:69
 
 ### 10-projects.js
 Вкладки, архив и домашняя страница
 
-`paintTabs`:5, `stash`:13, `activate`:19, `switchTab`:44, `addProject`:54, `close`:78, `bindTabMove111`:88, `place`:96, `move`:102, `up`:111, `orderTabs111`:127, `closeTab200`:138, `send`:167, `bytes79`:174, `archive79`:175, `watchArchive79`:188, `free`:190, `newTab`:210, `leaveBlank`:221, `hasFiles`:230, `dragOff`:231, `initTabs`:262, `openHome56`:288, `closeHome56`:300, `drawHome56`:304, `loadNext`:311, `pathField76`:334, `homePath76`:339, `bindPick76`:340, `saveHome76`:352, `addHome76`:359, `hint`:361, `editHome56`:369, `editTilePicture121`:388, `setFile`:396, `save`:409, `paste`:437, `bindTileMove56`:487, `clear`:497, `move`:498, `up`:513
+`paintTabs`:5, `stash`:13, `activate`:19, `switchTab`:44, `addProject`:54, `close`:78, `bindTabMove111`:88, `place`:96, `move`:102, `up`:111, `orderTabs111`:127, `closeTab200`:138, `send`:167, `bytes79`:174, `archive79`:175, `watchArchive79`:188, `free`:190, `newTab`:210, `leaveBlank`:221, `hasFiles`:230, `dragOff`:231, `initTabs`:262, `openHome56`:288, `closeHome56`:301, `drawHome56`:305, `loadNext`:312, `pathField76`:335, `homePath76`:340, `bindPick76`:341, `saveHome76`:353, `addHome76`:360, `hint`:362, `editHome56`:370, `editTilePicture121`:389, `setFile`:397, `save`:410, `paste`:438, `bindTileMove56`:488, `clear`:498, `move`:499, `up`:514
 
 ### 10-browse.js
 Встроенный проводник выбора сборки `pickAssembly113`: домашняя папка, диски, окно Windows как запасной вариант
@@ -669,17 +675,17 @@ showDrawings — состояние панели и выбор строк
 ### 12-row-menu.js
 Меню строки, удаление компонентов, резервные копии
 
-`fileItem200`:27, `archived200`:32, `byArchive200`:33, `menuIcon200`:34, `dismiss`:36, `openMenu`:39, `showFile200`:91, `exportMenu`:92, `fileMenu200`:97, `inside`:101, `dupActions33`:188, `trashDup33`:197, `rowTrashActions`:218, `removeRow`:229, `backup`:244
+`fileItem200`:27, `archived200`:32, `byArchive200`:33, `menuIcon200`:34, `dismiss`:36, `openMenu`:39, `showFile200`:91, `exportMenu`:92, `fileMenu200`:97, `inside`:101, `dupActions33`:189, `trashDup33`:198, `rowTrashActions`:219, `removeRow`:230, `backup`:245
 
 ### 13-paint-settings.js
 Покраска, палитра, расширенные настройки, колонки спецификации
 
-`paintingTab35`:2, `toRgb`:5, `pad`:6, `paint`:7, `collect`:31, `advanced33`:69, `opt`:70, `select`:71, `addRule33`:111, `rules33`:116, `ignored33`:117, `read33`:123, `height33`:161, `currentRa35`:183, `rough33`:190, `signIcon93`:203, `roughBlock93`:204, `bindRough93`:212, `value`:216, `draw`:221, `press`:222, `choose`:232, `raCell35`:246, `suppressed`:252, `other33`:253, `duplicates33`:254, `ownerFilter33`:264, `matchOwner33`:278, `paletteMatch`:282, `by`:284, `swatch33`:291, `paintDialog`:294, `partKey`:308, `tally`:309, `refreshPaint`:314, `specCols33`:344, `specWidths36`:352, `specChoose33`:399, `pdf33Title`:416, `pdf33Settings`:417, `pdfLink33`:423, `style33`:430
+`paintingTab35`:2, `toRgb`:5, `pad`:6, `paint`:7, `collect`:31, `advanced33`:69, `opt`:70, `select`:71, `addRule33`:116, `rules33`:121, `ignored33`:122, `read33`:128, `height33`:168, `currentRa35`:190, `rough33`:197, `signIcon93`:210, `roughBlock93`:211, `bindRough93`:219, `value`:223, `draw`:228, `press`:229, `choose`:239, `raCell35`:253, `suppressed`:259, `other33`:260, `duplicates33`:261, `ownerFilter33`:271, `matchOwner33`:285, `paletteMatch`:289, `by`:291, `swatch33`:298, `paintDialog`:301, `partKey`:315, `tally`:316, `refreshPaint`:321, `specCols33`:351, `specWidths36`:359, `specChoose33`:406, `pdf33Title`:423, `pdf33Settings`:424, `pdfLink33`:430, `style33`:437
 
 ### 14-preview.js
 Предпросмотр моделей и проекций
 
-`pdfVersion200`:6, `viewKey35`:7, `preview35`:8, `pump36`:18, `active`:26, `embedded36`:41, `next`:43, `free`:49, `previewUrl37`:61, `previewSource37`:64, `display36`:69, `valid`:73, `paint`:75, `sharpSpec111`:112, `dockPosition134`:141, `select`:188, `model36`:202, `text130`:214, `dockDocuments134`:219, `dockAvailable134`:245, `dockPreference134`:253, `dockMode134`:262, `dockPlan134`:278, `paintDock134`:288, `sourceNote200`:302, `showDock36`:316, `load`:354, `updateDock36`:360, `refresh36`:372, `settings36`:378, `change36`:379, `previewOptions41`:384, `rowAt200`:390, `fixMenu200`:403, `linkedMenu200`:408, `specPlaces200`:431, `sign`:432, `specMenu200`:436, `title`:440, `showInSpec200`:446, `light`:464, `on`:466, `sheetMenu200`:476, `previewMenu41`:484, `choose`:489, `root`:490, `options`:507, `apply`:509, `mark`:520, `show`:521, `chooseView`:530, `cancel33`:557, `enter36`:571, `next`:602, `drawFill33`:609, `apply`:613, `shift`:627, `addGrip`:652
+`pdfVersion200`:6, `modelsOf200`:10, `viewKey35`:16, `preview35`:17, `pump36`:27, `active`:35, `embedded36`:50, `next`:52, `free`:58, `previewUrl37`:70, `previewSource37`:73, `display36`:78, `valid`:82, `paint`:84, `sharpSpec111`:121, `dockPosition134`:150, `select`:197, `model36`:211, `text130`:223, `dockDocuments134`:228, `dockAvailable134`:254, `dockPreference134`:262, `dockMode134`:271, `dockPlan134`:287, `paintDock134`:297, `sourceNote200`:311, `showDock36`:325, `load`:363, `updateDock36`:369, `refresh36`:381, `settings36`:387, `change36`:388, `previewOptions41`:393, `rowAt200`:399, `fixMenu200`:412, `linkedMenu200`:417, `specPlaces200`:440, `sign`:441, `specMenu200`:445, `title`:449, `showInSpec200`:455, `light`:473, `on`:475, `sheetMenu200`:485, `previewMenu41`:493, `choose`:498, `root`:499, `options`:516, `apply`:518, `mark`:529, `show`:530, `chooseView`:539, `cancel33`:566, `enter36`:580, `next`:611, `drawFill33`:618, `apply`:622, `shift`:636, `addGrip`:661
 
 ### 15-fonts-headers.js
 Шрифты, шапки и сворачивание столбцов
@@ -714,12 +720,12 @@ showDrawings — состояние панели и выбор строк
 ### 20-layout.js
 mountBars72 — группы, кнопки, перенос старых настроек
 
-`mountBars72`:1, `presets`:23, `rank`:38, `outside75`:42, `layers98`:53, `folder111`:64, `print112`:71, `stepBar130`:77, `related`:90, `normalize75`:91, `common200`:106
+`mountBars72`:1, `presets`:23, `rank`:38, `outside75`:42, `layers98`:53, `folder111`:64, `print112`:71, `stepBar130`:77, `related`:90, `normalize75`:91, `common200`:108, `topBar200`:115
 
 ### 20-position.js
 Расчёт положения блоков и привязки
 
-`schedule`:1, `blockLeft`:4, `tableEdges75`:7, `groups75`:20, `arrange75`:22, `snapLeft`:29, `lost200`:51, `position`:56, `split200now`:104, `flag200`:115, `seen200`:116, `fitCommon200`:117, `groups`:123, `over`:124, `place75`:136, `sizeOf`:138, `fit75`:194, `widthOf`:200
+`schedule`:1, `blockLeft`:4, `tableEdges75`:7, `groups75`:20, `arrange75`:22, `snapLeft`:29, `lost200`:51, `position`:56, `split200now`:108, `headOnce200`:111, `top200now`:112, `topMore200`:116, `flag200`:133, `seen200`:134, `full200`:137, `fitCommon200`:138, `over`:150, `groups`:159, `over`:160, `place75`:172, `sizeOf`:174, `fit75`:230, `widthOf`:236
 
 ### 20-size.js
 Размеры панелей и разделители
@@ -729,12 +735,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 20-drag.js
 Построение, перенос кнопок и сохранение раскладки
 
-`rebuild`:1, `end`:50, `plan74`:55, `box`:62, `fits`:83, `preview74`:88, `freeze74`:100, `title`:171, `copy75`:207, `standard75`:210, `scopePreview46`:242
+`rebuild`:1, `end`:50, `plan74`:55, `box`:62, `fits`:83, `preview74`:88, `freeze74`:100, `title`:171, `copy75`:209, `standard75`:212, `scopePreview46`:249
 
 ### 21-bar-layouts.js
 Снимки расстановки кнопок: готовые и свои, раздел настроек «Кнопки»
 
-`builtinBars75`:2, `at`:5, `table`:6, `after`:7, `sources`:12, `apply`:13, `rare`:14, `barsPanel75`:66, `bindDocOrder110`:72, `draw`:76, `move`:80, `bindBars75`:103, `draw`:111, `row`:113, `save`:127
+`builtinBars75`:2, `at`:5, `table`:6, `after`:7, `sources`:12, `apply`:13, `rare`:14, `barsPanel75`:66, `bindDocOrder110`:72, `draw`:76, `move`:80, `bindBars75`:103, `topOn`:106, `draw`:114, `row`:116, `save`:130
 
 ### 22-materials.js
 Окно выбора материала, подключённые библиотеки, раздел настроек «Материалы»
@@ -749,12 +755,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 23-links.js
 Красная и зелёная кнопки строк «Структуры», окна проблем и связей, восстановление связей чертежей
 
-`drawings88`:3, `linkedTo88`:7, `lostDocs88`:8, `places88`:10, `linkCount88`:14, `fixed95`:17, `marks88`:23, `splitTitle88`:31, `backText97`:36, `showEdit103`:38, `skipBox113`:47, `bindSkip113`:48, `problems88`:54, `field`:57, `again`:73, `draw`:86, `fixFrom200`:125, `look`:129, `grams200`:140, `drawFacts200`:147, `put`:151, `drawFactsHtml200`:177, `drawFactsPaint200`:186, `drawFactsRead200`:187, `drawFactFix200`:194, `linkGroups88`:208, `line`:210, `file`:211, `state`:212, `group`:213, `bindLinks88`:218, `links88`:236, `copyPaths90`:238, `relink88`:250, `reread200`:260, `repairLinks88`:267, `issues`:272, `layer200`:306, `putLayer200`:310, `setLayer200`:315, `swapLayers200`:324, `syncLayers98`:326, `openLayers200`:334, `drawLayers200`:346, `mountLayers98`:350
+`drawings88`:3, `linkedTo88`:7, `lostDocs88`:8, `places88`:10, `linkCount88`:14, `fixed95`:17, `marks88`:23, `splitTitle88`:31, `backText97`:36, `showEdit103`:38, `skipBox113`:47, `bindSkip113`:48, `problems88`:54, `field`:57, `again`:73, `draw`:86, `fixFrom200`:126, `look`:130, `grams200`:141, `oldMass200`:149, `drawFacts200`:150, `put`:154, `drawFactsHtml200`:180, `drawFactsPaint200`:189, `drawFactsRead200`:190, `drawFactFix200`:197, `linkGroups88`:211, `line`:213, `file`:214, `state`:215, `group`:216, `bindLinks88`:221, `links88`:239, `copyPaths90`:241, `relink88`:253, `reread200`:263, `repairLinks88`:270, `issues`:275, `layer200`:309, `putLayer200`:313, `setLayer200`:318, `swapLayers200`:327, `syncLayers98`:329, `openLayers200`:337, `drawLayers200`:349, `mountLayers98`:353
 
 ### 24-card.js
 Карточка объекта: окно со всеми сведениями о компоненте
 
-`card105`:2, `grams`:5, `line`:6, `previous`:9, `input`:10, `field`:14, `reading`:15, `section`:16, `act`:17, `through`:115
+`lazyLayers200`:4, `ask`:7, `card105`:18, `grams`:21, `line`:22, `previous`:25, `input`:26, `field`:30, `reading`:31, `section`:32, `act`:33, `through`:127
 
 ### 25-structure.js
 Мини-режим и скобки «Структуры», колёсико на «Вхождении», правка имён ПКИ, меню «Копировать / Вставить»
@@ -834,12 +840,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 32-checks130.js
 —
 
-`off130`:30, `decimalLook130`:35, `decimalRuns130`:37, `decimalWords130`:41, `n`:42, `decimalRules130`:46, `decimal130`:61, `checksFields130`:62, `row`:63, `group`:64, `bindChecks130`:76, `show`:78, `readChecks130`:89
+`off130`:30, `decimalLook130`:35, `decimalRuns130`:37, `decimalWords130`:41, `n`:42, `decimalRules130`:46, `decimalRest130`:61, `decimal130`:70, `checksFields130`:71, `row`:72, `group`:73, `bindChecks130`:85, `show`:87, `readChecks130`:98
 
 ### 33-spec-editor.js
 —
 
-`selectedAssembly150`:8, `format150`:20, `assemblyDrawing150`:25, `plain150`:27, `wrap150`:29, `sectionNo150`:30, `parts150`:33, `match150`:34, `links150`:36, `kind150`:46, `fill150`:54, `keepOwn200`:81, `fillKeep200`:90, `draft150`:115, `persist150`:133, `mutate150`:136, `root150`:146, `remount150`:147, `showSpecEditor150`:148, `undoStep200`:167, `renumber200`:174, `fillSheet200`:180, `commands150`:181, `dropped200`:188, `needsRow200`:190, `addMissing150`:192, `mountEditor150`:196, `status150`:236, `at150`:246, `fit150`:247, `lines150`:262, `push`:265, `pending150`:285, `sectionToTree200`:308, `moveSection200`:328, `cellToTree200`:337, `treeValue200`:353, `sheetMapped200`:365, `to`:366, `follow`:368, `healRows200`:382, `heal`:384, `sheetBack200`:404, `putTree200`:423, `treeFollow200`:429, `undoSheet200`:443, `acceptPending150`:449, `settle150`:453, `line150`:469, `pendingTitle150`:509, `name`:510, `fitCell150`:519, `fitSheet150`:536, `run`:542, `sheets150`:546, `drawSheet150`:563, `drawSources150`:586, `onSheet150`:620, `inBranch150`:621, `dockSheet150`:622, `componentHl150`:652, `sheetButton150`:664, `host`:665, `closeDock150`:677, `mountDock150`:689, `clearTree150`:717, `treeMarks150`:721, `sheetText150`:741, `highlight150`:746, `paintHl150`:757, `hover150`:775, `insert150`:843, `clearDrop150`:942, `emptyPlace200`:947, `real`:950, `row`:954
+`selectedAssembly150`:8, `format150`:20, `assemblyDrawing150`:25, `plain150`:27, `wrap150`:29, `sectionNo150`:30, `parts150`:33, `match150`:34, `links150`:36, `kind150`:46, `fill150`:54, `keepOwn200`:81, `fillKeep200`:90, `draft150`:115, `persist150`:133, `mutate150`:136, `root150`:146, `remount150`:147, `showSpecEditor150`:148, `undoStep200`:167, `renumber200`:174, `fillSheet200`:180, `commands150`:181, `dropped200`:188, `needsRow200`:190, `addMissing150`:192, `mountEditor150`:196, `status150`:236, `at150`:246, `fit150`:247, `lines150`:262, `push`:265, `pending150`:285, `sectionToTree200`:308, `moveSection200`:328, `cellToTree200`:337, `treeValue200`:353, `sheetMapped200`:365, `to`:366, `follow`:369, `healRows200`:383, `heal`:385, `sheetBack200`:405, `putTree200`:424, `treeFollow200`:430, `undoSheet200`:444, `acceptPending150`:450, `settle150`:454, `line150`:470, `pendingTitle150`:510, `name`:511, `fitCell150`:520, `fitSheet150`:537, `run`:543, `sheets150`:547, `drawSheet150`:564, `drawSources150`:587, `onSheet150`:621, `inBranch150`:622, `dockSheet150`:623, `componentHl150`:653, `sheetButton150`:665, `host`:666, `closeDock150`:678, `mountDock150`:690, `clearTree150`:719, `treeMarks150`:723, `sheetText150`:743, `highlight150`:748, `paintHl150`:759, `hover150`:777, `insert150`:845, `clearDrop150`:944, `emptyPlace200`:949, `real`:952, `row`:956
 
 ### 34-spec-check.js
 —
@@ -859,7 +865,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 37-remarks.js
 —
 
-`structureRemarks181`:7, `drawingRemarks181`:17, `specList181`:29, `specCount181`:38, `count181`:39, `placeRemarks200`:63, `foldRemarks200`:73, `closeRemarks200`:74, `showRemarks181`:109, `name`:112, `block`:113, `runSpec181`:150
+`structureRemarks181`:7, `drawingRemarks181`:17, `specList181`:29, `specCount181`:38, `count181`:39, `placeRemarks200`:63, `foldRemarks200`:73, `closeRemarks200`:74, `showRemarks181`:109, `name`:112, `block`:113, `remarkRow`:118, `runSpec181`:158
 
 ### 38-tree-search.js
 —
@@ -884,7 +890,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 42-strip190.js
 —
 
-`newStrip200`:17, `stripRoot190`:21, `treeInside200`:30, `hasSheet200`:35, `stripOne200`:36, `stripPages190`:37, `sb`:40, `stripHeight190`:88, `stripPageHeight190`:90, `stripSeen200`:92, `stripAt190`:97, `stripMount190`:104, `to`:173, `resized`:188, `stripPaint190`:246, `stripTitle200`:258, `stripBuild190`:259, `stripWiden200`:274, `stripGo190`:283, `stripCurrent190`:292, `stripLens200`:312, `stripFresh200`:318, `label`:325, `here`:329, `stripSettle190`:357, `specRow200`:371, `stripRowFirst200`:374, `stripMove200`:384, `go`:387, `stripTreeLater200`:398, `stripTree190`:403, `findRow`:408, `stripRow190`:426, `stripSpec200`:439, `stripZoom190`:447, `hideStrip190`:467, `stripModel200`:477, `stripView200`:478, `stripDark200`:495, `stripMarks200`:510, `lookChip200`:514, `dockStrip190`:542, `dockOwnStrip200`:549, `stripFollow200`:569, `stripSb190`:586, `stripSbLabel200`:589, `stripLeaders190`:597, `stripPlace190`:621, `stripPlaceAll190`:628, `stripMark190`:630, `stripNear190`:638, `stripLead190`:649
+`newStrip200`:17, `stripRoot190`:21, `treeInside200`:30, `hasSheet200`:35, `stripOne200`:36, `stripPages190`:37, `sb`:40, `stripHeight190`:88, `stripPageHeight190`:90, `stripSeen200`:92, `stripAt190`:97, `stripMount190`:104, `to`:176, `resized`:191, `stripPaint190`:249, `stripPdf200`:263, `stripSheet200`:264, `freshId200`:268, `stripWait200`:269, `stripBack200`:286, `stripTitle200`:287, `stripBuild190`:288, `stripWiden200`:304, `stripGo190`:313, `stripCurrent190`:322, `stripLens200`:342, `stripFresh200`:348, `label`:355, `here`:359, `lateText200`:392, `lateButton200`:393, `lateAsk200`:400, `stripSettle190`:417, `specRow200`:431, `stripRowFirst200`:434, `stripMove200`:444, `go`:447, `stripTreeLater200`:458, `stripTree190`:463, `findRow`:468, `stripRow190`:486, `stripSpec200`:499, `stripZoom190`:507, `hideStrip190`:531, `stripModel200`:541, `stripView200`:542, `stripDark200`:559, `stripMarks200`:574, `lookChip200`:578, `dockStrip190`:607, `dockOwnStrip200`:614, `stripFollow200`:634, `stripSb190`:651, `stripSbLabel200`:654, `stripLeaders190`:663, `stripPlace190`:687, `stripPlaceAll190`:694, `stripMark190`:696, `stripNear190`:704, `stripLead190`:715
 
 ### 79-two-strips200.js
 —
@@ -919,7 +925,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 85-pair200.js
 —
 
-`isSb200`:6, `pairOwner200`:7, `pairState200`:11, `pairSay200`:38, `pairAct200`:42, `fileShown200`:52, `filePair200`:60, `fileHtml200`:73, `fileLine200`:78
+`isSb200`:6, `pairOwner200`:7, `pairState200`:11, `pairSay200`:38, `pairAct200`:42, `fileShown200`:52, `filePair200`:60, `fileHtml200`:73, `fileLine200`:78, `specLine200`:94
 
 ### 86-notice-journal200.js
 —
@@ -939,12 +945,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 89-record200.js
 —
 
-`plainText200`:11, `oneLine200`:12, `carries200`:15, `recordIndex200`:22, `places200`:31, `put`:35, `clashes200`:74, `recordWhere200`:75, `clashTip200`:76, `recordJudge200`:77, `recordPaint200`:87, `recordAsk200`:99, `recordTake200`:116, `recordStale200`:124, `recordQuick200`:132, `recordCatchUp200`:138, `recordNews200`:156, `recordEdits200`:165, `recordHtml200`:166, `state`:173, `recordBox200`:180, `recordCheck200`:190, `stampWith200`:211, `recordWrite200`:217, `recordGo200`:239, `applyModels200`:252, `pack`:256, `to`:258, `paperStop200`:268, `stampCore200`:278, `stampOwn200`:289, `stampLone200`:303, `stampOwnHtml200`:308, `stampModels200`:312, `unfinished200`:325
+`plainText200`:11, `oneLine200`:12, `carries200`:15, `recordIndex200`:22, `places200`:31, `put`:35, `clashes200`:74, `recordWhere200`:75, `clashTip200`:76, `recordJudge200`:77, `recordPaint200`:87, `recordAsk200`:99, `recordTake200`:117, `recordStale200`:125, `recordQuick200`:133, `recordCatchUp200`:139, `recordNews200`:157, `recordEdits200`:166, `recordHtml200`:167, `state`:174, `recordBox200`:181, `recordCheck200`:191, `stampWith200`:212, `recordWrite200`:218, `recordGo200`:240, `applyModels200`:253, `pack`:257, `to`:259, `paperStop200`:267, `stampCore200`:277, `stampOwn200`:288, `stampLone200`:302, `stampOwnHtml200`:307, `stampModels200`:311, `unfinished200`:324
 
 ### 90-graph200.js
 —
 
-`graphHtml200`:5, `on`:6, `line`:8, `part`:13, `graphInto200`:19, `draw`:22, `webHue200`:37, `webKey200`:44, `webWaitOf200`:45, `webStamps200`:50, `webJobs200`:57, `whyOf200`:77, `graphAct200`:86, `pdfMenu200`:93, `scope`:95, `item`:96, `pdfAsk200`:101, `kindOf`:105, `lines`:107, `count`:116, `bondOf200`:124, `add`:127, `names`:128, `graphType200`:157, `graphBadge200`:158, `tickHtml200`:164, `graphLegend200`:169, `graphAt200`:182, `placeGraph200`:183, `say`:189, `foldGraph200`:193, `closeGraph200`:194, `showGraph200`:231, `webName200`:238, `webAt200`:239, `trail200`:242, `trailGo200`:249, `step`:250, `graphBack200`:257, `way200`:269, `lostGraph200`:280, `openGraph200`:292, `graphPick200`:304, `webWinLoad200`:305, `webWinSync200`:327, `webMount200`:346, `was`:365, `edited`:380, `stampsOf`:381, `touchedKeys`:384, `act`:385, `next`:391, `tying`:401, `tagsOf`:403, `huesOf`:414, `hueNode`:415, `wire`:417, `rowOf`:426, `fieldHtml`:429, `inSpecNow`:435, `propsHtml`:437, `flat`:438, `moreHtml`:443, `signs`:452, `whys`:454, `paperHtml`:474, `ghostHtml`:476, `meHtml`:482, `oldPdf`:493, `nodeHtml`:494, `el`:509, `seen`:510, `place`:515, `late`:522, `paint`:532, `commit`:603, `refill`:608, `again`:627, `away`:628, `quick`:631, `canTie`:643, `tie`:644, `unput`:645, `take`:647, `fix`:648, `put`:650, `model`:652, `mend`:676, `from`:679, `run`:688, `read`:697, `pdf`:705, `go`:706, `write`:711, `see`:752, `attach`:760, `seeNode`:761, `has`:765, `redOf`:778, `to`:784, `holdGraph200`:830, `webPanel200`:831, `webCenter200`:872, `filesText200`:888
+`graphHtml200`:5, `on`:6, `line`:8, `part`:13, `graphInto200`:19, `draw`:22, `editId200`:31, `tableEdits200`:35, `editsText200`:40, `writeText200`:41, `writeFiles200`:44, `webHue200`:73, `webKey200`:80, `webWaitOf200`:81, `webTake200`:87, `webDone200`:88, `to`:89, `webStamps200`:101, `webJobs200`:108, `webText200`:127, `whyOf200`:134, `graphAct200`:143, `pdfMenu200`:150, `scope`:152, `item`:153, `pdfAsk200`:158, `kindOf`:162, `lines`:164, `count`:173, `bondOf200`:181, `add`:184, `names`:185, `typeName200`:214, `graphType200`:215, `printLine200`:217, `graphBadge200`:222, `tickHtml200`:228, `graphLegend200`:233, `graphAt200`:246, `placeGraph200`:247, `say`:253, `foldGraph200`:257, `closeGraph200`:258, `showGraph200`:295, `webName200`:302, `webAt200`:303, `trail200`:306, `arrow`:310, `trailGo200`:314, `step`:315, `graphBack200`:324, `way200`:338, `lostGraph200`:351, `openGraph200`:363, `graphPick200`:375, `webWinLoad200`:376, `webWinSync200`:398, `webMount200`:417, `was`:436, `edited`:450, `stampsOf`:451, `touchedKeys`:454, `act`:455, `next`:461, `tying`:471, `tagsOf`:473, `huesOf`:484, `hueNode`:485, `wire`:487, `rowOf`:496, `codeOf`:501, `codeHtml`:507, `codeNode`:508, `fieldHtml`:509, `inSpecNow`:515, `propsHtml`:517, `flat`:518, `moreHtml`:523, `signs`:532, `whys`:534, `paperHtml`:554, `ghostHtml`:556, `meHtml`:562, `nodeHtml`:572, `el`:587, `seen`:588, `place`:593, `late`:600, `recount`:611, `paint`:612, `commit`:684, `refill`:689, `typeCode`:692, `again`:715, `away`:716, `quick`:719, `canTie`:730, `tie`:731, `unput`:732, `take`:734, `fix`:735, `put`:737, `model`:739, `mend`:762, `from`:765, `run`:774, `read`:785, `pdf`:793, `go`:794, `write`:799, `see`:856, `attach`:864, `seeNode`:865, `has`:869, `redOf`:882, `to`:888, `holdGraph200`:937, `webPanel200`:938, `webCenter200`:984, `filesText200`:1000
 
 ### 91-spec-graph200.js
 —
@@ -969,7 +975,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 95-watch200.js
 —
 
-`watchSay200`:20, `watchStop200`:21, `no`:24, `watchCard200`:63, `watchOpen200`:64, `watchTurn200`:78, `watchWrites200`:90, `watchPaint200`:99, `hit`:102
+`watchSay200`:30, `watchBusySay200`:31, `watchHit200`:32, `watchRow200`:34, `watchPaper200`:35, `watchGraphOf200`:36, `watchObject200`:37, `watchPlace200`:43, `watchUndo200`:60, `watchStop200`:61, `no`:64, `watchCard200`:115, `watchOpen200`:116, `watchTurn200`:140, `watchEdits200`:154, `watchBase200`:155, `watchNew200`:157, `watchTyped200`:164, `watchWrites200`:211, `watchPaint200`:226, `watchNodes200`:241
 
 ### 96-menus200.js
 —
@@ -994,7 +1000,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 46-equal190.js
 —
 
-`halfViews190`:14, `pairFits190`:29, `pairOther190`:30, `halfDock190`:31, `head`:49, `which`:80, `activeHalf190`:112, `layoutHalves190`:125, `syncHalves190`:146, `go`:150, `fill`:156, `assemblyOf190`:173, `halfView200`:183, `shownViews200`:188, `moveViews200`:196, `mirrorShare200`:214, `chooseView190`:223, `pickView200`:280, `stepView190`:282, `showAssembly190`:290, `needTree190`:302, `pairRow190`:311, `pairShow190`:320, `pairFollow190`:327, `pairDock190`:334, `highlightRow190`:351
+`halfViews190`:14, `pairFits190`:29, `pairOther190`:30, `halfDock190`:31, `head`:49, `which`:80, `activeHalf190`:112, `layoutHalves190`:125, `syncHalves190`:146, `go`:150, `fill`:156, `assemblyOf190`:176, `halfView200`:186, `shownViews200`:191, `moveViews200`:199, `mirrorShare200`:217, `chooseView190`:226, `pickView200`:283, `stepView190`:285, `showAssembly190`:293, `needTree190`:305, `pairRow190`:314, `pairShow190`:323, `pairFollow190`:330, `pairDock190`:337, `highlightRow190`:354
 
 ### 47-panels200.js
 —
@@ -1004,7 +1010,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 48-spec-notes200.js
 —
 
-`treeArea200`:8, `drawArea200`:21, `narrows200`:24, `home200`:26, `setTree200`:38, `setDraw200`:44, `aimTree200`:51, `admit200`:59, `aimDraw200`:61, `chooseArea200`:68, `chooseRoot200`:69, `headerRoot200`:81, `isoBadge200`:94, `headParts200`:102, `headAlone200`:103, `isolateHead200`:106, `switchOnly200`:130, `syncPaths200`:144, `specNote200`:180, `noteEdit200`:181, `loadNotes200`:182, `live`:190, `paintNotes200`:217
+`treeArea200`:8, `drawArea200`:21, `narrows200`:24, `home200`:26, `setTree200`:38, `setDraw200`:44, `aimTree200`:51, `admit200`:59, `aimDraw200`:61, `chooseArea200`:68, `chooseRoot200`:69, `headerRoot200`:81, `isoBadge200`:94, `lampBadge200`:95, `headParts200`:103, `headAlone200`:104, `isolateHead200`:107, `switchOnly200`:133, `rootList200`:149, `syncPaths200`:155, `specNote200`:195, `noteEdit200`:196, `loadNotes200`:197, `live`:205, `paintNotes200`:232
 
 ### 49-find200.js
 —
@@ -1034,7 +1040,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 54-spec-issues200.js
 —
 
-`loadOrigin200`:5, `originRows200`:16, `eq`:18, `originIssues200`:27, `loadIssues200`:39, `issueRows200`:56, `ownIssues200`:58, `listIssues200`:61, `paintIssues200`:73, `goIssue200`:93, `askAttach200`:103, `unsaved200`:115, `closeDoc200`:120, `attachDrawings200`:130
+`loadOrigin200`:5, `originRows200`:16, `eq`:18, `originIssues200`:27, `loadIssues200`:39, `issueRows200`:56, `ownIssues200`:58, `listIssues200`:61, `paintIssues200`:73, `goIssue200`:94, `askAttach200`:104, `unsaved200`:116, `closeDoc200`:121, `attachDrawings200`:131
 
 ### 55-number200.js
 —
@@ -1074,12 +1080,12 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 62-help200.js
 —
 
-`showHelp200`:104
+`showHelp200`:115
 
 ### 63-zones200.js
 —
 
-`zonesOn200`:12, `zoneRead200`:14, `zoneTake200`:15, `zonesLoad200`:35, `same`:40, `zoneSure200`:51, `zoneReadAll200`:69, `specs`:71, `zoneRow200`:84, `stem`:88, `zoneCodes200`:93, `zoneAll200`:98, `zoneIssues200`:130, `zoneRects200`:132, `count`:139, `zoneText200`:143, `zonePage200`:147, `specPaint200`:166, `zonesPaint200`:179, `zonePending200`:187, `zoneWrong200`:188, `zoneBar200`:197, `specsUnread200`:217, `specSay200`:222, `say`:224, `zoneJump200`:231, `zoneClose200`:239, `zoneSet200`:240, `zonePlace200`:247, `zoneEdit200`:253, `typed`:284, `done`:285, `zoneWhy200`:304, `zoneClick200`:317, `zoneSave200`:330, `show`:334, `zoneWrite200`:344, `zoneExport200`:400, `zonePdf200`:410, `zoneUndo200`:418, `historyBack200`:428, `zoneSwitch200`:445, `zoneMount200`:452, `open`:483, `zoneCurrent200`:500
+`zonesOn200`:12, `zoneRead200`:14, `zoneTake200`:15, `zonesLoad200`:36, `same`:41, `zoneSure200`:52, `zoneReadAll200`:70, `specs`:72, `zoneRow200`:85, `stem`:89, `zoneCodes200`:94, `zoneAll200`:99, `zoneIssues200`:131, `zoneRects200`:133, `count`:140, `zoneText200`:144, `zonePage200`:148, `specPaint200`:167, `zonesPaint200`:180, `zonePending200`:188, `zoneWrong200`:189, `zoneBar200`:198, `specsUnread200`:218, `specSay200`:223, `say`:225, `zoneJump200`:232, `zoneClose200`:240, `zoneSet200`:241, `zonePlace200`:250, `zoneEdit200`:256, `typed`:287, `done`:288, `zoneWhy200`:307, `zoneClick200`:320, `zoneSave200`:333, `zoneNow200`:351, `zoneWrite200`:364, `zoneExport200`:421, `zonePdf200`:431, `zoneUndo200`:439, `historyBack200`:449, `zoneSwitch200`:466, `zoneMount200`:473, `open`:504, `zoneCurrent200`:521
 
 ### 64-spec-zones200.js
 —
@@ -1094,7 +1100,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 66-hover200.js
 —
 
-`hoverDrawings200`:5, `hoverPlaces200`:9, `hoverUids200`:14, `hoverPaint200`:22, `hoverScroll200`:45, `hoverNow200`:60, `lit`:69
+`hoverDrawings200`:5, `hoverPlaces200`:9, `hoverUids200`:14, `hoverPaint200`:26, `hoverScroll200`:49, `hoverNow200`:64, `lit`:73
 
 ### 67-skips200.js
 —
@@ -1114,7 +1120,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 72-tools200.js
 —
 
-`press200`:12, `toolKind200`:42, `toolPrefs200`:43, `keepTools200`:53, `splitBars200`:58, `cellOf`:69, `viewOf`:70, `marks`:93, `target`:100, `runTool200`:123, `toolAt200`:130, `toolName200`:138, `moreTools200`:139, `offTool200`:144, `toolMenu200`:145, `syncTools200`:160, `go`:163, `drawHalfTools200`:166, `pressHalfTool200`:184, `drawTools200`:189, `fitTools200`:217
+`press200`:12, `toolKind200`:42, `toolPrefs200`:43, `keepTools200`:53, `splitBars200`:58, `topBars200`:62, `cellOf`:73, `viewOf`:74, `marks`:97, `target`:104, `runTool200`:127, `toolAt200`:134, `toolName200`:142, `moreTools200`:143, `offTool200`:148, `toolMenu200`:149, `syncTools200`:164, `go`:167, `drawHalfTools200`:170, `pressHalfTool200`:188, `drawTools200`:193, `fitTools200`:221
 
 ### 73-spaces200.js
 —
@@ -1124,7 +1130,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 74-paper200.js
 —
 
-`fileTips200`:8, `name`:9, `fileSwitch200`:19, `swapSheets200`:30, `leafPaper200`:53, `now`:54, `put`:57
+`fileTips200`:8, `name`:9, `fileSwitch200`:19, `swapSheets200`:31, `leafPaper200`:54, `now`:55, `put`:58
 
 ### 75-links200.js
 —
@@ -1164,15 +1170,60 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-draw-graph200.js
 —
 
-`drawObject200`:5, `paperOf200`:7, `isPaper200`:11, `paperHas200`:12, `drawRead200`:14, `drawWinLoad200`:19, `drawGraphs200`:33, `drawMount200`:35, `row`:40, `print`:42, `line`:47, `part`:48, `field`:54, `meHtml`:61, `levels`:67, `node`:78, `worst`:79, `modelHtml`:80, `specHtml`:86, `othersHtml`:91, `ghost`:97, `bar`:113, `draw`:121, `again`:133, `run`:134, `goOf`:140, `see`:141
+`drawObject200`:5, `paperOf200`:7, `isPaper200`:11, `paperHas200`:12, `drawRead200`:14, `drawWinLoad200`:19, `drawGraphs200`:33, `drawMount200`:35, `row`:40, `print`:42, `line`:47, `part`:48, `field`:54, `meHtml`:61, `levels`:67, `node`:78, `worst`:79, `modelHtml`:80, `specHtml`:86, `othersHtml`:91, `ghost`:97, `bar`:113, `draw`:121, `again`:133, `run`:134, `goOf`:141, `see`:142
 
 ### 99-view-row200.js
 —
 
-`rowOn200`:6, `rowSet200`:8, `rowTick200`:14, `rowOf200`:17, `stripTop200`:18, `rowWrap200`:20, `rowHere200`:39, `at`:44, `far`:49, `rowShow200`:53, `rowNear200`:59, `rowSize200`:61, `rowPicture200`:70, `rowJust200`:78, `rowClick200`:80, `rowKey200`:93, `rowZoom200`:103, `rowSync200`:112
+`rowOn200`:6, `rowSet200`:8, `rowTick200`:14, `rowOf200`:17, `stripTop200`:18, `rowWrap200`:20, `rowHere200`:39, `at`:44, `far`:49, `rowShow200`:53, `rowNear200`:59, `rowSize200`:61, `rowPicture200`:70, `rowJust200`:78, `rowClick200`:80, `rowKey200`:93, `zoomAim200`:105, `rowAim200`:120, `rowScale200`:132, `rowZoom200`:137, `rowSync200`:147
+
+### 99-field200.js
+—
+
+`sheetMm200`:10, `fieldPages200`:15, `fieldShelves200`:27, `fieldGroups200`:35, `fieldGroupSize200`:48, `fieldPlace200`:54, `place`:57, `fieldBuild200`:68, `fieldCode200`:92, `fieldName200`:93, `fieldTitle200`:94, `fieldPicture200`:96, `fieldSeen200`:116, `fieldSharp200`:121, `fieldDraw200`:130, `fieldLeast200`:143, `fieldFit200`:144, `fieldZoom200`:151, `fieldMark200`:159, `fieldPick200`:167, `fieldOpen200`:177, `place`:188, `fieldClose200`:207, `fieldSay200`:220, `fieldMouse200`:225, `tile`:226
+
+### 99-home-tips200.js
+—
+
+`homeTips200`:3, `homeTip200`:4
+
+### 99-notify200.js
+—
+
+`writeAsked200`:4, `writeTold200`:11
+
+### 99-reread200.js
+—
+
+`rowsMatch200`:5, `place`:7, `readAgain200`:26, `move`:32, `editsList200`:52, `editsPlain200`:53, `to`:78
+
+### 99-type-icons200.js
+—
+
+`typeIcon200`:2, `cube`:4
+
+### 99-feed200.js
+—
+
+`feedTime200`:12, `feedTurn200`:13, `feedPaint200`:17
+
+### 99-digits200.js
+—
+
+`digitRows200`:9, `digitGraph200`:17, `cardOf200`:23, `cardFill200`:29, `fillNodes200`:35, `again`:45, `digitPaint200`:48, `done`:50, `digitLegend200`:71, `freshRow200`:83
+
+### 99-eye200.js
+—
+
+`eyeOff200`:6, `eyeBranch200`:8, `eyeHolds200`:13, `eyePass200`:18, `eyeFold200`:23, `eyeBadge200`:31, `eyeTurn200`:37, `eyeOuter200`:50, `eyeMenu200`:51
+
+### 99-renew200.js
+—
+
+`renewTip200`:5, `renewHtml200`:6, `renewLate200`:11, `renewPaint200`:17, `renewDraw200`:25, `go`:29, `renewRun200`:33, `renewSheets200`:55, `sheetNews200`:74, `take`:79
 
 ## CSS: `src/ui/css`
 
 Подключаются по порядку номеров, поздние перекрывают ранние. Стили одного элемента бывают в нескольких файлах — ищи селектор Grep по всей папке.
 
-`01-base.css`, `02-drawings.css`, `03-settings-paint.css`, `04-preview-specs.css`, `05-tree-viewer.css`, `06-edits-home.css`, `07-drawing-tree.css`, `08-owner-filter.css`, `09-viewer.css`, `10-toolbar-align.css`, `11-toolbar-blocks.css`, `12-panels-types.css`, `13-toolbars-compact.css`, `14-settings.css`, `15-materials.css`, `16-modes-pairs.css`, `17-card.css`, `18-structure.css`, `19-folder-look.css`, `19-folder.css`, `20-browse.css`, `21-material-drop.css`, `21-spec-editor.css`, `22-halves.css`, `23-sections200.css`, `24-motion200.css`, `24-small200.css`, `25-notices200.css`, `26-view-bar200.css`, `27-buttons200.css`, `28-half-export200.css`, `29-themes200.css`, `30-view-row200.css`
+`01-base.css`, `02-drawings.css`, `03-settings-paint.css`, `04-preview-specs.css`, `05-tree-viewer.css`, `06-edits-home.css`, `07-drawing-tree.css`, `08-owner-filter.css`, `09-viewer.css`, `10-toolbar-align.css`, `11-toolbar-blocks.css`, `12-panels-types.css`, `13-toolbars-compact.css`, `14-settings.css`, `15-materials.css`, `16-modes-pairs.css`, `17-card.css`, `18-structure.css`, `19-folder-look.css`, `19-folder.css`, `20-browse.css`, `21-material-drop.css`, `21-spec-editor.css`, `22-halves.css`, `23-sections200.css`, `24-motion200.css`, `24-small200.css`, `25-notices200.css`, `26-view-bar200.css`, `27-buttons200.css`, `28-half-export200.css`, `29-themes200.css`, `30-view-row200.css`, `31-top-bar200.css`, `32-field200.css`, `33-types-tips200.css`, `34-feed200.css`, `35-digits200.css`

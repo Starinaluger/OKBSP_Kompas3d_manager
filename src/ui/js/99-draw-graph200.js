@@ -60,7 +60,7 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
  }
  const meHtml=()=>{
   const y=row(),sb=isSb200(key)||owners[0]?.a,place=filePlace200(path)
-  let html='<section class="node200 me200" data-act200="'+(y&&Object.keys(drawPatch(y)).length?'write':'calm')+'"><div class="head200">'+graphBadge200('draw')+'<b>'+esc(x.name)+'</b>'+(place.inside?'':outerHtml200)+'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(x.name)+'">'+icon('box')+'</button></div><span class="say200">'+esc((sb?'сборочный чертёж':'чертёж детали')+' · '+place.text)+'</span>'
+  let html='<section class="node200 me200" data-act200="'+(y&&Object.keys(drawPatch(y)).length?'write':'calm')+'"><div class="head200">'+graphBadge200('draw')+'<b>'+esc(x.name)+'</b>'+(place.inside?'':outerHtml200)+renewHtml200(net?.nodes.find(n=>n.file===path)?.views,!place.inside)+'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(x.name)+'">'+icon('box')+'</button></div><span class="say200">'+esc((sb?'сборочный чертёж':'чертёж детали')+' · '+place.text)+(net?.nodes.find(n=>n.file===path)?.views?viewsHtml200:'')+'</span>'
   if(!known(y))return html+(y?.error?'<p class="bad">Не прочитан · '+esc(y.error)+'</p>':'<p class="muted">Чертёж ещё не прочитан, штампа и проверок пока нет.</p>')+(local?'<div class="acts200"><button type="button" data-web200="read">Прочитать</button></div>':'')+'</section>'
   const issues=zoneIssues200(y),facts=owners[0]?drawFacts200(owners[0],key)||[]:[],get=k=>facts.find(f=>f.k===k),mass=get('mass'),p=print()
   const lines=['mark','name',...asmDraw33(y)?[]:['mat'],'first',zoneCode200],signed=people.filter(k=>text(y,k)),tt=text(y,'tt').split('\n').filter(s=>s.trim())
@@ -72,8 +72,8 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
    line('Масса',y.stampMass||'нет',mass&&mass.state!=='info'?mass.state:'',mass?.say||'')+(asmDraw33(y)||!y.draft.ra?'':field(y,'ra',issues,facts))+line('Форматы',y.sheetFormat||'—')+'</div>'
   html+=part('people','Подписи',levels(people),signed.length+' из '+people.length,people.map(k=>field(y,k,issues,facts)).join(''))+
    part('tt','Техтребования',levels(['tt']),tt.length?'строк '+tt.length:'нет',(tt.length?'<p class="drawTt200">'+esc(tt.join('\n'))+'</p>':'')+'<button type="button" class="link200" data-cdw200="tt">'+(tt.length?'Изменить…':'Вписать…')+'</button>')
-  html+='<div class="sums200">'+line('PDF',p?p.name:'ещё не выпущен',p?p.late?'warn':'ok':'',p?.late?'чертёж сохранён позже своего PDF':p?'щелчок — открыть':'',p?'data-web200="seepdf"':'')+'</div>'
-  return html+'<div class="acts200"><button type="button" data-web200="look">Просмотр…</button><button type="button" data-web200="file">Файл…</button>'+(local?'<button type="button" data-web200="pdf">'+(p?'Обновить PDF':'Выпустить PDF')+'</button>':'')+'</div></section>'
+  if(p)html+=printLine200(p.key,snapshot.files[p.key],p.late,local)
+  return html+'<div class="acts200"><button type="button" data-web200="look">Просмотр…</button><button type="button" data-web200="file">Файл…</button>'+(local&&!p?'<button type="button" data-web200="pdf">Выпустить PDF</button>':'')+'</div></section>'
  }
  const node=(state,badge,name,say,html,go='')=>'<section class="node200" data-act200="'+state+'"'+(go?' data-go200="'+esc(go)+'"':'')+'><div class="head200">'+badge+(go?'<button type="button" data-web200="see" title="Щелчок — показать в «Просмотре», двойной — граф этого объекта">'+esc(name)+'</button>':'<b>'+esc(name)+'</b>')+'</div><span class="say200">'+esc(say)+'</span>'+html+'</section>'
  const worst=list=>['bad','warn'].find(s=>list.some(f=>f.state===s))||'calm'
@@ -94,25 +94,25 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
   const list=rest.map(l=>({l,r:byPath.get(l.toLowerCase())})).sort((a,b)=>baseName77(a.l).localeCompare(baseName77(b.l),'ru',{numeric:true}))
   return node('calm','','Другие модели на видах','всего '+links.length+(lib.length?' · из библиотеки '+lib.length:''),rest.length?part('views','Файлы проекта','',String(rest.length),graphLegend200(list.map(y=>y.r).filter(Boolean))+'<div class="kids200">'+list.map(({l,r})=>r?'<button type="button" data-kid200="'+r.id+'" title="'+esc(l)+'\n\nЩелчок — граф этого объекта">'+graphBadge200('',r)+'<span>'+esc(webName200(r))+'</span></button>':'<button type="button" disabled title="'+esc(l)+'\nВ составе открытой сборки нет"><span>'+esc(baseName77(l))+'</span><i>нет в составе</i></button>').join('')+'</div>'):'')
  }
- const ghost=()=>'<section class="node200 ghost200" data-act200="bad"><div class="head200"><button type="button" data-web200="model" title="Указать файл модели для видов этого чертежа">модели в составе нет · указать…</button></div><span class="say200">модель этого чертежа</span></section>'
+ const ghost=()=>'<section class="node200 ghost200" data-act200="bad"><div class="head200"><b class="bad">модели в составе нет</b></div><span class="say200">модель этого чертежа</span><div class="acts200"><button type="button" data-web200="model" title="Указать файл модели для видов этого чертежа">Указать…</button></div></section>'
  box.innerHTML=trail200(back,x)+'<div class="webBox200"><div class="stage200"><svg aria-hidden="true"></svg></div></div><div class="webBar200"><p role="status"></p><button type="button" data-web200="undo">Отменить правки</button><button type="button" class="primary" data-web200="write">Записать · 1 файл</button></div>'
  const pad=box.querySelector('.webBox200'),stage=box.querySelector('.stage200'),grip=()=>pad.classList.toggle('grab200',pad.scrollWidth>pad.clientWidth+1||pad.scrollHeight>pad.clientHeight+1)
  pad.addEventListener('pointerenter',grip)
  w.place=()=>{
-  const [first,...list]=stage.querySelectorAll('.node200'),left=360,right=360,gap=44,svg=stage.querySelector('svg')
+  const [first,...list]=stage.querySelectorAll('.node200'),left=368,right=368,gap=44,svg=stage.querySelector('svg')
   if(!first)return
   let y=0,d=''
   first.style.width=left+'px'
   for(const n of list){
    n.style.width=right+'px';n.style.left=left+gap+'px';n.style.top=y+'px'
-   d+='<path class="'+n.dataset.act200+'" d="M'+left+' 18C'+(left+gap/2)+' 18 '+(left+gap/2)+' '+(y+18)+' '+(left+gap)+' '+(y+18)+'"/>';y+=n.offsetHeight+10
+   d+='<path class="'+n.dataset.act200+'" d="M'+left+' 20C'+(left+gap/2)+' 20 '+(left+gap/2)+' '+(y+20)+' '+(left+gap)+' '+(y+20)+'"/>';y+=n.offsetHeight+12
   }
-  const wide=left+gap+right,high=Math.max(first.offsetHeight,y-10)
+  const wide=left+gap+right,high=Math.max(first.offsetHeight,y-12)
   stage.style.width=wide+'px';stage.style.height=high+'px';svg.setAttribute('width',wide);svg.setAttribute('height',high);svg.innerHTML=d;grip()
  }
  const bar=()=>{
   const y=row(),n=known(y)?Object.keys(drawPatch(y)).length:0,say=box.querySelector('.webBar200 p')
-  for(const k of ['write','undo']){const b=box.querySelector('.webBar200 [data-web200='+k+']');b.classList.toggle('off200',!n);b.disabled=!!w.busy||k==='write'&&!!y?.lock}
+  for(const k of ['write','undo']){const b=box.querySelector('.webBar200 [data-web200='+k+']');b.classList.toggle('off200',!n);if(k==='write')b.textContent='Записать · '+writeText200(n,1);b.disabled=!!w.busy||k==='write'&&!!y?.lock}
   say.className=w.error?'bad':''
   say.textContent=w.busy||w.error||(n?y.lock||'Перед записью программа покажет, какие файлы изменятся':w.see||(y?.lock?y.lock:'Щёлкните текст штампа, чтобы изменить его'))
   say.title=say.textContent
@@ -137,6 +137,7 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
   try{await fn()}catch(e){error=e.message}finally{busy('')}
   w.busy='';box.inert=false;again(error)
  }
+ w.cardFile200=n=>n.matches('.me200')?snapshot.files[key]:n.dataset.go200?.startsWith('row')?data[+n.dataset.go200.slice(4)]?.filename:snapshot.files[n.dataset.go200?.slice(4)]
  const goOf=n=>{const [t,k]=[n.dataset.go200?.slice(0,3),n.dataset.go200?.slice(4)];return t==='row'?data[+k]:t==='spw'?specObject200(k):null}
  const see=n=>{
   const me=n.matches('.me200'),to=me?null:goOf(n),r=me?owners[0]:to?.spec200?data.find(d=>d.spw?.includes(to.spec200)):to
@@ -165,15 +166,16 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
   if(b&&'cdw200' in b.dataset){w.error='';return zoneEdit200(y,b.dataset.cdw200,b)}
   if(n&&!n.matches('.ghost200')&&(act==='see'||!b&&!e.target.closest('summary,.specPart200')))return n.dataset.go200||n.matches('.me200')?see(n):undefined
   if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
-  else if(act==='crumb'||act==='mid')trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
+  else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
   else if(act==='open')openFile(key)
+  else if(act==='renew')renewDraw200(key,()=>again())
   else if(act==='look')drawingWindow200(key)
   else if(act==='file')fileMenu200(e,[key],null)
-  else if(act==='seepdf')openFile(print().key)
+  else if(act==='seepdf')openFile(b.dataset.print200)
   else if(act==='relink'){const f=linkFix200(key);if(f?.[2])modal('Перепривязать виды','<p>'+esc(f[0])+'</p>');else f?.[1]()}
   else if(act==='model')relink88(key)
   else if(act==='read')run('Читаю чертёж…',async()=>{zoneTake200((await request('/cdw',{keys:[key],quiet:true})).items,true);zonesPaint200()})
-  else if(act==='pdf'){
+  else if(act==='pdf'||act==='redopdf'){
    if(known(y)&&Object.keys(drawPatch(y)).length){w.error='Сначала запишите или отмените правки, иначе их не будет в PDF';return bar()}
    run('Делаю PDF…',async()=>{const {made,bad}=await zoneExport200([key]);if(bad.length||!made)throw Error(bad.join(' · ')||'PDF не сделан');noteStatus('PDF обновлён')})
   }

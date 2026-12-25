@@ -114,7 +114,7 @@ def cdw_action(params):
     try:connect()
     except ValueError as e:
         # Saved data of unchanged drawings can be shown without KOMPAS.
-        if params.get('fresh') or any(k in params for k in ('searchReplace','inspectLinks','closeKeys','edits')):raise
+        if params.get('fresh') or any(k in params for k in ('searchReplace','inspectLinks','closeKeys','edits','renew')):raise
         offline=e
     docs={} if offline else opened()
     folder=project_base(rootfile())  # the whole folder of the project, as in apply_changes
@@ -138,6 +138,7 @@ def cdw_action(params):
             except Exception:
                 errors.append(spec.name)
         return dict(models=sorted(map(str,models)),specs=sorted(map(str,specs)),unread=errors)
+    if params.get('renew'):return renew_drawings200(params['renew'],known,folder)
     if 'closeKeys' in params:return close_drawings(known,docs,params['closeKeys'],folder)
     if not params.get('edits'):return list_drawings77(known,docs,folder,params,offline)
     result=[]
@@ -165,6 +166,7 @@ def cdw_action(params):
             if plans is not None:
                 require(isinstance(plans,dict) and set(plans)==set(patch) and all(changes for changes in plans.values()),'Неверный план замены')
             require(p not in saved and (patch or tie) and all((k in (*stamp_fields,'tt','ra') or re.fullmatch(r'(stamp|text):\d+:\d+',k)) and isinstance(v,str) and len(v)<=50000 and '\0' not in v for k,v in patch.items()),'Некорректная правка')
+            views=views_time200(p) if not spec and late_models200(p) else None
             dest=backup/p.relative_to(folder)
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(p,dest)
@@ -172,7 +174,9 @@ def cdw_action(params):
                 old=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:old_marks35=local_marks35(d)
                 started=True
-                if plans is None:form=cdw_code200(d,patch,edit.get('form'))
+                for k,v in patch.items():do200(do_text200(k,v))
+                for k in ties:do200('возвращаю связь с моделью: '+DO_NAMES200.get(k,k))
+                if plans is None:form=cdw_code200(d,patch,edit.get('form'),edit.get('spare'))
                 else:apply_formatted_replacements(d,old,patch,plans,spec)
                 # The text of the stamp first: writing it takes the tick off. A new text is worth keeping without the tick too.
                 if 'mat' in patch and not ties and plans is None:
@@ -190,6 +194,7 @@ def cdw_action(params):
                 tie_file200(p,inside)
                 if 'mass' in ties and not asm:
                     with writing(p) as d:CastTo(d,'IKompasDocument2D1').RebuildDocument()
+                if 'mass' in ties:mass_again200(p,masses,not asm)
             with document(p,{}) as d:
                 actual=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:require(local_marks35(d)==old_marks35,'Набор местных обозначений изменился')
@@ -198,6 +203,7 @@ def cdw_action(params):
                 props_=props_by_id200(d);ticks={} if spec else ticks200(d,props_)
                 values={k:get_prop200(CastTo(d,'IPropertyKeeper'),props_[TICKS200[k]])[1] for k in inside if TICKS200[k] in props_}
             wrong=tie_wrong200(values,ticks,actual,masses,inside);require(not wrong,wrong)
+            require('mass' not in ties or not mass_late200(stampMass,values.get('mass')),'В штампе осталась прежняя масса · '+stampMass)
             # The same for the name and the designation: the tick comes back by itself where the model gives this very text.
             again=[k for k in ('name','mark') if k in patch and k not in ties and ticks.get(k) is False] if plans is None and not spec else []
             if again and follow_tie200(p,again,{},ticks)[0]:
@@ -207,6 +213,7 @@ def cdw_action(params):
             if 'mass' in ties:wanted_.update({k:v for k,v in actual.items() if re.fullmatch(r'stamp:\d+:5',k)})
             require(same_fields200(actual,wanted_,form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
             if plans is None and any(k.endswith(':'+str(CODE_CELL200)) and v for k,v in patch.items()):code_place200(p,dest)
+            if views and not ('mass' in ties and not asm):views_keep200(p,views)
             saved[p]={k:[old.get(k,''),v] for k,v in patch.items()} or {'mat':[old.get('mat',''),old.get('mat','')]}
             result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass,src200=ticks))
         except Exception as e:

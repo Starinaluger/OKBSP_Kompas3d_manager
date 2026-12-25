@@ -29,6 +29,7 @@
    if(!input||input.disabled||checked.size>1)return
    checked.clear();checked.add(+row.dataset.copy);lastLine34=row;paintChecks()
   }
+  $('dwBody').eye200=()=>refresh()
   $('dwBody').narrow200=()=>{
    const a=drawArea200()
    if(a)for(const g of groups)if(identity(g.chain.at(-1))===identity(a)){folded.delete(g.id);structure42.delete(g.id)}

@@ -377,7 +377,7 @@ async function sheetWrite200(s,spw){
  let errors={}
  if(parts.length){
   busy('Проверяю доступ к файлам…')
-  try{errors=await request('/preflight',{changes:parts.map(packPart200)})}
+  try{errors=await stops200(parts.map(packPart200))}
   catch(e){return modal('Не удалось проверить файлы','<p class="bad">'+esc(e.message)+'</p>')}
   finally{busy('')}
  }

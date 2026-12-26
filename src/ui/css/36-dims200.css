@@ -1,0 +1,25 @@
+/* «Проверка размеров» (99-dims200.js): the sizes without a link over the sheet, as .zones200 lies on it, and the note under it. */
+.strip190{--dim200:#d6219c}
+.dims200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2}
+.dims200 svg{display:block;width:100%;height:100%;overflow:visible}
+.dims200 path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.dims200 .line{stroke:var(--dim200);stroke-width:4px;opacity:.5}
+.dims200 g:hover .line{opacity:.8}
+.dims200 .now200 .line{stroke-width:6px;opacity:.9}
+.dims200 .hit{stroke:transparent;stroke-width:14px;pointer-events:stroke;cursor:pointer}
+body .strip190.dark200{--dim200:#ff6ac6}
+.zoneLine200>.dimNote200{flex:none;display:inline-flex;align-items:center;gap:6px;height:24px;min-height:0;padding:0 8px;font-size:12px;white-space:nowrap}
+.zoneLine200>.dimNote200[hidden],.field200~.zoneLine200 .dimNote200{display:none}
+body[data-palette] .zoneLine200>.dimNote200:disabled{opacity:1;border-color:transparent;background:transparent;color:var(--ui-muted)}
+.dimNote200 i{flex:none;width:14px;height:4px;border-radius:2px;background:var(--dim200)}
+.dimNote200 svg{width:14px;height:14px}
+.dimNote200.ok200 svg{color:var(--state-ok)}
+/* What the eye has folded away (eyeInside200). */
+.eyeIn200{flex:none;min-width:16px;height:16px;box-sizing:border-box;padding:0 4px;border:1px solid var(--off200,var(--ui-muted));border-radius:8px;font-size:11px;font-weight:600;line-height:14px;text-align:center;color:var(--ui-text)}
+.eyeIn200.edits200{border-color:var(--state-info);background:var(--state-info-bg);color:var(--state-info-ink)}
+/* «Настройки» → «Чёрный лист». */
+#dlg .darkRow200{cursor:default}
+#dlg .darkRow200 small.bad{color:var(--state-warn-ink)}
+.darkPick200{display:flex;align-items:center;gap:12px}
+.darkPick200 label{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+#dlg #advanced33 .darkPick200 svg{flex:none;width:84px;height:34px;border-radius:3px;outline:1px solid var(--ui-edge)}

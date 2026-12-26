@@ -2,6 +2,9 @@
 #feedBox200{position:fixed;z-index:60;left:50%;bottom:16px;transform:translateX(-50%);box-sizing:border-box;width:min(620px,calc(100vw - 32px));height:204px;display:flex;flex-direction:column;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 8px 24px rgb(0 0 0/.18);cursor:default}
 #feedBox200[hidden]{display:none}
 #feedBox200 header{flex:none;height:34px;padding:0 4px 0 12px;display:flex;align-items:center;gap:8px;border:0;border-bottom:1px solid var(--ui-edge);background:none;color:inherit}
+#feedBox200 header{cursor:grab;touch-action:none;user-select:none}
+#feedBox200 header:active{cursor:grabbing}
+#feedBox200 header button{cursor:pointer}
 #feedBox200 header b{font-size:13px;font-weight:600}
 #feedBox200 header small{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ui-muted)}
 #feedBox200 header button{width:28px;height:28px;min-width:0;padding:0;display:grid;place-items:center;border:0;background:transparent;color:var(--ui-muted)}

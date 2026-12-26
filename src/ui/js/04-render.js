@@ -33,9 +33,10 @@ const quick200=r=>!filters.quick||quickMatch(r,[...filters.quick][0])
 let match=r=>baseMatch(r)&&quick200(r)
 scope200.more=area&&filter?data.filter(r=>!area.ids.has(r.id)&&found200(r)&&quick200(r)).length:0
 const signature=JSON.stringify([snapshot.project,area?.id,q,Object.entries(filters).map(([k,v])=>[k,[...v]])])
-if(filterSig!==signature){filterSig=signature;filterClosed.clear();filterClosed.structure=false}
+if(filterSig!==signature){filterSig=signature;filterClosed.clear();filterClosed.structure=false;eyeDone200?.delete(filterClosed)}
 foldSet=filter?filterClosed:area?area.folded:closed
-if(!filter)eyeFold200(foldSet)
+// The chips leave what the eye has put out folded; a search by words and the remarks open it, they lead to a row inside.
+if(!filter||!q&&Object.keys(filters).every(k=>k==='chips182'))eyeFold200(foldSet)
 const tree=new Map(),matches=new Set(data.filter(match).map(r=>r.id)),keep=new Set(matches)
 $('rows').viewerModels=data.filter(r=>matches.has(r.id))
 if(!flat&&filter)for(let id of matches){

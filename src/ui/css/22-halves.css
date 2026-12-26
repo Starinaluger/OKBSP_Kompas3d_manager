@@ -446,7 +446,7 @@ body[data-palette] .strip190 button.sheet190.sheet190:hover:not(:disabled),body[
 body.lens200 .strip190 .page190 .sheet190{cursor:zoom-in}
 body.lens200 .strip190 .zoomed200 .page190 .sheet190{cursor:zoom-out}
 /* «Чёрный» beside «CDW»: the sheet as «СБ» draws it in the dark theme. Marks that darken paper lighten it here. */
-body .strip190.dark200 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:invert(.88) hue-rotate(180deg)!important}
+body .strip190.dark200 .sheet190 img,body.cdwDark200 #drawingWin200 .dwStage200 img{filter:var(--darkFilter200,invert(.88) hue-rotate(180deg))!important}
 body .strip190.dark200 :is(.zones200 .zone200,.hoverRows200>i,.pickBox200){mix-blend-mode:screen}
 
 .specDocPreview200{position:absolute;z-index:5;display:flex;flex-direction:column;min-height:0;box-sizing:border-box;overflow:hidden;padding:8px;gap:8px;background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:6px}
@@ -557,7 +557,7 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 .strip190 .scroll190{position:relative}
 .strip190 .spPaperScroll150.specLive200{position:absolute;left:0;z-index:3;width:calc(var(--w190,100%)*max(1,var(--z190)));display:grid;grid-auto-rows:calc(var(--h190,600px)*var(--z190));gap:6px;place-items:center;padding:0;border:0;background:none;overflow:visible;
  --sp-paper:#fff;--sp-ink:#15191c;--sp-rule:#3b4247;--sp-bold:#0d1012;--sp-hint:#6b7378;--sp-focus:#147f7826;--sp-accent:#147f78;--sp-drop:#147f781f;--sp-will:#2f7fd6}
-body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c96;--sp-bold:#cfd9d4;--sp-hint:#8b9993;--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
+body .strip190.dark200 .spPaperScroll150.specLive200{--sp-paper:var(--darkPaper200,#202625);--sp-ink:var(--darkInk200,#d7e0db);--sp-rule:var(--darkRule200,#8e9c96);--sp-bold:var(--darkInk200,#cfd9d4);--sp-hint:var(--darkRule200,#8b9993);--sp-focus:#83d1b51f;--sp-accent:#83d1b5;--sp-drop:#83d1b52a;--sp-will:#6fb2f5}
 .strip190 .page190 .label190{z-index:4}
 .strip190 .specLive200 .spPaper150 :is(.spGrip150,.liveAdd200){position:absolute;top:0;height:100%;width:max(3.6*var(--mm),15px);display:flex;align-items:center;justify-content:center;padding:0;opacity:0;color:var(--sp-hint);font:600 14px/1 "Segoe UI",sans-serif;cursor:pointer}
 .strip190 .specLive200 .spPaper150 .spGrip150{left:auto;right:calc(100% + 12.6*var(--mm) + max(3.6*var(--mm),15px));cursor:grab}

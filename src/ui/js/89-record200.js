@@ -120,6 +120,7 @@ function recordTake200(res){
  for(const [key,s] of Object.entries(res.specs))if(s.rows)z.seen.add(key)
  for(const [file,texts] of Object.entries(res.actual||{}))z.actual.set(file,{v:res.models[file],texts})
  recordJudge200()
+ drawGraphs200()
 }
 // What is known about a file is older than the file: [key, the version it has now, saved during this session].
 function recordStale200(){
@@ -215,6 +216,13 @@ function stampWith200(now,want,k,key){
  const kind=/\n\s*(\S[\s\S]*)$/.exec(text)?.[1]
  return want+(kind&&kindName200.test(kind.toLowerCase())?'\n'+kind:'')
 }
+// What stops the writing: {uid:property: why}. The answer of /preflight is {errors, replaceable}; a busy name can be replaced only in the
+// window of the upper «Записать» (10-apply.js), here it is a refusal with its reason. The only reader of the answer besides that window.
+async function stops200(changes){
+ const {errors={},replaceable={}}=await request('/preflight',{changes}),out={...errors}
+ for(const [k,name] of Object.entries(replaceable))out[k]='Имя занято: «'+name+'» уже лежит в папке. Впишите другое или замените файл кнопкой «Записать» над таблицей'
+ return out
+}
 function recordWrite200(r){
  const edits=recordEdits200(r),bad=places200(r).filter(p=>p.state==='bad'&&p.kind!=='model'),keys=new Set(edits)
  for(const p of bad)for(const b of p.bad)keys.add(b.k)
@@ -228,7 +236,7 @@ function recordWrite200(r){
  const stem=issue?(splitTitle88(r.idx)[0]+r.name.trim()).replace(/[<>:"\/\\|?*]+/g,' ').replace(/\s+/g,' ').replace(/[. ]+$/,''):''
  const file=stem&&stem!==r.idx?{uid:r.uid,k:'idx',value:stem,old:r.idx}:null
  task('Проверяю доступ к файлам…',async()=>{
-  const errors=await request('/preflight',{changes}),stop=changes.map(x=>errors[x.uid+':'+x.k]).filter(Boolean)
+  const errors=await stops200(changes),stop=changes.map(x=>errors[x.uid+':'+x.k]).filter(Boolean)
   modal(edits.length?'Записать в КОМПАС':'Исправить везде','<p><b>'+esc([r.mark,r.name].filter(Boolean).join(' · '))+'</b></p><table class="stampDiff200"><tr><th>Где</th><th>Сейчас</th><th>Станет</th></tr>'+lines.map(([where,file,now,to])=>'<tr><td'+(file?' title="'+esc(file)+'"':'')+'>'+esc(where)+'</td><td>'+esc(now||'—')+'</td><td><b>'+esc(to||'—')+'</b></td></tr>').join('')+'</table>'+
    (stop.length?'<p class="bad">'+[...new Set(stop)].map(esc).join('<br>')+'</p>':'<div id="graph200"></div>'+(file?'<label class="option"><input type="checkbox" id="file200"> Переименовать и файл: '+esc(file.value+r.filename.slice(-4))+'. Дольше: обновятся все ссылки на него</label>':'')+'<p class="muted">Сначала сохраняются копии. Если хоть один документ не обновится, все файлы вернутся как были.</p>'),
    stop.length?null:()=>{const all=$('file200')?.checked?[...changes,file]:changes;setTimeout(()=>recordGo200(r,all,typed),0)},'Записать')

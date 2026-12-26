@@ -83,13 +83,45 @@ async function refreshDrawings77(){
   const face=x=>JSON.stringify([x.key,x.file,x.version,!!x.opened,x.lock||'',x.error||'',x.fields||{},x.links||[]])
   const shown=$('dwBody').items77()
   if(items.length===shown.length&&items.every((x,i)=>face(x)===face(shown[i])))return
-  if(drawingDrafts.has(state.project)||$('dlg').open||!pop.hidden||document.body.classList.contains('busy')||document.activeElement.closest('#drawingPanel textarea,#drawingPanel input:not([type=checkbox])')){
+  if(drawingDrafts.has(state.project)||$('dlg').open||!pop.hidden||document.body.classList.contains('busy')||document.activeElement.closest('#drawingPanel textarea:not([readonly]),#drawingPanel input:not([type=checkbox])')){
    $('dwStatus').textContent='Чертежи изменились на диске · нажмите «Перечитать»';return
   }
   $('dwBody').keepView77()
   await showDrawings(items)
  }catch(e){if(same())$('dwStatus').textContent='Показаны прежние данные · '+e.message}
 }
+// A row is closed while its drawing has unsaved changes in КОМПАС. It opens by itself when the drawing has been saved there: the files are
+// asked when the user comes back to this window and at a click on a closed field. A field that stays closed says why.
+let dwUnlocking200=null
+function dwUnlock200(keys){
+ if(dwUnlocking200)return dwUnlocking200
+ const state=snapshot
+ return dwUnlocking200=(async()=>{
+  try{
+   const {items}=await request('/cdw',{keys,quiet:true})
+   if(snapshot===state&&drawShown200())$('dwBody').reread200?.(items)
+  }finally{dwUnlocking200=null}
+ })()
+}
+addEventListener('focus',()=>setTimeout(()=>{
+ if(!local||!drawShown200()||document.body.classList.contains('busy'))return
+ const keys=($('dwBody').locked200?.()||[]).filter(r=>/^(Есть несохран|Файл изменился)/.test(r.lock)).map(r=>r.key)
+ if(keys.length)dwUnlock200(keys).catch(()=>{})
+},80))
+$('dwBody').addEventListener('click',async e=>{
+ const field=e.target.closest('textarea[readonly][data-row]')
+ if(!field||!local||String(getSelection()))return
+ const key=field.closest('tr').dataset.drawkey200,k=field.dataset.k,find=()=>$('dwBody').locked200?.().find(r=>r.key===key)
+ if(!find())return
+ let error=''
+ $('dwStatus').textContent='Смотрю, можно ли править чертёж…'
+ try{await dwUnlock200([key])}catch(x){error=x.message}
+ $('dwStatus').textContent=''
+ if(!drawShown200()||$('dlg').open)return
+ const row=find()
+ if(!row){const open=$('dwBody').querySelector('tr[data-drawkey200="'+CSS.escape(key)+'"] textarea[data-k="'+CSS.escape(k)+'"]:not([readonly])');open?.focus();return}
+ modal('Этот чертёж пока нельзя править','<p>'+esc(row.file)+'</p><p>'+(/^Есть несохран/.test(row.lock)?'Он открыт в КОМПАСе, и там есть несохранённые изменения. Сохраните его в КОМПАСе и щёлкните ячейку ещё раз.':esc(row.lock))+'</p>'+(error?'<p class="muted">'+esc(error)+'</p>':''))
+})
 $('drawingTab').onclick=()=>hosted200(dwPanel)?wholePanel200('dw'):drawingsOpen?drawingMode(false):openDrawings()
 $('historyBtn').onclick=()=>task('Открываю историю проекта…',async()=>{
  let h=await request('/history')

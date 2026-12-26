@@ -86,6 +86,23 @@ class Graph(unittest.TestCase):
         # The head assembly has nothing over it, only its own documents.
         self.assertEqual({x['name'] for x in self.app['around200'](self.state, self.base, 'top')['nodes']}, {'Изделие.a3d', 'Изделие.spw'})
 
+    def test_an_assembly_over_two_others_has_a_line_from_each(self):
+        """Крышка стоит в «Блоке», во «Втором блоке» и прямо в «Изделии»."""
+        self.index({})
+        (self.base / 'Второй блок.a3d').write_bytes(b'x')
+        for uid, parent, name in (('two', 0, 'Второй блок.a3d'), ('lid2', 4, 'Крышка.m3d')):
+            self.rows.append(dict(id=len(self.rows), uid=uid, parent=parent, file=uid, filename=str(self.base / name), name=Path(name).stem,
+                                  emb=0, a=name.endswith('a3d'), docs=[], spw=[], pdf=[]))
+
+        def lines():
+            web = self.app['around200'](self.state, self.base, 'lid')
+            pairs = [(web['nodes'][a]['name'], web['nodes'][b]['name']) for a, b in web['edges']]
+            self.assertEqual(len(pairs), len(set(pairs)))
+            return {a for a, b in pairs if b == 'Изделие.a3d'}, next(n['col'] for n in web['nodes'] if n['name'] == 'Изделие.a3d')
+        self.assertEqual(lines(), ({'Блок.a3d', 'Второй блок.a3d'}, 2))
+        self.rows.append(dict(self.rows[2], id=len(self.rows), uid='lid3', parent=0))
+        self.assertEqual(lines(), ({'Крышка.m3d', 'Блок.a3d', 'Второй блок.a3d'}, 1))
+
     def test_the_fields_of_the_window_light_their_files(self):
         self.index({})
         node = {x['name']: x['does'] for x in self.app['around200'](self.state, self.base, 'lid')['nodes']}

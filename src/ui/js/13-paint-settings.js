@@ -95,7 +95,7 @@ function advanced33(){
  card74('Уведомления и советы',
   switch74('toast200','Уведомление Windows, когда запись закончится',!look.toastOff200,'Появляется, если окно менеджера не впереди. Щелчок по нему открывает программу')+
   switch74('sound200','Звук, когда запись закончится',!look.soundOff200,'Разный для «Записано» и «Не записано». Если окно впереди, звучит только после записи дольше 10 секунд')+
-  switch74('feed200','Во время записи показывать, что делается',!look.feedOff200,'Список внизу окна: файл, действие, секунды. Щелчок по строке хода вверху тоже показывает и скрывает его')+
+  switch74('feed200','Во время записи показывать, что делается',!look.feedOff200,'Список внизу окна: файл, действие, секунды. Его можно перетащить за заголовок, двойной щелчок по заголовку вернёт на место. Щелчок по строке хода вверху тоже показывает и скрывает его')+
   switch74('homeTips200','Советы на «Домой»',!look.homeTipsOff200))+
  card74('Предпросмотр моделей',
   switch74('dock36','Панель предпросмотра',look.dock36)+
@@ -106,6 +106,7 @@ function advanced33(){
   switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
   switch74('sharpSpw111','Чёткие листы спецификаций',look.sharpSpw111!==false,'Нужен запущенный КОМПАС')+
   '<p class="muted">Shift + колесо меняет масштаб изображения. ПКМ по панели или столбцу меняет вид. Для других исполнений остаётся встроенная миниатюра.</p>')+
+ darkCard200()+
  card74('Предпросмотр при наведении',
   switch74('hover3','Включить во всех режимах',look.hover3)+
   setting74('Столбец',select('hoverCol',opt(Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),look.hoverCol||'idx')),'Если столбца нет, наведите на файл или наименование'))+
@@ -129,6 +130,7 @@ function read33(){
  look.layerRules71=Object.fromEntries(Object.keys(checks71).map(k=>[k,parseLayers71($('layer71_'+k).value)]))
  look.layerRules71.fileNames=parseLayers71($('names72').value)
  queueMicrotask(()=>loadLayers71(snapshot))
+ darkRead200()
  look.sbSep33=$('sbSep33').value
  look.drawFull70=$('file70').value==='full'
  look.drawDecimal69=$('file70').value==='decimal'

@@ -66,6 +66,18 @@
   return rows.some(r=>r.pending130)
  }
  $('dwBody').pending130=()=>rows.filter(r=>r.pending130).length
+ // The rows closed for editing, and their new data: the edits of the other rows stay (dwUnlock200, 10-tabs-home.js).
+ $('dwBody').locked200=()=>initial===base77?rows.filter(r=>r.lock&&!r.pending130&&!Object.keys(drawPatch(r)).length).map(r=>({key:r.key,file:r.file,lock:r.lock})):[]
+ $('dwBody').reread200=items=>{
+  let n=0
+  for(const item of items){
+   const i=rows.findIndex(r=>r.key===item.key)
+   if(i<0||!rows[i].lock||rows[i].pending130||Object.keys(drawPatch(rows[i])).length||rows[i].lock===item.lock&&rows[i].version===item.version)continue
+   rows[i]=drawingRows([item])[0];n++
+  }
+  if(n)build()
+  return n
+ }
  $('dwBody').keepView77=()=>{
   if(initial!==base77||snapshot.project!==sid)return
   const uids=set=>new Set([...set].map(id=>id<0?'-':initial[id]?.uid).filter(Boolean))

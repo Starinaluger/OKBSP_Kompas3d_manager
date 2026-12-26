@@ -29,8 +29,8 @@ async function drawWinLoad200(x,back,error,turn){
   if(at)box.querySelector('.webBox200').scrollTo(...at)
  }catch(e){if(el.turn200===turn){web200=null;lostGraph200(body,x,back,e.message,webWinLoad200)}}
 }
-// An edit made on the sheet is seen on the graph at once, and the other way round.
-function drawGraphs200(){for(const w of [web200,$('graphPanel200')?.web200])if(w?.draw200)w.refresh()}
+// An edit made on the sheet is seen on the graph at once, and the other way round. On the graph of a model it is the card of the drawing.
+function drawGraphs200(){for(const w of [web200,$('graphPanel200')?.web200])if(w?.draw200)w.refresh();else w?.papers?.()}
 // host as in specMount200: show, hold; alive(w) — this graph is still the one on the screen.
 function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
  const key=x.draw200,path=snapshot.files[key]||'',w={box,uid:x.uid,draw200:key,busy:'',typed:null,error,open:open instanceof Map?open:new Map(),stale:zones200.stale.has(key)}

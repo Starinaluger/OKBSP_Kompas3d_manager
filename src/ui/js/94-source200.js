@@ -46,7 +46,7 @@ function tieWrite200(changes,partial=false,then=null){
   let said=''
   const specs=new Set(changes.flatMap(c=>{const r=data.find(x=>x.uid===c.uid);return data[r?.parent]?.spw||[]}))
   try{
-   const stop=Object.values(await request('/preflight',{changes})).filter(Boolean)
+   const stop=Object.values(await stops200(changes))
    if(stop.length)throw Error([...new Set(stop)].join(' · '))
    said=(await applyModels200({changes,partial,soft:!!then})).noteWarning||''
   }catch(e){if(paperStop200(e,x=>tieWrite200(changes,x,then)))return;return modal('Связь не возвращена','<p class="bad">'+esc(e.message)+'</p>')}

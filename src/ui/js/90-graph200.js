@@ -444,7 +444,7 @@ function webMount200(box,r,net,host){
  {
   const plain=new Map()
   for(const n of rest)if(!n.bond.facts.length&&!n.prints&&!n.bond.note&&!n.bond.own&&n.file!==snapshot.files[key]&&!edges.some(e=>e[0]===n.id)){const k=n.col+n.bond.say;plain.get(k)?.push(n)||plain.set(k,[n])}
-  for(const list of plain.values())if(list.length>3){const g={id:'g'+groups.length,col:list[0].col,list,kind:list[0].kind,name:filesText200(list.length),bond:{say:list[0].bond.say,facts:[]},from:edges.find(e=>e[1]===list[0].id)?.[0]??me.id};for(const n of list)n.group=g;groups.push(g)}
+  for(const list of plain.values())if(list.length>3){const g={id:'g'+groups.length,col:list[0].col,list,kind:list[0].kind,name:filesText200(list.length),bond:{say:list[0].bond.say,facts:[]},from:[...new Set(edges.filter(e=>list.some(n=>n.id===e[1])).map(e=>e[0]))]};for(const n of list)n.group=g;groups.push(g)}
  }
  // ---- what the edits reach
  const edited=()=>diffs().filter(d=>d.r===r).map(d=>d.k),group=k=>k==='mark'?'name':['color','finish'].includes(k)?'mat':k
@@ -476,7 +476,8 @@ function webMount200(box,r,net,host){
   for(const k of keys){
    const does=n.does[group(k)],f=n.bond.facts.find(f=>f.k===k),changed=String(now(k))!==String(was()[k]??'')||w.heal.has(k)
    if(f&&['name','mark'].includes(k)&&changed){if(next(n,f,stamps)!=null)out.add(k)}
-   else if(does?.[0]==='write'&&does[1]!=='перестроение')out.add(k)
+   // The assembly the object stands in keeps the name of its file.
+   else if(does?.[0]==='write'&&(does[1]!=='перестроение'||k==='idx'&&n.kind==='asm'&&n.col===1))out.add(k)
   }
   const order=Object.keys(webTags200)
   return [...out].sort((a,b)=>(order.indexOf(a)+1||99)-(order.indexOf(b)+1||99))
@@ -597,14 +598,17 @@ function webMount200(box,r,net,host){
   for(const n of rest)el(n).hidden=!list.includes(n)
   for(const n of [me,...list]){el(n).style.width=(wide[n.col]||wide[2])+'px'}
   foot[0]=size(me)
-  const late=n=>n.group||n.list?1:0,lines=[...edges.filter(e=>list.some(n=>n.id===e[1])),...groups.map(g=>[g.from,g.id])]
+  const late=n=>n.group||n.list?1:0,lines=[...edges.filter(e=>list.some(n=>n.id===e[1])),...groups.flatMap(g=>g.from.map(a=>[a,g.id]))]
   for(const n of list.sort((a,b)=>a.col-b.col||late(a)-late(b)||late(a)*(groups.indexOf(a.group||a)-groups.indexOf(b.group||b))||(b.list?1:0)-(a.list?1:0)||(b.bond.own?1:0)-(a.bond.own?1:0)||order.indexOf(a.kind)-order.indexOf(b.kind)||a.name.localeCompare(b.name,'ru'))){
    const e=lines.find(e=>e[1]===n.id),top=n.col>1&&e?y.get(e[0])||0:0,at=Math.max(foot[n.col]?foot[n.col]+gapY:0,top)
    y.set(n.id,at);foot[n.col]=at+size(n);el(n).style.left=x(n.col)+'px';el(n).style.top=at+'px';right=Math.max(right,x(n.col)+(wide[n.col]||wide[2]))
   }
   const high=Math.max(...foot.filter(Boolean)),svg=stage.querySelector('svg')
   stage.style.width=right+'px';stage.style.height=high+'px';grip();svg.setAttribute('width',right);svg.setAttribute('height',high)
-  svg.innerHTML=lines.map(([a,b])=>{const A=net.nodes[a],B=net.nodes[b]||groups.find(g=>g.id===b),x1=x(A.col)+(wide[A.col]||wide[2]),y1=y.get(a)+20,x2=x(B.col),y2=y.get(b)+20,m=Math.max(22,(x2-x1)/2);return '<g data-to200="'+b+'" data-d="M'+(x1-5)+' '+y1+'H'+x1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2+'H'+(x2+5)+'"></g>'}).join('')
+  svg.innerHTML=lines.map(([a,b])=>{const A=net.nodes[a],B=net.nodes[b]||groups.find(g=>g.id===b),to=d=>'<g data-to200="'+b+'" data-d="'+d+'"></g>'
+   // The part stands in both, and one of them stands in the other: the line goes round the right side, or back through the gap.
+   if(B.col<=A.col){const same=A.col===B.col,s=same?1:-1,r=n=>x(n.col)+(wide[n.col]||wide[2]),p=same?r(A):x(A.col),q=r(B),u=y.get(a)+20,v=y.get(b)+20,m=gapX*.7;return to('M'+(p-5*s)+' '+u+'H'+p+'C'+(p+m*s)+' '+u+' '+(q+m)+' '+v+' '+q+' '+v+'H'+(q-5))}
+   const x1=x(A.col)+(wide[A.col]||wide[2]),y1=y.get(a)+20,x2=x(B.col),y2=y.get(b)+20,m=Math.max(22,(x2-x1)/2);return to('M'+(x1-5)+' '+y1+'H'+x1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2+'H'+(x2+5))}).join('')
   paint()
  }
  w.fileOf=el=>net.nodes[+el.dataset.node200]?.file||''
@@ -617,7 +621,7 @@ function webMount200(box,r,net,host){
   const all=webJobs200(),others=all.filter(j=>webKey200(j.r)!==webKey200(r)),any=changes||others.length
   for(const g of groups){
    const does=g.list.map(n=>act(n,keys,stamps)),n=does.filter(x=>x?.[0]==='write').length
-   const tags=n?[...new Set(g.list.flatMap(n=>tagsOf(n,raw,stamps)))]:[],hues=huesOf(tags),state=!live?'calm':n?(tags.length?'write':'again'):does.some(Boolean)?'old':'none',other=does.find(Boolean)
+   const tags=n?[...new Set(g.list.flatMap(n=>tagsOf(n,raw,stamps)))]:[],hues=huesOf(n&&!tags.length?raw:tags),state=!live?'calm':n?(tags.length?'write':'again'):does.some(Boolean)?'old':'none',other=does.find(Boolean)
    el(g).dataset.act200=state;hueNode(el(g),hues)
    el(g).querySelector('.say200').innerHTML=esc(g.bond.say)+(n?' · '+(tagHtml(tags)||'перестроится')+(n<g.list.length?' · файлов '+n:''):live?' · '+(other?graphActs200[other[0]][0]:'не меняется'):'')
    drawn.push(tags.join());wire(g.id,state,hues)
@@ -626,7 +630,7 @@ function webMount200(box,r,net,host){
    const node=el(n),does=act(n,keys,stamps),worst=n.kind==='pdf'?n.bond.gone&&'bad':n.ghost?'bad':['bad','warn'].find(s=>n.bond.facts.some(f=>f.state===s))||n.bond.own&&(n.views||n.prints?.some(p=>p.late))&&'warn'
    if(does)count[does[0]]++
    if(live)for(const p of n.prints||[])if(does?.[0]==='write'&&!stamps.has(n.key))count.old++
-   const writes=does?.[0]==='write',tags=writes?tagsOf(n,raw,stamps):[],hues=huesOf(tags),state=!live?worst||'calm':!does?'none':writes?(tags.length?'write':'again'):graphActs200[does[0]][1]
+   const writes=does?.[0]==='write',tags=writes?tagsOf(n,raw,stamps):[],hues=huesOf(writes&&!tags.length?raw:tags),state=!live?worst||'calm':!does?'none':writes?(tags.length?'write':'again'):graphActs200[does[0]][1]
    node.dataset.act200=state;hueNode(node,hues)
    node.querySelector('.say200').innerHTML=esc(n.bond.say)+(live?' · '+(tagHtml(tags)||(writes?'перестроится':does?graphActs200[does[0]][0]:'не меняется')):n.bond.note&&!n.bond.gone?' · '+esc(n.bond.note):'')+(n.bond.gone?' · <b class="bad">файла нет</b>':'')+(n.views&&!live?viewsHtml200:'')
    wire(n.id,state==='out'?'old':state,hues)
@@ -671,9 +675,10 @@ function webMount200(box,r,net,host){
   }
   const bar=box.querySelector('.webBar200'),say=bar.querySelector('p'),go=bar.querySelector('[data-web200=write]'),undo=bar.querySelector('[data-web200=undo]')
   go.classList.toggle('off200',!any);undo.classList.toggle('off200',!changes)
-  const sum=webText200(all,recount);go.textContent=sum?'Записать · '+sum:'Записать';go.title=others.length?'Ждут записи: '+all.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):'';go.disabled=undo.disabled=!!w.busy||!!w.typed?.bad
+  // The file of the object is one of them, and no line goes to it.
+  const total=webText200(all,recount),sum=total+(mine&&writable&&!others.length&&/· ([2-9]|\d\d+) файл/.test(total)?r.a?' вместе со сборкой':' вместе с деталью':'');go.textContent=sum?'Записать · '+sum:'Записать';go.title=others.length?'Ждут записи: '+all.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):'';go.disabled=undo.disabled=!!w.busy||!!w.typed?.bad
   say.className=w.error?'bad':''
-  say.textContent=w.busy||w.error||w.see||(changes||w.at||w.typed?[changes?'':'Затронет: '+filesText200(count.write),count.old?'прежними останутся PDF и штампы · '+count.old:'',count.outside?'проверьте сами · '+count.outside:'',keys.has('idx')?'новое имя файла: несколько минут, чертежи перестраиваются':'',others.length?'ещё ждут объектов · '+others.length:''].filter(Boolean).join(' · '):
+  say.textContent=w.busy||w.error||w.see||(changes||w.at||w.typed?[changes?'':'Затронет: '+filesText200(count.write),count.old?'прежними останутся PDF и штампы · '+count.old:'',count.outside?'проверьте сами · '+count.outside:'',keys.has('idx')?'запись несколько минут':'',others.length?'ещё ждут объектов · '+others.length:''].filter(Boolean).join(' · '):
    others.length?'Ждут записи: '+others.map(j=>[shortIndex(j.r),j.r.name].filter(Boolean).join(' ')).join(', '):net.unread?'Ссылки прочитаны не у всех файлов папки: '+net.unread+'. Перед записью программа проверит и их':'Щёлкните поле, чтобы увидеть, что затронет правка')
   say.textContent=say.textContent.replace(/^./,x=>x.toUpperCase());say.title=say.textContent
   // Other words and lines make other heights: the nodes are put anew, once.
@@ -809,7 +814,7 @@ function webMount200(box,r,net,host){
   run('Записываю и проверяю файлы…',async()=>{
    let result=null
    if(changes.length){
-    const stop=Object.values(await request('/preflight',{changes})).filter(Boolean)
+    const stop=Object.values(await stops200(changes))
     if(stop.length)throw Error([...new Set(stop)].join(' · '))
     try{result=await applyModels200({changes,typed,partial})}
     catch(e){if(paperStop200(e,x=>write(x,jobs)))return false;throw e}
@@ -925,8 +930,32 @@ function webMount200(box,r,net,host){
  lazyLayers200(box.querySelector('[data-in200=layer]'),up?.uid,r.layer)
  // The words under the names are a line each: they have to stand before the heights are taken.
  paint();place();if(watchOn200)setTimeout(watchNodes200,0)
+ // A drawing or a specification has been read or written elsewhere (its sheet, «Чертежи»): only its card is drawn anew, the choice and the edits stay.
+ const paperSign=n=>{
+  if(n.kind==='spec')return JSON.stringify(record200.facts?.specs?.[n.key]||'')
+  const y=zones200.rows.get(n.key)
+  return y?JSON.stringify([y.version,!!y.unread200,y.error||'',y.lock||'',y.stampMass,y.draft]):''
+ }
+ const paperNodes=rest.filter(n=>['draw','spec'].includes(n.kind)&&n.key&&!n.ghost&&!n.group)
+ for(const n of paperNodes){n.seen200=paperSign(n);n.stale200=zones200.stale.has(n.key)}
+ w.papers=()=>{
+  if(w.busy||!box.isConnected)return
+  let fresh=false
+  for(const n of paperNodes){
+   const sign=paperSign(n),stale=zones200.stale.has(n.key),old=el(n)
+   if(sign===n.seen200&&stale===n.stale200||document.activeElement?.matches('input')&&old.contains(document.activeElement))continue
+   if(stale!==n.stale200)for(const p of n.prints||[])p.late=stale
+   n.seen200=sign;n.stale200=stale;n.bond=bondOf200(r,n)
+   const c=codeOf(n),mine=w.stamps.get(n.key),mark=old.getAttribute('aria-current')
+   // The same text has been written meanwhile: nothing waits any more.
+   if(c&&mine?.[c.k]===c.now){delete mine[c.k];if(!Object.keys(mine).length)w.stamps.delete(n.key)}
+   old.outerHTML=nodeHtml(n);if(mark)el(n).setAttribute('aria-current',mark)
+   fresh=true
+  }
+  if(fresh)place()
+ }
  // The table has been changed outside the graph: the fields and the lines follow it.
- w.refresh=()=>{const x=data.find(y=>y.uid===w.uid);if(!x||w.busy||w.typed||box.contains(document.activeElement)&&document.activeElement.dataset.in200)return;r=x;refill();paint()}
+ w.refresh=()=>{w.papers();const x=data.find(y=>y.uid===w.uid);if(!x||w.busy||w.typed||box.contains(document.activeElement)&&document.activeElement.dataset.in200)return;r=x;refill();paint()}
  w.place=place;w.again=()=>again()
  if(papers&&local)box.dataset.pdf200=r.uid
  return w

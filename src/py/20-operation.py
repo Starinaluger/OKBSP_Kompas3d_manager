@@ -1,5 +1,5 @@
 # These requests do not need the links of all drawings. Any other one waits until they are read.
-QUICK112={'/home56','/notify200','/record200','/graph200','/datasheet200','/clipboard','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/closeDoc200','/sheetPdf200','/templates200','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
+QUICK112={'/dims200','/home56','/notify200','/record200','/graph200','/datasheet200','/clipboard','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/closeDoc200','/sheetPdf200','/templates200','/project79','/links112','/views','/projection','/savePalette','/palette','/materials','/notes','/prefs','/tabs','/add','/select','/close','/pin','/folder43','/layers','/print','/showExcel','/update'}
 def operation(path,params):
     if path not in QUICK112 and snapshot.get('pending43'):links_finish()
     if path=='/links112':return links_next(params)
@@ -8,6 +8,7 @@ def operation(path,params):
     if path=='/clipboard':return dict(text=clipboard_text())
     if path=='/files111':return files_action(params)
     if path=='/specPreview':return spec_preview(params)
+    if path=='/dims200':return dims200(params)
     if path=='/spwSheet200':return spw_sheet200(params)
     if path=='/spwStamp200':return spw_stamp200(params)
     if path=='/notices200':return notices_action200(params)

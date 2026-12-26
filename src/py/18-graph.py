@@ -155,15 +155,17 @@ def around200(state,folder,uid,links=None):
     for x in rows:
         if x['uid'] in parents:
             for key in (x.get('spw') or [])[:1]:paper(key,me)
-    level=[Path(x['filename']) for x in rows if x['uid'] in parents];start={p:me for p in level};col=1
+    level=[Path(x['filename']) for x in rows if x['uid'] in parents];start={p:[me] for p in level};col=1
     while level:
         up=[]
         for p in dict.fromkeys(level):
-            seen=p in nodes;at=put(p,col,start[p])
+            # An assembly over several others gets a line from each of them.
+            seen=p in nodes
+            for a in start[p]:at=put(p,col,a)
             if seen:continue
             for x in rows:
                 if x['parent'] is not None and Path(x['filename'])==p:
-                    q=Path(rows[x['parent']]['filename']);start[q]=at;up.append(q)
+                    q=Path(rows[x['parent']]['filename']);start.setdefault(q,[]).append(at);up.append(q)
         level=up;col+=1
     # The rest of the folder: assembly drawings and the assemblies that are not in the table.
     for q,targets in links[0].items():

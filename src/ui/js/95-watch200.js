@@ -10,7 +10,7 @@ const WATCH_CONTROLS200=[
  '.mid190 button','.halfTools200 button,#layersMenu98 label,#layersMenu98 input','.sbBar180 :is(.viewMenu200,[data-look200],[data-zoom190],[data-doc200],[data-side200],label,input)','.strip190 .sheet190,.strip190 .zoneLess200,.field200 button',
  '#look190,#lookWork190,#lookRow200,.lookRow200,[data-code190],[data-look190],#lookRoot190',
  '#graphWin200 header button','#viewFrame200 header :is(button,input)','[data-web200=see],[data-web200=seepdf],[data-web200=back],[data-web200=ahead],[data-web200=crumb],[data-web200=mid],[data-web200=group],[data-kid200]','.graphBody200 summary,#graphPanel200 summary',
- '#viewer45 .picture36','#rowMenu button,#pop button','#feedBox200 *'].join(',')
+ '#viewer45 .picture36','#rowMenu button,#pop button','#feedBox200 *','.strip190 .dimNote200'].join(',')
 // Where something is typed or chosen. Whose file it is decides whether it answers: watchPlace200.
 const WATCH_FIELDS200={
  row:':is(#rows,#rows2) :is(.inline60,select[data-section130])',
@@ -24,7 +24,7 @@ const WATCH_CARD200='#cancel,[data-part105],[data-where180],[data-act105=path],.
 // Places of a sheet that open an editor though they are not buttons, and the nodes of the graph that ask for a file.
 const WATCH_EDIT200='.specLive200,#spSheets150,[data-zone200],[data-izm200],[data-fileline200],.zonePop200,.ghost200,.odd200 .txt200,.why200,#dwBody textarea'
 // These requests only draw; asked during a writing they would stand in its line and take the connections of the pictures.
-const WATCH_LATER200=new Set(['/sbDrawing180','/sbKeys200','/projection','/specNotes200','/layers','/views','/prefs'])
+const WATCH_LATER200=new Set(['/sbDrawing180','/sbKeys200','/projection','/specNotes200','/layers','/views','/prefs','/dims200'])
 // known: the files of the writing are known, the rest may be edited. base: the edits at its beginning, what differs later is new.
 var watch200={files:new Set(),known:false,base:new Map(),floor:0,kept:0,used:false,typed:null,card:null,uid:'',ends:[],turn:0}
 const watchSay200=()=>noteStatus('Идёт запись. Это заработает, когда она закончится')
@@ -107,7 +107,7 @@ function watchStop200(e){
    if(r)watchOpen200(r)
    return true
   }
-  return !t.closest('.halfHead190,.dockHeader134,#graphWin200,#viewFrame200,#graphPanel200')
+  return !t.closest('.halfHead190,.dockHeader134,#graphWin200,#viewFrame200,#graphPanel200,#feedBox200')
  }
  return false
 }

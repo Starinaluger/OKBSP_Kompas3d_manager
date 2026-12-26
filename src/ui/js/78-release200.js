@@ -12,7 +12,7 @@ function pdfSource200(pdf){
  const spw=Object.keys(snapshot.specPdf||{}).find(k=>snapshot.specPdf[k]===pdf)
  if(spw)return {spw}
  const stem=stemOf200(pdf),r=data.find(r=>r.pdf?.includes(pdf)&&r.docs?.some(k=>stemOf200(k)===stem))
- return {draw:r?.docs.find(k=>/\.cdw$/i.test(snapshot.files[k]||'')&&stemOf200(k)===stem)}
+ return {draw:r?.docs.find(k=>/\.cdw$/i.test(snapshot.files[k]||'')&&stemOf200(k)===stem)||data.map(r=>r.pdf?.includes(pdf)?drawingRenamed200({r,key:pdf}):'').find(Boolean)}
 }
 // The sheet with the coloured places in «Просмотр».
 function releaseGo200(test){

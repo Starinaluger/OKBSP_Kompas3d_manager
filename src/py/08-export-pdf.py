@@ -75,7 +75,7 @@ def links_next(params):
         except ValueError:return dict(off=True)
         links_finish(time.monotonic()+.8)
         if not snapshot['pending43']:keepstate()
-    return dict(left=snapshot.get('pending43',0),rows=[[r.get('docs',[]),r.get('pdf',[])] for r in snapshot['rows']],**{k:snapshot.get(k) for k in ('files','specPdf','pdfFormats','unchecked43','archive200')})
+    return dict(left=snapshot.get('pending43',0),rows=[[r.get('docs',[]),r.get('pdf',[])] for r in snapshot['rows']],**{k:snapshot.get(k) for k in ('files','specPdf','pdfFormats','unchecked43','archive200','linked200')})
 def links_finish(deadline=None):
     match43(snapshot,True,deadline)
     snapshot['pdfFormats']={k:pdf_formats(Path(v)) for k,v in snapshot['files'].items() if v.lower().endswith('.pdf')}

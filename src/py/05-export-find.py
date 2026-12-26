@@ -142,7 +142,7 @@ def match43(state,read=False,deadline=None):
     try:cache=json.loads(cacheFile.read_text('utf8'))
     except Exception:cache={}
     active=None
-    missing=[];pending=0;done=0
+    missing=[];pending=0;done=0;linked=[]
     for d in {root,root/'CDW',root/'Чертежи'}|{p.parent for p in bypath if p.is_relative_to(root)}:
         if not d.is_dir() or d.resolve()!=d:continue
         for f in d.glob('*.cdw'):
@@ -189,7 +189,7 @@ def match43(state,read=False,deadline=None):
                 if not targets:targets=byname.get(refs[0].name.casefold(),set())
                 if len(targets)!=1:continue
                 target=next(iter(targets))
-                state['files'][k]=str(f)
+                state['files'][k]=str(f);linked.append(k)
                 for r in state['rows']:
                     if Path(r['filename'])==target:continue
                     if k in r['docs']:r['docs'].remove(k)
@@ -203,7 +203,7 @@ def match43(state,read=False,deadline=None):
         try:save_json(cacheFile,cache)
         except OSError:pass
         state['unchecked43']=missing
-    state['pending43']=pending
+    state['pending43']=pending;state['linked200']=linked   # the drawings bound to their object by the link in КОМПАС, not by the name
     for r in state['rows']:
         for k in r.get('spw',[])+r.get('docs',[]):
             if k not in state['files']:continue

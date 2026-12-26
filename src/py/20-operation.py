@@ -9,6 +9,7 @@ def operation(path,params):
     if path=='/files111':return files_action(params)
     if path=='/specPreview':return spec_preview(params)
     if path=='/dims200':return dims200(params)
+    if path=='/stale200':return stale200(params)
     if path=='/spwSheet200':return spw_sheet200(params)
     if path=='/spwStamp200':return spw_stamp200(params)
     if path=='/notices200':return notices_action200(params)

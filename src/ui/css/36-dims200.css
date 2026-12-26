@@ -4,8 +4,10 @@
 .dims200 svg{display:block;width:100%;height:100%;overflow:visible}
 .dims200 path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
 .dims200 .line{stroke:var(--dim200);stroke-width:4px;opacity:.5}
+.dims200 .end{stroke:var(--dim200);stroke-width:8px}
 .dims200 g:hover .line{opacity:.8}
 .dims200 .now200 .line{stroke-width:6px;opacity:.9}
+.dims200 .now200 .end{stroke-width:11px}
 .dims200 .hit{stroke:transparent;stroke-width:14px;pointer-events:stroke;cursor:pointer}
 body .strip190.dark200{--dim200:#ff6ac6}
 .zoneLine200>.dimNote200{flex:none;display:inline-flex;align-items:center;gap:6px;height:24px;min-height:0;padding:0 8px;font-size:12px;white-space:nowrap}

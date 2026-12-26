@@ -1,5 +1,5 @@
-// «Проверка размеров» («Вид» in «Просмотр», the user's request of 2026-12-26): the sizes of a drawing that hold on to nothing are marked on its
-// sheet. The sheet comes first, the marks later: КОМПАС reads the sizes (POST /dims200, 18-dims.py), once for each version of the file.
+// «Проверка размеров» («Вид» in «Просмотр», the user's request of 2026-12-26): the sizes of a drawing with an end that holds on to nothing are marked on
+// its sheet, a dot at each loose end. The sheet comes first, the marks later: КОМПАС reads the sizes (POST /dims200, 18-dims.py), once for each version of the file.
 // Off by default (look.dimCheck200). A size left free on purpose: right button → «Не проверять», the same list as the other remarks (67-skips200.js).
 paths.ok200='M5 12.5l4.5 4.5L19 7.5'
 const dims200={project:'',got:new Map(),busy:''}
@@ -11,6 +11,7 @@ function dimsGot200(key){
 }
 const dimFree200=(key,got)=>(got?.free||[]).filter(x=>!skipOn200(key,x.sign))
 const dimText200=x=>'Размер '+String(x.value).replace('.',',')+' · '+x.view
+const dimHalf200=x=>x.ends?.length===1
 // The marks belong to the drawing as it is saved. An older PDF may have its views elsewhere.
 const dimFits200=(p,got)=>!(got.oldPdf&&p.pdf&&!look.stripCdw200)
 function dimsPage200(el){
@@ -23,7 +24,7 @@ function dimsPage200(el){
  box.className='dims200';box.style.setProperty('--ratio200',w/h)
  box.innerHTML='<svg viewBox="0 0 '+w+' '+h+'">'+list.map(x=>{
   const d=x.line.map((q,i)=>(i?'L':'M')+q.join(' ')).join('')
-  return '<g data-dim200="'+esc(x.sign)+'"'+(strip190.dimAt200===x.sign?' class="now200"':'')+'><title>'+esc(dimText200(x)+'\nНи к чему не привязан: после изменения модели останется на месте'+(x.own?'\nЧисло вписано вручную':'')+'\nПравая кнопка — не проверять')+'</title><path class="line" d="'+d+'"/><path class="hit" d="'+d+'"/></g>'
+  return '<g data-dim200="'+esc(x.sign)+'"'+(strip190.dimAt200===x.sign?' class="now200"':'')+'><title>'+esc(dimText200(x)+(dimHalf200(x)?'\nПривязан только одним концом: конец с точкой после изменения модели останется на месте':'\nНи к чему не привязан: после изменения модели останется на месте')+(x.own?'\nЧисло вписано вручную':'')+'\nПравая кнопка — не проверять')+'</title><path class="line" d="'+d+'"/>'+(x.ends||[]).map(k=>'<path class="end" d="M'+x.line[k?x.line.length-1:0].join(' ')+'h0"/>').join('')+'<path class="hit" d="'+d+'"/></g>'
  }).join('')+'</svg>'
  el.append(box)
 }
@@ -37,15 +38,18 @@ function dimsNote200(){
  if(!b)return
  const p=s.pages[s.current],key=dimKey200(p),got=key&&dimsGot200(key),on=dimsOn200()
  chip.setAttribute('aria-pressed',String(on));chip.disabled=!local
- chip.title='Подсветить на чертеже размеры, которые ни к чему не привязаны. Нужен запущенный КОМПАС, первый раз чертёж читается несколько секунд'
- b.hidden=!on||!key||!!s.model
+ chip.title='Подсветить на чертеже размеры, у которых ни к чему не привязан хотя бы один конец. Нужен запущенный КОМПАС, первый раз чертёж читается несколько секунд'
+ // A sheet of a part that has a drawing, yet not found for this PDF, says so: silence would look like «all is well».
+ const lost=on&&!key&&!!p?.pdf&&!p.spec&&!specPage200(p)&&!!p.r?.docs?.length
+ b.hidden=!on||!key&&!lost||!!s.model
  if(b.hidden)return
- const list=dimFree200(key,got),skipped=(got?.free?.length||0)-list.length,fits=!got?.free||dimFits200(p,got)
+ if(lost){b.className='dimNote200';b.disabled=true;b.innerHTML='<span>Размеры: чертёж не найден</span>';b.title='У этого PDF другое имя, чем у чертежей объекта: '+p.r.docs.map(k=>baseName77(snapshot.files[k]||'')).join(', ')+'\nНазовите PDF как чертёж или выпустите его заново';return}
+ const list=dimFree200(key,got),skipped=(got?.free?.length||0)-list.length,fits=!got?.free||dimFits200(p,got),half=list.filter(dimHalf200).length
  b.className='dimNote200 '+(got?.free&&!got.missed?list.length?'free200':'ok200':'')
  b.disabled=!list.length
- b.innerHTML=!got?'<span>Размеры…</span>':got.error?'<span>Размеры не проверены</span>':list.length?'<i aria-hidden="true"></i><span>Без привязки · '+list.length+(fits?'':' · показать на CDW')+'</span>':got.missed?'<span>Размеры прочитаны не все</span>':icon('ok200')+'<span>'+(got.total?'Размеры привязаны':'Размеров нет')+'</span>'
+ b.innerHTML=!got?'<span>Размеры…</span>':got.error?'<span>Размеры не проверены</span>':list.length?'<i aria-hidden="true"></i><span>Отвязаны · '+list.length+(fits?'':' · показать на CDW')+'</span>':got.missed?'<span>Размеры прочитаны не все</span>':icon('ok200')+'<span>'+(got.total?'Размеры привязаны':'Размеров нет')+'</span>'
  b.title=!got?'Читаю размеры чертежа':got.error?'Размеры не проверены: '+got.error:
-  ['Размеров на чертеже · '+got.total,list.length?'Ни к чему не привязаны · '+list.length:'',skipped?'Отключены вручную · '+skipped+'. Вернуть: «Замечания» → «Отключённые проверки»':'',got.missed?'Не прочитаны · '+got.missed:'',
+  ['Размеров на чертеже · '+got.total,list.length-half?'Ни к чему не привязаны · '+(list.length-half):'',half?'Привязаны только одним концом · '+half:'',list.length?'Точка на размере — свободный конец':'',skipped?'Отключены вручную · '+skipped+'. Вернуть: «Замечания» → «Отключённые проверки»':'',got.missed?'Не прочитаны · '+got.missed:'',
    !fits?'PDF старше чертежа, размеры на нём могут стоять иначе. Щелчок — перейти на «CDW»':list.length?'Щелчок — следующий размер':''].filter(Boolean).join('\n')
 }
 // Asked for the sheet where the strip rests. What the program has read before comes at once and without КОМПАС.
@@ -86,7 +90,7 @@ function dimsNext200(){
  const order=[...list].sort((a,b)=>a.page-b.page),at=order.findIndex(x=>x.sign===s.dimAt200),x=at<0?order.find(y=>y.page>=p.page)||order[0]:order[(at+1)%order.length]
  if(x.page!==p.page)stripGo190(s.current-p.page+x.page)
  dimsChoose200(x.sign)
- noteStatus((order.indexOf(x)+1)+' из '+order.length+' · '+dimText200(x)+' · не привязан')
+ noteStatus((order.indexOf(x)+1)+' из '+order.length+' · '+dimText200(x)+(dimHalf200(x)?' · свободен один конец':' · не привязан'))
  // On an enlarged sheet the size comes to the middle.
  if(s.zoom>1)setTimeout(()=>s.scroll.querySelector('.dims200 .now200')?.scrollIntoView({block:'center',inline:'center'}),120)
 }

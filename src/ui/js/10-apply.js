@@ -72,7 +72,7 @@ const {map,kept,lost,clash}=await readAgain200();filters=saved;$('query').value=
 sc.scrollTop=top;sc.scrollLeft=left
 if(on){busy('Проверяю зависимости проекта…');await auditNow()}else $('msg').textContent='Обновлено · '+snapshot.stamp.split(' ')[1]+(kept?' · правки на месте, '+kept:'')
 if(lost.length||clash.length)modal('Обновлено, проверьте правки',(clash.length?'<p>Это же изменено и в КОМПАСе. Правка осталась, «Записать» заменит ею текст из КОМПАСа.</p>'+editsList200(clash):'')+(lost.length?'<p>Объекта больше нет в сборке, правка снята.</p>'+editsList200(lost):''))
-})}
+});await staleAsk200()}
 act()
 }
 

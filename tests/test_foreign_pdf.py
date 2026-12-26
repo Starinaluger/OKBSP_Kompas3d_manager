@@ -37,7 +37,9 @@ class ForeignPdf(unittest.TestCase):
         for docs in ([k], []):
             row = lambda p, **x: dict(dict(file=p.name, filename=str(p), mark='', a=False, docs=[], pdf=[], spw=[]), **x)
             rows = [row(root, a=True), row(spring, docs=list(docs), pdf=[pk]), row(lid)]
-            self.app['match43'](dict(rows=rows, files={k: str(drawing), pk: str(pdf)}, specPdf={}, external44={}))
+            state = dict(rows=rows, files={k: str(drawing), pk: str(pdf)}, specPdf={}, external44={})
+            self.app['match43'](state)
+            self.assertEqual(state['linked200'], [k])
             self.assertEqual([(r['docs'], r['pdf']) for r in rows], [([], []), ([], []), ([k], [pk])])
 
 

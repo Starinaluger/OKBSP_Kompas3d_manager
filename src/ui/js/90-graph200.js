@@ -169,12 +169,7 @@ function pdfAsk200(r,list){
   // The export may ask something in the same window, so it starts when this one is closed.
   setTimeout(()=>export42(true,false,s),0)
  },'Выпустить PDF')
- const box=$('pdfAsk200'),all=box.querySelector('[data-all200]'),ticks=[...box.querySelectorAll('.list200 input[value]')]
- const count=()=>{
-  for(const g of box.querySelectorAll('fieldset')){const own=[...g.querySelectorAll('input[value]')],m=own.filter(b=>b.checked).length,head=g.querySelector('[data-group200]');head.checked=m===own.length;head.indeterminate=m>0&&m<own.length;g.querySelector('small').textContent=m<own.length?m+' из '+own.length:own.length}
-  const n=ticks.filter(b=>b.checked).length;all.checked=n===ticks.length;all.indeterminate=n>0&&n<ticks.length;$('ok').disabled=!n;$('ok').textContent='Выпустить PDF · '+n}
- box.onchange=e=>{const part=e.target===all?box:'group200' in e.target.dataset?e.target.closest('fieldset'):null;if(part)for(const b of part.querySelectorAll('input[value]'))b.checked=e.target.checked;count()}
- count()
+ const ticks=ticks200($('pdfAsk200'),'Выпустить PDF')
 }
 // How a file is bound to the object and which of its properties it carries. {say, own, facts: [{k, title, now, raw, state, tip, fix}]}.
 // The judges are those of the card: places200 (89-record200.js) for the names, drawFacts200 (23-links.js) for the drawing.

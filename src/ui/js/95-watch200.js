@@ -217,7 +217,7 @@ function watchWrites200(path,obj){
   // The renaming of a drawing has no plan: everything waits then.
   if(obj.changes?.length)request('/graph200',{changes:obj.changes.map(({uid,k})=>({uid,k}))}).then(x=>put([...x.files.filter(f=>f.act==='write').map(f=>f.file),...Object.keys(obj.typed200||{}).map(k=>snapshot.files[k])]),()=>{})
  }
- else if(path==='/cdw'&&obj.edits)put(obj.edits.map(x=>snapshot.files[x.key]))
+ else if(path==='/cdw'&&(obj.edits||obj.renew))put(obj.edits?obj.edits.map(x=>snapshot.files[x.key]):obj.renew.map(k=>snapshot.files[k]))
  else if(obj.spw&&obj.action==='write')put([snapshot.files[obj.spw]])
  else if(['/export','/excel','/sheetPdf200'].includes(path))put([])
 }

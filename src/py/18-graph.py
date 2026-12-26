@@ -59,7 +59,10 @@ def prints200(rows,state,key):
     stem=Path(files.get(key,'')).stem.casefold();archive=state.get('archive200') or {};found=[]
     for r in rows:
         if key not in (r.get('docs') or []):continue
-        found+=[k for k in r.get('pdf') or [] if archive.get(k)==key or k not in archive and Path(files.get(k,'')).stem.casefold()==stem]
+        own=[k for k in r.get('pdf') or [] if archive.get(k)==key or k not in archive and Path(files.get(k,'')).stem.casefold()==stem]
+        # The drawing was renamed and its PDF was not: the only two papers of a part belong together.
+        if not own and not r.get('a') and r['docs']==[key] and len(r.get('pdf') or [])==1 and r['pdf'][0] not in archive:own=list(r['pdf'])
+        found+=own
     return list(dict.fromkeys(found))
 
 def touch200(state,folder,changes,links=None):

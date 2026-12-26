@@ -11,9 +11,22 @@ from unittest.mock import patch
 SRC = Path(__file__).resolve().parents[1] / 'src'
 
 
-def size(kinds=(), **more):
-    """Линейный размер 10 мм с привязками этих видов."""
-    return N(Constraints=[N(ConstraintType=k) for k in kinds] or None, NominalValue=10.0, AutoNominalValue=True, Orientation=1,
+LINE = N(DrawingObjectType=1, X1=0, Y1=-20, X2=0, Y2=20)
+CIRCLE = N(DrawingObjectType=2)
+
+
+def link(kind, index=-1, *held, at=0):
+    """Привязка: вид, номер точки размера, за что держится и какой точкой."""
+    return N(ConstraintType=kind, Index=index, Partner=held or None, PartnerIndex=at)
+
+
+BOTH = (link(11, 0, CIRCLE), link(11, 1, CIRCLE))
+count = iter(range(1, 10 ** 6))
+
+
+def size(links=(), **more):
+    """Линейный размер 10 мм с этими привязками."""
+    return N(Constraints=list(links) or None, NominalValue=10.0, AutoNominalValue=True, Orientation=1, DrawingObjectType=9, Reference=next(count),
              **dict(dict(X1=0, Y1=0, X2=10, Y2=0, X3=5, Y3=5), **more))
 
 
@@ -55,7 +68,7 @@ class Dims(unittest.TestCase):
         @contextmanager
         def document(p, docs):
             self.reads += 1
-            yield drawing(view('Вид 1', [size(), size([11])]))
+            yield drawing(view('Вид 1', [size(), size(BOTH)]))
         self.scope['document'] = document
 
     def read(self, *views, **more):
@@ -63,8 +76,31 @@ class Dims(unittest.TestCase):
 
     def test_only_a_link_to_the_drawing_counts(self):
         # 13 — размер с переменной, 14 — фиксированный: сами по себе ни к чему не привязывают.
-        got = self.read(view('Вид 1', [size([11, 13]), size([12]), size([13]), size([13, 14]), size()]))
-        self.assertEqual((got['total'], len(got['free']), got['missed']), (5, 3, 0))
+        got = self.read(view('Вид 1', [size([*BOTH, link(13)]), size([link(12, -1, LINE, LINE)]), size([link(13)]), size([link(13), link(14)]), size()]))
+        self.assertEqual((got['total'], [x['ends'] for x in got['free']], got['missed']), (5, [[0, 1]] * 3, 0))
+
+    def ends(self, *sizes):
+        return [x['ends'] for x in self.read(view('Вид 1', sizes))['free']]
+
+    def test_one_loose_end_is_told(self):
+        self.assertEqual(self.ends(size([link(11, 0, CIRCLE), link(13)])), [[1]])
+        self.assertEqual(self.ends(size([link(11, 1, CIRCLE)])), [[0]])
+        # Точка 2 — второй конец той же линии, на которой стоит первый конец размера.
+        self.assertEqual(self.ends(size([link(11, 0, LINE), link(11, 2, LINE)])), [[1]])
+
+    def test_a_link_to_one_line_holds_the_end_that_stands_on_it(self):
+        self.assertEqual(self.ends(size([link(12, -1, LINE)])), [[1]])
+        self.assertEqual(self.ends(size([link(12, -1, CIRCLE)])), [])
+
+    def test_an_end_on_another_size_is_as_firm_as_that_one(self):
+        base = size([link(11, 0, CIRCLE)])
+        first = size([link(11, 0, base, at=0), link(11, 1, CIRCLE)])
+        second = size([link(11, 0, first, at=0), link(11, 1, base, at=1)])
+        self.assertEqual(self.ends(second, base, first), [[1], [1]])
+        # Два размера держатся только друг за друга.
+        a, b = size(), size()
+        a.Constraints, b.Constraints = [link(11, 0, b)], [link(11, 0, a)]
+        self.assertEqual(self.ends(a, b), [[0, 1], [0, 1]])
 
     def test_a_hidden_view_is_not_on_the_sheet(self):
         self.assertEqual(self.read(view('Вид 1', [size()], shown=False))['total'], 0)

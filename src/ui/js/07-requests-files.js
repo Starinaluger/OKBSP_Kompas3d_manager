@@ -16,7 +16,7 @@ window.showScanProgress122=label=>{
 }
 // watchOn200: КОМПАС writes, the window is open for looking. locked200: the window waits altogether.
 var watchOn200=false
-const WATCH_WORK200=/^(Перестраиваю чертёж|Проверяю связи и записываю|Записываю|Вписываю новые графы|Делаю PDF|Выпускаю PDF|Экспорт|Создаю Excel|Возвращаю связь|Подключаю к строкам|Применяю шаблон|Привязываю|Отвязываю)/
+const WATCH_WORK200=/^(Перестраиваю черт|Проверяю связи и записываю|Записываю|Вписываю новые графы|Делаю PDF|Выпускаю PDF|Экспорт|Создаю Excel|Возвращаю связь|Подключаю к строкам|Применяю шаблон|Привязываю|Отвязываю)/
 const locked200=()=>document.body.classList.contains('busy')&&!watchOn200
 function busy(text){
  // The first label of a work decides; its later ones (the PDFs after a writing) keep the way it has begun.
@@ -263,7 +263,7 @@ async function settleRead200(s){
    }while(result.left)
    if(!result.off){
     if(!await idle112(s))return
-    for(const k of ['files','specPdf','pdfFormats','unchecked43','archive200'])s[k]=result[k]
+    for(const k of ['files','specPdf','pdfFormats','unchecked43','archive200','linked200'])s[k]=result[k]
     s.pending43=0
     for(const list of [initial,data])for(const r of list)[r.docs,r.pdf]=result.rows[r.id].map(x=>x.slice())
     if(!inFolder111())render()

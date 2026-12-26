@@ -24,8 +24,8 @@ function renewPaint200(s){
 }
 function renewDraw200(key,after){
  if(!key)return
- const name=baseName77(snapshot.files[key]||''),typed=[zones200.rows.get(key),...(drawingDrafts.get(snapshot.project)?.rows||[]).filter(r=>r.key===key)].some(r=>r&&!r.error&&Object.keys(drawPatch(r)).length)
- if(typed)return modal('Сначала запишите правки','<p>'+esc(name)+'</p><p>У чертежа есть незаписанные правки. Запишите или отмените их, потом обновите чертёж.</p>')
+ const name=baseName77(snapshot.files[key]||'')
+ if(drawTyped200(key))return modal('Сначала запишите правки','<p>'+esc(name)+'</p><p>У чертежа есть незаписанные правки. Запишите или отмените их, потом обновите чертёж.</p>')
  const go=()=>task('Перестраиваю чертёж по модели · '+name,()=>renewRun200(key,name,after))
  if(!isSb200(key)&&!data.some(r=>r.a&&r.docs?.includes(key)))return go()
  modal('Обновить сборочный чертёж?','<p>'+esc(name)+'</p><p>КОМПАС перестроит все виды. У большой сборки это минуты, и всё это время он занят.</p>',()=>{setTimeout(go,0)},'Обновить')
@@ -34,12 +34,9 @@ async function renewRun200(key,name,after){
  const res=await request('/cdw',{renew:[key]}),x=res.items[0]
  if(x.error)throw Error(x.error)
  if(x.note){after?.();return modal('Чертёж перестроен, но не сохранён','<p>'+esc(name)+'</p><p>'+esc(x.note)+'</p>')}
- const z=zones200,view=drawingViews77.get(snapshot.project)
+ const z=zones200
  if(res.step)z.step=res.step
- renewOld200.set(key,false);sharp111.clear();drawings180.clear()
- const {items}=await request('/cdw',{keys:[key],quiet:true}),known=view?.items?.find(y=>y.key===key)
- if(known&&items[0]?.fields)Object.assign(known,items[0])
- zoneTake200(items,true);zonesPaint200()
+ await renewSeen200([key])
  let say='CDW обновлён · '+name
  if(z.rows.get(key)?.pdf33){
   busy('Делаю PDF…')
@@ -50,6 +47,16 @@ async function renewRun200(key,name,after){
  noteStatus(say+(res.warning?' · '+res.warning:''))
  renewSheets200(key);after?.()
  if(drawShown200())refreshDrawings77()
+}
+// These drawings have just been rebuilt: what was known of them is read again.
+async function renewSeen200(keys){
+ if(!keys.length)return
+ const view=drawingViews77.get(snapshot.project)
+ for(const key of keys)renewOld200.set(key,false)
+ sharp111.clear();drawings180.clear()
+ const {items}=await request('/cdw',{keys,quiet:true})
+ for(const x of items){const known=view?.items?.find(y=>y.key===x.key);if(known&&x.fields)Object.assign(known,x)}
+ zoneTake200(items,true);zonesPaint200()
 }
 // The sheets of this drawing are drawn anew in both strips; the place and the scale stay.
 function renewSheets200(key,rest=false){

@@ -8,10 +8,16 @@ function drawingKey200(path){
  return data.flatMap(r=>r.docs||[]).find(k=>String(snapshot.files[k]).toLowerCase()===low)||''
 }
 // The drawing of a page of the strip. The pages of the specifications have none.
-function drawingOf200(p){return p.spec||specPage200(p)?'':(p.r.docs||[]).includes(snapshot.archive200?.[p.key])?snapshot.archive200[p.key]:(p.r.docs||[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.cdw$/i,'').toLowerCase()===baseName77(snapshot.files[p.key]||'').replace(/\.pdf$/i,'').toLowerCase())||''}
+function drawingOf200(p){return p.spec||specPage200(p)?'':(p.r.docs||[]).includes(snapshot.archive200?.[p.key])?snapshot.archive200[p.key]:(p.r.docs||[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.cdw$/i,'').toLowerCase()===baseName77(snapshot.files[p.key]||'').replace(/\.pdf$/i,'').toLowerCase())||drawingRenamed200(p)}
+// The drawing was renamed and its PDF was not: the only drawing and the only PDF of an object. A PDF has no link of its own, so the pair goes
+// through the part: the views of the drawing are built from its model in КОМПАС, or both names have one number at their head.
+function drawingRenamed200(p){
+ const docs=(p.r.docs||[]).filter(k=>/\.cdw$/i.test(snapshot.files[k]||'')),code=k=>shortIndex({idx:baseName77(snapshot.files[k]||'').replace(/\.[^.]+$/,'')}).toLowerCase()
+ return docs.length===1&&p.r.pdf?.length===1&&p.r.pdf[0]===p.key&&(code(p.key)&&code(p.key)===code(docs[0])||!p.r.a&&!!p.r.file&&(snapshot.linked200?.includes(docs[0])||linkedTo88(drawings88().get(docs[0])||{},p.r)))?docs[0]:''
+}
 function drawingPdf200(key){
  const stem=baseName77(snapshot.files[key]||'').replace(/\.cdw$/i,'').toLowerCase()
- return data.flatMap(r=>r.docs?.includes(key)?r.pdf||[]:[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.pdf$/i,'').toLowerCase()===stem)||archivePdf200(key)
+ return data.flatMap(r=>r.docs?.includes(key)?r.pdf||[]:[]).find(k=>baseName77(snapshot.files[k]||'').replace(/\.pdf$/i,'').toLowerCase()===stem)||data.filter(r=>r.docs?.includes(key)&&r.pdf?.length).map(r=>r.pdf[0]).find((k,i,all)=>drawingRenamed200({r:data.find(r=>r.docs?.includes(key)&&r.pdf?.[0]===k),key:k})===key)||archivePdf200(key)
 }
 // The PDF of «PDF_archive» that stands for a drawing without a PDF of its own (archive_find200, 05-export-find.py).
 function archivePdf200(key){return Object.entries(snapshot.archive200||{}).find(([pdf,doc])=>doc===key&&snapshot.files[pdf])?.[0]||''}

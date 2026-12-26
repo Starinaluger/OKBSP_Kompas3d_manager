@@ -1,14 +1,41 @@
-# «Проверка размеров»: размеры чертежа, которые ни к чему не привязаны, с местом на листе. Только чтение.
+# «Проверка размеров»: размеры чертежа, у которых ни к чему не привязан весь размер или один конец, с местом на листе. Только чтение.
 # Опыт: docs/SPEC-API.md, раздел «Размеры без привязки».
 DIMS200=storage/'Размеры чертежей'
 DIM_KINDS200=('LineDimensions','BreakLineDimensions','AngleDimensions','DiametralDimensions','RadialDimensions','BreakRadialDimensions','ArcDimensions','HeightDimensions')
 # These constraints say nothing of a link to the drawing: unknown, a fixed point, horizontal, vertical, the size with a variable, a fixed size, angle, length.
 DIM_OWN200={0,1,3,4,13,14,18,19}
-def dim_tied200(x):
-    found=CastTo(x,'IDrawingObject1').Constraints
+def dim_links200(x,kind):
+    """What the two ends of a size hold on to: a list of two, for each end True, or the ends of other linear sizes [(reference, end)] it only follows.
+    A size that is not linear is held by its objects as a whole."""
+    found=CastTo(x,'IDrawingObject1').Constraints;ends=[[],[]]
     for c in found if isinstance(found,(list,tuple)) else [found] if found is not None else []:
-        if CastTo(c,'IParametriticConstraint').ConstraintType not in DIM_OWN200:return True
-    return False
+        c=CastTo(c,'IParametriticConstraint')
+        if c.ConstraintType in DIM_OWN200:continue
+        if kind!='LineDimensions':return [True,True]
+        # The points of a linear size: 0 the first end, 1 the second one, 2 the other end of the line the first one stands on.
+        i=c.Index if c.ConstraintType!=12 else -1;i=0 if i==2 else i
+        if i in (0,1) and ends[i] is True:continue
+        held=c.Partner;held=[o for o in (held if isinstance(held,(list,tuple)) else [held]) if o is not None]
+        if i in (0,1):
+            other=CastTo(held[0],'IDrawingObject') if len(held)==1 else None
+            if other is not None and other.DrawingObjectType==9:ends[i].append((other.Reference,1 if c.PartnerIndex==1 else 0))
+            else:ends[i]=True
+            continue
+        # An associative link to one line holds the end that stands on it. To two objects, or to something else, it holds both.
+        on=[]
+        if len(held)==1 and CastTo(held[0],'IDrawingObject').DrawingObjectType==1:
+            g=CastTo(held[0],'ILineSegment');d=CastTo(x,'ILineDimension');vx,vy=g.X2-g.X1,g.Y2-g.Y1;size=math.hypot(vx,vy) or 1
+            on=[k for k,(px,py) in enumerate(((d.X1,d.Y1),(d.X2,d.Y2))) if abs((px-g.X1)*vy-(py-g.Y1)*vx)/size<.05]
+        for k in on or (0,1):ends[k]=True
+    return ends
+def dim_loose200(links):
+    """{reference: the ends that hold on to nothing}. An end put on the end of another size is as firm as that one."""
+    firm={(r,k) for r,ends in links.items() for k in (0,1) if ends[k] is True};wait=[(r,k,ends[k]) for r,ends in links.items() for k in (0,1) if ends[k] is not True]
+    while True:
+        more={(r,k) for r,k,to in wait if (r,k) not in firm and any(tuple(t) in firm for t in to)}
+        if not more:break
+        firm|=more
+    return {r:[k for k in (0,1) if (r,k) not in firm] for r in links}
 def dim_line200(p1,p2,p3,way,value=None,turn=0):
     """A linear size: out of the first point, along the line of the size, back to the second point. way: 0 along the points, 1 horizontal, 2 vertical.
     In a turned view КОМПАС says 0 for a size that is horizontal on the sheet: the direction is the one that gives the value. turn: the angle of the view."""
@@ -35,11 +62,11 @@ def dim_shape200(x,kind,value=None,turn=0):
         d=CastTo(x,'IArcDimension');return [(d.X1,d.Y1),(d.X3,d.Y3),(d.X2,d.Y2)]
     d=CastTo(x,'IHeightDimension');return [(d.X,d.Y),(d.X1,d.Y1),(d.X2,d.Y2)]
 def dims_read200(d):
-    """All the sizes of the drawing: how many there are and those without a link, in millimetres of the sheet (origin top left)."""
+    """All the sizes of the drawing: how many there are and those with a loose end, in millimetres of the sheet (origin top left)."""
     sizes=[]
     for i in range(d.LayoutSheets.Count):
         f=d.LayoutSheets.Item(i).Format;w,h=f.FormatWidth,f.FormatHeight;sizes.append((w,h))
-    views=CastTo(d,'IKompasDocument2D').ViewsAndLayersManager.Views;total=0;free=[];missed=0
+    views=CastTo(d,'IKompasDocument2D').ViewsAndLayersManager.Views;total=0;free=[];missed=0;all=[];links={}
     for i in range(views.Count):
         v=views.View(i)
         if not v.Visible:continue
@@ -50,11 +77,17 @@ def dims_read200(d):
                 total+=1
                 try:
                     x=found.Item(j)
-                    if dim_tied200(x):continue
-                    text=CastTo(x,'IDimensionText');value=text.NominalValue;auto=bool(text.AutoNominalValue)
-                    line=[(v.X+co*px-si*py,v.Y+si*px+co*py) for px,py in dim_shape200(x,kind,value if auto else None,a)]
-                    free.append(dict(view=str(v.Name),kind=kind[:-10],value=round(value,3),own=not auto,line=line))
+                    links[x.Reference]=dim_links200(x,kind);all.append((v,kind,x,a,co,si))
                 except Exception:missed+=1
+    loose=dim_loose200(links)
+    for v,kind,x,a,co,si in all:
+        ends=loose[x.Reference]
+        if not ends:continue
+        try:
+            text=CastTo(x,'IDimensionText');value=text.NominalValue;auto=bool(text.AutoNominalValue)
+            line=[(v.X+co*px-si*py,v.Y+si*px+co*py) for px,py in dim_shape200(x,kind,value if auto else None,a)]
+            free.append(dict(view=str(v.Name),kind=kind[:-10],value=round(value,3),own=not auto,line=line,ends=ends if kind=='LineDimensions' else []))
+        except Exception:missed+=1
     out=[]
     for x in free:
         # The sheets lie side by side from left to right on one bottom line (docs/SPEC-API.md, «Листы чертежа»).
@@ -64,7 +97,7 @@ def dims_read200(d):
         x['sign']='dim|%s|%s|%s'%(x['view'],x['kind'],'%g'%x['value']);out.append(x)
     # Equal sizes of one view are told apart by their order from left to right, so a shift of the view does not make them others.
     seen=defaultdict(int)
-    for x in sorted(out,key=lambda x:(x['sign'],x['line'][0])):
+    for x in sorted(out,key=lambda x:(x['sign'],len(x['ends'])==1,x['line'][0])):
         seen[x['sign']]+=1
         if seen[x['sign']]>1:x['sign']+='|%d'%seen[x['sign']]
     return dict(total=total,free=out,missed=missed,sheets=[[round(w,1),round(h,1)] for w,h in sizes])
@@ -72,7 +105,7 @@ def dims200(params):
     key=params.get('key')
     require(any(key in r.get('docs',[]) for r in snapshot['rows']),'Обновите список документов.')
     p=Path(snapshot['files'].get(key,''));require(p.suffix.lower()=='.cdw' and p.is_file(),'Чертёж не найден')
-    pdf=Path(snapshot['files'].get(params.get('pdf'),''));version=pathstat(p);kept=DIMS200/(ident((1,str(p).casefold(),version))+'.json')
+    pdf=Path(snapshot['files'].get(params.get('pdf'),''));version=pathstat(p);kept=DIMS200/(ident((2,str(p).casefold(),version))+'.json')
     old=pdf.suffix.lower()=='.pdf' and pdf.is_file() and pdf.stat().st_mtime_ns<p.stat().st_mtime_ns
     result=None
     if kept.is_file():

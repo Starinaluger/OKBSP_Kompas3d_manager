@@ -1,0 +1,39 @@
+/* «Документация»: the rows of the specifications and of the notices among the drawings (09-papers200.js). The line stays in sight while
+   the table is scrolled aside. */
+#drawingPanel #dwBody tr.paperRow200>td{height:25px;padding:0!important;overflow:clip;text-align:left;background:var(--ui-surface);border-bottom:1px solid var(--ui-edge);vertical-align:middle}
+#drawingPanel #dwBody tr.paperRow200>td:nth-child(2){background-image:var(--branches55);background-repeat:no-repeat}
+#drawingPanel #dwBody tr.paperRow200:hover>td{background-color:color-mix(in srgb,var(--ui-accent) 9%,var(--ui-surface))}
+#dwBody tr.paperSpec200{cursor:pointer}
+#drawingPanel #dwBody .paperLine200{position:sticky;left:var(--dwGutter,36px);display:flex;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:var(--paperW200,100%);height:25px;padding-left:calc(6px + min(42px,var(--level42)*10px));white-space:nowrap}
+#drawingPanel #dwBody .paperIzv200 .paperLine200{padding-left:calc(28px + min(42px,var(--level42)*10px));color:var(--ui-muted)}
+#dwBody .paperLine200>*{flex:none}
+#dwBody .paperLine200 span.name200{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#dwBody .paperLine200 svg{width:16px;height:16px}
+#drawingPanel #dwBody .paperLine200 button{position:static;height:21px;min-height:0;padding:0 6px;font-weight:400}
+#dwBody .paperLine200 [data-paper200=edit]{padding:0 9px}
+#dwBody .paperLine200 [data-paper200=notice]{text-decoration:underline;text-underline-offset:3px}
+#dwBody .paperLine200 :is(input,select){box-sizing:border-box;height:21px;min-height:0;padding:0 6px;font:inherit;color:var(--ui-text);background:var(--ui-bg);border:1px solid var(--ui-edge);border-radius:4px}
+#dwBody .paperLine200 input.name200{flex:0 1 240px;min-width:60px}
+#dwBody .paperLine200 input.number200{flex:0 1 110px;min-width:60px}
+#dwBody .paperLine200 .izvTag200{margin:0}
+#dwBody .paperLine200 .izvTag200.done200{border-color:var(--ui-edge);color:var(--ui-muted)}
+#drawingPanel table.bracketed #dwBody tr.paperSpec200 .dwCheck{position:sticky;left:0;z-index:2}
+#drawingPanel table.bracketed #dwBody tr.paperRow200 .dwCheck:before{content:'';position:absolute;right:0;width:12px;top:0;bottom:-1px;border-left:2px solid var(--ui-accent);opacity:.75;pointer-events:none}
+#drawingPanel table.bracketed #dwBody tr.paperRow200.branchEnd .dwCheck:before{bottom:auto;height:50%}
+#drawingPanel table.bracketed #dwBody tr.paperRow200.after200 .dwCheck:before{display:none}
+/* «Структура»: the number and the name of a notice stand in one line. */
+body :is(#rows,#rows2):is(#rows,#rows2) tr.izvRow200 .indexText63{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}
+body :is(#rows,#rows2):is(#rows,#rows2) tr.izvRow200 :is(.indexCode63,.indexName63){margin:0;white-space:nowrap}
+/* «Структура»: the word «спецификация» after the number in the row of a specification, in one line with it (17-export.js). */
+body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42]:not(.onlySpec200) .indexText63{display:flex;flex-direction:row;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
+body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42]:not(.onlySpec200) .indexCode63{flex:none}
+body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42] .specWord200{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* The preview of a notice and of a document of a specification (83-notice-look200.js). */
+#dwBody .paperLine200 [data-paper200=look]{padding:0 9px}
+.specDocPreview200 header span{flex:1}
+.specDocPaper200 img{cursor:zoom-in}
+.specDocPaper200.docPages200 img{cursor:pointer}
+.specDocPaper200.docZoom200{display:block;overflow:auto}
+.specDocPaper200.docZoom200 img{display:block;max-width:none;margin:0 auto;cursor:zoom-out}
+.specDocPaper200.docZoom200.docPages200 img{cursor:pointer}
+.specDocPaper200.docText200{display:flex;flex-direction:column}

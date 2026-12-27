@@ -24,6 +24,7 @@ function drawFolder111(){
  $('fCrumbs111').title=files111.folder?files111.folder+(files111.path?'\\'+files111.path:''):''
  lookBar111();drawSkips111()
  drawTree111();drawFiles111()
+ window.paintPath200?.()
 }
 // The folder of the project inside the shown folder: '' when it is the shown folder, null when it is not inside.
 function projectPath111(){
@@ -86,6 +87,7 @@ function drawFiles111(){
   const head=([k,t])=>'<th data-col111="'+k+'"'+(k==='used'?'':' data-sort111="'+k+'"')+'>'+t+(prefs.sort===k?prefs.dir>0?' ↑':' ↓':'')+(k==='name'&&!rest.length?'':'<span class="grip111" data-grip111="'+k+'" title="Перетащите, чтобы изменить ширину · двойной щелчок — по умолчанию"></span>')+'</th>'
   // The name takes what is left, but not less than 220 px: then the table scrolls sideways.
   box.innerHTML='<table style="min-width:'+(220+rest.reduce((n,[k])=>n+colWidth111(k),0))+'px"><colgroup>'+cols.map(([k])=>'<col data-col111="'+k+'"'+(k==='name'?'':' style="width:'+colWidth111(k)+'px"')+'>').join('')+'</colgroup><thead><tr>'+cols.map(head).join('')+'</tr></thead><tbody>'+list.map(x=>'<tr'+attrs(x)+'>'+cols.map(([k])=>cell[k](x)).join('')+'</tr>').join('')+'</tbody></table>'
+  for(const cell of box.querySelectorAll('th[data-col111]'))orientHead200(cell,'folder',cell.dataset.col111)
   need130(box)
  }else box.innerHTML=list.map(x=>'<div'+attrs(x)+'>'+(prefs.view==='list'?fileIcon111(x):'<div class="pic111"'+(!x.dir&&pictured111.has(x.ext)?' data-pic111':'')+'>'+fileIcon111(x)+'</div>')+'<span class="fName111">'+esc(x.name)+'</span>'+star(x)+'</div>').join('')
  if(!list.length)box.innerHTML='<div class="fEmpty111">'+folderIcon76+'<p>'+(query?'Ничего не найдено по запросу «'+esc(query)+'»':'Здесь пусто')+'</p></div>'

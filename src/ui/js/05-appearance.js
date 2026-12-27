@@ -21,69 +21,48 @@ function defaultTypeColor64(key,mode=dark){
  return {fg:entry[mode?2:4],bg:entry[mode?3:5]}
 }
 function safeColor64(value,fallback){return /^#[\da-f]{6}$/i.test(value||'')?value:fallback}
-function badge64(key,caption=look.typeLabels60?.[key]||types64[key][1],colors){
+// «Ярлычки» типов: формы и палитры по образцу OKBSP_Badge_Palettes.html (2026-12-26). Порядок: root, sub, part, fastener, bought, spec, other, virtual.
+const badgeTypeKeys200=['root','sub','part','fastener','bought','spec','other','virtual']
+const badgePalettes200={
+ pastel:{name:'Пастель',form:'fill',colors:['#d8e7fc','#dfd6f4','#dcecc9','#f0d2e4','#f6e3b6','#cdebe8','#d9dde3','#ddd3ef'],borders:['#91add2','#aa91cb','#9cb77c','#bd88ac','#c5a569']},
+ vivid:{name:'Насыщенные',form:'fill',colors:['#315d9d','#127a85','#42783d','#75469b','#a96117','#1b7f79','#5c6570','#7a5aa6']},
+ steel:{name:'Инженерные',form:'fill',colors:['#536d88','#7c9da7','#a9bd91','#aba0c4','#d3b275','#93b6b4','#b9bfc6','#b9aed4']},
+ retro:{name:'Ретро',form:'fill',colors:['#d8c99f','#c7b4a0','#b8c7a3','#aabbd3','#e3b794','#c3d5cf','#cfcdc2','#c0b8d8']},
+ ice:{name:'Холодная',form:'fill',colors:['#adc9f2','#9ddbdc','#b7dfce','#d5c5f3','#f5dfa5','#b8e4e0','#cfd8e2','#ded2f0']},
+ night:{name:'Глубокие',form:'fill',colors:['#263b63','#215c55','#3c572c','#58406e','#74501d','#1e4a56','#3c4148','#4a3a60']},
+ outline:{name:'Контур',form:'outline',colors:['#386eb3','#12818a','#538235','#9261ad','#b47a1d','#3b8c88','#7d868f','#8668ab']},
+ stripe:{name:'Цветная кромка',form:'stripe',colors:['#3670bd','#1a8a8d','#5a883c','#9665b4','#c18524','#2f8f8a','#6f7c88','#8a6db0']},
+ contrast:{name:'Сигнальные',form:'fill',colors:['#85bbff','#72d4d8','#b4d76b','#d5a5ef','#ffd06a','#9fe3df','#c3ccd6','#dcbdf2']}
+}
+function badgeMix200(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));return '#'+h(a).map((x,i)=>Math.round(x*(1-t)+h(b)[i]*t).toString(16).padStart(2,'0')).join('')}
+function badgeLum200(h){const l=n=>{n=n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4};const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .2126*l(c[0])+.7152*l(c[1])+.0722*l(c[2])}
+function badgeContrast200(a,b){const x=badgeLum200(a),y=badgeLum200(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function badgeReadable200(bg){return badgeContrast200(bg,'#111111')>=badgeContrast200(bg,'#ffffff')?'#111111':'#ffffff'}
+// The colour goes away from the ground, to black or white, until the text is readable.
+function badgeAccent200(color,ground){
+ const goal=badgeReadable200(ground)
+ let c=color
+ for(let n=0;n<10&&badgeContrast200(c,ground)<4.5;n++)c=badgeMix200(c,goal,.19)
+ return badgeContrast200(c,ground)>=4.5?c:goal
+}
+function badgePaletteColors200(key,name=look.badges200){
+ const pal=badgePalettes200[name]
+ if(!pal)return null
+ const at=Math.max(0,badgeTypeKeys200.indexOf(key)),color=pal.colors[at]||pal.colors[0]
+ const surf=dark?'#1d2025':'#ffffff'
+ let bg=color,fg=badgeReadable200(bg),border=pal.borders?.[at]||badgeMix200(color,fg,.25),edge=color
+ if(pal.form==='outline'){bg='transparent';fg=badgeAccent200(color,dark?'#34465e':'#dbe5f8');border=fg}
+ if(pal.form==='stripe'){bg=badgeMix200(color,surf,.84);fg=badgeReadable200(bg);border=badgeMix200(color,surf,.58)}
+ return {form:pal.form,fg,bg,border,edge}
+}
+function badge64(key,caption=look.typeLabels60?.[key]||types64[key][1],colors,name=look.badges200){
  const base=defaultTypeColor64(key)
- const fg=colors?safeColor64(colors.fg,base.fg):'var(--type-'+key+'-fg64)'
- const bg=colors?safeColor64(colors.bg,base.bg):'var(--type-'+key+'-bg64)'
- return '<span class="tag typeBadge64" title="'+esc(types64[key][0])+'" style="--type-fg64:'+fg+';--type-bg64:'+bg+'">'+esc(caption)+'</span>'
+ const pal=badgePaletteColors200(key,name)
+ const fg=pal?pal.fg:colors?safeColor64(colors.fg,base.fg):'var(--type-'+key+'-fg64)'
+ const bg=pal?pal.bg:colors?safeColor64(colors.bg,base.bg):'var(--type-'+key+'-bg64)'
+ const form=pal?pal.form:'',border=pal?pal.border:'transparent',edge=pal?pal.edge:''
+ return '<span class="tag typeBadge64" title="'+esc(types64[key][0])+'"'+(form?' data-paletted="'+form+'"':'')+' style="--type-fg64:'+fg+';--type-bg64:'+bg+';--type-border64:'+border+(edge?';--type-edge64:'+edge:'')+'">'+esc(caption)+'</span>'
 }
-function appearancePanels64(){
- const swatches=swatches64[dark?'dark':'light']
- const picker=(id,label)=>'<input type="color" class="swatchInput64" id="'+id+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'
- const rows=Object.entries(assemblyLabels64).map(([key,title])=>'<div class="assemblySetting64"><span>'+title+'</span><div class="swatches64">'+swatches.map(color=>'<button type="button" class="swatch64" data-tone64="'+key+'" data-color64="'+color+'" style="--swatch64:'+color+';--swatch-ink:'+ink(color)+'" title="'+color+'" aria-label="'+color+'" aria-pressed="false"></button>').join('')+'</div><label class="chosenSwatch64">'+picker('tone_'+key,title)+'<output id="hex64_'+key+'"></output></label></div>').join('')
- const typeRows=Object.entries(types64).map(([key,entry])=>'<tr><th scope="row">'+entry[0]+'</th><td><input class="edit typeText64" id="type64_'+key+'" maxlength="24" aria-label="Подпись · '+entry[0]+'"></td><td>'+picker('fg64_'+key,'Цвет текста · '+entry[0])+'</td><td>'+picker('bg64_'+key,'Цвет фона · '+entry[0])+'</td><td id="badge64_'+key+'"></td></tr>').join('')
- return '<div class="appearance64 card74"><h4>Сборки и типы компонентов</h4><nav class="segments64" aria-label="Оформление компонентов"><button type="button" id="assemblyTab64" aria-pressed="true" class="active">Цвета сборок</button><button type="button" id="typeTab64" aria-pressed="false">Типы компонентов</button></nav><section id="assemblyPanel64">'+rows+'<div class="sampleTitle66">Предпросмотр</div><div class="assemblyPreview64" id="assemblyPreview64"></div><div class="actions74"><button type="button" id="resetAssembly64">По умолчанию</button></div></section><section id="typePanel64" hidden><table class="typeTable64"><thead><tr><th>Тип компонента</th><th>Обозначение</th><th>Цвет текста</th><th>Цвет фона</th><th>Предпросмотр</th></tr></thead><tbody>'+typeRows+'</tbody></table><div class="actions74"><button type="button" id="resetTypes64">По умолчанию</button></div></section></div>'
-}
-function bindAppearance64(paletteDefaults,preview){
- function tab(types){
-  $('assemblyPanel64').hidden=types;$('typePanel64').hidden=!types
-  for(const [id,on] of [['assemblyTab64',!types],['typeTab64',types]]){
-   $(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))
-  }
- }
- $('assemblyTab64').onclick=()=>tab(false)
- $('typeTab64').onclick=()=>tab(true)
- $('assemblyPanel64').addEventListener('click',e=>{
-  const button=e.target.closest('[data-tone64]')
-  if(button){$('tone_'+button.dataset.tone64).value=button.dataset.color64;preview()}
- })
- $('resetAssembly64').onclick=()=>{
-  Object.keys(assemblyLabels64).forEach(key=>$('tone_'+key).value=paletteDefaults[Object.keys(tones).indexOf(key)+2])
-  preview()
- }
- function fillTypes(reset=false){
-  for(const [key,entry] of Object.entries(types64)){
-   const defaults=defaultTypeColor64(key)
-   const colors=(!reset&&look.typeColors64?.[dark?'dark':'light']?.[key])||defaults
-   $('type64_'+key).value=(!reset&&look.typeLabels60?.[key])||entry[1]
-   $('fg64_'+key).value=colors.fg||defaults.fg
-   $('bg64_'+key).value=colors.bg||defaults.bg
-  }
-  refreshBadgePreview64()
- }
- $('resetTypes64').onclick=()=>fillTypes(true)
- fillTypes()
-}
-function refreshBadgePreview64(){
- for(const [key,entry] of Object.entries(types64)){
-  const caption=$('type64_'+key).value.trim()||entry[1]
-  $('badge64_'+key).innerHTML=badge64(key,caption,{fg:$('fg64_'+key).value,bg:$('bg64_'+key).value})
- }
-}
-function treePreview64(c){
- for(const key of Object.keys(assemblyLabels64))$('hex64_'+key).textContent=c[key].toUpperCase()
- for(const button of $('assemblyPanel64').querySelectorAll('[data-tone64]'))button.setAttribute('aria-pressed',String(button.dataset.color64.toLowerCase()===c[button.dataset.tone64].toLowerCase()))
- const rows=[['Главная сборка','root',[]],['Блок крышки','sub',[true]],['Корпус','',[true,false]],['Шторка','deep',[true,true]],['Крышка','',[true,true,false]],['Рычаг','',[true,true,true]]]
- const pane=$('assemblyPreview64')
- pane.style.setProperty('--preview-edge64',c.edge)
- pane.innerHTML=rows.map(([name,level,rails])=>'<div class="branch" style="background:'+c[level||'surface']+';color:'+(level?ink(c[level]):c.text)+'">'+railMarkup64(rails)+'<span class="treeSlot64">'+(level?icon('down'):'')+'</span><span class="modelSlot64">'+icon(level?'tree':'box')+'</span><span>'+name+'</span></div>').join('')
-}
-function saveTypes64(){
- look.typeLabels60=Object.fromEntries(Object.keys(types64).map(key=>[key,$('type64_'+key).value.trim()||types64[key][1]]))
- ;(look.typeColors64??={})[dark?'dark':'light']=Object.fromEntries(Object.keys(types64).map(key=>[key,{fg:$('fg64_'+key).value,bg:$('bg64_'+key).value}]))
-}
-
-
 function typeLabel60(row){
  const key=typeKey64(row)
  return look.typeLabels60?.[key]||types64[key][1]
@@ -92,8 +71,12 @@ function assemblyAppearance64(row,depth){
  if(!row.a)return ''
  const category=depth===0?'root':depth===1?'sub':'deep'
  const color=asmColor200(row)
- return ' data-assembly-level64="'+category+'"'+(color?' data-asmcolor200 style="--assembly-bg64:'+color+';--assembly-ink64:'+ink(color)+';--rootInk:'+ink(color)+'"':'')
+ return ' data-assembly-level64="'+category+'"'+(color?' data-asmcolor200 style="--asmOwn200:'+color+';--asmOwnInk200:'+asmTone200(color)[0]+';--asmOwnFresh200:'+asmTone200(color)[1]+'"':'')
 }
+// The ground chosen for the assemblies of a level, kept apart for the light and the dark look; '' — as in the style.
+function asmRow200(level){return safeColor64(look.asmRows200?.[dark?'dark':'light']?.[level],'')}
+// The text on a ground and the blue of the models saved within the last day, which is read on it.
+function asmTone200(color){const text=ink(color);return [text,text==='#ffffff'?'#8fe0f7':'#004a5e']}
 // «Цвет сборки…» in the menu of a row: the row of this assembly wherever it stands. Only in the table and only on this
 // computer (look.asmColors200, by the file); the colour of the model in КОМПАС is «Цвет и слой модели…».
 function asmColor200(row){const c=look.asmColors200?.[row.file||row.uid];return /^#[\da-f]{6}$/i.test(c||'')?c:''}

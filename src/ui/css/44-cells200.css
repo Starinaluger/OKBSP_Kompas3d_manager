@@ -1,0 +1,3 @@
+/* «Документация»: the current cell of Ctrl+C and Ctrl+V, and the cells that take what is being typed (05-cells200.js, 09-cell-fill200.js). */
+body #drawingPanel #dwBody tr>td.cellAt200{outline:2px solid var(--ui-accent)!important;outline-offset:-2px}
+body #drawingPanel #dwBody tr>td.fillInto200:not(.cellAt200){outline:2px dashed var(--ui-accent)!important;outline-offset:-2px}

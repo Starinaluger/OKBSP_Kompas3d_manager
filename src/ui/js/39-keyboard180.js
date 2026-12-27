@@ -27,8 +27,7 @@ document.addEventListener('keydown',e=>{
   if(!r.a)return
   if(!data.some(item=>item.parent===r.id))return
   e.preventDefault()
-  if(e.key==='ArrowRight'){if(foldSet.has(r.id)){foldSet.delete(r.id);if(!foldSet.size)foldSet.structure=false;render()}}
-  else if(!foldSet.has(r.id)){foldSet.add(r.id);render()}
+  if((e.key==='ArrowRight')===foldSet.has(r.id))foldRow60(r)
   return
  }
  // The row of a specification has a card of its own.

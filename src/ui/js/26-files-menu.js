@@ -245,7 +245,8 @@ function bindColumns111(list){
 // The right button on the header: which columns «Таблица» shows.
 function columnsMenu111(e){
  const prefs=files111Look()
- openMenu(e,'Столбцы',[...fileCols111.filter(([k])=>k!=='name').map(([k,title])=>[(prefs.hide.includes(k)?'':'✓  ')+title,()=>{
+ const th=e.target.closest('th[data-col111]')
+ openMenu(e,'Столбцы',[...(th?[...directionActions200('folder',th.dataset.col111),null]:[]),...fileCols111.filter(([k])=>k!=='name').map(([k,title])=>[(prefs.hide.includes(k)?'':'✓  ')+title,()=>{
   prefs.hide=prefs.hide.includes(k)?prefs.hide.filter(x=>x!==k):[...prefs.hide,k];savePrefs();drawFiles111()
  }]),null,['Ширина столбцов по умолчанию',()=>{prefs.widths={};savePrefs();drawFiles111()},!Object.keys(prefs.widths).length],['Все столбцы',()=>{prefs.hide=[];savePrefs();drawFiles111()},!prefs.hide.length]])
 }

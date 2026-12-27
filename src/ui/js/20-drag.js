@@ -168,7 +168,7 @@
   bar.addEventListener('contextmenu',e=>{
    e.preventDefault();e.stopImmediatePropagation()
    const id=e.target.closest('.item72')?.dataset.tool
-   const title=k=>labels[k]+(drawing.includes(k)?' · Чертежи':'')
+   const title=k=>labels[k]+(drawing.includes(k)?' · Документация':'')
    const actions=[],config=e.target.closest('.group72')?.config
    const split=e.target.closest('.sep75')
    if(split)actions.push(['Убрать разделитель',()=>{dropDivider75(split);rebuild()}],null)

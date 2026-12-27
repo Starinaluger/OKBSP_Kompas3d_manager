@@ -57,13 +57,16 @@ function freshPdf200(done){
 // The lines of the tree at each row (04-render.js): the line of a specification stands among the components of its assembly.
 var rails42=new Map()
 // «Спецификации» is the only chip (or the counter «СП» is pressed): the table is a list of specifications, without the assemblies.
-function onlySpecs200(){return structureSpw200()&&!out182&&(!!filters.quick?.has(7)||filters.chips182?.size===1&&filters.chips182.has('Спецификации'))}
-function mainSpecs42(fold){
+function onlySpecs200(){return structureSpw200()&&!out182&&(!!filters.quick?.has(7)||chipsOn200(filters.chips182).length===1&&filters.chips182.has('Спецификации'))}
+// part: only the rows of one branch were drawn anew (patchBranch200, 04-render.js); of the assemblies over it the lines of the tree go through it.
+function mainSpecs42(fold,part=null){
  const only=onlySpecs200()
- if(!structureSpw200()||!layer200('rows42')&&!only)return
+ if(!structureSpw200()||!layer200('rows42')&&!only||filters.chips182?.has('не:Спецификации'))return
  const nodes=[...$('rows').querySelectorAll('tr[data-id]')]
  for(let [i,tr] of nodes.entries()){
  let r=data[+tr.dataset.id]
+ const over=!!r&&!!part&&!part.has(r.id)
+ if(over&&!part.over.has(r.id))continue
  if(!r?.spw?.length||(!flat&&!only&&fold.has(r.id))||tr.classList.contains('context'))continue
  let before=tr.nextElementSibling,last=true
  if(!flat&&!only){
@@ -79,16 +82,18 @@ function mainSpecs42(fold){
  for(let k=i+1;k<j;k++){const rail=nodes[k].querySelectorAll('.branch>.rail')[at];rail?.classList.remove('last');if(!rail?.matches('.joint'))rail?.classList.add('lineage')}
  }
  }
+ if(over)continue
  const keys42=r.spw.filter(key=>snapshot.files[key])
  for(let key of keys42){
  let el=document.createElement('tr'),file=snapshot.files[key]
  if(!file)continue
  el.dataset.spw42=key
  el.dataset.owner42=r.id
+el.dataset.font='spec'
  if(!look.rowsOpen80)el.classList.add('compactSpec130')
  if(only)el.classList.add('onlySpec200')
- // «Лист» opens the editable SPW sheet of the assembly in the preview panel (sheetButton150 in 33-spec-editor.js).
- let vals={idx:'<div class="branch">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain sheetButton150" data-sheet150 title="Интерактивный лист СП этой сборки в панели предпросмотра">Лист</button><button type="button" class="plain open modelSlot64" data-specgraph200 data-type200="spec" title="Спецификация · граф рядом · правая кнопка — граф в окне, карточка" aria-label="Граф спецификации">'+typeIcon200('spec')+'</button><span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only&&r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
+ if(tr.classList.contains('eyeOff200'))el.classList.add('specOff200')
+  let vals={idx:'<div class="branch branchText200'+(flat||only?'':' branchSlot200')+'">'+(flat||only?'':railMarkup64([...rails42.get(r.id)||[],last&&key===keys42.at(-1)])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<button type="button" class="plain open modelSlot64" data-specgraph200 data-type200="spec" title="Спецификация · граф рядом · правая кнопка — граф в окне, карточка" aria-label="Граф спецификации">'+typeIcon200('spec')+'</button><span class="indexText63"><span class="indexCode63">'+shortCode200(esc(look.decimal60?r.mark||'—':shortIndex(r)))+'</span>'+(only?r.name?'<span class="indexName63">'+esc(r.name)+'</span>':'':'<span class="indexName63 specWord200">спецификация</span>')+'</span></div>',name:esc(file.split('\\').pop()),mark:esc(r.mark),type:badge64('spec'),docs:specLinks200(key,showsSpecs110()),pdf:specPdf43(snapshot.specPdf?.[key]),parentName:esc(r.name),first200:'<button class="plain" data-first200="'+esc(key)+'" title="Открыть карточку спецификации">'+esc(firsts200.map.get(key)||'—')+'</button>'}
  el.innerHTML='<td class="center"><input type="checkbox" data-sp42 value="'+esc(key)+'"></td>'+visibleCols().map(k=>'<td>'+(vals[k]||'')+'</td>').join('')
  if(snapshot.external44?.[key])el.querySelector('td:nth-child(2)').insertAdjacentHTML('beforeend',external44(key));el.title=baseName77(file);el.onclick=e=>{e.stopPropagation();if(e.target.closest('[data-sheet150]'))sheetButton150(el);else if(e.target.closest('[data-specgraph200]'))local?showSpecGraph200(key):specCard170(key);else if(e.target.closest('[data-first200]'))specCard170(key);else if(e.target.closest('[data-pdf33]'))openFile(snapshot.specPdf[key]);else if(e.target.closest('button'))openFile(key)}
  el.ondblclick=e=>{e.stopPropagation();if(!e.target.closest('button,input'))specCard170(key)}

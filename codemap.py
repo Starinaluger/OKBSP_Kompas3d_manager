@@ -123,7 +123,7 @@ TASKS = [
     ('Состояние окна для CSS', 'state130 в 31-state130.js: body.drawMode130/look130, main.outside130/shop130/spec130/buy130/flat130 вместо :has() у body и main'),
     ('Опечатки в штампах и ТТ', 'typoScan130, typoFix130, настройки typoFields130/readTypo130 в 30-typo130.js (look.typo130); typos130, typoBlock130, typoAct130 в 09-stamp130.js → счётчик красной кнопки (09-checks.js) и окно problems87 (09-names.js)'),
     ('Разделитель в имени файла', 'look.nameSep77 → sepClass77, sepStrip77 (02-names.js); архивные имена — look.outSep77/outName77 → archive42 (08-export-pdf.py)'),
-    ('Размер шрифта: общий', 'select#size «Размер шрифта таблиц» в 06-order-colors.js; «Общий · N px» в rowExamples (01-core.js)'),
+    ('Внешний вид: стили, палитры, шрифт, строки, цвета, ярлычки', 'quickLook200 (99-quick-look200.js); пока окно открыто, look — рабочая копия, savePrefs ждёт (lookOpen200)'),
     ('Перетаскивание вкладок', 'bindTabMove111, orderTabs111 в 10-projects.js; порядок в look.tabOrder, место «Проводника» в look.freeAt111'),
     ('Папка проекта: меню дерева', 'fTree111.oncontextmenu в 26-files-menu.js: копировать, вырезать, вставить, новая папка, переименовать; clip111(move,list), makeFolder111(where), renameFile111 в 26-files-actions.js'),
     ('Папка проекта: история и поиск', 'back111 (Назад/Вперёд) в 26-folder.js; исключение папок из поиска: skipMenu111, skipFolders111 в 26-files-actions.js → параметр skip → files_scan в 19-folder.py'),

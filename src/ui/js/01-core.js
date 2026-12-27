@@ -1,6 +1,7 @@
 // Two tables of the structure (51-two200.js): side200 tells which one $('rows'), $('heads')… stand for.
 var side200=1,mute200=false,dumb200=false
 // The project of the small window with «Структура» alone (98-small200.js), '' in the main window.
+const detachedF200=new URLSearchParams(location.search).get('viewer')||''
 const small200=new URLSearchParams(location.search).get('small')||''
 const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
 const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
@@ -65,7 +66,24 @@ function chipHit182(r,c){
  if(own){const text=ownText200(r)+' '+String(notes[r.uid]||'').toLowerCase();return own.text.toLowerCase().split(',').some(w=>w.trim()&&text.includes(w.trim()))}
  return false
 }
+// The right button on a chip takes its kind out of the view (the user, 2026-12-27): the set holds «не:ПКИ» beside the chosen ones.
+const chipNot200=c=>c.startsWith('не:')?c.slice(3):''
+const chipKnown200=c=>chipAll200().some(([k])=>k===(chipNot200(c)||c))
+const chipsOn200=set=>[...(set||[])].filter(c=>!chipNot200(c))
+// A bought assembly goes away with everything inside it, so does what is switched off.
+const chipDeep200=new Set(['Крепёж','ПКИ','Виртуальные','Исключённые'])
+function chipOut200(r,set){
+ for(const c of set){
+  const not=chipNot200(c)
+  // «Спецификации»: only their own rows and sheets go away (mainSpecs42, stripPages190, showPapers200), the assemblies stay.
+  if(!not||not==='Спецификации')continue
+  for(let x=r;x&&x.parent!=null;x=chipDeep200.has(not)?data[x.parent]:null)if(chipHit182(x,not))return true
+ }
+ return false
+}
 function chipMatch182(r,set){
+ if(chipOut200(r,set))return false
+ if(!chipsOn200(set).length)return true
  // The product itself is a frame of the tree, but its specification is one of the specifications.
  if(r.parent==null)return set.has('Спецификации')&&chipHit182(r,'Спецификации')
  for(const c of set)if(chipHit182(r,c))return true
@@ -91,7 +109,11 @@ let mergedLegacy60=false
 const privatePrefs=/*USER_PREFS*/{}
 for(let k of ['okbsp3','okbspThemes','okbspLook','okbsp.tree.order'])if(privatePrefs[k])localStorage.setItem(k,JSON.stringify(privatePrefs[k]))
 let lastPrefs=''
+// «Внешний вид» is open: look is its working copy (99-quick-look200.js).
+let lookOpen200=false
 function savePrefs(){
+if(detachedF200)return
+if(lookOpen200)return
 if(side200!==1)return inSide200(1,savePrefs)
 if(strip190.n!==1)return inStrip200(1,savePrefs)
 if(!local)return
@@ -166,7 +188,14 @@ contrast:['Контраст',0,'#f4f4f5','#ffffff','#ebebed','#a9a9ae','#000000'
 blueprint:['Синька',1,'#082041','#0e284e','#143360','#22467a','#e7edf6','#aab7c9','#a3d8ff','#2c5c9b','#1d3c65','#183459','#224777'],
 moss:['Мох',1,'#12130d','#1a1b15','#24261e','#36382e','#ecede8','#b5b7ac','#b9d571','#414e19','#2f371b','#292e1d','#3c4620'],
 cherry:['Вишня',1,'#1a0f11','#231719','#2f2123','#433134','#f4eaeb','#c4b0b3','#fa8b9a','#6b343c','#47292d','#392527','#5c3338'],
-coal:['Уголь',1,'#0b0b0c','#121314','#1c1d1e','#2d2e2f','#eceded','#b5b6b7','#b4d6ef','#2d404d','#222c33','#1d2428','#2c3a44']}
+coal:['Уголь',1,'#0b0b0c','#121314','#1c1d1e','#2d2e2f','#eceded','#b5b6b7','#b4d6ef','#2d404d','#222c33','#1d2428','#2c3a44'],
+// The colours of the styles of OKBSP_Badge_Palettes.html. The last mark keeps them out of the menu of the palettes: they come with a profile (99-quick-look200.js).
+skinClassic:['Классика',0,'#d8d8d5','#ffffff','#dededb','#c4c4bf','#171717','#5b5b59','#344b79','#ffffff','#ffffff','#ffffff','#dbe5f8','skin'],
+skinDense:['Сверхкомпактная',0,'#d9dbdf','#ffffff','#e4e6e9','#c5c8cd','#12151a','#59616b','#31476a','#ffffff','#ffffff','#ffffff','#e1e8f5','skin'],
+skinSteel:['Инженерная',0,'#d8dfe4','#ffffff','#dbe3e9','#c3ced6','#18232b','#5c6b76','#315a71','#eaf0f4','#eaf0f4','#eaf0f4','#d2e5f1','skin'],
+skinPaper:['Тёплый ретро',0,'#d7d2c6','#fffcf4','#e2dbcb','#c8bea9','#302920','#6e634f','#715448','#fffcf4','#fffcf4','#fffcf4','#e7d8c6','skin'],
+skinLight:['Белая строгая',0,'#f0f1f2','#ffffff','#f4f6f8','#d8dde4','#242b32','#5f6a76','#315e8b','#ffffff','#ffffff','#ffffff','#dfeaf8','skin'],
+skinGraphite:['Графит строгий',1,'#23252a','#1d2025','#303640','#3f4651','#e0e5ec','#a0a9b6','#9eb9d9','#1d2025','#1d2025','#1d2025','#34465e','skin']}
 // The font of a theme; «Графит» and both «Эксель» are not here: they keep the look the user has approved. The font chosen in the settings
 // comes first. «Small» of Segoe UI Variable is cut for small text: wider and more open, so light letters on a dark ground stay clear.
 const themeFonts200={text:'"Segoe UI Variable Text","Segoe UI"',small:'"Segoe UI Variable Small","Segoe UI"',din:'Bahnschrift,"Segoe UI"'}
@@ -237,45 +266,32 @@ function syncAll74(all,boxes){
  const n=boxes.filter(b=>b.checked).length
  all.checked=n===boxes.length;all.indeterminate=n>0&&n<boxes.length
 }
-function rowFontPanel(){
-let sizes=Array.from({length:19},(_,i)=>'<option value="'+(10+i)+'">'+(10+i)+' px</option>').join('')
-return '<section id="rowFonts" hidden><div class="card74"><h4>Размер и начертание по типам</h4><p class="muted">«Общий» берёт размер из раздела «Оформление». Настройки действуют во всех проектах на этом компьютере.</p><div class="typeGrid"><strong>Тип и образец</strong><strong>Размер</strong>'+[['bold','Жирный'],['italic','Курсив']].map(([f,t])=>'<label class="all74"><input type="checkbox" data-all74="'+f+'" aria-label="'+t+' — все типы">'+t+'</label>').join('')+
-Object.entries(fontTypes).map(([k,[label]])=>'<div class="typeExample" id="example_'+k+'">'+label+'</div><select aria-label="Размер — '+label+'" id="size_'+k+'"><option value="" data-common74>Как в «Оформлении»</option>'+sizes+'</select>'+
-['bold','italic'].map((f,i)=>'<input type="checkbox" id="'+f+'_'+k+'" aria-label="'+(i?'Курсив':'Жирный')+' — '+label+'">').join('')).join('')+
-'</div><div class="actions74"><button type="button" id="resetRowFonts">По умолчанию</button></div></div></section>'
-}
-function readRowFonts(){
-let rows={}
-for(let [k,[,base]] of Object.entries(fontTypes)){
-let size=Number($('size_'+k).value),bold=$('bold_'+k).checked,italic=$('italic_'+k).checked
-if(size||bold!==base||italic)rows[k]={size,bold,italic}
-}
-return rows
-}
-function rowExamples(){
-// «Общий» shows the size it stands for, so it is clear what the row will get.
-for(const o of $('rowFonts').querySelectorAll('[data-common74]'))o.textContent='Общий · '+($('size').value||13)+' px'
-for(const all of $('rowFonts').querySelectorAll('[data-all74]'))syncAll74(all,Object.keys(fontTypes).map(k=>$(all.dataset.all74+'_'+k)))
-for(let [k,[,,bg]] of Object.entries(fontTypes)){
-let back=$('tone_'+bg).value
-Object.assign($('example_'+k).style,{fontFamily:$('face').value||'Segoe UI',fontSize:($('size_'+k).value||$('size').value||13)+'px',fontWeight:$('bold_'+k).checked?'700':'400',fontStyle:$('italic_'+k).checked?'italic':'normal',background:back,color:k==='main'?ink(back):$('tone_text').value})
-}
-}
-// A new common size is seen at once on the tab «Шрифты строк».
-document.addEventListener('change',e=>{if(e.target.id==='size'&&$('rowFonts'))rowExamples()})
-function fillRowFonts(rows={}){
-for(let [k,[,base]] of Object.entries(fontTypes)){
-let f=rows[k]
-$('size_'+k).value=f?.size||''
-$('bold_'+k).checked=f?.bold??base
-$('italic_'+k).checked=!!f?.italic
-}
-rowExamples()
-}
 
 // The look of the buttons of a half, 27-buttons200.css.
 const buttons200={'':'Обычный',blocks:'Блоки',quiet:'Тихий'}
-function theme(){
+// The shape of the panels, the table and the tree (38-skins200.css): the style of a profile, or the one that suits a light or a dark theme.
+// Round until the user chooses the strict ones.
+const round200=()=>look.round200!==false||look.skin200==='plain'
+function skin200(){
+ const s=look.skin200||''
+ if(s==='plain')return dark?'graphite':'classic' // of the settings saved before look.round200
+ return dark?(s&&s!=='graphite'?'classic':'graphite'):!s||s==='graphite'?'classic':s
+}
+let badgeDark200=null
+function theme(previewOnly=false){
+ document.body.classList.toggle('structureNameFirst200',look.structureRow200==='name')
+ const shell=document.body
+ shell.dataset.skin200=skin200()
+ shell.classList.toggle('round200',round200())
+ shell.classList.toggle('noRails200',!!look.noRails200)
+ shell.classList.toggle('noTicks200',!!look.noTicks200)
+ shell.classList.toggle('tc200',!!look.tc200)
+ shell.style.setProperty('--tcSize200',(look.rows?.part?.size||look.size||16)+'px')
+ shell.classList.toggle('noGrid200',!!look.noGrid200)
+ shell.classList.toggle('quickStep200',!!look.step200&&look.step200!==18)
+ shell.classList.toggle('quickGlyph200',!!look.glyph200&&look.glyph200!==16)
+ shell.style.setProperty('--step200',(look.step200||18)+'px')
+ shell.style.setProperty('--glyph200',(look.glyph200||16)+'px')
 applyRowFonts();appearance38()
 document.body.classList.toggle('allBold',!!look.bold);document.body.classList.toggle('allItalic',!!look.italic)
 let key=schemes[dark?'dark':'light'],def=paletteDefs[key]
@@ -286,9 +302,15 @@ Object.keys(tones).forEach((v,i)=>body.style.setProperty('--ui-'+v,look.colors[k
 try{
  const colors=Object.fromEntries(Object.keys(tones).map(v=>[v,body.style.getPropertyValue('--ui-'+v)]))
  const clipboardTheme=JSON.stringify({dark,colors})
- if(localStorage.okbspClipboardTheme!==clipboardTheme)localStorage.okbspClipboardTheme=clipboardTheme
+ if(!previewOnly&&localStorage.okbspClipboardTheme!==clipboardTheme)localStorage.okbspClipboardTheme=clipboardTheme
 }catch{}
  for(const level of ['root','sub','deep'])body.style.setProperty('--assembly-'+level+'-ink64',ink(body.style.getPropertyValue('--ui-'+level)))
+ // The grounds of the rows of assemblies («Внешний вид» → «Ярлычки»). Without one the row looks as the style wants.
+ for(const [level,name] of [['root','asmRoot'],['sub','asmSub'],['deep','asmDeep']]){
+  const c=asmRow200(level),[text,fresh]=c?asmTone200(c):[]
+  body.classList.toggle(name+'200',!!c)
+  for(const [end,v] of [['200',c],['Ink200',text],['Fresh200',fresh]])v?body.style.setProperty('--'+name+end,v):body.style.removeProperty('--'+name+end)
+ }
  for(const type of Object.keys(types64)){
   const fallback=defaultTypeColor64(type)
   const colors=look.typeColors64?.[dark?'dark':'light']?.[type]||fallback
@@ -302,24 +324,17 @@ body.style.setProperty('--face','"'+(look.font||'Segoe UI')+'"')
 body.style.setProperty('--size',(look.size||13)+'px')
 for(let [name,v] of [['rootInk','root'],['actionInk','accent']])body.style.setProperty('--'+name,ink(body.style.getPropertyValue('--ui-'+v)))
 tintCells76()
+// The colours of a set of badges are counted for a light or a dark ground when the rows are drawn.
+const turned200=badgeDark200!==null&&badgeDark200!==dark&&look.badges200&&snapshot.project
+badgeDark200=dark
+if(turned200)render()
 $('theme').textContent=dark?'☀':'☾'
-$('theme').title=def[0]+' · Левый клик — сменить яркость, правый — выбрать тему'
+$('theme').title=def[0]+' · Щелчок — светлая или тёмная, ПКМ — внешний вид'
 $('theme').setAttribute('aria-label',$('theme').title)
-$('paletteMenu').innerHTML=[0,1].map(n=>'<section><b>'+(n?'Тёмные':'Светлые')+'</b>'+Object.entries(paletteDefs).filter(([,v])=>v[1]===n).map(([k,v])=>'<button data-palette="'+k+'"><i style="background:linear-gradient(115deg,'+v[2]+' 49%,'+v[8]+' 50%)"></i>'+v[0]+'<span class="grow"></span>'+(k===key?'✓':'')+'</button>').join('')+'</section>').join('')+'<section class="system200"><button data-system200 aria-pressed="'+!darkOwn200+'" title="Светлая или тёмная, как выбрано в Windows">Как в системе<span class="grow"></span>'+(darkOwn200?'':'✓')+'</button></section><section class="shapes200"><b>Вид кнопок</b><div>'+Object.entries(buttons200).map(([k,label])=>'<button data-shape200="'+k+'" aria-pressed="'+(k===(document.body.dataset.buttons200||''))+'">'+label+'</button>').join('')+'</div></section>'
 }
 system200.addEventListener('change',()=>{if(!darkOwn200){dark=system200.matches;theme()}})
-$('theme').onclick=()=>{dark=!dark;darkOwn200=true;theme();persist();$('paletteMenu').hidden=true}
-$('theme').oncontextmenu=e=>{e.preventDefault();$('paletteMenu').hidden=!$('paletteMenu').hidden}
-$('paletteMenu').onclick=e=>{
-let btn=e.target.closest('button');if(!btn)return
-// The menu stays open: the three looks are compared one after another.
-if('shape200' in btn.dataset){const k=btn.dataset.shape200;look.buttons200=k;theme();savePrefs();$('paletteMenu').querySelector('[data-shape200="'+k+'"]').focus();return}
-if('system200' in btn.dataset){darkOwn200=false;dark=system200.matches;theme();persist();$('paletteMenu').hidden=true;return}
-let key=btn.dataset.palette;darkOwn200=true;dark=!!paletteDefs[key][1];schemes[dark?'dark':'light']=key
-theme();persist();$('paletteMenu').hidden=true
-try{localStorage.okbspThemes=JSON.stringify(schemes)}catch{}
-}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#theme,#paletteMenu'))$('paletteMenu').hidden=true})
+$('theme').onclick=()=>{dark=!dark;darkOwn200=true;theme();persist()}
+$('theme').oncontextmenu=e=>{e.preventDefault();quickLook200()}
 async function changePin(toggle){
 if(!local){if(toggle)modal('Поверх окон','<p>Запустите «Менеджер проекта.exe».</p>');return}
 let old=document.title,token=Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>v.toString(16).padStart(2,'0')).join('')
@@ -483,15 +498,22 @@ function hideCol(k){
 if(visibleCols().length<=1)return
 hidden.add(k);delete filters[k];clearSelection();persist();render()
 }
+// The column of the ticks of «Структура». Without it the rows are chosen by a click, with Ctrl, Shift and Space.
+function showTicks200(on){
+ look.noTicks200=!on
+ document.body.classList.toggle('noTicks200',!on)
+ savePrefs();size();window.paintBlocks200?.()
+}
 $('choose').onclick=()=>{
-modal('Видимые столбцы','<div class="ownerMode"><b>Вхождение</b><label><input type="radio" name="ownerMode" value="mark" '+(parentMode==='mark'?'checked':'')+'> Децимальный номер</label><label><input type="radio" name="ownerMode" value="idx" '+(parentMode==='idx'?'checked':'')+'> Внутренний индекс</label><label><input type="radio" name="ownerMode" value="name" '+(parentMode==='name'?'checked':'')+'> Наименование</label></div><div class="line"><button type="button" id="showAll" >Показать все</button><button type="button" id="common">Основные</button><button type="button" id="restoreWidth">Сброс вида</button></div><div class="choices">'+order.map(k=>'<label class="option"><input type="checkbox" value="'+k+'" '+(hidden.has(k)?'':'checked')+'>'+cols[k][0]+'</label>').join('')+'</div><p class="muted">'+(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' на заголовке сворачивает столбец, щелчок':'Щелчок')+' по узкой полоске раскрывает его. Меню столбца открывается правой кнопкой.</p>',()=>{
+modal('Видимые столбцы','<div class="ownerMode"><b>Вхождение</b><label><input type="radio" name="ownerMode" value="mark" '+(parentMode==='mark'?'checked':'')+'> Децимальный номер</label><label><input type="radio" name="ownerMode" value="idx" '+(parentMode==='idx'?'checked':'')+'> Внутренний индекс</label><label><input type="radio" name="ownerMode" value="name" '+(parentMode==='name'?'checked':'')+'> Наименование</label></div><div class="line"><button type="button" id="showAll" >Показать все</button><button type="button" id="common">Основные</button><button type="button" id="restoreWidth">Сброс вида</button></div><div class="choices"><label class="option"><input type="checkbox" id="ticks200" '+(look.noTicks200?'':'checked')+'>Столбец с галочками</label>'+order.map(k=>'<label class="option"><input type="checkbox" value="'+k+'" '+(hidden.has(k)?'':'checked')+'>'+cols[k][0]+'</label>').join('')+'</div><p class="muted">'+(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' на заголовке сворачивает столбец, щелчок':'Щелчок')+' по узкой полоске раскрывает его. Меню столбца открывается правой кнопкой.</p>',()=>{
 let off=boxes.filter(b=>!b.checked).map(b=>b.value)
 if(off.length===order.length){$('error').textContent='Оставьте хотя бы один столбец';return false}
 changeParentMode(document.querySelector('input[name=ownerMode]:checked').value)
 hidden=new Set(off);off.forEach(k=>delete filters[k]);clearSelection();persist();render()
+if($('ticks200').checked===!!look.noTicks200)showTicks200($('ticks200').checked)
 })
-let boxes=[...document.querySelectorAll('.choices input')]
-$('restoreWidth').onclick=()=>{order=modelKeys60();width=defaults();persist();render();$('dlg').close()};$('showAll').onclick=()=>boxes.forEach(b=>b.checked=true)
+let boxes=[...document.querySelectorAll('.choices input:not(#ticks200)')]
+$('restoreWidth').onclick=()=>{order=modelKeys60();width=defaults();delete look.tcSlack200;showTicks200(true);persist();render();$('dlg').close()};$('showAll').onclick=()=>[...boxes,$('ticks200')].forEach(b=>b.checked=true)
 $('common').onclick=()=>boxes.forEach(b=>b.checked=!hiddenDefault.includes(b.value))
 }
 let noteSession=null

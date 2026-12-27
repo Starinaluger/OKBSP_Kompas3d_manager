@@ -13,7 +13,7 @@ body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) button:disa
 .docSide200,.fileSwitch200,.zoneNav200,.seg200{height:28px;box-sizing:border-box;border:1px solid var(--ui-edge);border-radius:5px;overflow:hidden;background:var(--ui-surface)}
 body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button{height:26px;border:0;border-radius:0;background:transparent}
 body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button:hover:not(:disabled){background:var(--ui-sel)}
-:is(.sbBar180,.spDockBar150) :is(.docSwitch200 button+button,.spSide200,.fileSwitch200 button+button,.seg200 button+button){box-shadow:inset 1px 0 var(--ui-edge)!important}
+:is(.sbBar180,.spDockBar150) :is(.docSwitch200 button:not(:first-child),.spSide200,.fileSwitch200 button:not(:first-child),.seg200 button:not(:first-child)){box-shadow:inset 1px 0 var(--ui-edge)!important}
 body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.lookChips200) button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important;font-weight:600}
 body[data-palette] :is(.strip190 .sbBar180,.halves190 .spDockBar150) .docSide200 .openSp200{box-sizing:border-box;font-weight:600}
 body .docSwitch200 .openSp200.openSp200{width:42px;padding:0!important}

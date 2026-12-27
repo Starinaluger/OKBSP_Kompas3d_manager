@@ -7,7 +7,7 @@ var down200=false
 for(const type of ['pointerdown','pointerup','pointercancel'])addEventListener(type,()=>{down200=type==='pointerdown'},true)
 function treeArea200(){
  const uid=scope200.tree,old=scope200.area
- if(!uid||openAll200()||!snapshot?.project)return null
+ if(!uid||(openAll200()&&scope200.mine!==uid)||!snapshot?.project)return null
  if(old?.uid===uid&&old.data===data)return old
  const a=data.find(r=>r.uid===uid&&r.a)
  if(!a)return null
@@ -35,11 +35,13 @@ function home200(r,which){
  }
  return r.a?r:data[r.parent]||r
 }
-function setTree200(a){
+function setTree200(a,manual=false){
  const uid=a?.uid||null
- if(scope200.tree===uid)return
- scope200.tree=uid;scope200.mine=null
- if(!openAll200()&&!specMode&&!outside&&!buy)renderOwn200()
+ const wasManual=!!scope200.mine&&scope200.mine===scope200.tree
+ if(scope200.tree===uid&&(!manual||wasManual))return
+ scope200.tree=uid
+ scope200.mine=manual?uid:null
+ if((manual||wasManual||!openAll200())&&!specMode&&!outside&&!buy)renderOwn200()
 }
 function setDraw200(a){
  const uid=a?.uid||null
@@ -91,11 +93,10 @@ function headerRoot200(which,view){
 // On the head assembly it folds all its subassemblies and leaves the rest; the second click brings back the branches as they were.
 // The sign: a street lamp (the user's request of 2026-12-25, before it a torch). It shines while the branch stands alone.
 const isoSign200='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ray200" stroke="none" d="M11.500 8.500H18.500L22 21.500H8Z"/><path d="M2 21.500H7M4.500 21.500V6A3.500 3.500 0 0 1 8 2.500H15V4.500M11 8.500 12.800 4.500H17.200L19 8.500Z"/></svg>'
-function isoBadge200(r){return lampBadge200(r)+eyeBadge200(r)}
 function lampBadge200(r){
  if(!r.a||specMode||outside||buy||flat)return ''
  const head=r.id===root.id
- if(head?!headParts200().length:look.openAll200)return ''
+ if(head&&!headParts200().length)return ''
  const on=head?headAlone200():treeArea200()?.id===r.id
  const tip=head?on?'Раскрыть подсборки, как было':'Изолировать: свернуть все подсборки':on?'Показать все сборки':'Изолировать: оставить только эту ветку'
  return '<button type="button" class="plain iso200" data-iso200="'+r.id+'" aria-pressed="'+on+'" title="'+tip+'" aria-label="'+tip+'">'+isoSign200+'</button>'
@@ -128,9 +129,10 @@ $('rows').addEventListener('click',e=>{
  if(!r?.a)return
  if(id===root.id)return isolateHead200()
  if(treeArea200()?.id===id)setTree200(null)
- else{setTree200(r);scope200.mine=r.uid}
+ else setTree200(r,true)
 })
 function switchOnly200(){
+ scope200.mine=null
  if(look.openAll200)delete look.openAll200;else look.openAll200=true
  savePrefs()
  const row=anchor!=null?data[anchor]:null
@@ -143,15 +145,14 @@ function switchOnly200(){
  if(row)centerRow200($('rows').querySelector('tr[data-id="'+row.id+'"]'))
  syncHalves190()
 }
-// The choice of the assembly. It stands right above the table, large, so that a part of the project is not taken for all of it
-// (the user's request of 2026-12-25: with an assembly chosen «Чертежи» looked as if the drawings were lost). The other views and
-// the small window keep it in the header.
+// The choice of the assembly: the arrow at the end of the path in the header (99-path-bar200.js). An assembly that narrows the table is
+// a step in the accent there, so that a part of the project is not taken for all of it (the user's request of 2026-12-25: with an
+// assembly chosen «Чертежи» looked as if the drawings were lost). In the small window it is a list as before.
 function rootList200(which){
- const h=halves190
- h.lists200??={main:h.bar.querySelector('[data-half190=main] .halfRoot190'),other:h.bar.querySelector('[data-half190=other] .halfRoot190')}
- return h.lists200[which]
+ return halves190.bar.querySelector('[data-half190='+which+'] .halfRoot190')
 }
-// The path above each table: «Все › … › the assembly» and what the search has found outside it.
+// What the search has found outside the assembly of a table; the small window has the path «Все › … › the assembly» here, too.
+// The path of the halves is in 99-path-bar200.js.
 function syncPaths200(){
  if(side200!==1)return inSide200(1,syncPaths200)
  const h=halves190,views={other:halfView200('other'),main:look.dock36?halfViews190().main:''}
@@ -163,23 +164,22 @@ function syncPaths200(){
   if(!which)continue
   const area=view==='tree'?treeArea200():view==='dw'?drawArea200():view==='tree2'?inSide200(2,treeArea200):null
   const on=['tree','tree2','dw'].includes(view)&&(area||look.dock36||!small200),rows=view==='dw'?initial:data
-  if(which==='other')h.panel.classList.toggle('under200',!!on&&view==='tree')
-  if(view==='dw')dwPanel.classList.toggle('under200',!!on)
-  if(view==='tree2')twoPanel200().classList.toggle('under200',!!on)
   let html=''
   if(on){
    const chain=[]
-   for(let p=area&&rows[area.id];p;p=rows[p.parent])chain.unshift(p)
+   for(let p=small200&&area&&rows[area.id];p;p=rows[p.parent])chain.unshift(p)
    const more=view==='dw'?scope200.moreDraw:view==='tree2'?inSide200(2,()=>scope200.more):scope200.more
    html=(chain.length?'<button type="button" class="plain" data-path200="">Все</button>':small200?'<b>Все сборки</b>':'')+
-    chain.map((p,i)=>!small200&&i===chain.length-1?'':'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
+    chain.map((p,i)=>'<i>›</i>'+(i===chain.length-1?'<b title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</b>':'<button type="button" class="plain" data-path200="'+p.uid+'" title="'+esc(p.name)+'">'+esc(p.name||p.idx)+'</button>')).join('')+
     (area&&more?'<button type="button" class="more200" data-path200="" title="Показать все сборки">Найдено ещё '+more+' в других сборках</button>':'')
   }
-  const list=rootList200(which),here=on&&!small200
-  if(cell.html200!==html){list.parentNode===cell&&list.remove();cell.html200=html;cell.innerHTML=html}
-  if(here&&list.parentNode!==cell)cell.prepend(list)
-  if(!here&&!list.closest('.halfHead190'))h.bar.querySelector('[data-half190='+which+'] .halfTools200').after(list)
-  list.classList.toggle('part200',here&&!!area)
+  // The table gives way to this line only while there is something in it.
+  const under=!!on&&(small200||!!html)
+  if(which==='other')h.panel.classList.toggle('under200',under&&view==='tree')
+  if(view==='dw')dwPanel.classList.toggle('under200',under)
+  if(view==='tree2')twoPanel200().classList.toggle('under200',under)
+  if(cell.html200!==html){cell.html200=html;cell.innerHTML=html}
+  rootList200(which).classList.toggle('part200',!!on&&!small200&&!!area)
  }
 }
 halves190.rows.addEventListener('click',e=>{

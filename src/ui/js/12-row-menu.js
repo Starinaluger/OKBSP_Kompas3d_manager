@@ -74,9 +74,10 @@ window.addEventListener('keydown',e=>{
  if(!pop.hidden)close=dismiss
  // The assembly picker (10-browse.js) opens above #dlg.
  else if($('browse113')?.open)close=()=>browse113.finish?.('')
+ // «Внешний вид» stands above the settings.
+ else if($('quickLook200'))close=()=>$('quickLook200').querySelector('[data-close]').click()
  else if($('dlg').open)close=()=>{if(!$('cancel').disabled)$('dlg').close()}
  else if(popups.length)close=()=>[...popups].at(-1).hidePopover()
- else if(!$('paletteMenu').hidden)close=()=>{$('paletteMenu').hidden=true}
  else if(!hover33.hidden)close=cancel33
  if(!close)return
  e.preventDefault();e.stopImmediatePropagation()
@@ -117,9 +118,13 @@ document.addEventListener('contextmenu',e=>{
  else if(spw)fileMenu200(e,[spw],tr)
  else if(r&&tr.dataset.id)fileMenu200(e,badge.matches('[data-open]')?[r.file]:badge.matches('[data-doc]')?r.docs:badge.matches('[data-pdf]')?r.pdf:r.spw||[],tr)
 },true)
+// The menu of a specification: its row in «Структура» and in «Документация» (09-papers200.js).
+function paperMenu200(r,key){
+ return [...(r?[['Исправить связи…',()=>links200(r)]]:[]),['Проверить СП ↔ СБ…',()=>specCheck160(key)],['Применить шаблон СП…',()=>askForm200([key])],['Создать извещение…',()=>izvCreate200([r]),!local||!r],null,['Открыть спецификацию',()=>openFile(key)],['Карточка спецификации…',()=>specCard170(key)],...graphAct200(r,key),null,['Показать в проводнике Windows',()=>showFile200(key)],['Копировать путь',()=>copyPaths90([snapshot.files[key]])]]
+}
 $('rows').oncontextmenu=e=>{
 let tr=e.target.closest('tr')
-if(tr?.dataset.spw42)return openMenu(e,'Спецификация',[...(data[tr.dataset.owner42]?[['Исправить связи…',()=>links200(data[tr.dataset.owner42])]]:[]),['Проверить СП ↔ СБ…',()=>specCheck160(tr.dataset.spw42)],['Применить шаблон СП…',()=>askForm200([tr.dataset.spw42])],null,['Открыть спецификацию',()=>openFile(tr.dataset.spw42)],['Карточка спецификации…',()=>specCard170(tr.dataset.spw42)],...graphAct200(data[tr.dataset.owner42],tr.dataset.spw42),null,['Показать в проводнике Windows',()=>showFile200(tr.dataset.spw42)],['Копировать путь',()=>copyPaths90([snapshot.files[tr.dataset.spw42]])]],'spw',{r:data[tr.dataset.owner42],key:tr.dataset.spw42})
+if(tr?.dataset.spw42)return openMenu(e,'Спецификация',paperMenu200(data[tr.dataset.owner42],tr.dataset.spw42),'spw',{r:data[tr.dataset.owner42],key:tr.dataset.spw42})
 if(!tr||e.target.matches('input.note'))return
 if(out182&&+tr.dataset.id<-1)return outMenu200(e,+tr.dataset.id)
 let r=data[+tr.dataset.id]

@@ -14,7 +14,7 @@ function mouseAct200(mode,key){
  return mouseList200(mode,key).includes(v)?v:mouseDefaults200[mode][key]
 }
 // Only what differs from these is saved. rowActs was true before 1.15.32: a saved true is therefore always a later choice of the user.
-const mouseTicks200={arrows:true,lens:false,rowActs:false}
+const mouseTicks200={wasd:true,arrows:true,lens:false,rowActs:false}
 const mouseOn200=k=>look.mouse200?.[k]??mouseTicks200[k]
 const mouseKey200=e=>e.ctrlKey?'ctrl':e.shiftKey?'shift':'wheel'
 const mouseMode200=p=>livePage200(p)?'spec':'draw'
@@ -24,7 +24,8 @@ function mouseCard200(){
   Object.entries(mouseKeys200).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+modes.map(m=>'<td>'+(mouseDefaults200[m][k]?'<select data-mouse200="'+m+':'+k+'" aria-label="'+mouseModes200[m]+' · '+name+'">'+mouseList200(m,k).map(a=>'<option value="'+a+'">'+mouseActs200[a]+'</option>').join('')+'</select>':'<span class="muted">—</span>')+'</td>').join('')+'</tr>').join('')+'</table>'+
   '<label class="set74"><span>Стрелки у краёв листа<small>Щелчок слева и справа листает листы документа, сверху и снизу ведёт к предыдущему и следующему документу</small></span><input type="checkbox" data-mousetick200="arrows"></label>'+
   '<label class="set74"><span>Лупа по щелчку<small>Щелчок по пустому месту чертежа увеличивает его, второй возвращает</small></span><input type="checkbox" data-mousetick200="lens"></label>'+
-  '<label class="set74"><span>Значки у всех строк листа СП<small>«Карточка», «Связи», «Подключённые файлы». Без галочки — только у строки под мышью и у выбранной</small></span><input type="checkbox" data-mousetick200="rowActs"></label>')
+  '<label class="set74"><span>Значки у всех строк листа СП<small>«Карточка», «Связи», «Подключённые файлы». Без галочки — только у строки под мышью и у выбранной</small></span><input type="checkbox" data-mousetick200="rowActs"></label>')+
+  card74('Клавиши','<label class="set74"><span>W A S D как стрелки<small>Строки и листы, в обычном виде и в режиме F. Сами стрелки тоже работают. В полях ввода буквы печатаются как обычно</small></span><input type="checkbox" data-mousetick200="wasd"></label>')
 }
 function lensCursor200(){document.body.classList.toggle('lens200',mouseOn200('lens'));document.body.classList.toggle('actsNear200',!mouseOn200('rowActs'))}
 function fillMouse200(reset){

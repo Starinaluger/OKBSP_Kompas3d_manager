@@ -1,0 +1,18 @@
+/* The grounds of the rows of assemblies: one for a level («Внешний вид» → «Ярлычки», look.asmRows200) and one for a single assembly
+   («Цвет сборки…», look.asmColors200), which is stronger. They stand over every style, the rows of Total Commander and the layer «Разделы»
+   too: theme() gives the body a class only for a level that has a colour. A marked, an edited, a put out and the current row keep their own look. */
+body[data-palette].asmRoot200 :is(#rows,#rows2):is(#rows,#rows2) tr[data-assembly-level64=root]:not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40){--assembly-bg64:var(--asmRoot200);--assembly-ink64:var(--asmRootInk200);--rootInk:var(--asmRootInk200);--tcFresh200:var(--asmRootFresh200)}
+body[data-palette].asmSub200 :is(#rows,#rows2):is(#rows,#rows2) tr[data-assembly-level64=sub]:not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40){--assembly-bg64:var(--asmSub200);--assembly-ink64:var(--asmSubInk200);--rootInk:var(--asmSubInk200);--tcFresh200:var(--asmSubFresh200)}
+body[data-palette].asmDeep200 :is(#rows,#rows2):is(#rows,#rows2) tr[data-assembly-level64=deep]:not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40){--assembly-bg64:var(--asmDeep200);--assembly-ink64:var(--asmDeepInk200);--rootInk:var(--asmDeepInk200);--tcFresh200:var(--asmDeepFresh200)}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr[data-asmcolor200][data-asmcolor200]:not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40){--assembly-bg64:var(--asmOwn200);--assembly-ink64:var(--asmOwnInk200);--rootInk:var(--asmOwnInk200);--tcFresh200:var(--asmOwnFresh200)}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is([data-asmcolor200],body.asmRoot200 [data-assembly-level64=root],body.asmSub200 [data-assembly-level64=sub],body.asmDeep200 [data-assembly-level64=deep]):not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40){background-color:var(--assembly-bg64)}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is([data-asmcolor200],body.asmRoot200 [data-assembly-level64=root],body.asmSub200 [data-assembly-level64=sub],body.asmDeep200 [data-assembly-level64=deep]):not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40)>td:not(.changed,.painted){color:var(--assembly-ink64)!important}
+body[data-palette].tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:is([data-asmcolor200],body.asmRoot200 [data-assembly-level64=root],body.asmSub200 [data-assembly-level64=sub],body.asmDeep200 [data-assembly-level64=deep]):not(.sel,.edited99,.eyeOff200,.panel:not(.idle200) .cursor40).fresh200>td:not(.changed,.painted){color:var(--tcFresh200)!important}
+/* «Чертежи»: the rows of the assemblies over their drawings. */
+body.asmRoot200 #drawingPanel #dwBody tr.dwGroup[data-asm200=root]>td{background:var(--asmRoot200);color:var(--asmRootInk200)}
+body.asmRoot200 #drawingPanel #dwBody tr.dwGroup[data-asm200=root] :is(button,.tree42 svg){color:var(--asmRootInk200)}
+body.asmSub200 #drawingPanel #dwBody tr.dwGroup[data-asm200=sub]>td{background:var(--asmSub200);color:var(--asmSubInk200)}
+body.asmSub200 #drawingPanel #dwBody tr.dwGroup[data-asm200=sub] :is(button,.tree42 svg){color:var(--asmSubInk200)}
+body.asmDeep200 #drawingPanel #dwBody tr.dwGroup[data-asm200=deep]>td{background:var(--asmDeep200);color:var(--asmDeepInk200)}
+body.asmDeep200 #drawingPanel #dwBody tr.dwGroup[data-asm200=deep] :is(button,.tree42 svg){color:var(--asmDeepInk200)}
+#drawingPanel #dwBody tr.dwGroup .dwGroupTotal{color:var(--ui-text)}

@@ -96,6 +96,30 @@ def notice_find200(number,attached=''):
         history=sorted((look(p) for p in history),key=lambda x:x['date'],reverse=True),
         zips=[str(p.relative_to(base)) for p in zips],lost=lost,attached=bool(attached and not lost),base=str(base))
 
+def notice_preview200(params):
+    """The sheets of a notice for the other half («Просмотр»). They are shown as the documents of «Документация» are: the answer names the
+    key of /preview/…/spdoc-<key>. A PDF not older than the CDW is taken as it is, КОМПАС is needed only without one. Nothing is written."""
+    p=notice_files200.get(params.get('key'));pdf=notice_files200.get(params.get('pdf'))
+    require(p is not None and p.is_file(),'Файл извещения не найден. Щёлкните номер ещё раз.')
+    ext=p.suffix.lower()
+    if not (pdf and pdf.suffix.lower()=='.pdf' and pdf.is_file()):pdf=None
+    def sheets(f,**more):
+        key=ident(str(f).casefold());spec_doc_keys200[snapshot['project'],key]=f
+        return dict(spec_documents200(dict(action='preview',key=key)),doc=key,**more)
+    if ext=='.pdf':return sheets(p)
+    if pdf and pdf.stat().st_mtime_ns>=p.stat().st_mtime_ns:return sheets(pdf,note='Показан PDF · '+pdf.name)
+    if ext=='.docx':return peek_docx(p)
+    old='PDF старее извещения · '
+    if ext!='.doc':
+        try:got=sheets(p)
+        except Exception as e:
+            if not pdf:raise
+            old+=str(e)+' · '
+        else:
+            if not got.get('thumbnail') or not pdf:return got
+    require(pdf,'Старый формат DOC здесь не показать. Откройте файл в Word.')
+    return sheets(pdf,note=old+pdf.name)
+
 def notices_path200():return storage/('notices-'+snapshot['project']+'.json')
 def notices_read200():
     try:saved=json.loads(notices_path200().read_text('utf8'))
@@ -107,6 +131,7 @@ def notices_action200(params):
     action=params.get('action')
     if action=='journal':return notice_journal200()
     if action in ('groups','group-new','group-save','izm'):return notice_groups_action200(params)
+    if action=='preview':return notice_preview200(params)
     if action=='open':
         p=notice_files200.get(params.get('key'))
         require(p is not None and p.is_file() and p.suffix.lower() in (*NOTICE_EXT200,'.spw'),'Файл извещения не найден. Щёлкните номер ещё раз.')

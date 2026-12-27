@@ -50,7 +50,7 @@ body[data-palette][data-buttons200=quiet] .findField200{border-color:transparent
 body[data-palette][data-buttons200=quiet] .findClear200:not(#_){border-color:transparent;background:transparent}
 body[data-palette][data-buttons200=quiet] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(button,.docSide200,.fileSwitch200,.zoneNav200,.seg200):not(#_,.viewPop200 *){border:0;border-radius:6px;background:transparent}
 body[data-palette][data-buttons200=quiet] :is(.strip190 .sbBar180,.halves190 .spDockBar150) :is(.docSide200,.fileSwitch200,.zoneNav200,.seg200) button{height:28px;border-radius:6px}
-body[data-buttons200=quiet] :is(.sbBar180,.spDockBar150) :is(.docSwitch200 button+button,.spSide200,.fileSwitch200 button+button,.seg200 button+button):not(.aim200){box-shadow:none!important}
+body[data-buttons200=quiet] :is(.sbBar180,.spDockBar150) :is(.docSwitch200 button:not(:first-child),.spSide200,.fileSwitch200 button:not(:first-child),.seg200 button:not(:first-child)):not(.aim200){box-shadow:none!important}
 body[data-palette][data-buttons200=quiet] :is(.halfHead190,.viewChips200,.sbBar180,.spDockBar150) button:not(#_):hover:not(:disabled,[aria-pressed=true]){background:var(--ui-sel)}
 body[data-palette][data-buttons200=quiet] .halfBar190 .findCell200 .viewChips200 button[data-viewchip200][aria-pressed=true],
 body[data-palette][data-buttons200=quiet] .halfHead190 .halfFiles200[aria-pressed=true],
@@ -63,8 +63,3 @@ body[data-side42=left][data-buttons200=quiet]:not([data-view190]) .halves190:not
 @container (max-width:890px){body[data-buttons200=quiet] .strip190 .sbBar180>:is(.lookChips200,.zoneBar200,.viewMenu200,.zoomSide200)::before{display:none}}
 
 /* The choice in the menu of the themes. */
-#paletteMenu .system200{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--ui-edge)}
-#paletteMenu .shapes200{grid-column:1/-1;padding-top:4px;border-top:1px solid var(--ui-edge)}
-#paletteMenu .shapes200>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#paletteMenu .shapes200 button{text-align:center;justify-content:center;border:1px solid var(--ui-edge)}
-body[data-palette] #paletteMenu .shapes200 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent);color:var(--actionInk,#fff)!important}

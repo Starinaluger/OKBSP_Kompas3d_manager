@@ -54,6 +54,8 @@
   refresh()
  }
  $('dwBody').ondblclick=e=>{
+  const paper=e.target.closest('tr.paperRow200')
+  if(paper){if(paper.dataset.paperspec200&&!e.target.closest('button'))specCard170(paper.dataset.paperspec200);return}
   const head=e.target.closest('tr.dwGroup')
   if(head){
    if(!e.target.closest('input,summary,details,label,.fold42')){window.getSelection()?.removeAllRanges();foldGroup42(+head.querySelector('[data-pickgroup]').dataset.pickgroup)}
@@ -75,6 +77,8 @@
   if(field){field.focus({preventScroll:true});field.select()}
  }
  $('dwBody').onclick=e=>{
+  const paper=e.target.closest('tr.paperRow200')
+  if(paper)return clickPaper200(e,paper)
   let line=e.target.closest('tr[data-copy]')
   if(line&&e.target.closest('.ra35')){quickRa94(+line.dataset.copy);return}
   if(line&&e.target.closest('[data-problems87]')){problems87(+line.dataset.copy);return}

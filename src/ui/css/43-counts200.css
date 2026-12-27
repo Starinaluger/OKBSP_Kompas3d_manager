@@ -1,0 +1,26 @@
+/* The counters between the halves and the message without a line of its own (99-counts200.js). */
+.countSign200{display:none!important}
+.mid190>#count{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:2px;margin-top:4px;padding-top:8px;border-top:1px solid var(--ui-edge);overflow:hidden auto;scrollbar-width:none;cursor:default}
+body .halves190.one190>.mid190>#count{display:flex}
+body[data-max190] .mid190>#count{margin-top:0;padding-top:0;border-top:0}
+body[data-palette] .mid190>#count>button.quick{flex:none;width:28px;height:36px;padding:2px 0;gap:1px;flex-direction:column;justify-content:center;font-size:0;border:1px solid transparent;border-radius:4px;background:transparent!important;cursor:pointer}
+body[data-palette] .mid190>#count>button.quick:hover{background:color-mix(in srgb,var(--ui-accent) 22%,transparent)!important}
+body[data-palette] .mid190>#count>button.quick[aria-pressed=true]{background:color-mix(in srgb,var(--ui-accent) 30%,transparent)!important;border-color:var(--ui-accent)}
+body[data-palette] .mid190>#count strong{margin:0;font-size:11px;line-height:14px;font-weight:600;color:var(--ui-text);font-variant-numeric:tabular-nums}
+.mid190>#count .countSign200{position:relative;display:grid!important;place-items:center;width:18px;height:17px;color:var(--type200,var(--doc-pdf))}
+.mid190>#count .countSign200 svg{width:17px;height:17px;color:inherit}
+.mid190>#count .countSign200 b{font-size:9.5px;line-height:17px;font-weight:700;letter-spacing:-.2px}
+/* What lacks a document: the sign of the object with a cross, red only when there is something to fix. */
+.mid190>#count .lack200::after{content:'×';position:absolute;right:-5px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:var(--ui-bg);color:var(--ui-muted);font:700 13px/10px var(--font200,"Segoe UI");text-align:center}
+.mid190>#count .some200::after{color:var(--state-bad)}
+.mid190>#count [data-quick="4"]{margin-top:7px}
+.mid190>#count [data-quick="4"]::before{content:'';position:absolute;top:-6px;left:4px;right:4px;border-top:1px solid var(--ui-edge)}
+.mid190>#count button.quick{position:relative}
+/* The message. */
+main.bare200{padding-bottom:8px}
+main.bare200>footer{position:fixed;z-index:30;left:18px;bottom:14px;width:max-content;max-width:min(720px,60vw);min-height:0;height:auto;padding:6px 12px;border:1px solid var(--ui-accent);border-radius:6px;background:var(--ui-surface);box-shadow:0 6px 20px #0006;cursor:pointer;transition:opacity 150ms ease-out}
+main.bare200>footer.quiet200{opacity:0;visibility:hidden;pointer-events:none}
+main.bare200>footer>:not(#msg){display:none}
+main.bare200>footer>#msg{max-width:none;white-space:normal;overflow-wrap:anywhere;font-size:13px}
+body[data-skin200]:not(.round200) main.bare200>footer{border-radius:0}
+@media(prefers-reduced-motion:reduce){main.bare200>footer{transition:none}}

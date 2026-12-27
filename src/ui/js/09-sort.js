@@ -48,13 +48,13 @@
   let q=drawCompare($('dwQuery').value),words=searchWords(q),visible=new Set(),active=Object.keys(filters).length
   const key200=narrow200(),more200=new Set(),find=q&&$('dwQuery').value.trim().toLowerCase(),models=find||find200.chips.dw.size?drawModels200():null
   let focused=document.activeElement?.closest('#dwBody tr')
-  let filtering=chosen.size||find200.chips.dw.size||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
+  let filtering=chosen.size||chipsOn200(find200.chips.dw).length||!!q||!!active||$('dwOnly').checked||$('dwEditedOnly').checked
   if(!filtering)eyeFold200(folded,true)
   groups.forEach(g=>{g.el.classList.toggle('eyeOff200',!!eyeBranch200(data[g.id]));g.count=0;g.last=null;g.total42=new Set();g.anc42=chosen.size||narrow200()?[]:g.chain.slice(0,-1).map(x=>groups.find(a=>a.id===x?.id)).filter(Boolean);g.block42=g.anc42.some(a=>folded.has(a.id)&&!structure42.has(a.id))})
   placements.forEach((p,j)=>{
    let r=rows[p.i],tr=lines[j]
    const own200=p.g?relevant(p.g):[...owners[p.i]].some(relevant)
-   const own=matchesText(p,r,q,words),place=find&&!own?drawWhere200(r,tr,models,find):''
+   const own=matchesText(p,r,q,words)||!!q&&paperText200(r.key).includes(q),place=find&&!own?drawWhere200(r,tr,models,find):''
    if(place)tr.dataset.where200=place;else delete tr.dataset.where200
    let hit=tr===focused||(own200||key200&&filtering)&&(pinned77.has(r.key)||(!$('dwOnly').checked||tr.dataset.warn==='1')&&(!$('dwEditedOnly').checked||tr.classList.contains('dwEdited'))&&(own||!!place)&&drawChip200(r,tr,models)&&Object.entries(filters).every(([k,f])=>passes(p,k,f)))
    if(hit&&!own200&&tr!==focused){more200.add(p.i);hit=false}
@@ -66,6 +66,7 @@
    tr.classList.remove('branchEnd')
    if(!tr.hidden&&p.g)p.g.last=tr
   })
+  const docs200=showPapers200(q,!!active||!!chipsOn200(find200.chips.dw).length||$('dwOnly').checked||$('dwEditedOnly').checked)
   for(let g of groups){
    g.el.hidden=!g.total42.size||g.block42;g.el.classList.toggle('collapsed',!g.last)
    if(g.last)g.last.classList.add('branchEnd')
@@ -73,9 +74,11 @@
    g.el.querySelector('button').textContent=folded.has(g.id)?'▸':'▾'
    g.el.querySelector('.dwGroupTotal').textContent=g.total42.size
   }
-  const endings=new Map()
-  for(let j=placements.length-1;j>=0;j--){
-   const tr=lines[j],group=placements[j].g
+  const endings=new Map(),order200=papers200.length?[...$('dwBody').rows].filter(tr=>!tr.matches('.dwGroup')&&tr.id!=='dwNone'):lines
+  const group200=new Map([...placements.map((p,j)=>[lines[j],p.g]),...papers200.map(p=>[p.el,p.g])])
+  for(const p of papers200){p.el.style.setProperty('--level42',!chosen.size&&!key200&&p.g?p.g.chain.length:0);p.el.classList.toggle('after200',!p.spec&&!!p.g?.last&&p.g.last!==p.el&&!!(p.g.last.compareDocumentPosition(p.el)&4))}
+  for(let j=order200.length-1;j>=0;j--){
+   const tr=order200[j],group=group200.get(tr)
    if(tr.hidden||!group||chosen.size||key200){tr.style.removeProperty('--branches55');continue}
    const rails=group.chain.map((owner,depth)=>{
     const end=!endings.has(owner.id)
@@ -88,21 +91,21 @@
   scope200.moreDraw=more200.size;syncHalves190()
   let toggle=$('dwFoldAll')
   toggle.hidden=false
-  toggle.disabled=!visible.size
+  toggle.disabled=!visible.size&&!docs200.specs
   toggle.title=grouped?'ЛКМ — сборки · СКМ — карточки чертежей':'Свернуть или развернуть карточки чертежей'
   toggle.textContent=groups.some(g=>g.total42.size&&!folded.has(g.id))?'Свернуть все':'Развернуть все'
   if(!grouped)toggle.textContent=lines.some(t=>!t.hidden&&!t.classList.contains('compact71'))?'Свернуть все':'Развернуть все'
   const cards=lines.filter(t=>t.dataset.viewerMatch==='1')
   showSqueeze104('dwFoldAll',cards.length>0&&cards.every(t=>compact71.has(savedKey(rows[+t.dataset.copy]))),cards.length>0)
-  $('dwClear').hidden=!filtering
-  $('dwNone').hidden=!!visible.size
+  $('dwClear').hidden=!filtering&&!find200.chips.dw.size
+  $('dwNone').hidden=!!visible.size||!!docs200.specs
   $('dwHead').querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',!!filters[b.dataset.filter]||b.dataset.filter==='file'&&!!filters.mark))
   paintChecks()
   let n=pending().length
   if(n)drawingDrafts.set(sid,{rows,dirty:n})
   else drawingDrafts.delete(sid)
   drawBadge()
-  info.textContent='Чертежей '+visible.size+' из '+rows.length+' · Проверить '+[...visible].filter(i=>flags(rows[i])).length+' · Изменено '+n
+  info.textContent='Чертежей '+visible.size+' из '+rows.length+' · Проверить '+[...visible].filter(i=>flags(rows[i])).length+' · Изменено '+n+(docs200.specs?' · СП '+docs200.specs:'')+(docs200.notes?' · Извещений '+docs200.notes:'')
   $('dwRevert72').disabled=!n
   $('dwSave').disabled=!n
   $('dwSave').textContent='Применить и обновить · '+n

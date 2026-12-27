@@ -215,7 +215,7 @@ document.addEventListener('keydown',event=>{
  if(!box)return
  event.preventDefault()
  // The row the selection came with is already marked: the first Space keeps it and starts collecting.
- if(body===$('rows')&&!marks190&&selected.size===1&&selected.has(+row.dataset.id)){marks190=true;return}
+ if(body===$('rows')&&!marks190&&selected.size===1&&selected.has(+row.dataset.id)){marks190=true;sync();return}
  if(!event.repeat&&!box.disabled){box.click();if(body===$('rows'))marks190=true}
 })
 // marks190: rows of the tree are collected with Space or their boxes, and the arrows keep them. A plain click on a row

@@ -34,7 +34,7 @@ function journalItem200(w,s,x){
   (x.issues.length?'<ul class="issues">'+x.issues.map(i=>'<li class="'+i.level+'">'+esc(i.text)+'</li>').join('')+'</ul>':'')+
   (x.docs.length?'<h4>Документы</h4><ul>'+x.docs.map(doc).join('')+'</ul>':'')+
   (x.text.length?'<h4>Содержание изменения</h4><div class="words">'+x.text.map(t=>'<p>'+esc(t.replace(/^П\s?р\s?и\s?м\s?е\s?ч\s?а\s?н\s?и\s?([ея])/,'Примечани$1'))+'</p>').join('')+'</div>':'')+
-  (x.file?'<div class="line">'+button('open',x.file,x.file.ext==='.pdf'?'Открыть PDF':'Открыть извещение',(x.file.folder||'папка проекта')+' · '+x.file.name)+(x.pdf?button('open',x.pdf,'PDF',(x.pdf.folder||'папка проекта')+' · '+x.pdf.name):'')+'<small class="muted">'+esc((x.file.folder||'папка проекта')+' · '+x.file.name)+'</small></div>':'')+'</div></details>'
+  (x.file?'<div class="line">'+button('look',x.file,'Просмотр','Показать листы извещения в половине окна')+button('open',x.file,x.file.ext==='.pdf'?'Открыть PDF':'Открыть извещение',(x.file.folder||'папка проекта')+' · '+x.file.name)+(x.pdf?button('open',x.pdf,'PDF',(x.pdf.folder||'папка проекта')+' · '+x.pdf.name):'')+'<small class="muted">'+esc((x.file.folder||'папка проекта')+' · '+x.file.name)+'</small></div>':'')+'</div></details>'
 }
 function journalPaint200(w){
  const box=$('journal200'),got=w.got
@@ -56,6 +56,10 @@ function journalPaint200(w){
 }
 async function journalAct200(w,act,key){
  if(act==='again')return journalLoad200(w)
+ if(act==='look'){
+  const x=w.got.sets.flatMap(s=>s.items).find(x=>x.file?.key===key)
+  $('dlg').close();return noticeFile200(x.file,x.pdf)
+ }
  if(act==='show'){const r=journalOwner200(key);if(!r)return;$('dlg').close();return reveal70(r)}
  const say=(text,bad)=>{const el=$('journal200')?.querySelector('.foot small');if(!journalLive200(w)||!el)return noteStatus(text);el.textContent=text;el.className=bad?'bad':'muted'}
  say('Открываю…')

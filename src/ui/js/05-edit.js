@@ -9,6 +9,8 @@ $('dlg').classList.toggle('right190',String(html).includes('<div id="card105"'))
 delete $('dlg').dataset.dirty181
 document.getElementById("ok").disabled=false
 $('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
+// Classes, not :has() in the styles: with it any change of a row restyled the whole page.
+for(const [name,id] of [['options200','options'],['advanced200','advanced33']])$('dlg').classList.toggle(name,!!$('body').querySelector('#'+id))
 $('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
 $('ok').textContent=save?ok:'Закрыть'
 $('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').close()}
@@ -169,10 +171,12 @@ function sameNote200(a,b){
  const p=data[a.parent],q=data[b.parent]
  return !!(p&&q&&q.file&&p.file===q.file&&p.emb===q.emb&&a.file===b.file&&a.filename===b.filename&&a.emb===b.emb&&a.name===b.name&&a.mark===b.mark&&a.excluded===b.excluded)
 }
+// changes: the fields for all the rows, or a function that gives the fields of a row.
 function applyEdit60(targets,changes){
-if(targets.some(r=>Object.keys(changes).some(k=>r[k]!==changes[k]))){
+const own=typeof changes==='function'?changes:()=>changes
+if(targets.some(r=>Object.entries(own(r)).some(([k,v])=>r[k]!==v))){
 saveStep()
-for(let r of targets)for(let [k,v] of Object.entries(changes)){
+for(let r of targets)for(let [k,v] of Object.entries(own(r))){
 if(k==='layer'&&r.parent===null)continue
 for(let item of data){
 if(k==='note200'?item.id===r.id||sameNote200(item,r):item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&!['layer','section130'].includes(k)))))item[k]=v

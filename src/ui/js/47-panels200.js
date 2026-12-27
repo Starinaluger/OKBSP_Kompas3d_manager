@@ -168,6 +168,25 @@ function followDraw200(tr){
  markDraw200(tr)
  if(halfModes190[halfViews190().main])showDock36($('rows'),$('rows').querySelector('tr[data-id="'+r.id+'"]')||{dataset:{id:String(r.id)}})
 }
+// The sheet of a specification chosen in «Документация» (09-papers200.js). edit: «Просмотр» takes the other half and the live sheet opens;
+// without it only the views that stand there follow: the row of the assembly in «Структура», the sheet in «Просмотр».
+async function paperSheet200(r,key,edit=false){
+ if(!r)return
+ if(!hosted200(dwPanel))return edit?specCard170(key):undefined
+ const half=()=>halfViews190().main==='dw'?'other':'main'
+ if(edit&&!stripOf200(halfView200(half())))chooseView190(half(),'strip')
+ if(!window.apart200?.()||edit){
+  quiet200=true
+  marks190=false
+  try{if(anchor!==r.id)selectInTree180(r)}finally{quiet200=false}
+ }
+ const n=stripOf200(halfView200(half()))
+ if(!n)return
+ // The strip of a half that has just opened is built a moment later.
+ for(let i=0;i<30&&!inStrip200(n,()=>strip190.pages.some(p=>p.spw===key));i++)await new Promise(done=>setTimeout(done,50))
+ if(!inStrip200(n,()=>{const i=strip190.pages.findIndex(p=>p.spw===key);if(i>=0&&strip190.pages[strip190.current]?.spw!==key)stripGo190(i);return i>=0}))return noteStatus('Лист СП не найден в «Просмотре»')
+ if(edit)inStrip200(n,()=>liveOpen200())
+}
 function markDraw200(tr){
  for(const el of $('dwBody').querySelectorAll('.at200'))if(el!==tr)el.classList.remove('at200')
  tr?.classList.add('at200')

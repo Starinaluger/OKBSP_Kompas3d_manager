@@ -8,11 +8,6 @@ function fontScope38(){
  const keys=look.fontColumns38
  return Array.isArray(keys)?':is('+keys.map(k=>'[data-font-col38="'+CSS.escape(k)+'"]').join(',')+(keys.length?'':'#noFontColumn38')+')':''
 }
-function fontChooser38(){
- const titles={...drawTitles,...Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),file:'Документ / чертёж',parents:'Веток'}
- const keys=[...new Set(Object.keys(titles).map(fontColumn38))]
- return '<details id="fontCols38"><summary>Столбцы для размера, жирного и курсива<small id="fontCount74"></small></summary><label class="all74"><input id="allFontCols38" type="checkbox"> Все</label><div class="fontList38">'+keys.map(k=>'<label><input type="checkbox" data-font-choice38 value="'+esc(k)+'" '+(!Array.isArray(look.fontColumns38)||look.fontColumns38.includes(k)?'checked':'')+'> '+esc(titles[k]||k)+'</label>').join('')+'</div></details>'
-}
 function appearance38(){
  let s=$('scopedFonts38')
  if(!s){s=document.createElement('style');s.id='scopedFonts38';document.head.append(s)}
@@ -43,6 +38,33 @@ function gridSide38(scroll=false){
  if(scroll)for(let panel of document.querySelectorAll('.panel,.dwGrid'))
   panel.scrollLeft=look.align38==='right'?panel.scrollWidth-panel.clientWidth:0
 }
+function verticalHead200(kind,key){
+ const settings=look.verticalHeads200?.[kind]
+ return settings?.[key]??settings?.all??false
+}
+function orientHead200(cell,kind,key){
+ const vertical=key!=null&&verticalHead200(kind,key)
+ cell.classList.toggle('verticalHead200',vertical)
+ if(!vertical||cell.querySelector(':scope > .head,:scope > .dwTitle,:scope > .verticalLabel200'))return
+ const text=[...cell.childNodes].find(n=>n.nodeType===3&&n.textContent.trim())
+ if(!text)return
+ const label=document.createElement('span')
+ label.className='verticalLabel200'
+ text.replaceWith(label)
+ label.append(text)
+}
+function directionActions200(kind,key){
+ const on=verticalHead200(kind,key),all=!!look.verticalHeads200?.[kind]?.all
+ function apply(group){
+  const prefs=look.verticalHeads200??={}
+  prefs[kind]=group?{all:!all}:{...prefs[kind],[key]:!on}
+  savePrefs()
+  if(kind==='folder')drawFiles111()
+  else updateHeaders38()
+ }
+ return [[(on?'✓  ':'')+'Вертикальный заголовок',()=>apply(false)],
+  [all?'Все заголовки горизонтально':'Все заголовки вертикально',()=>apply(true)]]
+}
 function updateHeaders38(){
  const sections=[
   [document.getElementById('heads'),document.getElementById('rows'),'main',td=>td.dataset.col],
@@ -59,6 +81,9 @@ function updateHeaders38(){
   for(let [i,cell] of cells.entries()){
    let tag=kind==='spec'?specKeys[keys[i]]:kind==='outside'?outsideKeys[i]:kind==='buy'?cell.dataset.buySort:keys[i]
    cell.dataset.fontCol38=fontColumn38(tag||'')
+   if(kind!=='outside'||i)orientHead200(cell,kind,keys[i])
+   const head=cell.querySelector('.head,.dwTitle')
+   head?.classList.toggle('moded200',!!head.querySelector('.modes80'))
    cell.classList.toggle('folded38',folded[i])
    if(folded[i]){
     if(!('title38' in cell.dataset))cell.dataset.title38=cell.title
@@ -105,6 +130,7 @@ function columnMenu106(e,kind,key,th){
  const folded=foldedColumn38(kind,key),title=kind==='spec'?specTitles33[key]:extraGroups38[kind==='buy'?'buyHeader':'outside'].title[key]
  const name=kind==='main'?cols[key][0]:kind==='draw'?drawTitles[key]:title
  const actions=[[folded?'Развернуть столбец':'Свернуть столбец',()=>toggleColumn38(kind,key)]]
+ actions.push(...directionActions200(kind,key))
  // The header may be drawn again while the menu is open, so its buttons are looked up on the click.
  const header=th.parentNode,at=th.cellIndex,press=selector=>()=>header.cells[at]?.querySelector(selector)?.click()
  if(!folded){
@@ -128,7 +154,7 @@ function columnMenu106(e,kind,key,th){
   if(filter)actions.push(['Фильтр…',press(filter)])
   if(grip)actions.push(['Сбросить ширину',()=>header.cells[at]?.querySelector('.resize,.dwGrip')?.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))])
  }
- if(kind==='main')actions.push(null,[(pinCols190().includes(key)?'✓  ':'')+'Не прокручивать',()=>togglePin190(key)],['Скрыть столбец',()=>hideCol(key),visibleCols().length<=1],['Выбор столбцов…',()=>$('choose').click()])
+ if(kind==='main')actions.push(null,[(pinCols190().includes(key)?'✓  ':'')+'Не прокручивать',()=>togglePin190(key)],['Скрыть столбец',()=>hideCol(key),visibleCols().length<=1],[look.noTicks200?'Показать столбец с галочками':'Скрыть столбец с галочками',()=>showTicks200(!!look.noTicks200)],['Выбор столбцов…',()=>$('choose').click()])
  if(kind==='draw')actions.push(null,['Скрыть столбец',()=>$('dwHead').column106.hide(key),drawKeys.length<=1],['Выбор столбцов…',()=>$('dwColumns').click()])
  if(kind==='spec')actions.push(null,['Скрыть столбец',()=>{
   if(+key===5)look.specPreview42=false

@@ -84,7 +84,7 @@ function typoSkip130(word){
 }
 function typoFields130(){
  const s=typoLook130()
- return '<div class="card74"><h4>Опечатки в штампах и ТТ</h4><p class="muted">Режим «Чертежи»: слово, которое встречается редко и отличается на одну букву от частого слова в других чертежах («Ивнов» при «Иванов»), и цифра, приклеенная к слову («5фсок»). Показывается в окне красной кнопки.</p>'+
+ return '<div class="card74"><h4>Опечатки в штампах и ТТ</h4><p class="muted">Режим «Документация»: слово, которое встречается редко и отличается на одну букву от частого слова в других чертежах («Ивнов» при «Иванов»), и цифра, приклеенная к слову («5фсок»). Показывается в окне красной кнопки.</p>'+
   '<label class="set74"><span>Искать опечатки</span><input type="checkbox" id="typoOn130"'+(s.on?' checked':'')+'></label>'+
   '<label class="set74"><span>Слово считается правильным, если встречается не меньше чем в N чертежах<small>N от 2 до 20</small></span><input type="number" id="typoMin130" min="2" max="20" step="1" value="'+s.min+'"></label>'+
   '<label class="set74"><span>Допустимая разница<small>У слов от 8 букв — на одну больше</small></span><select id="typoDist130"><option value="1"'+(s.dist===1?' selected':'')+'>1 буква</option><option value="2"'+(s.dist===2?' selected':'')+'>2 буквы</option></select></label>'+

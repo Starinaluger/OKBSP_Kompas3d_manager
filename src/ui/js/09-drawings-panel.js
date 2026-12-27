@@ -11,6 +11,8 @@ async function showDrawings(items,session){
  let controls=()=>[...box.querySelectorAll('textarea')]
  let drawUndo=[]
  box.onkeydown=e=>{
+  if(e.target.matches('#dwBody textarea'))$('dwBody').cells200.key(e)
+  if(e.key==='Enter'&&e.target.matches('.paperRow200 input')){e.preventDefault();e.target.blur();return}
   if(e.ctrlKey&&!e.shiftKey&&e.code==='KeyZ'&&!e.target.matches('input:not([type=checkbox]),textarea')&&drawUndo.length&&!saving){
    e.preventDefault()
    for(let [i,k,v] of drawUndo.pop())rows[i].draft[k]=v
@@ -79,6 +81,8 @@ async function showDrawings(items,session){
  $('dwHead').onchange=e=>{if(e.target.id==='dwAll')toggleDraw(eligibleDrawings(),e.target.checked)}
  $('dwBody').onchange=e=>{
   let t=e.target
+  if(t.closest('.paperRow200'))return changePaper200(t)
+  if(t.matches('textarea'))return $('dwBody').cells200.done(t)
   if(t.matches('[data-pick]'))toggleDraw([+t.dataset.pick],t.checked)
   if(t.matches('[data-pickgroup]'))toggleDraw(eligibleDrawings(groups.find(g=>g.id===+t.dataset.pickgroup)),t.checked)
  }

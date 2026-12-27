@@ -12,7 +12,7 @@ function foldRow60(row){
  if(flat||id==null||!data.some(item=>item.parent===id))return
  foldSet.has(id)?foldSet.delete(id):foldSet.add(id)
  if(!foldSet.size)foldSet.structure=false
- renderOwn200()
+ renderOwn200(id)
 }
 function canInline60(cell,key=cell?.dataset.k){
  if(!cell||cell.classList.contains('folded38'))return false
@@ -26,17 +26,17 @@ function canInline60(cell,key=cell?.dataset.k){
 function inlineEdit60(cell,key=cell?.dataset.k){
  if(!canInline60(cell,key)||cell.querySelector('.inline60'))return
  const id=+cell.closest('tr').dataset.id
- const targets=key==='mat'&&selected.has(id)&&selected.size>1?[...selected].map(i=>data[i]).filter(r=>!r.a):[data[id]]
- const row=targets[0],input=document.createElement('input')
+ const targets=fillTargets200(id,key),many=targets.length>1
+ const row=many?data[id]:targets[0],input=document.createElement('input')
  const original=targets.every(r=>r[key]===row[key])?row[key]:''
  input.className='inline60'
  input.type='text'
  input.setAttribute('aria-label',labels[key])
- input.value=key==='first200'?first200(row):key==='note200'?specNote200(row):key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
- input.placeholder=targets.length>1?'Материал для '+targets.length+' деталей':''
+ input.value=key==='first200'?first200(row):key==='note200'?targets.every(r=>specNote200(r)===specNote200(row))?specNote200(row):'':key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
+ input.placeholder=many?labels[key]+' · строк '+targets.length:''
  const tip=document.createElement('div')
  tip.className='inlineTip60'
- tip.textContent=targets.length>1?'Материал для '+targets.length+' деталей':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Записать»':String(row[key]??'')
+ tip.textContent=many?labels[key]+' · впишется в выделенные строки · '+targets.length+' · Enter — принять':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Записать»':String(row[key]??'')
  document.body.append(tip)
  const bounds=cell.getBoundingClientRect()
  tip.style.left=Math.max(4,Math.min(bounds.left,innerWidth-tip.offsetWidth-6))+'px'
@@ -68,15 +68,16 @@ function inlineEdit60(cell,key=cell?.dataset.k){
   let change
   try{change=validateEdit60(row,key,input.value,targets.length>1)}
   catch(error){tip.textContent=error.message;tip.hidden=false;return}
+  const typed=change
   if(key==='note200')change=noteEdit200(row,change)
   const keys=[...$('rows').querySelectorAll('td[data-k]')].filter(td=>canInline60(td))
   const fields=[cell.dataset.k,...(cell.querySelector('[data-index-name63]')?['name']:[])]
   const following=fields[fields.indexOf(key)+(e.shiftKey?-1:1)],sameCell=!!following
   const next=sameCell?cell.dataset.key:keys[keys.indexOf(cell)+(e.shiftKey?-1:1)]?.dataset.key
   const nextField=following
-  const changed=targets.some(r=>r[key]!==change)
+  const changed=targets.some(r=>key==='note200'?r.note200!==noteEdit200(r,typed):r[key]!==change)
   cancel()
-  if(changed)applyEdit60(targets,key==='mat'?materialChanges78(known78.get(change)||{name:change}):{[key]:change})
+  if(changed)applyEdit60(targets,key==='mat'?materialChanges78(known78.get(change)||{name:change}):key==='note200'?r=>({note200:noteEdit200(r,typed)}):{[key]:change})
   if(e.key==='Tab'&&next){
    const nextCell=$('rows').querySelector('[data-key="'+CSS.escape(next)+'"]')
    nextCell?.scrollIntoView({block:'nearest',inline:'nearest'})

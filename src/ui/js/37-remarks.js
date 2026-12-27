@@ -38,7 +38,7 @@ const specLevels181={error:'Ошибка',warn:'Проверить',unchecked:'�
 const specCount181=(x,owner)=>x?.issues?x.issues.filter(i=>(i.level==='error'||i.level==='warn')&&!sbOff190(owner,i)).length:0
 function count181(){
  const b=$('remarks181')
- $('notices200').hidden=!snapshot.project
+ $('notices200').hidden=$('designationsButton121').hidden=!snapshot.project
  if(!snapshot.project||drawingsOpen&&!data.some(r=>r.parent==null)){b.hidden=!snapshot.project;return}
  let n=0
  try{n=structureRemarks181().length+drawingRemarks181().length}catch{return}
@@ -117,7 +117,7 @@ function showRemarks181(again){
  const part1=kinds.map((title,k)=>{const n=rows.filter(x=>x.kind===k).length;return !n&&!(k===0&&only)?'':'<h5 class="kind200">'+title+' · '+n+(k?'':only)+'</h5>'+rows.map((x,i)=>x.kind===k?remarkRow(x,i):'').join('')}).join('')
  function remarkRow({r,text},i){return '<div class="remark181"><button type="button" class="plain grow name181" data-remark181="'+i+'" title="Показать строку в «Структуре»">'+name(r)+'<small>'+esc(text.join(' · '))+'</small></button><button type="button" data-fix181="'+i+'">Исправить…</button></div>'}
  const part2=draws.length?draws.map(({item,text})=>'<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[item.key]||item.file||''))+'<small>'+esc(text.join(' · '))+'</small></span></div>').join(''):
-  '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Чертежи» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
+  '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Документацию» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
  const part3=[...specs].map(([key,owner])=>{
   const x=specChecks181.get(key),n=specCount181(x,owner)
   const state=remarksRead200.has(key)?'<span class="muted">читаю…</span>':!x?'<span class="muted">не проверена</span>':x.error?'<span class="bad">'+esc(x.error)+'</span>':n?'<span class="bad">замечаний '+n+'</span>':'<span class="good181">без замечаний</span>'

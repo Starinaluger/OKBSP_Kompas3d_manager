@@ -1,0 +1,70 @@
+body :is(#heads,#heads2) th .head>span[draggable]{
+ min-width:0;
+ white-space:nowrap;
+}
+/* Only labels rotate. Filters, drag handles and mode controls stay horizontal. */
+body th.verticalHead200:not(.folded38) :is(.head,.dwTitle)>span:first-child,
+body th.verticalHead200:not(.folded38)>.verticalLabel200{
+ display:inline-block!important;
+ writing-mode:vertical-rl;
+ transform:rotate(180deg);
+ white-space:nowrap!important;
+ width:auto!important;
+ max-width:none!important;
+ height:max-content!important;
+ max-height:220px;
+ flex:none!important;
+ text-align:center!important;
+ line-height:1.25;
+ vertical-align:middle;
+ padding-block:0!important;
+ padding-inline:4px!important;
+}
+.verticalLabel200{pointer-events:none}
+body th.verticalHead200:not(.folded38) :is(.head,.dwTitle){
+ justify-content:center;
+ align-items:center;
+}
+/* The identity block only. Tree guides and interactive controls keep their positions. */
+body.structureNameFirst200 :is(#rows,#rows2) .branch>.structureIdentity200 {
+ min-width:0;
+ flex:1 1 0;
+ text-align:left;
+}
+body.structureNameFirst200 :is(#rows,#rows2) .structureIdentity200>.indexName63 {
+ order:-1;
+ min-width:0;
+ font-size:1em!important;
+ font-weight:600;
+ opacity:1;
+}
+body.structureNameFirst200 :is(#rows,#rows2) .structureIdentity200>.indexCode63 {
+ font-variant-numeric:tabular-nums;
+ font-size:.92em;
+ font-weight:500;
+}
+body.structureNameFirst200 :is(#rows,#rows2) .structureIdentity200>:is(.indexName63,.indexCode63) {
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+body.structureNameFirst200 :is(#rows,#rows2) tr:is(.compact77,.onlySpec200) .branch>.structureIdentity200 {
+ display:flex;
+ align-items:baseline;
+ gap:8px;
+}
+body.structureNameFirst200 :is(#rows,#rows2) tr:is(.compact77,.onlySpec200) .structureIdentity200>.indexName63 {
+ flex:0 1 auto;
+}
+body.structureNameFirst200 :is(#rows,#rows2) tr:is(.compact77,.onlySpec200) .structureIdentity200:has(>.indexName63)>.indexCode63 {
+ flex:0 1 auto;
+ max-width:48%;
+}
+body.structureNameFirst200 :is(#rows,#rows2) tr:not(.compact77,.onlySpec200) .branch>.structureIdentity200 {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:0 6px;
+}
+body.structureNameFirst200 :is(#rows,#rows2) tr:not(.compact77,.onlySpec200) .structureIdentity200>.indexName63 {
+ grid-column:1/-1;
+}

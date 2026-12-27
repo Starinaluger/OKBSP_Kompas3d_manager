@@ -54,21 +54,24 @@ function specDocHover200(ref){
 }
 async function specDocPreview200(doc,ref,view){
  // The half says «Просмотр» while it shows a document, not «Структура».
- const had=specDocPane200,half=halves190.main.contains(ref.el)?'other':'main',paired=halves190.split.contains(ref.el)&&look.dock36&&!editor150.contains(ref.el)
+ const had=specDocPane200,paired=!!ref.half||halves190.split.contains(ref.el)&&look.dock36&&!editor150.contains(ref.el)
+ let half=ref.half||(halves190.main.contains(ref.el)?'other':'main')
  let back=had?.half===half?had.back:null
- if(paired&&!stripOf200(halfViews190()[half])){back=halfViews190()[half]==='tree2'?'tree':halfViews190()[half];chooseView190(half,'strip')}
- const {host,parent}=specDocHost200(ref.el)
+ if(paired&&!stripOf200(halfViews190()[half])){back=halfViews190()[half]==='tree2'?'tree':halfViews190()[half];chooseView190(half,'strip');if(ref.half&&!stripOf200(halfViews190()[half]))half=half==='main'?'other':'main'}
+ // half: the half is named by the one who asks (83-notice-look200.js), else it is the one beside the element.
+ const {host,parent}=ref.half?{host:shownViews200().get(halfView200(half))?.el,parent:halves190.split}:specDocHost200(ref.el)
  if(!host?.offsetWidth)return noteStatus('Откройте соседнюю половину для просмотра · '+doc.name)
  closeSpecDoc200()
  const box=document.createElement('section')
  box.className='specDocPreview200'
- box.innerHTML='<header><span><b></b><small class="muted"></small></span><button type="button" aria-label="Закрыть просмотр документа">×</button></header>'+
+ box.innerHTML='<header><span><b></b><small class="muted"></small></span>'+(doc.open?'<button type="button" class="docOpen200">Открыть</button>':'')+'<button type="button" aria-label="Закрыть просмотр документа">×</button></header>'+
   '<div class="specDocPaper200"><img alt="" hidden><small class="muted" role="status"></small></div>'+
   '<footer hidden><button type="button" aria-label="Предыдущий лист">‹</button><span></span><button type="button" aria-label="Следующий лист">›</button></footer>'
  box.querySelector('b').textContent=doc.name
  box.querySelector('b').title=doc.path
- box.querySelector('header small').textContent=doc.attached?'Подключён к строке':'Найден по имени, не подключён'
- box.querySelector('header button').onclick=backSpecDoc200
+ box.querySelector('header small').textContent=doc.note??(doc.attached?'Подключён к строке':'Найден по имени, не подключён')
+ box.querySelector('header button:last-child').onclick=backSpecDoc200
+ if(doc.open)box.querySelector('.docOpen200').onclick=doc.open
  const p=specDocPane200={box,host,half,back,sign:ref.sign,project:view.project}
  if(parent){
   const resize=()=>{
@@ -79,6 +82,8 @@ async function specDocPreview200(doc,ref,view){
   p.observer=new ResizeObserver(resize)
   p.observer.observe(parent);p.observer.observe(host)
   parent.append(box);resize()
+  // A half that has just opened slides into its place (moveViews200).
+  for(const a of host.getAnimations())a.finished.then(()=>{if(specDocPane200===p)resize()},()=>{})
  }else{
   box.classList.add('spDocInline200');host.append(box)
  }
@@ -86,20 +91,22 @@ async function specDocPreview200(doc,ref,view){
  const current=()=>specDocPane200===p&&snapshot.project===view.project
  status.textContent='Готовлю предпросмотр…'
  try{
-  const res=await request('/specDocuments200',{action:'preview',key:doc.key})
+  const res=await (doc.ask?doc.ask():request('/specDocuments200',{action:'preview',key:doc.key}))
   if(!current())return
+  if(res.note)box.querySelector('header small').textContent=res.note
+  if(res.blocks)return docText200(img.parentElement,res)
   if(!res.pages){status.textContent='Не удалось прочитать листы';return}
   let page=0,turn=0
   const paint=async()=>{
    const id=++turn
    foot.querySelector('span').textContent=(page+1)+' / '+res.pages
    try{
-    const src=await loadThumb('/preview/'+view.project+'/spdoc-'+doc.key+'?page='+page+
+    const src=await loadThumb('/preview/'+view.project+'/spdoc-'+(res.doc||doc.key)+'?page='+page+
      (res.thumbnail?'&thumb=1':'')+'&v='+encodeURIComponent(res.version||''))
     if(!current()||turn!==id)return
     img.hidden=!src
     if(src)img.src=src
-    status.textContent=src?(res.thumbnail?'Встроенная миниатюра':''):'Предпросмотр недоступен'
+    status.textContent=src?(res.thumbnail?res.state==='off'?'КОМПАС закрыт, показана миниатюра из файла':res.state==='dirty'?'В КОМПАСе есть несохранённые правки, показана миниатюра':'Встроенная миниатюра':''):'Предпросмотр недоступен'
    }catch{if(current()&&turn===id)status.textContent='Предпросмотр недоступен'}
   }
   const step=delta=>{page=(page+delta+res.pages)%res.pages;paint()}
@@ -108,7 +115,8 @@ async function specDocPreview200(doc,ref,view){
   foot.lastElementChild.onclick=()=>step(1)
   const paper=img.parentElement
   paper.classList.toggle('docPages200',res.pages>1)
-  paper.onclick=e=>{if(res.pages>1)step(e.shiftKey?-1:1)}
+  const zoom=docZoom200(paper,img)
+  paper.onclick=e=>{if(res.pages>1)step(e.shiftKey?-1:1);else zoom(zoom()>1?0:2,e)}
   paint()
  }catch(error){if(current())status.textContent=error.message}
 }

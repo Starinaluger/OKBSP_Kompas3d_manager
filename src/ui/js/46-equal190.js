@@ -6,8 +6,8 @@
 // (dock2). Which of them is on the left is told by look.swap190 (panelSide42, 16-dock.js), as before.
 // look.halfViews190 = {main,other}. One selection leads both halves (onSelect180); the tree stays drawn under dock2, only
 // unseen, so the arrows, the wheel and the search work without it on the screen.
-const halfNames190={tree:'Структура',tree2:'Структура',graph:'Граф',dw:'Чертежи',sp:'СП',sb:'Просмотр · СБ',strip:'Просмотр',files:'Проводник',strip2:'Просмотр'}
-const halfTips190={tree:'таблица состава',tree2:'таблица состава',graph:'выбранный объект и все его файлы: видно, где расходится, правится на месте',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',strip:'чертежи, СП и модель: подряд или только выбранная строка, контроль ошибок',dw:'таблица чертежей проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
+const halfNames190={tree:'Структура',tree2:'Структура',graph:'Граф',dw:'Документация',sp:'СП',sb:'Просмотр · СБ',strip:'Просмотр',files:'Проводник',strip2:'Просмотр'}
+const halfTips190={tree:'таблица состава',tree2:'таблица состава',graph:'выбранный объект и все его файлы: видно, где расходится, правится на месте',sp:'лист спецификации сборки',sb:'сборочный чертёж с номерами позиций',strip:'чертежи, СП и модель: подряд или только выбранная строка, контроль ошибок',dw:'чертежи, спецификации и извещения проекта: штампы, ТТ, Ra',files:'файлы и папки проекта'}
 const halfModes190={sp:'sheet',sb:'interactive',strip:'strip',strip2:'strip'}
 // var: showDock36 may ask for it while the script is still being loaded.
 var halves190=null
@@ -49,7 +49,7 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  const head=which=>'<div class="halfHead190" data-half190="'+which+'" title="Двойной щелчок — на весь экран и обратно">'+
   '<span class="pair200"><button type="button" class="halfFiles200" title="Проводник в этой половине · ещё раз — вернуть прежний вид" aria-label="Проводник">'+folderIcon76+'</button>'+
   '<button type="button" class="halfCode190" title="Внутренний индекс или децимальный номер · только в этой половине"></button></span>'+
-  '<span class="halfTools200" role="group" aria-label="Дерево и слои этой половины" hidden></span>'+'<select class="halfRoot190" title="Сборка · колесо переключает" aria-label="Сборка"></select>'+
+  '<span class="halfTools200" role="group" aria-label="Дерево и слои этой половины" hidden></span>'+'<span class="pathBox200"><nav class="pathCell200" aria-label="Путь этой половины"></nav><span class="rootPick200">'+icon('down')+'<select class="halfRoot190" title="Выбрать сборку · колесо переключает" aria-label="Сборка"></select></span></span>'+
   '<button type="button" class="halfMax190" title="На весь экран и обратно · Esc возвращает" aria-label="На весь экран">⛶</button></div>'
  bar.innerHTML=head('other')+'<i></i>'+head('main')
  panel.after(dock2,mid);split.append(bar,rows)
@@ -81,20 +81,21 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
  bar.addEventListener('click',e=>{
   const w=which(e)
   if(!w)return
+  if(!small200&&e.target.closest('.rootPick200,.rootField200'))return openRootMenu200(w)
   const tool=e.target.closest('.halfTools200 button')
   if(tool)return pressHalfTool200(tool)
   if(e.target.closest('.halfCode190'))return toggleDecimal200(halfView200(w))
   if(e.target.closest('.halfFiles200'))return toggleFiles200(w)
   if(e.target.closest('.halfMax190'))maximize190(w==='main'?'left':'right')
  })
- bar.addEventListener('dblclick',e=>{if(which(e)&&!e.target.closest('button,select'))maximize190(which(e)==='main'?'left':'right')})
+ bar.addEventListener('dblclick',e=>{if(which(e)&&!e.target.closest('button,select,.pathBox200'))maximize190(which(e)==='main'?'left':'right')})
  for(const line of [bar,rows])line.addEventListener('change',e=>{
   if(e.target.matches('.halfRoot190'))chooseHalf200(which(e),e.target.value)
  })
  // One notch is one step; the tail of a fast turn is dropped, or the views would run past.
  let last=0
  for(const line of [bar,rows])line.addEventListener('wheel',e=>{
-  const w=which(e),list=e.target.closest('.halfRoot190')
+  const w=which(e),list=e.target.closest('.pathBox200')?.querySelector('.halfRoot190')
   if(!w||e.ctrlKey||!e.deltaY||!list)return
   e.preventDefault()
   if(e.timeStamp-last<90)return
@@ -102,6 +103,54 @@ function halfDock190(which){return which==='main'?halves190.main:pairOther190()}
   const next=list.selectedIndex+Math.sign(e.deltaY)
   if(next>=0&&next<list.options.length){list.selectedIndex=next;chooseHalf200(w,list.value)}
  },{passive:false})
+ // The wide menu of the assemblies: the native list of the hidden select is too narrow for the header. It shows what that select has.
+ const rootMenu200=document.createElement('div')
+ rootMenu200.id='rootMenu200';rootMenu200.hidden=true
+ rootMenu200.setAttribute('role','listbox');rootMenu200.setAttribute('aria-label','Сборка')
+ document.body.append(rootMenu200)
+ let rootMenuWhich200=''
+ function closeRootMenu200(back=false){
+  if(rootMenu200.hidden)return
+  const list=rootList200(rootMenuWhich200)
+  rootMenu200.hidden=true;rootMenuWhich200=''
+  if(back)list.focus({preventScroll:true})
+ }
+ function openRootMenu200(w,byKey=false){
+  if(rootMenuWhich200===w)return closeRootMenu200(byKey)
+  const list=rootList200(w),decimal=decimal200(halfView200(w)),cur=list.value,has=new Set([...list.options].map(o=>o.value))
+  const row=(id,rails,text,tip)=>'<button type="button" class="plain" role="option" tabindex="-1" data-rootmenu200="'+id+'" aria-selected="'+(id===cur)+'" title="'+esc(tip)+'">'+rails.map(k=>'<i data-rail200="'+k+'"></i>').join('')+'<span>'+text+'</span></button>'
+  rootMenu200.innerHTML=(has.has('')?row('',[],'Все сборки','Все сборки'):'')+rootTree200().filter(x=>has.has(String(x.r.id))).map(({r,rails})=>{
+   const code=code190(r,decimal),name=r.name||'',shown=/[\p{L}\p{N}]/u.test(code||'')&&code!==name
+   return row(String(r.id),rails,(shown?'<small>'+esc(code)+'</small>':'')+esc(name||(shown?'':'Без имени')),[shown?code:'',name].filter(Boolean).join(' · '))
+  }).join('')
+  rootMenuWhich200=w;rootMenu200.hidden=false
+  const box=list.closest('.pathBox200').getBoundingClientRect(),top=box.bottom+2
+  Object.assign(rootMenu200.style,{left:box.left+'px',width:box.width+'px',top:top+'px',maxHeight:Math.max(120,Math.min(620,innerHeight-top-12))+'px'})
+  const on=rootMenu200.querySelector('[aria-selected=true]')||rootMenu200.firstElementChild
+  on?.scrollIntoView({block:'nearest'})
+  if(byKey)on?.focus({preventScroll:true})
+ }
+ rootMenu200.onclick=e=>{
+  const b=e.target.closest('[data-rootmenu200]'),w=rootMenuWhich200
+  if(!b)return
+  closeRootMenu200(rootMenu200.contains(document.activeElement))
+  chooseHalf200(w,b.dataset.rootmenu200)
+ }
+ // The keys: Enter, Space, F4 or Alt+↓ on the arrow open the menu, the arrows go over it, Escape leaves it.
+ bar.addEventListener('keydown',e=>{
+  if(!e.target.matches('.halfRoot190')||small200||!(['Enter',' ','F4'].includes(e.key)||e.altKey&&e.key==='ArrowDown'))return
+  e.preventDefault();e.stopPropagation();openRootMenu200(which(e),true)
+ })
+ rootMenu200.addEventListener('keydown',e=>{
+  const all=[...rootMenu200.children],at=all.indexOf(document.activeElement),to={ArrowDown:at+1,ArrowUp:at-1,Home:0,End:all.length-1}[e.key]
+  e.stopPropagation()
+  if(e.key==='Tab')return closeRootMenu200(true)
+  if(to==null)return
+  e.preventDefault();all[Math.max(0,Math.min(all.length-1,to))]?.focus()
+ })
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#rootMenu200,.rootPick200,.rootField200'))closeRootMenu200()},true)
+ window.addEventListener('resize',()=>closeRootMenu200())
+ window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!rootMenu200.hidden){e.preventDefault();e.stopImmediatePropagation();closeRootMenu200(rootMenu200.contains(document.activeElement))}},true)
  split.addEventListener('pointerdown',e=>{
   const w=which(e)||(e.target.closest('.win200')?'win':'')||e.target.closest('.half200')?.dataset.half200||(main.contains(e.target)?'main':panel.classList.contains('win200')&&panel.contains(e.target)?'win':panel.contains(e.target)||dock2.contains(e.target)?'other':'')
   if(w)activeHalf190(w)
@@ -116,6 +165,7 @@ function activeHalf190(which){
  const old=halves190.active
  halves190.active=which
  for(const el of halves190.bar.querySelectorAll('[data-half190]'))el.classList.toggle('active190',el.dataset.half190===which)
+ window.lightPath200?.();window.tcIdle200?.()
  focus200()
  const n=secondStrip200()&&stripNo200(halfView200(which))
  if(n){activeStrip200=n;setStrip200(n)}
@@ -142,6 +192,30 @@ function layoutHalves190(){
  hostPanels200()
  syncHalves190()
 }
+// The assemblies in the order of the tree with the lines before each one: bar — a branch goes on, gap — it is over, tee and end — the turn
+// to this assembly. An assembly inside an excluded one stands under the nearest one that is shown.
+function rootTree200(){
+ const kids=new Map(),out=[]
+ for(const r of data){
+  if(!r.a||r.excluded)continue
+  let p=data[r.parent]
+  while(p&&(!p.a||p.excluded))p=data[p.parent]
+  const k=p?p.id:null
+  if(!kids.has(k))kids.set(k,[])
+  kids.get(k).push(r)
+ }
+ const walk=(id,lines,top)=>{
+  const list=kids.get(id)||[]
+  list.forEach((r,i)=>{
+   const last=i===list.length-1
+   out.push({r,rails:top?[]:[...lines,last?'end':'tee']})
+   walk(r.id,top?[]:[...lines,last?'gap':'bar'],false)
+  })
+ }
+ walk(null,[],true)
+ return out
+}
+const rootLines200={bar:'│  ',gap:'　  ',tee:'├─ ',end:'└─ '}
 // The text of the headers: the views, the assembly of each half and the number. Many calls in a row make one update.
 function syncHalves190(){
  const h=halves190
@@ -151,12 +225,12 @@ function syncHalves190(){
   if(side200!==1)return inSide200(1,go)
   h.wait=false
   if(!snapshot)return
-  syncPaths200();syncFinds200();window.paintLink200?.();window.syncSpaces200?.();window.webPanel200?.();drawHalfTools200()
+  syncPaths200();window.paintPath200?.();window.tcIdle200?.();syncFinds200();window.paintLink200?.();window.syncSpaces200?.();window.webPanel200?.();drawHalfTools200()
   const sign=[snapshot.project,snapshot.stamp,data.length].join('|')
   const fill=(list,decimal,all)=>{
    if(list.sign200===sign+decimal+all)return
    list.sign200=sign+decimal+all
-   list.innerHTML=(all?'<option value="">Все сборки</option>':'')+data.filter(r=>r.a&&!r.excluded).map(r=>'<option value="'+r.id+'">'+'　'.repeat(modelDepth64(r))+esc([code190(r,decimal),r.name].filter(Boolean).join(' · '))+'</option>').join('')
+   list.innerHTML=(all?'<option value="">Все сборки</option>':'')+rootTree200().map(({r,rails})=>'<option value="'+r.id+'">'+rails.map(k=>rootLines200[k]).join('')+esc([code190(r,decimal),r.name].filter(Boolean).join(' · '))+'</option>').join('')
   }
   for(const el of h.bar.querySelectorAll('[data-half190]')){
    const w=el.dataset.half190,view=halfView200(w),r=headerRoot200(w,view),decimal=decimal200(view)

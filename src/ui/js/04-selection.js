@@ -12,11 +12,38 @@ function tintCells76(){
  }
 }
 // sync(): 51-two200.js.
+// A table keeps its own index until the next render.
+const selectionCells200=new WeakMap()
+function syncPicked200(body){
+ let state=selectionCells200.get(body)
+ if(!state){
+  const cells=new Map(),previous=new Set()
+  for(const cell of body.querySelectorAll('td[data-key]')){
+   cells.set(cell.dataset.key,cell)
+   if(cell.classList.contains('picked'))previous.add(cell.dataset.key)
+  }
+  const branches=[],byId=new Map()
+  for(const tr of body.rows){
+   if(!tr.hasAttribute('data-id'))continue
+   const id=+tr.dataset.id
+   if(!tr.classList.contains('context'))byId.set(id,{tr,id,tick:tr.querySelector('input')})
+   const toggle=tr.querySelector('[data-branch60]')
+   if(toggle)branches.push({toggle,id})
+  }
+  state={cells,previous,branches,byId,sel:new Set(),n:0}
+  selectionCells200.set(body,state)
+ }
+ for(const key of state.previous)if(!picked.has(key))state.cells.get(key)?.classList.remove('picked')
+ for(const key of picked)if(!state.previous.has(key))state.cells.get(key)?.classList.add('picked')
+ state.previous=new Set(picked)
+ return state
+}
 function syncSide200(){
 $('export').textContent=selected.size?'Экспорт · '+selected.size:'Экспорт'
 $('fill').disabled=!selected.size;$('open').disabled=selected.size!==1
-$('rows').querySelectorAll('[data-key]').forEach(x=>x.classList.toggle('picked',picked.has(x.dataset.key)))
-let n=0
+const st=syncPicked200($('rows')),{branches,byId,sel}=st
+// Rows marked one by one or several at once: 40-tc-row200.css.
+$('rows').classList.toggle('many200',selected.size>1||marks190&&selected.size>0)
 const totals=new Map(),checks=new Map()
 for(let i=data.length-1;i>=0;i--){
  const row=data[i],total=(totals.get(row.id)||0)+1,count=(checks.get(row.id)||0)+Number(selected.has(row.id))
@@ -26,14 +53,14 @@ for(let i=data.length-1;i>=0;i--){
   checks.set(row.parent,(checks.get(row.parent)||0)+count)
  }
 }
-for(const tr of $('rows').children){
-if(!tr.hasAttribute('data-id'))continue
-const id=+tr.dataset.id,on=selected.has(id)
-if(!tr.classList.contains('context')){
- n+=on;tr.classList.toggle('sel',on);tr.querySelector('input').checked=on
-}
-const toggle=tr.querySelector('[data-branch60]'),count=checks.get(id)
-if(toggle)toggle.setAttribute('aria-pressed',count===totals.get(id)?'true':count?'mixed':'false')
+let n=st.n
+for(const id of sel)if(!selected.has(id)){const e=byId.get(id);if(e){e.tr.classList.remove('sel');if(e.tick&&e.tick.checked)e.tick.checked=false};n--}
+for(const id of selected)if(!sel.has(id)){const e=byId.get(id);if(e){e.tr.classList.add('sel');if(e.tick&&!e.tick.checked)e.tick.checked=true};n++}
+st.sel=new Set(selected);st.n=n
+for(const {toggle,id} of branches){
+ const count=checks.get(id)
+ const pressed=count===totals.get(id)?'true':count?'mixed':'false'
+ if(toggle.getAttribute('aria-pressed')!==pressed)toggle.setAttribute('aria-pressed',pressed)
 }
 $('all').checked=n>0&&n===shown.length;$('all').indeterminate=n>0&&n<shown.length
 $('status').textContent=picked.size?'Ячеек '+picked.size:'Строк '+selected.size
@@ -71,18 +98,19 @@ $('legend').onclick=()=>{
  const line=(example,text,css='',style='')=>'<div class="ex '+css+'" style="'+style+'">'+example+'</div><div>'+text+'</div>'
  const tone=(mode,name)=>'<span style="color:var(--mode-'+mode+');display:flex">'+icon(name)+'</span>'
  modal('Легенда','<div id="keyGuide"><h3>Иерархия и типы</h3>'+
- line(icon('tree')+badge64('root'),'Главная сборка. Линии слева показывают, куда входит каждый компонент.','','background:var(--ui-root);color:var(--assembly-root-ink64)')+
- line(icon('tree')+badge64('sub'),'Подсборка. Стрелка раскрывает или сворачивает ветку.','','background:var(--ui-sub);color:var(--assembly-sub-ink64)')+
- line('└─ '+icon('tree')+badge64('sub'),'Другой фон отмечает вложенность на втором уровне и глубже.','','background:var(--ui-deep);color:var(--assembly-deep-ink64)')+
+ line(icon('tree')+badge64('root'),'Главная сборка. Линии слева показывают, куда входит каждый компонент.','','background:var(--asmRoot200,var(--ui-root));color:var(--asmRootInk200,var(--assembly-root-ink64))')+
+ line(icon('tree')+badge64('sub'),'Подсборка. Стрелка раскрывает или сворачивает ветку.','','background:var(--asmSub200,var(--ui-sub));color:var(--asmSubInk200,var(--assembly-sub-ink64))')+
+ line('└─ '+icon('tree')+badge64('sub'),'Другой фон отмечает вложенность на втором уровне и глубже.','','background:var(--asmDeep200,var(--ui-deep));color:var(--asmDeepInk200,var(--assembly-deep-ink64))')+
  line(typeIcon200('sub'),'Значок перед обозначением показывает тип объекта и открывает его граф: свойства, связи и состав. <span class="typeIcons200">'+['sub','part','fastener','bought','other','virtual','spec','draw'].map(k=>'<span class="typeIcon200" data-type200="'+k+'">'+typeIcon200(k)+graphTypes200[k]+'</span>').join('')+'</span>Карточка объекта: правая кнопка мыши. Файл открывается из столбца «Документы».')+
  line(badge64('part')+badge64('bought'),'Деталь и покупное комплектующее изделие (ПКИ).')+
  line(badge64('fastener')+badge64('spec'),'Крепёж и спецификация. Подписи и цвета меняются в настройках.')+
  '<h3>Обозначение и имя файла</h3>'+
- line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[0]+'</span>','Наименование не совпадает с именем файла, отличие подсвечено. Исправить можно в окне красной кнопки. Двойной щелчок по тексту открывает правку.')+
+ line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[0]+'</span>','Наименование не совпадает с именем файла. Отличие подсвечено в «Чертежах» и в окне замечаний, в «Структуре» у строки стоит точка.')+
  line('<span>'+pairText80('Крышка','Крышкаа')[0]+'</span>','Черта отмечает место, где в другой строке есть лишние буквы.')+
  line('<span>'+modes80(ownerModes80.slice(0,2),'idx')+'</span>','Режим столбца под его заголовком. Подсвечен текущий. В узком столбце виден только он, щелчок включает следующий.')+
  line('Заголовок',(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' сворачивает столбец или строку. ':'')+'Щелчок по узкой полоске раскрывает столбец. '+(foldButton107()==='right'?'Ctrl + ':'')+'ПКМ открывает меню столбца: режим, сортировка, фильтр, ширина и выбор столбцов.')+
- line('Расхождение','Красная полоса отмечает ячейки с расхождением. «Замечания» → «Показать в таблице» оставит только такие строки. ПКМ переносит названия из файлов или из КОМПАСа.','nameMismatch')+
+ line('<span class="dot200"></span>','У строки «Структуры» есть замечания. Точки стоят в одну линию слева в «Обозначении». Наведите, чтобы увидеть причину, щёлкните, чтобы исправить. «Замечания» → «Показать в таблице» оставит только такие строки.')+
+ line('<span class="dot200 ring200"></span><span class="dot200 off200"></span>','Красное кольцо — исправлено, но ещё не записано. Серое — объект исключён из проверок.')+
  line('Имя файла','Столбец без расширения. Щелчок по заголовку скрывает или возвращает индекс.')+
  '<h3>Состояние и выбор</h3>'+
  line('⊘ '+badge64('part'),'Компонент исключён в КОМПАСе. Его ветка пропускается в закупке и Excel.','dim')+
@@ -91,6 +119,7 @@ $('legend').onclick=()=>{
  line('Рамка ячейки','Ячейка выделена для работы с её содержимым или заливкой.','keySelect')+
  line('Правка','Свойство изменено в таблице. Для записи в модель нажмите «Записать».','keyChange')+
  line('Заливка','Цвет, заданный вручную, виден только вам. Цифры 2…0 красят выделенное, 1 снимает заливку. Цвет модели задаётся отдельно.','','background:#c9d7ff;color:#162f46')+
+ line('<span class="freshKey200">Изменена</span>','Модель сохранена за последние 24 часа. В стиле «Total Commander» такая строка написана голубым, в остальных у неё светло-зелёный фон. Дата — в подсказке строки. Отключить: ПКМ по строке → «Подсвечивать изменённые за сутки».')+
  line('Дата изменения','Время последнего сохранения файла модели. Чтобы получить свежие даты, нажмите «Обновить».')+
  '<h3>Документы</h3>'+
  line('<span style="color:var(--doc-model);display:flex">'+icon('box')+'</span><span style="color:var(--doc-drawing);display:flex">'+icon('doc')+'</span><span style="color:var(--doc-pdf)">А3 (2)</span>','Модель, чертёж и PDF. Рядом с PDF указаны формат и число листов. Щелчок открывает файл, бледный значок означает, что файла нет.')+
@@ -99,7 +128,7 @@ $('legend').onclick=()=>{
  line('Жёлтая строка','Есть несохранённые правки чертежа.','','background:linear-gradient(#ecac2833,#ecac2833),var(--ui-surface);box-shadow:inset 4px 0 #e9aa31')+
  line('Зелёная строка','Чертёж записан в этом сеансе.','','background:linear-gradient(#35ae7629,#35ae7629),var(--ui-surface);box-shadow:inset 4px 0 #35ae76')+
  line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[1]+'</span>','Подсвеченное в поле чертежа отличается от модели. Значение модели стоит под ним, ровно строка под строкой. Подпись или значение со стрелкой ставит этот вариант в чертёж.')+
- line('<span class="count85">2</span>','Число замечаний к детали или чертежу. Галочка — исправлено, но ещё не применено. Щелчок открывает окно, где их можно исправить.')+
+ line('<span class="count85">2</span>','Число замечаний к чертежу. Галочка — исправлено, но ещё не применено. Щелчок открывает окно, где их можно исправить.')+
  line('<span class="count85 good88">3</span>','Число связей: чертежи, спецификации, PDF и сборки, куда входит компонент. Щелчок открывает список.')+
  line('Ra ⚠','Нет общего знака шероховатости, значения или знака в скобках.')+
  '<h3>Мышь и клавиши</h3>'+

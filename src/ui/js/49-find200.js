@@ -8,7 +8,7 @@ const findHint200={tree:'Поиск по таблице',tree2:'Поиск по 
 const findText200=view=>stripOf200(view)?stripFind200(stripOf200(view)).text:view==='tree2'?inSide200(2,()=>$('query').value):findSource200[view]?$(findSource200[view]).value:find200.text[view]||''
 const findChips200=view=>stripOf200(view)?stripFind200(stripOf200(view)).chips:view==='tree2'?inSide200(2,()=>filters.chips182||new Set()):view==='tree'?filters.chips182||new Set():find200.chips[view]||new Set()
 // The names of the views in a narrow half (22-halves.css shows one of the two).
-const viewShort200={tree:'Стр.',dw:'Черт.',strip:'Просм.',files:'Пров.',graph:'Граф'}
+const viewShort200={tree:'Стр.',dw:'Докум.',strip:'Просм.',files:'Пров.',graph:'Граф'}
 const chipsWork200=view=>['tree','tree2','dw','sp','sb','strip','strip2'].includes(view)
 // The remarks of the program about a row, as its red button shows them (issues80 and notes88 are filled by render).
 function remarkText200(r,drawn=drawings88()){
@@ -42,7 +42,12 @@ function drawModels200(){
 function drawChip200(item,tr,models){
  const set=find200.chips.dw
  if(!set.size)return true
- for(const c of set)if(c==='С замечаниями'?tr.dataset.warn==='1':(models.get(item.key)||[]).some(r=>r.parent!=null&&chipHit182(r,c)||c==='Сборки'&&r.a))return true
+ const own=(models.get(item.key)||[]).filter(r=>r.parent!=null),on=chipsOn200(set)
+ if(set.has('не:С замечаниями')&&tr.dataset.warn==='1')return false
+ // The drawing of a part that stands in several places goes away when it is out in all of them.
+ if(own.length&&own.every(r=>chipOut200(r,set)))return false
+ if(!on.length)return true
+ for(const c of on)if(c==='С замечаниями'?tr.dataset.warn==='1':(models.get(item.key)||[]).some(r=>r.parent!=null&&chipHit182(r,c)||c==='Сборки'&&r.a))return true
  return false
 }
 // What is found in the comment or the remarks of a drawing: the text for the mark in its row, or ''.
@@ -129,6 +134,13 @@ chipPop200.addEventListener('click',e=>{
  if(chip)pickChip200(view,chip.dataset.chip200)
  else if(set){openChips200(set,findText200(view));showChips200('')}
 })
+chipPop200.addEventListener('contextmenu',e=>{
+ e.preventDefault();e.stopPropagation()
+ const chip=e.target.closest('[data-chip200]')?.dataset.chip200,view=halfView200(chipPop200.half200)
+ if(!chip||chip==='Вне сборки')return
+ if(view==='sp'||view==='sb')return noteStatus('Здесь чипсы только подсвечивают найденное')
+ pickChip200(view,chip,true)
+})
 function showChips200(which){
  chipPop200.half200=which
  const field=which&&halves190.find.querySelector('[data-half190='+which+'] .findField200')
@@ -144,7 +156,7 @@ function drawChipPop200(){
  if(chipPop200.hidden)return
  const view=halfView200(chipPop200.half200),on=findChips200(view)
  if(!chipsWork200(view)){chipPop200.hidden=true;return}
- const html=chipShown182().filter(([c])=>c!=='Вне сборки'||view==='tree').map(([c,tip])=>'<button type="button" class="chip200" data-chip200="'+esc(c)+'" aria-pressed="'+(c==='Вне сборки'?!!out182:on.has(c))+'" title="'+esc(tip)+'">'+esc(c)+'</button>').join('')+'<button type="button" class="chipSet200" title="Настроить чипсы" aria-label="Настроить чипсы">⚙</button>'
+ const html=chipShown182().filter(([c])=>c!=='Вне сборки'||view==='tree').map(([c,tip])=>'<button type="button" class="chip200" data-chip200="'+esc(c)+'" aria-pressed="'+(c==='Вне сборки'?!!out182:on.has(c))+'"'+(on.has('не:'+c)?' data-off200 aria-label="'+esc(c)+' · исключено"':'')+' title="'+esc(tip+(c==='Вне сборки'||view==='sp'||view==='sb'?'':on.has('не:'+c)?'\nИсключено · правый щелчок вернёт':'\nПравый щелчок — исключить'))+'">'+esc(c)+'</button>').join('')+'<button type="button" class="chipSet200" title="Настроить чипсы" aria-label="Настроить чипсы">⚙</button>'
  if(chipPop200.html200!==html){chipPop200.html200=html;chipPop200.innerHTML=html}
 }
 addEventListener('resize',()=>{if(!chipPop200.hidden)showChips200(chipPop200.half200)})
@@ -165,14 +177,17 @@ function applyFind200(view){
   syncFinds200()
  }
 }
-function pickChip200(view,c){
- if(view==='tree2')return inSide200(2,()=>pickChip200('tree',c))
+// off: the chip takes its kind out; the same button once more puts it back.
+function pickChip200(view,c,off=false){
+ if(view==='tree2')return inSide200(2,()=>pickChip200('tree',c,off))
  if(view==='tree'){
   if(c==='Вне сборки')return toggleOut182()
   if(out182)toggleOut182(false)
  }
  const set=new Set(findChips200(view))
- set.has(c)?set.delete(c):set.add(c)
+ const key=off?'не:'+c:c
+ set.delete(off?c:'не:'+c)
+ set.has(key)?set.delete(key):set.add(key)
  if(view==='tree'){
   if(set.size)filters.chips182=set;else delete filters.chips182
   clearSelection();renderOwn200();return syncFinds200()
@@ -279,7 +294,7 @@ function syncFinds200(){
   text130(el.querySelector('.findCount200'),label)
   el.querySelector('.findCount200').title=n==null?'':'Найдено: '+n
   // The chips that are on stay seen in the field: a press takes one off.
-  const tags=[...on,...(view==='tree'&&out182?['Вне сборки']:[])].map(c=>'<button type="button" data-tag200="'+esc(c)+'" title="Снять чипс «'+esc(c)+'»">'+esc(c)+' ×</button>').join(''),row=el.querySelector('.chipTags200')
+  const tags=[...on,...(view==='tree'&&out182?['Вне сборки']:[])].map(c=>{const not=chipNot200(c);return '<button type="button" data-tag200="'+esc(c)+'"'+(not?' data-off200':'')+' title="'+(not?'Исключено: '+esc(not)+' · щелчок вернёт':'Снять чипс «'+esc(c)+'»')+'">'+esc(not||c)+' ×</button>'}).join(''),row=el.querySelector('.chipTags200')
   if(row.html200!==tags){row.html200=tags;row.innerHTML=tags}
   // The views themselves, as in the list of the header; those without a tick there are left out. «СП» and the filter «СБ» have buttons of their own
   // beside the sheet number (spButton200).
@@ -369,8 +384,8 @@ chips200.addEventListener('click',e=>{
 })
 // A chip that is gone or has another meaning is switched off everywhere.
 function dropChip200(c){
- for(const set of Object.values(find200.chips))set.delete(c)
- for(const n of [1,2])inSide200(n,()=>{if(filters.chips182?.delete(c)){if(!filters.chips182.size)delete filters.chips182;if(n===1||twoOn200())render()}})
+ for(const set of Object.values(find200.chips)){set.delete(c);set.delete('не:'+c)}
+ for(const n of [1,2])inSide200(n,()=>{if([c,'не:'+c].filter(k=>filters.chips182?.delete(k)).length){if(!filters.chips182.size)delete filters.chips182;if(n===1||twoOn200())render()}})
 }
 chips200.addEventListener('submit',e=>{
  e.preventDefault()

@@ -38,6 +38,7 @@ async function openNotice200(number,ctx={}){
   if(bad)html+='<small class="bad" role="alert">'+esc(bad)+'</small>'
   else if(busy||said)html+='<small role="status">'+esc(busy||said)+'</small>'
   html+='<div class="line"><button type="button"'+(r&&!r.main?' class="primary"':'')+' data-notice200="attach">'+(r?.main?'Привязать другой…':'Привязать файл…')+'</button>'+
+   (r?.main?'<button type="button" data-notice200="look">Просмотр</button>':'')+
    (r?.attached?'<button type="button" data-notice200="detach">Отвязать</button>':'')+
    (r&&!r.main?'<button type="button" disabled title="Выпуск извещений будет позже">Создать</button>':'')+
    (ctx.edit?'<button type="button" data-notice200="edit">Исправить номер</button>':'')+'<button type="button" data-notice200="journal">Все извещения…</button></div>'
@@ -62,6 +63,7 @@ async function openNotice200(number,ctx={}){
   if(f)open(f)
   else if(a==='edit'){zoneClose200();ctx.edit()}
   else if(a==='journal'){zoneClose200();journal200(r?.id||'')}
+  else if(a==='look'){zoneClose200();noticeFile200(r.main,r.pdf,{el:ctx.el,sign:'notice:'+noticeText200(number)})}
   else if(a==='attach')ask('attach','Выберите файл…')
   else if(a==='detach')ask('detach','Ищу файл в папке проекта…')
  }
@@ -77,7 +79,7 @@ window.addEventListener('mousedown',e=>{if(!e.button&&!e.shiftKey&&noticeField20
 // open: false shows the window without opening the file (the menu of the field).
 function noticeOfField200(el,number,e,open){
  const stamp=el.dataset.spstamp150
- openNotice200(number,{x:e.clientX,y:e.clientY,open,doc:live200.spw,edit:()=>liveFocus200({stamp},true)})
+ openNotice200(number,{x:e.clientX,y:e.clientY,open,el,doc:live200.spw,edit:()=>liveFocus200({stamp},true)})
 }
 window.addEventListener('click',e=>{
  if(e.shiftKey||e.ctrlKey||e.altKey)return
@@ -86,7 +88,7 @@ window.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation()
  if(e.detail>1)return
  if(el)noticeOfField200(el,noticeText200(el.value),e,true)
- else openNotice200(print.number,{x:e.clientX,y:e.clientY,doc:print.doc,edit:()=>liveOpen200(()=>liveFocus200({stamp:print.stamp},true))})
+ else openNotice200(print.number,{x:e.clientX,y:e.clientY,el:e.target,doc:print.doc,edit:()=>liveOpen200(()=>liveFocus200({stamp:print.stamp},true))})
 },true)
 // The hand and the hint: on the live sheet before the first press, on the PDF where the number is printed.
 let noticeHover200=null

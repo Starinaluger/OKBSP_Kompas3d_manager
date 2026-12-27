@@ -41,8 +41,6 @@ function syncSqueeze104(){
 $('rows').ondblclick=e=>{
 if(e.target.matches('input[type=checkbox]')){
 let r=data[+e.target.closest('tr').dataset.id];if(r.a)selectBranch(r);return}
-const badge200=e.target.closest('[data-doc],[data-pdf],[data-spw110]')
-if(badge200)return showLinked(data[+badge200.closest('tr').dataset.id],badge200.matches('[data-doc]')?'docs':badge200.matches('[data-pdf]')?'pdf':'spw')
 if(e.target.closest('button,input,select'))return
 const card200=()=>{const r=data[+e.target.closest('tr')?.dataset.id];if(r)card105(r)}
 const own200=e.target.closest('td'),column200=own200?.dataset.key?.replace(/^\d+-/,'')
@@ -63,7 +61,7 @@ if(!td)return card200()
 const id=+td.parentNode.dataset.id
 const field=e.target.closest('[data-index-name63]')?'name':td.dataset.k
 if(canInline60(td,field))inlineEdit60(td,field)
-  else if(!['idx','mark','mat','name','layer','section130','note200'].includes(td.dataset.k))edit([id],[td.dataset.k])
+  else if(!['idx','mark','mat','name','layer','section130','note200'].includes(td.dataset.k))edit(td.dataset.k==='color'&&selected.has(id)?[...selected]:[id],[td.dataset.k])
   else card200()
 }
 $('batch').onclick=()=>edit([...selected],['mat'])
@@ -110,5 +108,5 @@ groupOrder=saved.order;nativeOrder=!!saved.native
 $('rows').addEventListener('change',e=>{
  const field=e.target.closest('select[data-section130]')
  const row=field&&data[+field.dataset.section130]
- if(canSection130(row)&&SECTIONS130.includes(field.value)&&field.value!==section130(row))applyEdit60([row],{section130:field.value})
+ if(canSection130(row)&&SECTIONS130.includes(field.value)&&field.value!==section130(row))applyEdit60(fillTargets200(row.id,'section130'),{section130:field.value})
 })

@@ -19,8 +19,8 @@
 /* An assembly put out by the eye (99-eye200.js): a low grey row. */
 .iso200.eye200{margin-left:0}
 .iso200.eye200 svg{width:17px;height:17px;margin:0}
-body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77{--row33:25px}
-body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77>td{height:25px!important;border-top-width:1px}
+body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77{--row33:var(--mini200,25px)}
+body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77>td{height:var(--mini200,25px)!important;border-top-width:1px}
 body[data-palette] :is(#rows,#rows2) tr.eyeOff200{--off200:color-mix(in srgb,var(--ui-muted) 72%,var(--ui-surface));--state-bad:var(--off200);--state-bad-ink:var(--off200);--state-warn:var(--off200);--state-warn-ink:var(--off200)}
 body[data-palette] :is(#rows,#rows2) tr.eyeOff200:not(.sel)>td:not(.painted,.changed){background-color:var(--ui-surface)!important;color:var(--off200)!important}
 /* No red on it: its remarks stay in the list of remarks. A change not yet written keeps its colour. */
@@ -28,22 +28,13 @@ body[data-palette] :is(#rows,#rows2) tr.eyeOff200>td.nameMismatch:not(.painted,.
 :is(#rows,#rows2) tr.eyeOff200>td.nameMismatch:after,:is(#rows,#rows2) tr.eyeOff200 .count85:not(.good88){display:none}
 :is(#rows,#rows2) tr.eyeOff200:not(.sel)>td:not(.changed) :is(.badge,.type64,.typeBadge64,button:not(.eye200),.count200){filter:grayscale(1);opacity:.6}
 :is(#rows,#rows2) tr.eyeOff200>td.painted:not(.changed){filter:grayscale(1)}
-:is(#rows,#rows2) tr.asm.eyeOff200+tr[data-spw42]:not(.sel)>td:not(.changed)>*{filter:grayscale(1);opacity:.6}
+:is(#rows,#rows2) tr[data-spw42].specOff200:not(.sel)>td:not(.changed)>*{filter:grayscale(1);opacity:.6}
 body[data-palette] :is(#rows,#rows2) tr.eyeOff200 :is(.indexCode63,.indexName63){font-size:1em!important;font-weight:400}
 body[data-palette] :is(#rows,#rows2) tr.eyeOff200:not(.sel) :is(.indexCode63,.indexName63,.ndText,.ownerText){color:var(--off200)!important}
 :is(#rows,#rows2) tr.eyeOff200 :is(.modelSlot64,.docGrid61,.preview36,img){filter:grayscale(1);opacity:.6}
 #dwBody tr.dwGroup.eyeOff200>td{color:var(--ui-muted)!important;filter:grayscale(1)}
-/* The choice of the assembly above the table (syncPaths200): larger than the rest, in the accent while only a part is shown. */
-.halfBar190.rows200:has(.halfRoot190){height:40px}
-.cell200>.halfRoot190{pointer-events:auto;flex:0 1 460px;min-width:150px;height:34px;min-height:0;padding:0 9px;border-radius:6px;font-size:17px;font-weight:700;color:var(--ui-text)}
-body[data-palette] .cell200>.halfRoot190.part200{border-color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 22%,var(--ui-surface));box-shadow:inset 0 0 0 1px var(--ui-accent)}
-body[data-side42=left] .halves190:not(.one190) .cell200[data-half190=main]>.halfRoot190,body[data-side42=right] .halves190:not(.one190) .cell200[data-half190=other]>.halfRoot190{order:9}
-body:not(.small200) .halves190>.panel.under200,body:not(.small200) .halves190>.half200:is(#drawingPanel,#tree2Panel200).under200{margin-top:39px}
-body:not(.small200) .halves190>.panel.tooled200.under200,body:not(.small200) .halves190>.half200:is(#drawingPanel,#tree2Panel200).tooled200.under200{margin-top:70px}
 /* The chosen rows: brighter than any row of an assembly. --ui-sel had nearly the colour of a subassembly. */
-body[data-palette] :is(#rows,#rows2,#specRows,#dwBody) tr.sel:not(.edited99)>td:not(.changed,.painted){--pick200:color-mix(in srgb,var(--ui-accent) 40%,var(--ui-surface));background-color:var(--pick200)!important;color:var(--ui-text)!important}
-body #rows tr.cursor40.sel>td,body #rows2 tr.cursor40.sel>td{box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent)!important}
-body #rows tr.cursor40.sel>td:first-child,body #rows2 tr.cursor40.sel>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent)!important}
+body[data-palette] :is(#specRows,#dwBody) tr.sel:not(.edited99)>td:not(.changed,.painted){--pick200:color-mix(in srgb,var(--ui-accent) 40%,var(--ui-surface));background-color:var(--pick200)!important;color:var(--ui-text)!important}
 /* «Обновить» beside the CDW (99-renew200.js): amber while the CDW is older than its model. */
 body .fileSwitch200 [data-renew200]{width:28px}
 body[data-palette] .strip190 .sbBar180 .fileSwitch200 [data-renew200].late200{color:var(--state-warn)}

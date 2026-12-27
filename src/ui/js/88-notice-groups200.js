@@ -44,12 +44,12 @@ function izvPaintCells200(){
 }
 const izvRowsOn200=()=>['tree','tree2'].some(v=>layer200('notices200',v))
 function izvRepaint200(){
- izvPaintCells200()
+ izvPaintCells200();$('dwBody').papersNew200?.()
  if(izvRowsOn200())for(const n of sides200())inSide200(n,renderOwn200)
 }
 // Called with every drawing of the table: the notices and the numbers of the title blocks are read once for each reading of the project.
 function izvNeed200(){
- if(!local||!snapshot?.project||hidden.has('izm200')&&!izvRowsOn200())return
+ if(!local||!snapshot?.project||hidden.has('izm200')&&!izvRowsOn200()&&!(drawShown200()&&layer200('dwIzv200','dw')))return
  const s=izv200,key=snapshot.project+'|'+snapshot.stamp
  if(s.key===key)return
  s.key=key
@@ -63,7 +63,7 @@ function izvNeed200(){
    if(!live())return
    izvTake200(got);izvRepaint200()
    const izm=(await request('/notices200',{action:'izm'})).izm
-   if(live()){s.izm=new Map(Object.entries(izm));izvPaintCells200()}
+   if(live()){s.izm=new Map(Object.entries(izm));izvPaintCells200();$('dwBody').papersNew200?.()}
   }catch(error){if(live())noteStatus('Столбец «Изм.»: '+error.message)}
  })()
 }
@@ -78,11 +78,11 @@ function noticeRows200(){
    const el=document.createElement('tr')
    el.className='izvRow200';el.dataset.izv200=x.id;el.title='Извещение · '+x.name
    if(!look.rowsOpen80)el.classList.add('compactSpec130')
-   const vals={idx:'<div class="branch">'+(flat?'':railMarkup64([...rails42.get(r.id)||[],!inside&&i===list.length-1])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<span class="izvTag200">Изм.'+x.izm+'</span><span class="indexText63"><span class="indexCode63">'+esc(x.number||x.name)+'</span>'+(x.number?'<span class="indexName63">'+esc(x.name)+'</span>':'')+'</span></div>',type:'Извещение',izm200:'<button type="button" class="izmPill200" data-izm200="'+x.id+'" title="Открыть извещение">'+x.izm+'</button>'}
+   const vals={idx:'<div class="branch branchText200'+(flat?'':' branchSlot200')+'">'+(flat?'':railMarkup64([...rails42.get(r.id)||[],!inside&&i===list.length-1])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<span class="izvTag200">Изм.'+x.izm+'</span><span class="indexText63"><span class="indexCode63">'+esc(x.number||x.name)+'</span>'+(x.number?'<span class="indexName63">'+esc(x.name)+'</span>':'')+'</span></div>',type:'Извещение',izm200:'<button type="button" class="izmPill200" data-izm200="'+x.id+'" title="Открыть извещение">'+x.izm+'</button>'}
    el.innerHTML='<td class="center"></td>'+visibleCols().map(k=>'<td'+(k==='izm200'?' class="center"':'')+'>'+(vals[k]||'')+'</td>').join('')
-   el.onclick=e=>{if(!e.target.closest('[data-izm200]'))e.stopPropagation()}
+   el.onclick=e=>{if(e.target.closest('[data-izm200]'))return;e.stopPropagation();if(e.detail<2&&noticeText200(x.number))noticeLook200(x.number,{el,x:e.clientX,y:e.clientY})}
    el.ondblclick=e=>{e.stopPropagation();izvEdit200(x.id)}
-   el.oncontextmenu=e=>{e.stopPropagation();openMenu(e,x.name,[['Открыть извещение…',()=>izvEdit200(x.id)],['Скрыть извещения в структуре',()=>setLayer200(side200===2?'tree2':'tree','notices200',false)]])}
+   el.oncontextmenu=e=>{e.stopPropagation();openMenu(e,x.name,[['Просмотр',()=>noticeLook200(x.number,{el,x:e.clientX,y:e.clientY}),!noticeText200(x.number)],['Открыть извещение…',()=>izvEdit200(x.id)],['Скрыть извещения в структуре',()=>setLayer200(side200===2?'tree2':'tree','notices200',false)]])}
    $('rows').insertBefore(el,next)
   })
  }
@@ -147,7 +147,7 @@ function izvPaint200(){
  const doc=d=>d.key?'<button type="button" data-izvdoc200="'+esc(d.key)+'" title="Показать в «Структуре» · '+esc(d.path)+'">'+esc(d.name)+'</button>':'<span class="lost" title="'+esc(d.path)+'">'+esc(d.name)+' · файла нет</span>'
  const item=(x,i)=>'<div class="item'+(x.id===s.now?' now200':'')+'" data-izvitem200="'+x.id+'"><button type="button" class="grip" draggable="true" title="Потяните, чтобы переставить. С клавиатуры: ↑ и ↓" aria-label="Переставить: '+esc(x.name)+'">'+grip+'</button><span class="n">'+(i+1)+'</span>'+
   '<select data-izvset200="izm" aria-label="Номер изменения" title="Номер изменения">'+Array.from({length:Math.max(top,x.izm)},(_,n)=>'<option value="'+(n+1)+'"'+(n+1===x.izm?' selected':'')+'>Изм.'+(n+1)+'</option>').join('')+'</select>'+
-  '<div><input data-izvset200="name" maxlength="200" value="'+esc(x.name)+'" aria-label="Название извещения"><div class="docs">'+x.docs.map(doc).join('')+'</div></div>'+
+  '<div><input data-izvset200="name" maxlength="200" value="'+esc(x.name)+'" aria-label="Название извещения"><div class="docs">'+x.docs.map(doc).join('')+(x.number?'<button type="button" class="look200" data-izvlook200="'+esc(x.number)+'" title="Показать файл извещения в половине окна">Просмотр</button>':'')+'</div></div>'+
   '<div class="num"><input data-izvset200="number" maxlength="100" value="'+esc(x.number)+'" placeholder="№ из бюро" aria-label="Номер извещения"></div>'+
   '<button type="button" class="drop" data-izvdrop200 title="Убрать извещение из группы" aria-label="Убрать извещение: '+esc(x.name)+'">'+icon('mTrash200')+'</button></div>'
  const groups=s.groups.map(g=>({g,list:g.items.map((x,i)=>({x,i})).filter(({x})=>s.tab==='all'||String(x.izm)===s.tab)})).filter(({list})=>list.length)
@@ -203,6 +203,7 @@ function izvBind200(box){
   const b=e.target.closest('button')
   if(!b)return
   if('izvundo200' in b.dataset){s.groups=s.undo;s.undo=null;s.said='Возвращено';izvPaint200();return izvSave200()}
+  if(b.dataset.izvlook200){const number=b.dataset.izvlook200;$('dlg').close();return noticeLook200(number,{x:e.clientX,y:e.clientY})}
   if(b.dataset.izvdoc200){const r=data.find(r=>r.docs?.includes(b.dataset.izvdoc200)||r.spw?.includes(b.dataset.izvdoc200));if(r){$('dlg').close();reveal70(r)}return}
   if('izvdrop200' in b.dataset){
    const at=izvFind200(b)

@@ -43,18 +43,22 @@
    return '<tr '+(rows[i].pending130?'class="pending130" ':'')+'style="--level42:'+(!chosen.size&&g?g.chain.length:0)+'" data-copy="'+i+'" data-drawkey200="'+esc(rows[i].key)+'" data-side36="'+esc(rows[i].previewModel?.file||'')+'" data-preview-pdf="'+esc(rows[i].pdf33||'')+'" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-name36="'+esc(rows[i].previewModel?.name||rows[i].file)+'"><td class="dwCheck"><input type="checkbox" data-pick="'+i+'" title="Выбрать чертёж" '+(rows[i].error||(rows[i].lock&&!rows[i].opened)?'disabled':'')+'></td>'+drawKeys.map(k=>'<td '+(k==='file'?'class="file42" data-emb35="'+(rows[i].previewModel?.emb||0)+'" data-model33="'+esc(rows[i].previewModel?.file||'')+'"':'')+'>'+cell(p,k)+'</td>').join('')+'</tr>'
   }
   let html=''
+  papers200=[]
   if(grouped){
    groups=activeGroups()
    for(let g of groups){
-    html+='<tr class="dwGroup"><td class="dwCheck"><input type="checkbox" data-pickgroup="'+g.id+'" title="Выбрать видимые чертежи группы"></td><td colspan="'+drawKeys.length+'">'+groupTitle(g)+'</td></tr>'
-    for(let i of sortedIds(g.ids,g))html+=line(i,g)
+    const title=groupTitle(g)
+    html+='<tr class="dwGroup'+(title.includes('tree42')?' dwTree200':'')+'" data-asm200="'+(['','root','sub'][g.chain.length]??'deep')+'"><td class="dwCheck"><input type="checkbox" data-pickgroup="'+g.id+'" title="Выбрать видимые чертежи группы"></td><td colspan="'+drawKeys.length+'">'+title+'</td></tr>'
+    html+=paperSpecRows200(g.chain.at(-1),g)
+    for(let i of sortedIds(g.ids,g))html+=line(i,g)+paperNoteRows200(rows[i].key,g,placements.length-1)
    }
-  }else html=sortedIds(rows.map((_,i)=>i).filter(i=>[...owners[i]].some(relevant)),null).map(i=>line(i,null)).join('')
-  $('dwBody').innerHTML=html+'<tr id="dwNone" hidden><td colspan="'+(drawKeys.length+1)+'">Нет чертежей по выбранным условиям.</td></tr>'
+  }else html=paperList200()+sortedIds(rows.map((_,i)=>i).filter(i=>[...owners[i]].some(relevant)),null).map(i=>line(i,null)+paperNoteRows200(rows[i].key,null,placements.length-1)).join('')
+  $('dwBody').innerHTML=html+'<tr id="dwNone" hidden><td colspan="'+(drawKeys.length+1)+'">Нет документов по выбранным условиям.</td></tr>'
   lines=[...$('dwBody').querySelectorAll('tr[data-copy]')]
   for(let tr of lines)copies[tr.dataset.copy].push(tr)
   for(let t of controls())fieldMap[t.dataset.row].push(t)
   $('dwBody').querySelectorAll('.dwGroup').forEach((el,i)=>groups[i].el=el)
+  bindPapers200()
   dwTable.classList.toggle('bracketed',grouped);fitDrawings(rows,placements,valueAt);drawWidths();redraw();observeThumbs($('dwBody'))
  }
  function commit(keys){

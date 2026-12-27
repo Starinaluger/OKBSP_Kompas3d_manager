@@ -661,7 +661,7 @@ function componentHl150(r){
  const rows=s.links.byUid.get(item.uid)||[]
  return {rows:rows.map(x=>x.id),uids:[item.uid,...rows.flatMap(x=>[...(s.links.byRow.get(x.id)||[])])]}
 }
-// The button «Лист» on a specification row of the table: shows the sheet of its assembly, a second press goes back to the PDF.
+// The sheet icon on a specification row of the table: shows the sheet of its assembly, a second press goes back to the PDF.
 function sheetButton150(tr){
  const host=()=>halfDock190(halfViews190().other==='sp'?'other':'main'),on=!(!dockBox150.hidden&&host()?.sheet150===+tr.dataset.owner42)
  // The sheet opens in the half that has «СП» already, or takes the place of the preview (46-equal190.js).

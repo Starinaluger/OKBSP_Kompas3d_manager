@@ -24,7 +24,7 @@ function marks88(r,drawn){
  const issue=issues80.get(r.id),note=notes88.get(r.id),lost=lostDocs88(r,drawn).length,clash=clashes200(r),torn=tornBad200(r),bad=(issue?.fields.length||0)+Number(!!note)+lost+clash.length+torn.length,links=linkCount88(r),fixed=fixed95(r)&&!bad,tip=clashTip200(clash)
  // An object out of the checks keeps a grey mark: through it the checks are turned on again.
  const off=unchecked113(r)?'<button type="button" class="plain count85 off113" data-problems88 title="Не проверяется · исключён вручную&#10;Щелчок — включить проверку">⊘</button>':''
- const red=off||(bad||fixed?'<button type="button" class="plain count85" data-problems88 title="'+esc([fixed?'Изменено, но ещё не применено':'',issue?.tip,note,...torn,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
+ const red=off||(bad||fixed?'<button type="button" class="plain count85'+(bad?'':' fixed200')+'" data-problems88 aria-label="'+(bad?'Замечаний · '+bad:'Исправлено, не записано')+'" title="'+esc([bad>1?'Замечаний · '+bad:'',fixed?'Изменено, но ещё не применено':'',issue?.tip,note,...torn,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
  return '<span class="marks88"'+(tip?' data-clash200="'+esc(tip)+'"':'')+'>'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать граф"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
 }
 // The file name is an index and a title. Only the title is compared with the name.
@@ -51,6 +51,16 @@ function bindSkip113(box,r,after){
  // Single checks of the object (44-rules190.js).
  bindRules190(box,r,after)
 }
+// What is wrong with the index at the start of a file name (the same rules as prepare43, 02-names.js), for the text being typed.
+// lead is the part to mark; std and twin are the explanations, empty when that rule is kept.
+function indexCheck200(r,idx){
+ const stem=String(idx||'').trim(),code=shortIndex({idx:stem}),lead=code||stem.match(/^[^\s_–—-]+/u)?.[0]||''
+ const kinds=[...new Set([usualIndex122,...(look.indexExamples122??defaultIndexExamples122).split(/\r?\n/).map(indexExample122).filter(Boolean)])]
+ const twins=code?[...new Map(data.filter(x=>x.file&&x.file!==r.file&&shortIndex(x).toLowerCase()===code.toLowerCase()).map(x=>[x.file,x.idx])).values()]:[]
+ return {lead,std:/^ашсд\./i.test(stem)&&!standardIndex122(stem)?'В имени файла «'+lead+'», а принят вид '+kinds.slice(0,3).join(' или '):'',
+  twin:twins.length?'Индекс «'+code+'» стоит ещё у '+(twins.length===1?'файла':'файлов')+' '+twins.slice(0,3).map(x=>'«'+x+'»').join(', ')+(twins.length>3?' и ещё у '+(twins.length-3):''):''}
+}
+const indexNotes200={std:['Нестандартный внутренний индекс','Внутренний индекс теперь принятого вида'],twin:['Одинаковый индекс у разных файлов','Индекс теперь не повторяется']}
 function problems88(r){
  const issue=compareNames(r),note=notes88.get(r.id),lost=lostDocs88(r),own=inProject83(r)
  const fields=!r.file?[]:['name','idx','mark']
@@ -59,7 +69,9 @@ function problems88(r){
   field('name','Наим.',own?'↓':'','Назвать файл по этому наименованию')+field('idx','Файл','↑','Взять наименование из имени файла')+'</section>':''
  // «Возможный дубль»: the extra file goes to Trash right here (dupActions33, 12-row-menu.js); a file used in the tree only gets a line.
  const dups=dupActions33(r)
- const info=note?'<section class="fix87"><h4>Проверить</h4><div>'+esc(note)+'</div>'+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
+ const indexBad=Object.keys(indexNotes200).filter(k=>note?.includes(indexNotes200[k][0]))
+ const rest=indexBad.reduce((s,k)=>s.replace(indexNotes200[k][0],''),note||'').replace(/^[\s·]+|[\s·]+$/g,'')
+ const info=note?'<section class="fix87"><h4>Проверить</h4>'+indexBad.map(k=>'<div class="checkSay200" data-index200="'+k+'"></div>').join('')+(rest?'<div class="checkSay200"><b>'+esc(rest)+'</b></div>':'')+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
  const torn=torn200(r).filter(x=>x.bad),source200=torn.length?'<section class="fix87"><h4>Связь с моделью<small class="bad">Вписано вручную</small></h4>'+torn.map(x=>'<div class="line"><span class="grow">'+esc(x.text)+'</span>'+(x.fix?'<button type="button" data-tieback200="'+x.k+'">Брать из модели…</button>':'')+'</div>').join('')+'</section>':''
  const off=unchecked113(r)
@@ -92,7 +104,17 @@ function problems88(r){
   const [code,current]=splitTitle88(value('idx')),pair=left?.fields.includes('name')?pairText80(value('name'),current):null
   // The designation is right when it is a decimal number (АШСД.468242.001) or the same as the title of the file (compareNames).
   const marks=left?.fields.includes('mark')?pairText80(value('mark'),left.markFix||current):null
-  backText97(input('name'),pair?.[0]);backText97(input('idx'),pair&&esc(code)+pair[1])
+  // The index that breaks a rule is marked in the name of the file, and the remark says what is expected.
+  const typed=value('idx'),index=indexBad.length?indexCheck200(r,typed):{},at=indexBad.some(k=>index[k])?typed.indexOf(index.lead):-1,end=at+(index.lead?.length||0)
+  const markIndex=at>=0&&index.lead&&(!pair||end<=code.length),start=pair?code:typed
+  backText97(input('name'),pair?.[0])
+  backText97(input('idx'),markIndex?esc(start.slice(0,at))+'<span class="diff80">'+esc(index.lead)+'</span>'+esc(start.slice(end))+(pair?pair[1]:''):pair&&esc(code)+pair[1])
+  input('idx').closest('.field97').classList.toggle('bad97',at>=0)
+  for(const el of panel.querySelectorAll('[data-index200]')){
+   const k=el.dataset.index200,say=index[k]
+   el.classList.toggle('checkFine200',!say)
+   el.innerHTML='<b>'+(say?'':'✓ ')+esc(indexNotes200[k][say?0:1])+'</b>'+(say?'<span>'+esc(say)+'</span>':'')
+  }
   backText97(input('mark'),marks?.[0])
   if(left?.markFix)small.textContent+=' · после номера лишний текст'
   else if(marks)small.textContent+=' · нужен децимальный номер или «'+current.trim()+'»'
@@ -304,7 +326,7 @@ $('repair45').onclick=()=>repairLinks88()
 // «Слои»: what the rows show. Each view keeps its own set (the user's request 2026-12-23): «Структура» in the fields of always
 // (look.marks98, look.block200…), the second «Структура» and «Чертежи» in look.layers200[view]. A view that was never set by
 // itself follows «Структура», until the two stand side by side and one of them is changed.
-const layerBase200={check:true,links:true,count:true,specs:true,pos:false,rows42:false,block200:true,bracket200:true,sections200:true,notices200:false}
+const layerBase200={check:true,links:true,count:true,specs:true,pos:false,rows42:false,block200:true,bracket200:true,sections200:true,notices200:false,dwSpecs200:true,dwIzv200:true}
 const layerField200={rows42:'showSpecs42',block200:'block200',bracket200:'bracket200',sections200:'sections200'}
 function layer200(key,view=side200===2?'tree2':'tree'){
  const own=view==='tree'?undefined:look.layers200?.[view]?.[key]
@@ -321,6 +343,7 @@ function setLayer200(view,key,on){
  putLayer200(view,key,on)
  savePrefs();syncLayers98()
  if(key==='block200'||key==='bracket200')paintBlocks200()
+ else if(key==='dwSpecs200'||key==='dwIzv200')$('dwBody').papersAgain200?.()
  else if(view!=='dw'&&['specs','pos','rows42','sections200','notices200'].includes(key))inSide200(view==='tree2'?2:1,renderOwn200)
 }
 // The second table left alone takes the place of the first one with its layers.
@@ -333,13 +356,13 @@ function syncLayers98(){
   box.classList.toggle('sections200',view!=='dw'&&layer200('sections200',view))
  }
 }
-const layerItems200=[['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом и слегка затеняет остальные строки'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['notices200','Показывать извещения в структуре','Строки готовящихся извещений под деталями и сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
+const layerItems200=[['dwSpecs200','Спецификации','Строки СП под своими сборками'],['dwIzv200','Извещения','Готовящиеся извещения и последнее внесённое изменение под своим документом'],['check','Проверка','Красный значок с замечаниями'],['links','Связи','Зелёный значок со связями'],['count','Показывать количество связей','Без галочки вместо числа стоит значок'],['block200','Рамка вокруг сборки','Обводит выбранную сборку со всем составом и слегка затеняет остальные строки'],['bracket200','Скобка у выбранной сборки','Рядом с галочками, от строки сборки до последней детали, как в «Чертежах»'],['rows42','Показывать спецификации в структуре','Строки СП под своими сборками'],['notices200','Показывать извещения в структуре','Строки готовящихся извещений под деталями и сборками'],['specs','Ярлычок СП в «Документах»','Кнопка СП у сборок в столбце «Документы»'],['pos','Номер позиции','«Поз. N» у деталей и сборок: номер из КОМПАСа, чтобы сверить со спецификацией.'],['sections200','Сборки разделами','Сборки — заголовки с числом строк, без синей заливки; крепёж серый; цветом только текущая строка и замечания. Без галочки — прежний вид']]
 function openLayers200(view,button){
  const panel=$('layersMenu98')
  if(panel.matches(':popover-open')||panel.from200===button&&performance.now()-(panel.closed200||0)<250)return panel.hidePopover()
  panel.view200=view;panel.from200=button
- const title={tree:'Слои · Структура',tree2:'Слои · вторая Структура',dw:'Слои · Чертежи'}[view]||'Слои · Просмотр',rows=['tree','tree2','dw'].includes(view)
- panel.innerHTML='<b>'+title+'</b>'+layerItems200.filter(([k])=>rows&&(view!=='dw'||k==='check'||k==='block200')).map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')+(rows?'<hr>':'')+'<label title="Подсветка замечаний на листах чертежей и СП, точки у строк и выносок. Общее для всех окон"><input type="checkbox" data-layer98="errors200"> Контроль ошибок на листах</label>'
+ const title={tree:'Слои · Структура',tree2:'Слои · вторая Структура',dw:'Слои · Документация'}[view]||'Слои · Просмотр',rows=['tree','tree2','dw'].includes(view)
+ panel.innerHTML='<b>'+title+'</b>'+layerItems200.filter(([k])=>rows&&(view==='dw'?['check','block200','dwSpecs200','dwIzv200'].includes(k):!/^dw/.test(k))).map(([k,name,hint])=>'<label title="'+hint+'"><input type="checkbox" data-layer98="'+k+'"> '+name+'</label>').join('')+(rows?'<hr>':'')+'<label title="Подсветка замечаний на листах чертежей и СП, точки у строк и выносок. Общее для всех окон"><input type="checkbox" data-layer98="errors200"> Контроль ошибок на листах</label>'
  drawLayers200()
  panel.showPopover()
  const r=button.getBoundingClientRect()

@@ -93,7 +93,6 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #tileDrop121 small{color:var(--ui-muted)}
 #tileDrop121 img{max-width:min(400px,68vw);max-height:160px;object-fit:contain;pointer-events:none}
 
-main:is(.drawMode,.folderMode111,.spec130,.buy130,.outside130,#n130):not(.n130) [data-tool="designationsButton121"]{display:none}
 #dlg:has(#designations121){width:min(820px,92vw);max-width:92vw}
 #designations121{width:100%}
 #designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}

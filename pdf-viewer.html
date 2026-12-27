@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'unsafe-eval'">
+<title>Просмотр PDF</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#131817;color:#e2eeea;font:14px "Segoe UI",sans-serif;display:grid;height:100vh;grid-template-rows:50px minmax(0,1fr);color-scheme:dark}
+header,aside{background:#1e2726}
+header{display:flex;align-items:center;padding:8px;gap:5px;border-bottom:1px solid #384744}
+button,input{font:inherit;color:inherit;background:#283433;border:1px solid #40514d;border-radius:5px;height:32px;padding:0 10px}
+button{cursor:pointer;font-weight:600}
+button:hover,button[aria-pressed=true]{background:#345549;color:#89deb8}
+button:focus-visible,input:focus{outline:1px solid #77cca5}
+#choose{background:#77cca5;color:#10251e}
+#name{flex:1;min-width:0;padding:0 10px}
+#name,nav button{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#counter,#fit{min-width:68px;text-align:center;font-variant-numeric:tabular-nums}
+main{display:flex;min-height:0}
+section{flex:1;overflow:auto;min-width:0;display:flex;padding:12px;align-items:flex-start}
+img{margin:auto;cursor:grab;user-select:none;touch-action:none}
+img:active{cursor:grabbing}
+#status{margin:auto;color:#bbccc7}
+aside{width:clamp(202px,24vw,370px);border-left:1px solid #384744;padding:10px;overflow:auto}
+input,nav button{width:100%}
+input{background:#131817;margin-bottom:9px}
+nav button{display:block;text-align:left;background:transparent;border:0;font-weight:400}
+nav button[hidden]{display:none}
+</style>
+<header>
+<button id="choose">Открыть PDF</button><strong id="name"></strong>
+<button id="prev" title="Предыдущая страница (←)">←</button><span id="counter">—</span><button id="next" title="Следующая страница (→)">→</button>
+<button id="minus">−</button><button id="fit" title="Вписать лист">100%</button><button id="plus">+</button>
+<button id="list" title="Список файлов" aria-pressed="true">☰</button>
+</header>
+<main><section id="pane"><span id="status">Выберите PDF</span><img id="sheet" draggable="false" alt="Лист PDF" hidden></section>
+<aside id="side"><input id="search" type="search" placeholder="Поиск по файлам · Ctrl+F"><nav id="files"></nav></aside></main>
+<script>
+const $=id=>document.getElementById(id), pane=$('pane'), img=$('sheet')
+let api, batch, current=0, page=0, count=0, zoom=1, revision=0, timer
+function message(s){img.hidden=true;$('status').hidden=false;$('status').textContent=s}
+async function render(){
+ if(!batch)return
+ const ticket=++revision, w=pane.clientWidth-27,h=pane.clientHeight-27
+ if(w<1||h<1)return
+ const factor=zoom*devicePixelRatio
+ $('fit').textContent=Math.round(zoom*100)+'%'
+ try{
+  const data=await api.sheet(batch.session,current,page,w*factor,h*factor)
+  if(ticket!==revision||!data)return
+  page=data.page;count=data.count
+  $('counter').textContent=(page+1)+' / '+count
+  img.src='data:image/png;base64,'+data.png
+  await img.decode()
+  if(ticket!==revision)return
+  img.width=Math.round(Math.min(w,h*img.naturalWidth/img.naturalHeight)*zoom)
+  img.hidden=false;$('status').hidden=true
+ }catch(e){if(ticket===revision)message('Не удалось показать PDF · '+e.message)}
+}
+function select(index){
+ current=index;page=count=0;zoom=1
+ $('name').textContent=$('name').title=batch.names[index]
+ $('counter').textContent='—'
+ for(const b of $('files').children)b.setAttribute('aria-pressed',String(+b.dataset.id===index))
+ message('Открываю…');render()
+}
+async function choose(initial){
+ try{
+  const result=await api.choose(initial)
+  if(!result)return
+  batch=result;$('files').replaceChildren();$('search').value=''
+  batch.names.forEach((name,i)=>{
+   const b=document.createElement('button')
+   b.textContent=b.title=name;b.dataset.id=i;b.onclick=()=>select(i)
+   $('files').append(b)
+  })
+  $('side').hidden=batch.names.length===1
+  $('list').setAttribute('aria-pressed',String(!$('side').hidden))
+  select(0)
+ }catch(e){message(e.message)}
+}
+function step(n){if(count>1){page=(page+n+count)%count;pane.scrollTo(0,0);render()}}
+function scale(n){zoom=Math.max(.5,Math.min(5,n));clearTimeout(timer);timer=setTimeout(render,80)}
+$('choose').onclick=()=>choose(false)
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+$('minus').onclick=()=>scale(zoom/1.25);$('plus').onclick=()=>scale(zoom*1.25);$('fit').onclick=()=>scale(1)
+$('list').onclick=()=>{$('side').hidden=!$('side').hidden;$('list').setAttribute('aria-pressed',String(!$('side').hidden))}
+$('search').oninput=()=>{for(const b of $('files').children)b.hidden=!b.textContent.toLowerCase().includes($('search').value.toLowerCase())}
+window.onkeydown=e=>{
+ if(e.ctrlKey&&e.code==='KeyO'){e.preventDefault();choose(false);return}
+ if(e.ctrlKey&&e.code==='KeyF'){e.preventDefault();if($('side').hidden)$('list').click();$('search').focus();return}
+ if(e.target===$('search'))return
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();step(-1)}
+ if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();step(1)}
+}
+pane.onwheel=e=>{
+ if(e.ctrlKey){e.preventDefault();scale(zoom*(e.deltaY>0?.8:1.25))}
+ else if(zoom<=1&&e.deltaY){e.preventDefault();step(Math.sign(e.deltaY))}
+}
+let drag
+img.onpointerdown=e=>{if(e.button===0){drag=[e.clientX,e.clientY,pane.scrollLeft,pane.scrollTop,false];img.setPointerCapture(e.pointerId)}}
+img.onpointermove=e=>{
+ if(!drag)return
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1]
+ if(Math.abs(dx)+Math.abs(dy)>4)drag[4]=true
+ if(drag[4])pane.scrollTo(drag[2]-dx,drag[3]-dy)
+}
+img.onpointerup=()=>{if(drag&&!drag[4])step(1);drag=null}
+img.onlostpointercapture=()=>drag=null
+new ResizeObserver(()=>scale(zoom)).observe(pane)
+window.addEventListener('pywebviewready',()=>{api=window.pywebview.api;choose(true)})
+</script></html>

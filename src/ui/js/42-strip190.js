@@ -33,7 +33,7 @@ function treeInside200(r,kids){
 }
 // What there is to show for a row besides its model.
 function hasSheet200(r){return !!(structurePdfs200(r).some(k=>snapshot.files[k])||(r.docs||[]).some(k=>/\.cdw$/i.test(snapshot.files[k]||''))||structureSpw200()&&r.a&&(r.spw||[]).some(k=>snapshot.files[k]))}
-function stripOne200(){return !!look.stripOne200&&!document.body.dataset.view190&&!find200.text.strip&&!find200.chips.strip.size}
+function stripOne200(){return !!look.stripOne200&&!document.body.dataset.view190&&!find200.text.strip&&!chipsOn200(find200.chips.strip).length}
 function stripPages190(root){
  const ids=branchIds60(root.id),seen=new Set(),pages=[]
  const specs=new Set(Object.values(snapshot.specPdf||{}))
@@ -67,7 +67,7 @@ function stripPages190(root){
   // rows of the specifications (look.showSpecs42), whose sheets they are.
   const own=[]
   const bare=!pdfs.length&&!(r.docs||[]).some(key=>/\.cdw$/i.test(snapshot.files[key]||''))
-  if(structureSpw200()&&(document.body.dataset.view190||look.showSpecs42||one||bare||former||r.spw?.includes(asked?.key))&&r.a)for(const spw of r.spw||[]){
+  if(structureSpw200()&&(document.body.dataset.view190||!find200.chips.strip.has('не:Спецификации'))&&(document.body.dataset.view190||look.showSpecs42||one||bare||former||r.spw?.includes(asked?.key))&&r.a)for(const spw of r.spw||[]){
    const pdf=snapshot.specPdf?.[spw],has=!!(pdf&&snapshot.files[pdf]),key=has?pdf:spw
    if(!snapshot.files[key]||seen.has(key))continue
    seen.add(key)

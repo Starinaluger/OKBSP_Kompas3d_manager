@@ -1,0 +1,23 @@
+/* The tabs of the projects stand in the header between the cat and the version (the user, 2026-12-27: to save height). The name of the
+   program is in the title of the window. When there is little room, the captions on the right get shorter before the tabs do. */
+body>header>:not(#tabs,.grow,#progress){flex:none}
+body>header{white-space:nowrap}
+body[data-skin200] #tabs#tabs{align-self:stretch;flex:0 1 auto;min-width:150px;margin:0 0 -1px 4px;padding:0;gap:2px;align-items:flex-end;border:0;background:none}
+body #tabs #projects{align-self:stretch;padding:0 4px}
+body[data-skin200] #tabs #projects .project{height:30px}
+body[data-skin200] #tabs #projects .project.current{position:sticky;left:0;right:0;background:var(--ui-bg)}
+body #tabs#tabs #projects .project>button:first-child{height:29px}
+body #tabs#tabs>:is(#homeTab56,#pickFile){margin:0 0 3px;width:28px;height:28px;flex-basis:28px}
+/* The step of the work gives way first, so the tabs do not move while the program is busy. */
+body>header>#progress{flex:0 1000 auto;min-width:0}
+@media(max-width:1800px){body:not(.small200)>header>#pin{width:34px;padding:0;gap:0;font-size:0;justify-content:center}}
+@media(max-width:1650px){
+ body>header>#appVersion{display:none}
+ body>header>#settings{width:34px;padding:0;gap:0;font-size:0;justify-content:center}
+ body>header>#designationsButton121{font-size:0;gap:0}
+ body>header>#designationsButton121::after{content:'Децим. №';font-size:14px}
+}
+@media(max-width:1250px){
+ body>header>#clipboard131{font-size:0;gap:0}
+ body>header>#clipboard131::after{content:'Буфер';font-size:14px}
+}

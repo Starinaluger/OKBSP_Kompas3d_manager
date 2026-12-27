@@ -44,7 +44,7 @@ function designationPlan121(rows,entries){
 }
 
 function importDesignations121(){
- if(outside||specMode||buy||drawingsOpen||inFolder111())return
+ if(outside||specMode||buy||drawingsOpen||inFolder111())return noteStatus('Децимальные номера назначаются в «Структуре». Щёлкните по ней')
  let groups=[],entries=[],rejected=[],assigned=new Map(),candidates=new Set(),selectedEntry=null,parsed=false
  const project=snapshot.project
  modal('Децимальные номера','<div id="designations121"><label>Список номеров<textarea class="edit" id="designationText121" rows="4" placeholder="АШСД.713562.019-Оправа фильтра защитного"></textarea></label>'+

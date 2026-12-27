@@ -1,0 +1,91 @@
+/* «Структура» with the rows of Total Commander (look.tc200, 99-tc-row200.js). Measured on the user's window: Segoe UI 12 pt = 16 px,
+   regular, one height of 22 px for all, two near tones by turns, no grid. The ground is not its black: the user wanted the accent of the
+   palette (2026-12-27), so all the tones here are shares of --ui-accent in the surface and go with any palette. The current row is filled over its whole width; in the
+   half that is not active it keeps only a dashed frame. The marked rows have red letters and no fill.
+   What tells of the data stays: painted cells, edits, remarks, the rows put out by the eye. */
+body.tc200{--tcRow200:color-mix(in srgb,var(--ui-accent) 12%,var(--ui-surface));--tcEven200:color-mix(in srgb,var(--ui-accent) 8%,var(--ui-surface));--tcInk200:var(--ui-text);--tcFresh200:#005f77;--tcHead200:color-mix(in srgb,var(--ui-accent) 20%,var(--ui-surface));--tcSort200:color-mix(in srgb,var(--ui-accent) 32%,var(--ui-surface));--tcLine200:color-mix(in srgb,var(--ui-accent) 40%,var(--ui-surface))}
+body.tc200.dark{--tcRow200:color-mix(in srgb,var(--ui-accent) 14%,var(--ui-surface));--tcEven200:color-mix(in srgb,var(--ui-accent) 10%,var(--ui-surface));--tcFresh200:#6fd0ec;--tcHead200:color-mix(in srgb,var(--ui-accent) 22%,var(--ui-surface));--tcSort200:color-mix(in srgb,var(--ui-accent) 34%,var(--ui-surface));--tcLine200:color-mix(in srgb,var(--ui-accent) 38%,var(--ui-surface))}
+body.tc200 .tablePanel200{background:var(--tcRow200)}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr{--assembly-bg64:var(--tcRow200);--assembly-ink64:var(--tcInk200);--rootInk:var(--tcInk200);background-color:var(--tcRow200)}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:nth-child(even){background-color:var(--tcEven200)}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:not(.edited99)>td:not(.changed,.painted,.selected){background-color:transparent!important}
+/* The cells that stay at the left edge cover the ones that pass under them (the columns: 45-pins190.js). Only they ask the row for its tone:
+   when a branch opens, the tones of all the rows after it change. */
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:not(.edited99)>td:first-child:not(.changed,.painted,.selected){background-color:inherit!important}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:not(.edited99,.eyeOff200)>td:not(.changed,.painted){color:var(--tcInk200)!important}
+body.tc200.noGrid200 :is(#rows,#rows2):is(#rows,#rows2) tr>td:not(.changed,.painted,.selected){border-color:transparent;border-block-width:0}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.asm>td{border-top-width:0;font-weight:400}
+/* One height and one size for the parts, the assemblies and the specifications. */
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:is(.compact77,.compactSpec130){--row33:var(--mini200,22px)}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:is(.compact77,.compactSpec130)>td{height:var(--mini200,22px)!important;padding-block:0!important;line-height:min(20px,calc(var(--mini200,22px) - 2px))}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr :is(.indexText63,.indexCode63,.indexName63){text-align:left!important}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr :is(.indexCode63,.indexName63){font-size:1em!important;font-weight:inherit;opacity:1}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr :is(.indexText63,.docGrid61,.ownerText,button,.note){line-height:inherit}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.compact77 :is(.docGrid61,.docGrid61>*,.note,button){max-height:calc(var(--mini200,22px) - 2px)}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:is(.compact77,.compactSpec130) .branch{max-height:calc(var(--mini200,22px) - 2px);vertical-align:top}
+/* The arrow beside the tick would hold the rows of the assemblies a pixel higher. */
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr:is(.compact77,.compactSpec130)>td:first-child{line-height:0}
+/* A model saved within the last day: blue letters, as the fresh files there. */
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.fresh200>td:not(.painted,.changed,.nameMismatch){background-image:none!important}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.fresh200:not(.edited99,.eyeOff200)>td:not(.changed,.painted){color:var(--tcFresh200)!important}
+/* The choice in every look (the user, 2026-12-27: as in Total Commander, not only there): the marked rows have red letters, no fill and no
+   frames; the current row is filled over its whole width, in the half that is not active it has a dashed frame. */
+body{--tcCursor200:color-mix(in srgb,var(--ui-accent) 36%,var(--ui-surface));--tcMark200:#c40000;--tcMarkOn200:#a00000}
+body.dark{--tcMark200:#ff6b6e;--tcMarkOn200:#ffb0b2}
+/* The older looks fill the cells of a chosen row: here they are clear and show the row; those pinned at the left edge take its tone. */
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is(.sel,.cursor40):not(.edited99)>td:not(.changed,.painted){background-color:transparent!important}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is(.sel,.cursor40):not(.edited99)>td:first-child:not(.changed,.painted){background-color:inherit!important}
+/* Red letters are not read on the colour of an assembly: a marked one stands on the common ground. */
+body[data-palette]:not(.tc200) :is(#rows,#rows2):is(#rows,#rows2) tr.sel[data-assembly-level64]:not(.edited99,.panel:not(.idle200) .cursor40){background-color:var(--ui-surface);--assembly-ink64:var(--ui-text);--rootInk:var(--ui-text)}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40[data-assembly-level64]:not(.edited99){--assembly-ink64:var(--ui-text);--rootInk:var(--ui-text)}
+/* The chosen cells: a marked row has its red letters and no frames; a cell chosen alone keeps a thin one. */
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.sel>td.picked{outline:0!important;box-shadow:none!important}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:not(.sel)>td.picked{outline-width:1px!important;outline-offset:-1px;box-shadow:none!important}
+/* The marked rows. The only one that is the current row too is not a mark (many200, syncSide200). */
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.sel>td:first-child{box-shadow:none}
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.sel:not(.edited99,.cursor40)>td:not(.changed,.painted),
+body[data-palette] :is(#rows,#rows2).many200:is(#rows,#rows2) tr.sel:not(.edited99)>td:not(.changed,.painted){color:var(--tcMark200)!important}
+/* The current row. */
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td{outline:0;box-shadow:none!important}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40{background-color:var(--tcCursor200)}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td:is(.edited99>*,.changed,.painted){box-shadow:inset 0 0 0 200px color-mix(in srgb,var(--tcCursor200) 45%,transparent)!important}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2).many200:is(#rows,#rows2) tr.cursor40.sel:not(.edited99)>td:not(.changed,.painted){color:var(--tcMarkOn200)!important}
+body[data-palette] .panel.idle200 :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td{background-image:repeating-linear-gradient(90deg,var(--ui-muted) 0 3px,transparent 3px 5px),repeating-linear-gradient(90deg,var(--ui-muted) 0 3px,transparent 3px 5px)!important;background-size:100% 1px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important}
+/* An edited row keeps its amber ground, so its mark is in the letters of the number and the name. */
+body[data-palette] :is(#rows,#rows2).many200:is(#rows,#rows2) tr.sel.edited99>td:not(.changed,.painted) :is(.indexCode63,.indexName63){color:var(--tcMark200)!important}
+
+/* The headers: one low flat line, the arrow stands before the title, the sorted column is lighter. The buttons of a header come under
+   the mouse; the modes («Внутр. · Децим.») are in the menu of the right button. */
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th{height:24px;padding:0 6px;background:var(--tcHead200)!important;color:var(--tcInk200)!important;border-right:1px solid var(--tcLine200);border-bottom:0;font-weight:400}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th[aria-sort]{background:var(--tcSort200)!important}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th[data-col] .head{flex-wrap:nowrap;padding:0;gap:3px;container-type:normal}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th[data-col] .head>span{padding:0;font-size:var(--tcSize200,16px)!important;font-weight:400!important;line-height:22px;white-space:nowrap}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th:is([data-col=idx],[data-col=name],[data-col=fname],[data-col=mark],[data-col=parentName],[data-col=mat],[data-col=first200],[data-col=note200],[data-col=comment],[data-col=section]) .head>span{text-align:left!important}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th:is([data-col=idx],[data-col=name],[data-col=fname],[data-col=mark],[data-col=parentName],[data-col=mat],[data-col=first200],[data-col=note200],[data-col=comment],[data-col=section]) .head{justify-content:flex-start!important}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2) .modes80{display:none!important}
+body.tc200 :is(#heads,#heads2)>th[data-col] :is(.sort60,.filter){position:absolute;top:2px;width:18px;min-width:0;height:20px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--tcSort200);opacity:0}
+body.tc200 :is(#heads,#heads2)>th[data-col] .filter{right:7px}
+body.tc200 :is(#heads,#heads2)>th[data-col] .sort60{right:26px}
+body.tc200 :is(#heads,#heads2)>th[data-col=qty] .sort60{right:7px}
+body.tc200 :is(#heads,#heads2)>th[data-col] .filter svg{width:13px;height:13px}
+body.tc200 :is(#heads,#heads2)>th[data-col]:hover :is(.sort60,.filter),body.tc200 :is(#heads,#heads2)>th[data-col] :is(.sort60,.filter):focus-visible,body.tc200 :is(#heads,#heads2)>th[data-col] .filter.active{opacity:1}
+body.tc200 :is(#heads,#heads2)>th[aria-sort] .sort60{position:static;order:-1;flex:none;width:12px;opacity:1;background:none;color:inherit}
+/* A filter that is on: a small funnel before the title, as the arrow of the sorting stands, so it never covers the title. */
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200{padding-inline:3px}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200 .filter{position:relative;top:auto;right:auto;order:-1;flex:none;width:13px;height:22px;border:0;background:none!important;color:var(--ui-accent)!important}
+body.tc200 :is(#heads,#heads2)>th.filtered200 .filter svg{width:12px;height:12px;fill:currentColor}
+body.tc200 :is(#heads,#heads2)>th.filtered200 .filter path{d:path("M4 5h16l-6 7.5V20l-4-2.5v-5z")}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200 .head{justify-content:center;gap:2px}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200 .head>span{flex:0 1 auto;color:var(--ui-accent)}
+/* The narrow «Тип» has to hold the funnel, the arrow and the title together. */
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort]{padding-inline:1px}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort] .head{gap:0}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort] .head>span{font-size:13px!important;word-spacing:-2px}
+body.tc200 :is(#heads,#heads2) .pin190{right:47px;top:6px;bottom:auto}
+body.tc200 :is(#heads,#heads2)>th:not(:hover) .pin190:not(:focus-visible){opacity:0}
+body.tc200 :is(#heads,#heads2) .resize{width:9px;z-index:2;touch-action:none}
+body.tc200 :is(#heads,#heads2) .resize:is(:hover,:active){background:linear-gradient(var(--ui-accent),var(--ui-accent)) right/2px 100% no-repeat}
+
+/* «Галочки выбора» off (look.noTicks200): the column stays in the table with no width, so Space and the choice go on working. */
+body.noTicks200 :is(#heads,#heads2):is(#heads,#heads2)>th:first-child,body.noTicks200 :is(#rows,#rows2):is(#rows,#rows2) tr>td:first-child{padding:0!important;border-inline:0;visibility:hidden}
+body.noTicks200 .tablePanel200>.blockLayer200>div{display:none}

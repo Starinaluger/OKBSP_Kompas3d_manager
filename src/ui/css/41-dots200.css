@@ -1,0 +1,39 @@
+/* The remarks of «Структура» (user's request 2026-12-27: no red over the rows, dots strictly in one line). Every row has one place for its dot,
+   at the left edge of «Обозначение» before the lines of the tree, whatever the depth. The dot is the former red number: its tip tells
+   what is wrong and a click opens the window of the remarks (marks88 in 23-links.js).
+   Filled — there are remarks; a ring — corrected, not written yet; a grey ring — the object is out of the checks. */
+:is(#rows,#rows2):is(#rows,#rows2) td:is([data-key$="-idx"],:has(>.branch)){padding-left:18px}
+/* The cell may be pinned (sticky): only a cell with no position of its own gets one. */
+:where(#rows,#rows2) :where(td:has(>.branch)){position:relative}
+:is(#rows,#rows2):is(#rows,#rows2) .marks88{position:static;min-width:0;margin-right:0}
+:is(#rows,#rows2):is(#rows,#rows2) .marks88:has(>.good88){margin-right:3px}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85:not(.good88){position:absolute;left:0;top:0;bottom:0;width:18px;min-width:0;height:auto;max-height:none!important;padding:0;border:0;border-radius:0;background:none!important;font-size:0!important}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85:not(.good88):before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:8px;height:8px;border-radius:50%;background:var(--state-bad)}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85.fixed200:before{background:none;border:2px solid var(--state-bad)}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85.off113:before{background:none;border:2px solid var(--ui-muted);opacity:.7}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85:not(.good88):is(:hover,:focus-visible):before{width:12px;height:12px}
+/* What the dot replaces: the red bars and grounds of the cells, the yellow edge, the red letters. */
+body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.marked200:not(.idle200 .cursor40)>td:is(.nameMismatch,.pos33):not(.painted,.changed){background-image:none!important}
+body :is(#rows,#rows2):is(#rows,#rows2) tr.marked200>td.nameMismatch:after{display:none}
+body :is(#rows,#rows2):is(#rows,#rows2) tr.marked200>td.pos33{box-shadow:none!important}
+body :is(#rows,#rows2):is(#rows,#rows2) tr.marked200 .diff80{color:inherit;background:none;box-shadow:none}
+/* The dot of the legend. */
+#keyGuide .dot200{display:inline-block;box-sizing:border-box;width:10px;height:10px;border-radius:50%;background:var(--state-bad)}
+#keyGuide .dot200.ring200{background:none;border:2px solid var(--state-bad)}
+#keyGuide .dot200.off200{background:none;border:2px solid var(--ui-muted)}
+/* The mark of a letter that is missing here (gap80) is a red bar of its own. */
+body :is(#rows,#rows2):is(#rows,#rows2) tr.marked200 .gap80{display:none}
+/* The row of a specification has the icons of the other rows: the file, the sheet, the format of the PDF. */
+:is(#rows,#rows2) [data-spwfile200]{--doc-ink:var(--doc-spec)}
+:is(#rows,#rows2) [data-sheet150]{--doc-ink:var(--doc-drawing)}
+:is(#rows,#rows2) .docGrid61 [data-pdf33]{--doc-ink:var(--doc-pdf)}
+:is(#rows,#rows2) .docGrid61>[data-sheet150][aria-pressed="true"]{background:color-mix(in srgb,var(--doc-ink) 24%,transparent)}
+:is(#rows,#rows2) .docGrid61>[data-pdf33]{justify-content:flex-start;padding-inline:3px}
+:is(#rows,#rows2) tr[data-spw42] .modelSlot64{margin-right:3px}
+body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.compactSpec130 :is(.docGrid61,.docGrid61>*,button){max-height:calc(var(--mini200,22px) - 2px)}
+/* «Раздел спецификации» is text until the pointer comes: no frame, no arrow, the letters are not cut. */
+:is(#rows,#rows2):is(#rows,#rows2) .sectionSelect130{display:block;height:calc(100% - 2px);padding:0 4px;border-color:transparent;background:transparent;line-height:1.1;text-overflow:ellipsis}
+:is(#rows,#rows2):is(#rows,#rows2) .sectionSelect130:not(:hover,:focus){appearance:none}
+:is(#rows,#rows2):is(#rows,#rows2) .sectionSelect130:is(:hover,:focus){border-color:var(--ui-edge);background:var(--ui-surface)}
+#keyGuide .freshKey200{padding:0 4px;border-radius:3px;background:color-mix(in srgb,var(--state-ok) 16%,transparent)}
+body.tc200 #keyGuide .freshKey200{background:none;color:var(--tcFresh200)}

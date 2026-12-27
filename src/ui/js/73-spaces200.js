@@ -7,7 +7,7 @@
 // The user may ask to take the stage away: look.spacesOff200 (Настройки → Кнопки) hides the row and nothing else asks for it.
 const factorySpaces200=[
  {id:'build',name:'Состав изделия',left:'strip',right:'tree',tip:'сборка и её чертежи'},
- {id:'draw',name:'Чертежи',left:'strip',right:'dw',tip:'штампы, материал, ТТ'},
+ {id:'draw',name:'Документация',left:'strip',right:'dw',tip:'чертежи, СП и извещения'},
  {id:'spec',name:'Спецификация',left:'sp',right:'tree',tip:'лист СП рядом с составом'},
  {id:'pos',name:'Позиции',left:'sb',right:'sp',tip:'номера на СБ и в СП'},
  {id:'compare',name:'Сверка',left:'strip',right:'sp',tip:'лист чертежа и спецификация'},

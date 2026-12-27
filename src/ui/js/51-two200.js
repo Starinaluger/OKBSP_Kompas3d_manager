@@ -23,12 +23,12 @@ function openAll200(){return !!look.openAll200&&!twoOn200()}
 const kept200={2:{table:twoPanel200().querySelector('table'),heads:document.getElementById('heads2'),closed:new Set(),flat:false,shown:[],filters:{},sortKey:'',direction:1,before:false,filterClosed:new Set(),filterSig:'',cursor:null,match:()=>true,rails:new Map(),out:false,tree:null,area:null,more:0,decimal:!!look.decimal200?.tree2}}
 kept200[2].fold=kept200[2].closed
 function takeState200(){
- return {table,heads,closed,flat,shown,filters,sortKey,direction,before:listBefore110,filterClosed,filterSig,fold:foldSet,cursor:cursorRow40,match:matchForCount,rails:rails42,out:out182,tree:scope200.tree,area:scope200.area,more:scope200.more,decimal:look.decimal60}
+ return {table,heads,closed,flat,shown,filters,sortKey,direction,before:listBefore110,filterClosed,filterSig,fold:foldSet,cursor:cursorRow40,match:matchForCount,rails:rails42,out:out182,tree:scope200.tree,mine:scope200.mine,area:scope200.area,more:scope200.more,decimal:look.decimal60}
 }
 function putState200(s){
  table=s.table;heads=s.heads;closed=s.closed;flat=s.flat;shown=s.shown;filters=s.filters;sortKey=s.sortKey;direction=s.direction;listBefore110=s.before
  filterClosed=s.filterClosed;filterSig=s.filterSig;foldSet=s.fold;cursorRow40=s.cursor;matchForCount=s.match;rails42=s.rails;out182=s.out
- scope200.tree=s.tree;scope200.area=s.area;scope200.more=s.more;look.decimal60=s.decimal
+ scope200.tree=s.tree;scope200.mine=s.mine;scope200.area=s.area;scope200.more=s.more;look.decimal60=s.decimal
 }
 function setSide200(n){
  if(n===side200)return
@@ -50,7 +50,7 @@ function adopt200(){
   const saved=look.views180?.[snapshot.project]?.two,find=uid=>data.find(r=>r.uid===uid)
   closed=new Set((saved?.folded||[]).map(uid=>find(uid)?.id).filter(id=>id!=null));closed.structure=!!saved?.foldAll
   flat=!!saved?.flat;filters={};sortKey='';direction=1;cursorRow40=null
-  if(saved?.chips?.length)filters.chips182=new Set(saved.chips.filter(c=>chipAll200().some(([k])=>k===c)))
+  if(saved?.chips?.length)filters.chips182=new Set(saved.chips.filter(chipKnown200))
   $('query').value=saved?.query||''
   scope200.tree=saved?.root||null;scope200.area=null
  }else{
@@ -66,19 +66,19 @@ function twoState200(){
  return inSide200(2,()=>({...viewState180(),root:scope200.tree}))
 }
 
-function render(){
+function render(foldId=null){
  const more=twoOn200()&&!specMode&&!outside&&!buy
  if(side200===2)adopt200()
  dumb200=more&&side200!==toolSide200()
- try{renderSide200()}finally{dumb200=false}
+ try{renderSide200(foldId)}finally{dumb200=false}
  if(more&&!own200now)laterSide200(3-side200)
 }
 // Folding, search, chips, sorting and the assembly change one table only: the other one keeps its rows and takes the ticks.
 var own200now=false
-function renderOwn200(){
+function renderOwn200(foldId=null){
  const was=own200now
  own200now=true
- try{render()}finally{own200now=was}
+ try{render(foldId)}finally{own200now=was}
  if(twoOn200())sync()
 }
 function repaint200(n){

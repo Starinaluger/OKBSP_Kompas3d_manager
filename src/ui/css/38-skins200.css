@@ -1,0 +1,51 @@
+/* The look of OKBSP_Badge_Palettes.html: flat panels, square corners, low bars, a dotted tree with «+ −». Only the look: no element is
+   hidden or moved. body[data-skin200] is set by theme() (01-core.js). body.round200 («Внешний вид» → «Форма» → «Углы») changes
+   the corners and nothing else: every size and place here is the same with it, so the window does not jump (user, 2026-12-27). */
+body[data-skin200]{--line200:color-mix(in srgb,var(--ui-edge) 72%,var(--ui-muted));--tree200:color-mix(in srgb,var(--ui-text) 74%,var(--ui-surface));--btn200:color-mix(in srgb,var(--ui-shade) 82%,var(--ui-surface));--on200:color-mix(in srgb,var(--ui-accent) 20%,var(--ui-surface))}
+/* Corners. Dots, pins and the leaders on the sheets stay round. */
+body[data-skin200]:not(.round200) :is(button,select,textarea,input:not([type=radio],[type=range]),dialog,.panel,.bar,.search,.tag,.card74,#rowMenu,#tools65,#drawingPanel .dwGrid,#folderView111,#dropCard,#homeTiles56 article,.pos130):not([class*=Lead],[class*=lead],[class*=spot],[class*=dot],[class*=Dot],.origin107,.swatch64){border-radius:0!important}
+/* The top bar and the tabs. */
+body[data-skin200] header{height:36px;padding:0 8px;gap:6px;background:color-mix(in srgb,var(--ui-shade) 88%,var(--ui-accent));border-bottom:1px solid var(--line200)}
+body[data-skin200] header .logo{width:28px!important;height:28px!important}
+body[data-skin200] header strong{font-size:13px;font-weight:700}
+body[data-skin200] header small{letter-spacing:.4px}
+body[data-skin200] header>button{height:26px;min-height:0;padding:0 8px}
+body[data-skin200] #tabs{background:var(--ui-bg);border-bottom:1px solid var(--line200)}
+body[data-skin200] #tabs #projects .project{border-radius:6px 6px 0 0;height:27px;border:1px solid var(--line200);border-bottom:0;background:var(--btn200)}
+body[data-skin200]:not(.round200) #tabs #projects .project{border-radius:0}
+body[data-skin200] #tabs #projects .project.current{background:var(--ui-surface)}
+body[data-skin200] #tabs #projects .project:is(::before,::after){display:none}
+/* Panels and the table. */
+body[data-skin200] :is(.panel,.bar,.search,.dwGrid){border-color:var(--line200);box-shadow:none}
+body[data-skin200] :is(#heads,#heads2,#specHeaders,#dwHead) th{background:var(--ui-shade);border-right:1px solid var(--line200);border-bottom:1px solid var(--line200)}
+body[data-skin200] footer{background:var(--ui-shade);border-top:1px solid var(--line200)}
+body[data-skin200] :is(#rows,#rows2) tr>td{border-right:1px solid color-mix(in srgb,var(--ui-edge) 62%,var(--ui-surface));border-bottom:1px solid color-mix(in srgb,var(--ui-edge) 62%,var(--ui-surface))}
+body[data-skin200].noGrid200 :is(#rows,#rows2) tr>td{border-bottom-color:transparent}
+/* A remark on a name: red text and the bar at the edge, no fill over the cell. */
+body[data-skin200] :is(#rows,#rows2) tr:not(.fresh200)>td.nameMismatch:not(.painted):not(.changed){background-image:none!important}
+/* The tree: one-pixel dots, a box with «+» or «−» at a branch. */
+body[data-skin200] :is(#rows,#rows2):is(#rows,#rows2) tr .branch .rail:is(.joint,.lineage):before{border-left:1px dotted var(--tree200)!important}
+body[data-skin200] :is(#rows,#rows2):is(#rows,#rows2) tr .branch .rail.joint:after{border-top:1px dotted var(--tree200)!important}
+body[data-skin200] :is(#rows,#rows2) button.tw.treeSlot64{position:relative;z-index:1;flex:0 0 13px;width:13px;height:13px;min-height:0;margin-inline:2px 3px;border:1px solid var(--line200);background:var(--ui-surface);color:var(--ui-text)}
+body[data-skin200] :is(#rows,#rows2) button.tw.treeSlot64 svg{width:11px;height:11px;color:var(--ui-text)!important;stroke-width:2.4}
+body[data-skin200] :is(#rows,#rows2) button.tw.treeSlot64 path[d^="M5 9"]{d:path("M5 12h14")}
+body[data-skin200] :is(#rows,#rows2) button.tw.treeSlot64 path[d^="M9 5"]{d:path("M5 12h14M12 5v14")}
+body[data-skin200] :is(#rows,#rows2) .branch>.modelSlot64[data-type200] svg{background:color-mix(in srgb,currentColor 15%,var(--ui-surface));outline:1px solid color-mix(in srgb,currentColor 48%,var(--ui-surface))}
+/* The badges of the types. */
+body[data-skin200] .typeBadge64.tag{min-width:34px;padding:0 4px;font-size:10px!important;line-height:13px;font-weight:600!important;text-align:center;box-sizing:border-box}
+body[data-skin200] .typeBadge64.tag:not([data-paletted]){border-color:color-mix(in srgb,var(--type-fg64) 45%,var(--type-bg64))}
+body[data-skin200] .typeBadge64.tag[data-paletted=stripe]{padding-left:3px;text-align:left}
+body[data-skin200=dense] .typeBadge64.tag{line-height:12px;font-size:9px!important;padding:0 3px;min-width:30px}
+/* In the table the size follows the text of the row: the sizes by types («Шрифты строк») are stronger than a fixed one. */
+body[data-skin200] :is(#rows,#rows2) td .typeBadge64.tag{font-size:.84em!important;line-height:1.3;padding-inline:2px}
+/* The badge may take the whole width of its narrow column. */
+body :is(#rows,#rows2) td[data-font-col38=type]{padding-inline:2px}
+body[data-skin200]:not(.round200) #folderView111 :is(div,li,section,details){border-radius:0!important}
+/* Windows. */
+body[data-skin200] dialog{border:1px solid var(--ui-accent)}
+/* Classic: buttons with a light upper edge, only on a light ground. */
+body[data-skin200=classic]:not(.dark) :is(header,#toolbar,.bar)>button:not([aria-pressed=true],.active,.primary){box-shadow:inset 1px 1px #fff,inset -1px -1px #0000001f}
+body[data-skin200=paper]:not(.dark) :is(header,#toolbar,.bar)>button:not([aria-pressed=true],.active,.primary){box-shadow:inset 1px 1px #fffaf0,inset -1px -1px #bfb3a0}
+body[data-skin200=steel] :is(#rows,#rows2) tr:nth-child(even):not(.asm,.sel){background-color:#f6f9fb}
+body[data-skin200=light] .typeBadge64.tag:not([data-paletted]){background:transparent;min-width:0;padding:0 3px;border-color:var(--ui-edge)}
+body[data-skin200=light] .typeBadge64.tag:not([data-paletted])::before{content:'';display:inline-block;width:6px;height:6px;margin-right:4px;background:currentColor}

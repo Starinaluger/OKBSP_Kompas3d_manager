@@ -121,11 +121,6 @@ body.dark .spPaperScroll150{--sp-paper:#202625;--sp-ink:#d7e0db;--sp-rule:#8e9c9
 #rows tr.spOnSheet150>td:first-child{box-shadow:inset 3px 0 var(--mode-spec)}
 #rows tr.spOffSheet150>td:first-child{box-shadow:inset 3px 0 var(--state-bad)}
 #rows tr.spHl150>td{background-image:linear-gradient(color-mix(in srgb,var(--mode-spec) 20%,transparent),color-mix(in srgb,var(--mode-spec) 20%,transparent))!important}
-/* «Лист» on a specification row of «Структура» (sheetButton150) */
-#rows .sheetButton150{display:inline-flex;align-items:center;height:17px;margin-right:5px;padding:0 6px;border:1px solid color-mix(in srgb,var(--mode-spec) 60%,transparent);border-radius:9px;font-size:11px;line-height:1;color:var(--mode-spec);background:transparent;vertical-align:middle;cursor:pointer}
-#rows .sheetButton150:hover{background:color-mix(in srgb,var(--mode-spec) 18%,transparent)}
-#rows .sheetButton150[aria-pressed="true"]{background:var(--mode-spec);color:#fff;border-color:transparent}
-#rows tr .sheetButton150[aria-pressed="true"]{background:var(--mode-spec)!important;color:var(--state-ok-sign)!important;border-color:transparent!important;font-weight:600}
 .dock36>.dockSheet150:not([hidden])~.pages42{display:none}
 
 /* Edits of the table not yet written to КОМПАС (pending150): amber, as the changed cells of the table */

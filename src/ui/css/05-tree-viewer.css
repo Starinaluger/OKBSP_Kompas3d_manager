@@ -1,23 +1,19 @@
 /* Keep tree guides anchored to the cell, independently of text alignment. */
 #rows td:has(.indexText63){position:relative}
-#rows td .branch:has(.indexText63){justify-content:flex-start!important}
+#rows td .branch.branchText200{justify-content:flex-start!important}
 #rows .indexText63{flex:1 1 0;grid-template-columns:minmax(0,1fr)}
-#rows .branch:has(.indexText63) .rail{position:static;height:0;pointer-events:none}
-#rows .branch:has(.indexText63) .rail:is(.joint,.lineage):before,
-#rows .branch:has(.indexText63) .rail.joint:after{left:auto;right:auto;transform:translateX(8px)}
-#rows .branch:has(.indexText63) .rail.joint:after{width:14px}
+#rows .branch.branchText200 .rail{position:static;height:0;pointer-events:none}
+#rows .branch.branchText200 .rail:is(.joint,.lineage):before,
+#rows .branch.branchText200 .rail.joint:after{left:auto;right:auto;transform:translateX(8px)}
+#rows .branch.branchText200 .rail.joint:after{width:14px}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)),
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) :is(.branch>.plain,.branch>.plain svg,.modelSlot64 svg,.indexText63,.indexName63,.indexCode63,.note){color:var(--ui-text)!important}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)){background-color:color-mix(in srgb,var(--state-warn) var(--edited99,18%),var(--ui-surface))!important}
 body[data-palette] #rows tr.edited99{--rootInk:var(--ui-text);--assembly-ink64:var(--ui-text)}
 #rows tr.edited99:hover{--edited99:24%}
 #rows tr.sel.edited99{--edited99:32%}
-/* The chosen rows are seen at once: a bar of the accent at the left and a dot; the current row is framed. */
-#rows tr.sel>td:first-child{box-shadow:inset 5px 0 0 var(--ui-accent)}
-/* The dot is a background: as ::after it came and went with the choice, and each time the whole table was laid out again. */
-body #rows tr.sel>td:first-child{background-image:radial-gradient(circle at 12.5px 50%,var(--ui-accent) 3px,transparent 3.6px)!important}
 #rows tr>td:first-child{position:relative}
-/* The current row: 22-halves.css. */
+/* The chosen rows and the current one: 40-tc-row200.css. */
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail:is(.joint,.lineage):before,
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .rail.joint:after{border-color:color-mix(in srgb,var(--state-warn) 55%,var(--ui-text))!important}
 body[data-palette] #rows tr.edited99 td:is(.changed,:not(.painted)) .indexName63{opacity:1}
@@ -29,42 +25,24 @@ body[data-palette] #rows td .inline60{background:var(--ui-surface)!important;col
 #tools65 .search:focus-within{border-color:var(--ui-accent)}
 #tools65 .search input{display:none;min-width:0;max-width:none;flex:1;width:100%;height:28px;background:transparent;color:inherit;font:inherit;padding:0;border:0;outline:0}
 #tools65 input::-webkit-search-cancel-button{display:none}
-main.drawMode #tools65 #dwQuery,main:not(.drawMode) #tools65:has(.shop) #buySearch,
+main.drawMode #tools65 #dwQuery,main.shop130:not(.drawMode) #tools65 #buySearch,
 main.outside130:not(#n130):not(.drawMode) #tools65 #outQuery65,
-main:not(.drawMode):not(.outside130):not(#n130) #tools65:not(:has(.shop)) #query{display:block}
+main:not(.drawMode):not(.outside130):not(#n130):not(.shop130) #tools65 #query{display:block}
 #tools65 .search button{width:22px;height:24px;padding:0;justify-content:center;color:inherit;font-size:17px}
 #tools65.center65{grid-template-columns:minmax(0,1fr);padding:5px 0 0;gap:0}
 #tools65.center65 .search{grid-column:1;grid-row:1;justify-self:center;width:clamp(160px,24vw,288px)}
-#tools65.center65:has(.shop) .search,main.outside130:not(#n130) #tools65.center65 .search{grid-row:1}
+main.shop130 #tools65.center65 .search,main.outside130:not(#n130) #tools65.center65 .search{grid-row:1}
 #candidates tr[hidden]{display:none!important}
-#tools65.center65:has(.shop),main.outside130:not(#n130) #tools65.center65{padding:0}
+main.shop130 #tools65.center65,main.outside130:not(#n130) #tools65.center65{padding:0}
 
 
-#tools65.center65 #toolbar{grid-row:2} #rows .branch:has(>i.treeSlot64) .rail.joint:after{width:31px}
-#rows .branch:has(.indexText63) .rail{text-align:left!important} #tools65:not(.center65) .search{align-self:start;margin-top:5px} #tools65 #toolbar{min-width:0} #tools65 .search>span{display:flex;align-items:center}
+#tools65.center65 #toolbar{grid-row:2} #rows .branch.branchSlot200 .rail.joint:after{width:31px}
+#rows .branch.branchText200 .rail{text-align:left!important} #tools65:not(.center65) .search{align-self:start;margin-top:5px} #tools65 #toolbar{min-width:0} #tools65 .search>span{display:flex;align-items:center}
 main>.line.projectHeading59{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;flex:none;height:44px;margin-bottom:5px}main>.projectHeading59 button{flex-shrink:0}main>#modeBar55{height:52px;padding-block:0} @media(min-width:1500px){main>#modeBar55{height:44px}}
 main.drawMode #tools65 #dwQuery:placeholder-shown ~ button{visibility:hidden}
-main:not(.drawMode) #tools65:has(.shop) #buySearch:placeholder-shown ~ button{visibility:hidden}
+main.shop130:not(.drawMode) #tools65 #buySearch:placeholder-shown ~ button{visibility:hidden}
 main.outside130:not(#n130):not(.drawMode) #tools65 #outQuery65:placeholder-shown ~ button{visibility:hidden}
-main:not(.drawMode):not(.outside130):not(#n130) #tools65:not(:has(.shop)) #query:placeholder-shown ~ button{visibility:hidden}
-#dlg #appearance .segments64{width:fit-content;background:transparent;border:0;margin:0 0 8px;gap:4px;padding:0}
-#dlg #appearance .segments64 button{font-weight:600;color:var(--ui-muted);background:transparent;border:0;padding:0 12px;border-radius:16px;height:30px}
-#dlg #appearance .segments64 button:is(.active,:hover){background:var(--ui-shade);color:var(--ui-text)}
-#appearance .assemblySetting64{grid-template-columns:1fr auto;gap:4px;padding:4px 0;border:0}
-#appearance .chosenSwatch64{grid-column:2;grid-row:1;cursor:pointer}
-#appearance .chosenSwatch64 output{font-size:12px}
-#appearance .swatches64{grid-column:1/-1;justify-content:flex-start;gap:7px}
-#dlg #appearance button.swatch64{width:26px;height:26px;min-height:0;border-radius:5px;border:1px solid color-mix(in srgb,var(--ui-text) 18%,transparent);background:var(--swatch64);display:grid;place-items:center}
-#appearance .swatch64[aria-pressed=true]:after{content:'✓';font-weight:600;color:var(--swatch-ink)}
-#appearance .sampleTitle66{margin:10px 0 7px;border-top:1px solid var(--ui-edge);padding-top:9px;color:var(--ui-muted)}
-#appearance .assemblyPreview64{display:grid;gap:5px;margin:0;border:none}
-#appearance .assemblyPreview64>.branch{height:31px;border:0;border-radius:5px;padding-inline:9px;gap:5px}
-#appearance .assemblyPreview64 .rail:before,#appearance .assemblyPreview64 .rail:after{display:none}
-#appearance .assemblyPreview64 .modelSlot64 svg{color:inherit;opacity:.85}
-#appearance .typeTable64 :is(th,td){height:41px;border-color:color-mix(in srgb,var(--ui-edge) 70%,transparent)}
-#appearance .typeTable64 :is(th,td):is(:nth-child(3),:nth-child(4)){text-align:center;white-space:normal}
-#appearance .typeTable64 .typeText64{height:28px;padding:0 10px;border-radius:15px;background:transparent}
-#appearance .typeTable64 .swatchInput64{vertical-align:middle}
+main:not(.drawMode):not(.outside130):not(#n130):not(.shop130) #tools65 #query:placeholder-shown ~ button{visibility:hidden}
 #dwBody button.pdfFormat66{color:var(--doc-pdf);display:inline-flex;align-items:center;justify-content:center;border-radius:4px;min-height:24px;height:auto;padding:2px 4px;white-space:normal;font:inherit;transition:color 110ms ease,background-color 110ms ease}
 #dwBody button.pdfFormat66:is(:hover,:focus-visible){color:color-mix(in srgb,var(--doc-pdf),var(--doc-hover-mix) 17%);background:color-mix(in srgb,var(--doc-pdf) 14%,transparent)}
 #dwBody button.pdfFormat66:active{background:color-mix(in srgb,var(--doc-pdf) 20%,transparent)}

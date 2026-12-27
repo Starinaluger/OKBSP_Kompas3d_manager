@@ -44,7 +44,7 @@ function sidePins200(){
   tick.setAttribute('aria-label','Не прокручивать')
   if(!on||!fits)continue
   const n=i+1
-  css+='body #'+$('rows').id+' tr>td:nth-child('+n+'){position:sticky;z-index:2;background-color:inherit;left:'+left+'px}body #'+heads.id+' th:nth-child('+n+'){position:sticky;z-index:4;left:'+left+'px}'
+  css+='body #'+$('rows').id+' tr>td:nth-child('+n+'){position:sticky;z-index:2;background-color:inherit;left:'+left+'px}body #'+$('rows').id+'#'+$('rows').id+'#'+$('rows').id+' tr:is(.sel,.cursor40,body.tc200 *):not(.edited99)>td:nth-child('+n+'):not(.changed,.painted){background-color:inherit!important}body #'+heads.id+' th:nth-child('+n+'){position:sticky;z-index:4;left:'+left+'px}'
   left+=th.offsetWidth;last=n
  }
  if(last)css+='body #'+$('rows').id+' tr>td:nth-child('+last+'){box-shadow:inset -1px 0 var(--ui-edge)}'

@@ -71,7 +71,7 @@
   for(const id of ['owner44','more','folder111','tree','specTab','specEditorTab150','drawingTab','fast','pki','otherTab','other33'])nodes.get(id)?.classList.add('retired200')
   $('fold').classList.toggle('retired200',!specMode)
   // The window with «Структура» alone does without the issue of files and the counters (the user's request of 2026-12-24).
-  if(small200)for(const id of [...exports,'status','nameCheck','excel','designationsButton121'])nodes.get(id)?.classList.add('retired200')
+  if(small200)for(const id of [...exports,'status','nameCheck','excel'])nodes.get(id)?.classList.add('retired200')
   // Over the halves these stand in the halves themselves (46-equal190.js, 49-find200.js).
   const over200=!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190
   // The issue of files stands in the header of each half as signs (99-half-export200.js; the user's request of 2026-12-25).
@@ -110,9 +110,9 @@
  // commands are in «Ещё», «Расхождения» is a group of «Замечания» (37-remarks.js), Excel is a sign of each half.
  function headOnce200(){return !look.topOff200&&!!window.halves190?.split.offsetWidth&&!document.body.dataset.view190}
  function top200now(){return look.split200===false&&headOnce200()}
- const topIds200=['undo','dwRevert72','review','dwSave','update','dwRead','read','dwFill','status','dwOwners','dwOnly','dwEditedOnly','dwStamp130','dwReplace49','dwFill33','dwFoldAll','dwCloseDocs','fill','fold','reset','repair45','historyBtn','designationsButton121']
+ const topIds200=['undo','dwRevert72','review','dwSave','update','dwRead','read','dwFill','status','dwOwners','dwOnly','dwEditedOnly','dwStamp130','dwReplace49','dwFill33','dwFoldAll','dwCloseDocs','fill','fold','reset','repair45','historyBtn']
  // In «Чертежи» these stay in «Ещё» as well: they are about the whole project.
- const always200=['repair45','historyBtn','designationsButton121'],topSpill200=['status','dwStamp130','dwEditedOnly','dwOnly','dwOwners','read','dwFill','update','dwRead']
+ const always200=['repair45','historyBtn'],topSpill200=['status','dwStamp130','dwEditedOnly','dwOnly','dwOwners','read','dwFill','update','dwRead']
  function topMore200(){
   const draw=main.classList.contains('drawMode'),placed=new Set(prefs.rows.flat().flatMap(g=>g.ids))
   return topIds200.filter(id=>{
@@ -121,8 +121,8 @@
   })
  }
  // The bar over the halves never scrolls: first the captions get shorter, then the rare commands go to «Ещё».
- const spill200=['designationsButton121','repair45','historyBtn','print112','formats42','step130','water42','quick42','read','reset']
- const short200={read:'Считать',repair45:'Связи',designationsButton121:'Децим. №',water42:'PDF©',formats42:'Эксп.',historyBtn:'Истор.'}
+ const spill200=['repair45','historyBtn','print112','formats42','step130','water42','quick42','read','reset']
+ const short200={read:'Считать',repair45:'Связи',water42:'PDF©',formats42:'Эксп.',historyBtn:'Истор.'}
  for(const [id,text] of Object.entries(short200))nodes.get(id).firstElementChild.dataset.short200=text
  const more200=document.createElement('button')
  more200.type='button';more200.className='more72';more200.textContent='Ещё ▾';more200.title='Команды, которым не хватило места'

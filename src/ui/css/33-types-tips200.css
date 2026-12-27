@@ -1,9 +1,14 @@
 /* The icon of the graph in the rows has the colour of the type, the same as the dot on the card of the graph (25-notices200.css). */
 :is(#keyGuide,#dwBody,.assemblyPreview64) :is(.modelSlot64,.dwGraph200,.typeIcon200)[data-type200] svg{color:var(--type200)}
-/* The head assembly stands on a dark strip and an edited row on a tinted one: their icon keeps the ink of the row. */
+/* The head assembly stands on a dark strip and an edited row on a tinted one: their icon keeps the ink of the row (an assembly is always yellow). */
 :is(#rows,#rows2):is(#rows,#rows2) tr:not(.edited99) .branch>.modelSlot64[data-type200]:not([data-type200=root]) svg{color:var(--type200)!important}
 [data-type200=part]{--type200:var(--dot-part)}
-:is([data-type200=sub],[data-type200=root]){--type200:var(--dot-sub)}
+:is([data-type200=sub],[data-type200=root]){--type200:#b87a10}
+body.dark :is([data-type200=sub],[data-type200=root]){--type200:#ffd266}
+/* The assembly: yellow as a folder on any ground, so the ink of the row does not touch it. The dots of the graph keep their blue. */
+.asm200{stroke:#9a6a12}
+.asmSide200{fill:#f3b941}
+.asmTop200{fill:#ffdf8a}
 [data-type200=fastener]{--type200:var(--dot-fastener)}
 [data-type200=bought]{--type200:var(--dot-bought)}
 [data-type200=other]{--type200:var(--dot-other)}

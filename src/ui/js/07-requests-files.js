@@ -46,7 +46,11 @@ if(path==='/cdw'&&!obj.quiet)cdwTurn77++
 if(watchOn200&&WATCH_LATER200.has(path))await new Promise(go=>watch200.ends.push(go))
 watchWrites200(path,obj)
 let res
-try{res=await fetch(path,{method:'POST',keepalive:path==='/prefs'||(path==='/notes'&&!!obj.key),headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})}
+// The browser lets no more than 64 KB of keepalive bodies on the way at once: two quick saves of the settings did not fit, so such a
+// request goes again as a plain one.
+const keep=path==='/prefs'||(path==='/notes'&&!!obj.key)
+const send=keepalive=>fetch(path,{method:'POST',keepalive,headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
+try{res=await send(keep).catch(e=>{if(keep)return send(false);throw e})}
 catch(e){throw Object.assign(Error('Программа не отвечает. Закройте это окно и запустите менеджер снова.'),{detail200:path+' · '+e.message})}
 if(!res.ok)throw Error(await res.text())
 try{return await res.json()}
@@ -154,9 +158,17 @@ let unique=items=>new Set(items.filter(Boolean)).size
 let entries=[['Сборок',unique(arr.filter(r=>r.a).map(r=>r.file))],['Деталей',unique(arr.filter(r=>r.type==='Деталь').map(r=>r.file))],['Чертежей',unique(arr.flatMap(r=>r.docs))],['PDF',unique(arr.flatMap(r=>r.pdf))]]
 ;['Детали без чертежей','Сборки без чертежей','Без спецификации'].forEach((t,i)=>entries.push([t,unique(arr.filter(r=>quickMatch(r,4+i)).map(r=>r.file))]))
 entries.push(['СП',unique(arr.flatMap(r=>r.spw||[]))])
-$('count').innerHTML=entries.map(([key,n],i)=>'<button class="quick plain" data-quick="'+i+'" aria-pressed="'+!!filters.quick?.has(i)+'">'+key+' <strong>'+n+'</strong></button>').join('')
-const sp=$('count').querySelector('[data-quick="7"]')
-sp.title='Спецификации';$('count').querySelector('[data-quick="3"]').after(sp)
+const counter=$('count')
+const focused=counter.contains(document.activeElement)?document.activeElement.dataset.quick:null
+const scroll=counter.scrollTop
+counter.innerHTML=[0,1,2,3,7,4,5,6].map(i=>{
+ const [key,n]=entries[i]
+ const label=esc(countSigns200[i][0]+' · '+n)
+ return '<button type="button" class="quick plain" data-quick="'+i+'" aria-label="'+label+'" title="'+esc(countTip200(i,n))+
+  '" aria-pressed="'+!!filters.quick?.has(i)+'">'+countSign200(i,n)+key+' <strong>'+n+'</strong></button>'
+}).join('')
+counter.scrollTop=scroll
+if(focused!=null)counter.querySelector('[data-quick="'+focused+'"]')?.focus({preventScroll:true})
 $('count').title='Уникальные файлы по фильтрам, включая свёрнутые ветки. ПКИ и крепёж не входят в число деталей.'
 }
 let matchForCount=()=>true

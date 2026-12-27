@@ -78,7 +78,7 @@ if(small200){
   putSpace200(copy200(x.kept))
   if(x.kept.sort)[sortKey,direction]=x.kept.sort
   // An empty set would hide every row.
-  const chips=(x.kept.chips||[]).filter(c=>chipAll200().some(([k])=>k===c))
+  const chips=(x.kept.chips||[]).filter(chipKnown200)
   if(chips.length)filters.chips182=new Set(chips);else delete filters.chips182
   syncLayers98();syncTools200();render();syncFinds200();keep()
  }

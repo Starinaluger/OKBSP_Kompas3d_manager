@@ -146,7 +146,7 @@ $('projects').addEventListener('auxclick',e=>{
  if(tab){e.preventDefault();closeTab200(tab)}
 })
 $('projects').addEventListener('wheel',e=>{const b=$('projects');if(!e.ctrlKey&&b.scrollWidth>b.clientWidth){e.preventDefault();b.scrollLeft+=e.deltaY||e.deltaX}},{passive:false})
-$('tabs').addEventListener('dblclick',e=>{if(e.target===$('tabs'))openHome56()})
+$('tabs').parentNode.addEventListener('dblclick',e=>{if(e.target===$('tabs')||e.target.matches('body>header,body>header>.grow'))openHome56()})
 window.addEventListener('keydown',e=>{
  if(!e.ctrlKey||e.altKey||e.metaKey||e.isComposing||document.querySelector('dialog[open]')||document.body.classList.contains('busy')||document.body.dataset.view190||!$('tabs').offsetHeight)return
  const list=[...$('projects').querySelectorAll('.project')],now=list.findIndex(t=>t.classList.contains('current')),n=/^Digit([1-9])$/.exec(e.code)?.[1]
@@ -268,6 +268,22 @@ catch(e){
  setTimeout(()=>noteStatus('Открытые проекты не прочитаны. '+fault200(e).text+' Откройте проект на домашней странице.'),0)
 }
 nativeClient=state.native
+if(detachedF200){
+ const s=state.items.find(x=>x.project===detachedF200)
+ projectReady=true
+ if(!s)return noteStatus('Проект закрыт')
+ activate(s)
+ document.body.classList.add('detachedF200')
+ view190Toggle(true)
+ window.seekViewer200=id=>{
+  if(!data[id])return
+  const row=$('rows').querySelector('tr[data-id="'+Number(id)+'"]')
+  if(row)indicateRow40(row)
+  showDock36($('rows'),row||{dataset:{id:String(id)}},true)
+ }
+ window.seekViewer200(new URLSearchParams(location.search).get('row'))
+ return
+}
 if(small200){
  const s=state.items.find(x=>x.project===small200)||state.items.find(x=>x.project===state.active)
  projectReady=true

@@ -1,9 +1,34 @@
+/* Keep each original value in the table for selection and copying. */
+body :is(#rows,#rows2) td:is(.ownerPrev200,.ownerNext200){
+ position:relative;
+ --ownerEdge200:color-mix(in srgb,var(--ui-accent) 55%,var(--ui-edge));
+}
+body :is(#rows,#rows2) td:is(.ownerPrev200,.ownerNext200)::before{
+ content:'';
+ position:absolute;
+ pointer-events:none;
+ inset:-1px 2px;
+ border-inline:1px solid var(--ownerEdge200);
+}
+body :is(#rows,#rows2) td.ownerNext200:not(.ownerPrev200)::before{
+ top:1px;
+ border-top:1px solid var(--ownerEdge200);
+}
+body :is(#rows,#rows2) td.ownerPrev200:not(.ownerNext200)::before{
+ bottom:1px;
+ border-bottom:1px solid var(--ownerEdge200);
+}
+body :is(#rows,#rows2) td.ownerPrev200 .ownerText{display:none}
+body :is(#rows,#rows2) .branch button[data-iso200]{margin:0;padding:0;width:20px;color:var(--ui-accent)}
+body :is(#rows,#rows2) tr:not(.sel,.cursor40) td.ownerNext200:not(.selected,.painted){
+ border-bottom-color:transparent!important;
+}
 /* «Структура» by sections (sections200, 25-structure.js): on trial, the tick «Сборки разделами» in «Слои» turns it off. */
 body[data-palette] .sections200 #rows tr[data-assembly-level64]{--assembly-bg64:color-mix(in srgb,var(--ui-text) 9%,var(--ui-surface));--assembly-ink64:var(--ui-text);--rootInk:var(--ui-text)}
 body[data-palette] .sections200 #rows tr.asm>td{border-top:2px solid color-mix(in srgb,var(--ui-text) 38%,var(--ui-edge));border-bottom-color:var(--ui-edge);font-weight:600}
 /* The rows of the assemblies are taller than the rest, so that a section is found at a glance. */
-body .sections200 #rows tr.asm.compact77{--row33:44px}
-body .sections200 #rows tr.asm.compact77>td{height:44px!important}
+body .sections200 #rows tr.asm.compact77{--row33:calc(var(--mini200,25px) + 19px)}
+body .sections200 #rows tr.asm.compact77>td{height:calc(var(--mini200,25px) + 19px)!important}
 body .sections200 #rows tr.asm.open111{--row33:max(var(--open111),44px)}
 body .sections200 #rows tr.asm .indexCode63{font-size:1.18em}
 body .sections200 #rows tr.asm .indexName63{opacity:1;font-size:1.18em!important;font-weight:600}

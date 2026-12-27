@@ -1,6 +1,6 @@
 /* Modes of a column: all of them under the title, the current one filled. */
-:is(#heads,#specHeaders) .head:has(.modes80),#dwHead .dwTitle:has(.modes80){flex-wrap:wrap;row-gap:1px;container-type:inline-size;padding-block:3px}
-:is(#heads,#specHeaders) .head:has(.modes80)>span,#dwHead .dwTitle:has(.modes80)>span{padding-block:1px}
+:is(#heads,#specHeaders) .head.moded200,#dwHead .dwTitle.moded200{flex-wrap:wrap;row-gap:1px;container-type:inline-size;padding-block:3px}
+:is(#heads,#specHeaders) .head.moded200>span,#dwHead .dwTitle.moded200>span{padding-block:1px}
 :is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80{flex:1 0 100%;min-width:0;white-space:nowrap;overflow:hidden;text-align:inherit}
 :is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80 button{display:inline-block;margin:0 1px;height:18px;min-width:0;padding:0 6px;border:0;border-radius:4px;background:transparent;color:var(--ui-muted);font-size:11px!important;font-weight:400!important;line-height:18px;white-space:nowrap}
 :is(#heads,#specHeaders,#dwHead,#keyGuide) .modes80 button:hover{color:var(--ui-text);background:color-mix(in srgb,var(--ui-accent) 12%,transparent)}
@@ -19,7 +19,7 @@
 #drawingPanel #dwBody textarea:has(+.dwSource:not([hidden])){text-align:left!important;min-height:0!important;padding:4px 26px 4px 5px!important}
 #drawingPanel #dwBody textarea.dirtyField.warnField{padding-left:3px!important}
 #drawingPanel #dwBody textarea+.dwSource:not([hidden]){position:relative;display:block;box-sizing:border-box;width:100%;max-width:100%;height:auto;margin:1px 0 0;padding:3px 26px 3px 5px;border:1px solid transparent;font:inherit!important;line-height:1.35!important;text-align:left!important;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ui-text)}
-#drawingPanel #dwBody textarea+.dwSource>span{text-align:left!important}
+#drawingPanel #dwBody button.dwSource>span{text-align:left!important}
 #dwBody .name69 .pair80{grid-template-columns:74px minmax(0,1fr);cursor:text}
 #dwBody .name69 .pair80,#dwBody .name69 .pair80>span{text-align:left!important}
 #dwBody tr.compact71 .name69 .pair80{display:block}
@@ -109,6 +109,12 @@ body #dlg #rough93 .rough93 .need93{border-color:var(--state-bad);box-shadow:0 0
 .fix87 .back97 .diff80{color:transparent;background:#d52e4940;box-shadow:0 0 0 1px #d52e4966}
 .dark .fix87 .back97 .diff80{color:transparent;background:#ff76855c;box-shadow:0 0 0 1px #ff768566}
 .fix87 .back97 .gap80{width:0;margin:0;box-shadow:0 0 0 1.5px var(--state-bad)}
+/* A remark in the window of the checks: what is wrong and, under it, what is expected; green when the typed text has put it right. */
+.checkSay200{display:grid;gap:2px;margin-top:4px;padding:6px 9px;border-radius:5px;overflow-wrap:anywhere;background:color-mix(in srgb,var(--state-bad) 13%,transparent)}
+.checkSay200>b{font-weight:600;color:var(--state-bad-ink)}
+.checkSay200>span{font-size:13px}
+.checkSay200.checkFine200{background:color-mix(in srgb,var(--state-ok) 13%,transparent)}
+.checkSay200.checkFine200>b{color:var(--state-ok)}
 /* «Слои»: which marks of the rows are shown. */
 #layersMenu98{inset:auto;position:fixed;margin:0;padding:8px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:8px;box-shadow:0 12px 32px #0004;font:inherit}
 #layersMenu98:popover-open{display:grid;gap:2px}
@@ -125,7 +131,7 @@ body #dlg #rough93 .rough93 .need93{border-color:var(--state-bad);box-shadow:0 0
 .link88>[data-path98]{cursor:pointer;border-radius:4px}
 .link88>[data-path98]:is(:hover,:focus-visible){color:var(--ui-accent);text-decoration:underline}
 #heads th.folded38 .modes80{display:none!important}
-#heads th.folded38 .head:has(.modes80){flex-wrap:nowrap}
+#heads th.folded38 .head.moded200{flex-wrap:nowrap}
 /* What an edit took away is red, what it added is green. */
 :is(.was96,.plan22) .gap80,#dlg .new97 .gap80{display:none}
 :is(.was96,.plan22 del) .diff80{color:var(--state-bad-ink);background:color-mix(in srgb,var(--state-bad) 16%,transparent);border-radius:3px;text-decoration:line-through}

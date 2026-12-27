@@ -6,7 +6,7 @@
 #folderView111.look111.wide111 :is(#fTreePane121,#fileList111,#fChips111,#fTicks111,#fRailSplit111){display:none!important}
 #folderView111.look111 :is(#fInfo111,#fSplit111){display:none!important}
 /* Almost the whole window: the header, the toolbars and the footer go; the tabs of the projects and the bar of the folder stay. */
-body.look130:not(#n130):not(#m130) :is(body>header,main.folderMode111>:not(#folderView111)){display:none!important}
+body.look130:not(#n130):not(#m130) :is(body>header>:not(#tabs),main.folderMode111>:not(#folderView111)){display:none!important}
 body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 auto}
 #folderView111.look111 #fLook111{background:var(--ui-accent);color:var(--ui-accent-ink);border-color:var(--ui-accent);font-weight:600}
 #folderView111.look111 #fStage111{grid-area:stage;display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--ui-surface)}
@@ -65,7 +65,7 @@ body.look130:not(#n130):not(#m130) main.folderMode111>#folderView111{flex:1 1 au
 #skipDirs111 label{display:flex;align-items:center;gap:8px;height:30px;margin:0;padding:0 8px 0 calc(var(--depth111)*16px + 8px);border-radius:6px;cursor:pointer}
 #skipDirs111 label[hidden]{display:none}
 #skipDirs111 label:hover{background:color-mix(in srgb,var(--ui-sel) 55%,transparent)}
-#skipDirs111 label:has(:checked){background:color-mix(in srgb,var(--state-warn) 20%,transparent)}
+#skipDirs111 label{overflow:hidden}#skipDirs111 input:checked{box-shadow:0 0 0 1200px color-mix(in srgb,var(--state-warn) 20%,transparent)}
 #skipDirs111 input{width:auto;min-height:0;margin:0;flex:none}
 #skipDirs111 .folder76{width:19px;height:16px;margin:0;flex:none}
 #skipDirs111 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

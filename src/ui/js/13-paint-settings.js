@@ -81,17 +81,6 @@ function advanced33(){
  card74('Шероховатость',
   setting74('Сравнивать Ra с','<input type="text" id="ra33" list="raValues" placeholder="Например 3,2" value="'+esc(look.ra??'3,2')+'"><datalist id="raValues">'+['0,4','0,8','1,6','3,2','6,3','12,5'].map(x=>'<option>'+x+'</option>').join('')+'</datalist>')+
   switch74('diffRa','Показывать ≠ при отличии от этого значения',look.diffRa===true))+
- card74('Расположение',
-  setting74('Таблицы',select('align38',opt({left:'Слева',right:'Справа'},look.align38||'left')))+
-  setting74('Высота строки, px','<input type="number" min="22" max="140" id="rowH" value="'+(look.rowH||32)+'">')+
-  setting74('Развёрнутая строка в мини-режиме, px','<input type="number" min="22" max="200" id="openH111" value="'+(look.openH111||look.rowH||32)+'">','Сборки и строки, развёрнутые вручную')+
-  switch74('asmOpen111','Не сжимать сборки в мини-режиме',look.asmOpen111!==false)+
-  switch74('dwMini111','Открывать чертежи в мини-режиме',look.dwOpen111!==true)+
-  switch74('dwQuickOn111','Кнопки столбцов над чертежами',look.dwQuickOff111!==true,'Набор кнопок меняется шестерёнкой справа от них')+
- switch74('brackets111','Скобки у галочек в структуре',look.brackets111!==false,'Показывают, где начинается и заканчивается подсборка')+
-  switch74('centerSearch65','Поле поиска по центру')+
-  switch74('hidePki38','Скрыть кнопку «ПКИ»',look.hidePki38)+
-  switch74('hideOther38','Скрыть кнопку «Прочие»',look.hideOther38))+
  card74('Уведомления и советы',
   switch74('toast200','Уведомление Windows, когда запись закончится',!look.toastOff200,'Появляется, если окно менеджера не впереди. Щелчок по нему открывает программу')+
   switch74('sound200','Звук, когда запись закончится',!look.soundOff200,'Разный для «Записано» и «Не записано». Если окно впереди, звучит только после записи дольше 10 секунд')+
@@ -106,11 +95,10 @@ function advanced33(){
   switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
   switch74('sharpSpw111','Чёткие листы спецификаций',look.sharpSpw111!==false,'Нужен запущенный КОМПАС')+
   '<p class="muted">Shift + колесо меняет масштаб изображения. ПКМ по панели или столбцу меняет вид. Для других исполнений остаётся встроенная миниатюра.</p>')+
- darkCard200()+
  card74('Предпросмотр при наведении',
   switch74('hover3','Включить во всех режимах',look.hover3)+
   setting74('Столбец',select('hoverCol',opt(Object.fromEntries(Object.entries(cols).map(([k,v])=>[k,v[0]])),look.hoverCol||'idx')),'Если столбца нет, наведите на файл или наименование'))+
- formatPanel46()+'</section><section id="rules33" hidden><div class="card74"><h4>Пропуск проверок по имени файла</h4><p class="muted">Если в имени файла есть указанный текст, выбранные проверки пропускаются. Регистр не учитывается.</p><div id="ruleList"></div><div class="actions74"><button type="button" id="addRule">+ Правило</button></div></div></section>'
+ '</section><section id="rules33" hidden><div class="card74"><h4>Пропуск проверок по имени файла</h4><p class="muted">Если в имени файла есть указанный текст, выбранные проверки пропускаются. Регистр не учитывается.</p><div id="ruleList"></div><div class="actions74"><button type="button" id="addRule">+ Правило</button></div></div></section>'
 }
 const ruleTitles={idx:'Индекс',name:'Имя',mark:'Обозначение',mat:'Материал',first:'Перв. примен.',tt:'ТТ',ra:'Ra',dup:'Дубли'}
 const checks71={...ruleTitles,docs:'Нет чертежа',spw:'Нет спецификации'}
@@ -130,29 +118,17 @@ function read33(){
  look.layerRules71=Object.fromEntries(Object.keys(checks71).map(k=>[k,parseLayers71($('layer71_'+k).value)]))
  look.layerRules71.fileNames=parseLayers71($('names72').value)
  queueMicrotask(()=>loadLayers71(snapshot))
- darkRead200()
  look.sbSep33=$('sbSep33').value
  look.drawFull70=$('file70').value==='full'
  look.drawDecimal69=$('file70').value==='decimal'
  if(drawShown200())requestAnimationFrame(()=>$('dwHead').refreshFile70?.())
- look.format46={}
- for(let el of document.querySelectorAll('[data-format46]')){
- let a=+el.querySelector('[data-cell60]').value,h=+el.querySelector('[data-head60]').value,wrap=el.querySelector('input').checked
-  if(a||h||wrap)look.format46[el.dataset.format46]={a,h,wrap}
- }
  look.internalName63=$('internalName63').checked
  look.decimalName63=$('decimalName63').checked
  setFileMode($('fullIndex60').checked)
- formats46()
  let previous36=look.geo36
  look.rules33=[...$('ruleList').children].map(row=>({text:row.querySelector('.edit').value.trim(),...Object.fromEntries([...row.querySelectorAll('input:checked')].map(e=>[e.value,true]))})).filter(x=>x.text)
- for(let id of ['pdfSheets','diffRa','hoverPdf','hover3','dock36','hidePki38','hideOther38'])look[id]=$(id).checked
- let moveTable=look.align38!==$('align38').value
- look.align38=$('align38').value
+ for(let id of ['pdfSheets','diffRa','hoverPdf','hover3','dock36'])look[id]=$(id).checked
  cancel33()
- if((look.hidePki38&&buy==='ПКИ')||(look.hideOther38&&buy==='Прочие'))buy=''
- gridSide38()
- if(moveTable)setTimeout(()=>gridSide38(true),0)
  look.geo36=$('geo36').value==='draw'
  if(sideChoice39()!==$('side36').value||look.geo36!==previous36||$('pair41').checked!==(look.pair41!==false)||$('thumbStyle').value!==look.thumbStyle&&!!look.thumbStyle)overrides36.clear()
  look.pair41=$('pair41').checked
@@ -162,13 +138,16 @@ function read33(){
  if(views36.includes(look.orientation39))look.side36=look.orientation39
  for(let id of ['hoverCol','thumbStyle'])look[id]=$(id).value
  setTimeout(refresh36,0)
- look.ra=$('ra33').value.trim();delete look.glass;look.rowH=Number($('rowH').value||32)
- look.openH111=Math.min(200,Math.max(22,Number($('openH111').value||look.rowH)));look.asmOpen111=$('asmOpen111').checked;look.dwOpen111=!$('dwMini111').checked;look.brackets111=$('brackets111').checked;look.dwQuickOff111=!$('dwQuickOn111').checked;drawQuick111();look.sharpSpw111=$('sharpSpw111').checked
- pdf33Settings();height33();setTimeout(()=>{if(drawShown200())rebuild33?.()},0)
+ look.ra=$('ra33').value.trim();delete look.glass
+ look.sharpSpw111=$('sharpSpw111').checked
+ pdf33Settings();setTimeout(()=>{if(drawShown200())rebuild33?.()},0)
 }
 let rebuild33=null,wheelSave33
 function height33(){
  document.body.style.setProperty('--row33',(look.rowH||32)+'px')
+ if(look.miniH200)document.body.style.setProperty('--mini200',look.miniH200+'px');else document.body.style.removeProperty('--mini200')
+ // Own heights of the main assembly, the subassemblies and the parts; 0 or nothing — as the other rows (37-quick-look200.css).
+ for(const k of ['mainH200','subH200','partH200']){document.body.classList.toggle(k,!!look[k]);document.body.style.setProperty('--'+k,(look[k]||0)+'px')}
  document.body.style.setProperty('--open111',(look.openH111||look.rowH||32)+'px')
  document.body.style.setProperty('--dw-row38',(look.dwRow38||48)+'px')
  document.body.style.setProperty('--dw-thumb38',(look.dwRow38||92)+'px')

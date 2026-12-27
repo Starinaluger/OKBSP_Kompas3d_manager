@@ -61,7 +61,8 @@ body.drawMode130:not(x-n130){min-width:0}main.drawMode{min-width:0}#drawingPanel
 .dwOpt{display:grid;grid-template-columns:18px 135px 1fr 30px;align-items:center;gap:9px;padding:7px;border-bottom:1px solid var(--ui-edge)}
 .dwOpt[hidden]{display:none}
 .dwOpt label{cursor:pointer;overflow-wrap:anywhere}
-.dwOpt:has(input:checked){background:var(--ui-sel)}
+/* The ground of a ticked line is the shadow of its tick: :has(:checked) made every tick of the program restyle the whole page (2026-12-27). */
+.dwOpt{overflow:hidden}.dwOpt>input:checked{box-shadow:0 0 0 1200px var(--ui-sel)}
 .dwOpt b,.dwPath b{color:var(--ui-accent)}
 .dwOpt b{text-align:right}
 .dwNums{display:flex;flex-direction:column;gap:2px;align-items:flex-start}

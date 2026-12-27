@@ -12,6 +12,7 @@ function viewMount190(){
  // The column stands on the right: the split is reversed (the preview on the left), so it goes first.
  wrap.prepend(aside)
  view190.aside=aside
+ if(detachedF200)$('lookWork190').textContent='Закрыть'
  $('lookWork190').onclick=()=>view190Toggle(false)
  // Внутр. / Децим.: the same switch as over the column of the table (look.decimal60, toggleIndex60).
  aside.querySelector('.lookCode190').onclick=e=>{
@@ -153,7 +154,7 @@ function lookDone200(res,wm){
 async function showLookPdf200(){
  const res=view190.sent
  if(!res)return
- view190Toggle(false)
+ if(!detachedF200)view190Toggle(false)
  await showNew130(res.folder,res.done)
 }
 // The assemblies with drawings, the main one first, indented by depth.
@@ -215,6 +216,7 @@ function viewMark190(i){
 }
 function view190Toggle(on=!document.body.dataset.view190){
  if(on&&(specMode||drawingsOpen||outside||buy||inFolder111()||$('workspace').hidden||!snapshot.project))return
+ if(!on&&detachedF200)return request('/mini200',{action:'closeViewer',sid:detachedF200}).catch(e=>noteStatus(e.message))
  viewMount190()
  let tr=$('rows').querySelector('tr.cursor40[data-id]')||$('rows').querySelector('tr.sel[data-id]')||$('rows').querySelector('tr[data-id]')
  if(on){
@@ -222,6 +224,9 @@ function view190Toggle(on=!document.body.dataset.view190){
   if(twoStrips200()){activeStrip200=stripOf200(halfViews190().main);setStrip200(activeStrip200)}
   const now=twoStrips200()&&strip190.pages[strip190.current]?.r
   if(now)tr=$('rows').querySelector('tr[data-id="'+now.id+'"]')||{dataset:{id:String(now.id)}}
+  if(nativeClient&&!detachedF200){
+   return request('/mini200',{action:'viewer',sid:snapshot.project,row:Number(tr?.dataset.id)||0}).catch(e=>noteStatus(e.message))
+  }
   document.body.dataset.view190='on';delete document.body.dataset.max190
   if(!twoStrips200()){activeStrip200=1;setStrip200(1)}
   view190.aside.hidden=false
@@ -266,7 +271,7 @@ document.addEventListener('keydown',e=>{
  if(lookOn&&e.ctrlKey&&!e.altKey&&e.code==='KeyF'&&!$('dlg').open){e.preventDefault();e.stopImmediatePropagation();$('lookFind190').focus();$('lookFind190').select();return}
  if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey)return
  if(e.target.closest('input,textarea,select,[contenteditable]')||$('dlg').open||!pop.hidden||locked200())return
- if(e.code==='KeyF'&&!e.shiftKey){e.preventDefault();view190Toggle();return}
+ if(e.code==='KeyF'&&!e.shiftKey){e.preventDefault();if(!e.repeat)view190Toggle();return}
  // Ctrl+F in «Просмотр» goes to its own search, not to the search of the tree (handled before the modifiers are left out).
  if(!lookOn)return
  // In «Просмотр» the arrows go through the drawings of the strip, Esc goes back to work.

@@ -1,0 +1,58 @@
+/* The path of each half (99-path-bar200.js) in its header, and the list of the assemblies as an arrow at its end. Both halves have the same
+   lines at the same height: the path with the export, the tabs with the search, the commands of the view, the contents. */
+.pathBox200{order:2;flex:1 1 0;min-width:0;display:flex;align-items:stretch;height:32px;box-sizing:border-box;color:var(--ui-muted);background:var(--ui-shade);border:1px solid var(--ui-edge);border-radius:6px;overflow:hidden}
+.pathCell200{flex:1 1 0;display:flex;align-items:center;gap:1px;min-width:0;padding:0 4px 0 2px;overflow:hidden;white-space:nowrap;font-size:13px}
+/* A short name is not cut for the sake of a long one: --c200 is its number of letters. The current object is cut last. */
+body .pathCell200>*{flex:0 1000 auto;min-width:min(calc(var(--c200,0)*1.2ch + 11px),5.5em);overflow:hidden;text-overflow:ellipsis}
+.pathCell200>:is(span,b){padding:0 5px}
+body .pathCell200>i{flex:none;min-width:0;font-style:normal;opacity:.6}
+body .pathCell200>b{flex:0 1 auto;min-width:min(calc(var(--c200,0)*1.1ch + 11px),9em);box-sizing:border-box;color:var(--ui-text);font-size:15px;font-weight:700}
+body .halfHead190 .pathCell200>button.plain{display:block;height:24px;min-height:0;padding:0 5px;border:0;border-radius:3px;font-size:13px;font-weight:400;color:inherit;background:transparent}
+body .halfHead190 .pathCell200>button.up200{position:sticky;left:0;z-index:1;flex:none;width:26px;min-width:26px;background:var(--ui-shade);margin-right:2px;font-weight:700;letter-spacing:1px;color:var(--ui-text)}
+body .halfHead190 .pathCell200>button.up200:disabled{opacity:1;color:color-mix(in srgb,var(--ui-muted) 55%,transparent)}
+body .halfHead190 .pathCell200>button.plain:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-2px}
+/* In a tight half the number gives way to the name; it is in the tip and in the table. */
+.pathBox200{container-type:inline-size}
+@container (max-width:300px){.pathCell200>b>.code200{display:none}}
+/* The assembly the table is narrowed to. */
+body .halfHead190 .pathCell200>.area200{border-radius:4px;color:var(--ui-text);background:color-mix(in srgb,var(--ui-accent) 34%,var(--ui-surface));box-shadow:inset 0 0 0 1px var(--ui-accent)}
+/* The field of the assembly is one button: the number in a quiet tone, the name, the arrow. */
+.rootField200{cursor:pointer}
+body .rootField200 .pathCell200{padding:0 0 0 12px}
+body .rootField200 .pathCell200>b{display:flex;align-items:baseline;gap:10px;min-width:0;padding:0;font-size:15px;font-weight:600}
+.rootField200 b>span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rootField200 b>.code200{flex:none;font-weight:400;color:var(--ui-muted)}
+body .halfHead190 .rootField200 .pathCell200>.area200{padding:2px 8px;margin-left:-8px}
+.rootField200 .rootPick200{border-left:0;color:var(--ui-muted)}
+@media (hover:hover){.rootField200:hover{border-color:var(--ui-accent);background:color-mix(in srgb,var(--ui-accent) 18%,var(--ui-surface))}.rootField200:hover .rootPick200{background:none;color:var(--ui-text)}}
+/* The list itself lies over the arrow, unseen: it keeps the choice and the keys, the menu below shows it. */
+.rootPick200{position:relative;flex:none;display:grid;place-items:center;width:32px;border-left:1px solid var(--ui-edge);color:var(--ui-text)}
+.rootPick200 svg{width:16px;height:16px}
+body:not(.small200) .halfHead190 .rootPick200>.halfRoot190{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;pointer-events:none}
+.rootPick200:has(.part200){color:var(--ui-accent)}
+.rootPick200:focus-within{outline:2px solid var(--ui-accent);outline-offset:-2px}
+@media (hover:hover){body .halfHead190 .pathCell200>button.plain:hover:not(:disabled),.rootPick200:hover{background:color-mix(in srgb,var(--ui-accent) 22%,transparent);color:var(--ui-text)}}
+/* The active half: a fill and a bar at the edge, so the side is told not by the colour alone. */
+.pathBox200.active200{color:var(--ui-text);background:color-mix(in srgb,var(--ui-accent) 26%,var(--ui-surface));border-color:var(--ui-accent);box-shadow:inset 3px 0 var(--ui-accent)}
+body .halfHead190 .active200 .pathCell200>button.up200{background:color-mix(in srgb,var(--ui-accent) 26%,var(--ui-surface));margin-left:2px}
+body[data-skin200]:not(.round200) .pathBox200,body[data-skin200]:not(.round200) .halfHead190 .pathCell200>:is(button.plain,.area200){border-radius:0}
+/* The way of the graph is the line of the commands of its half: the graph starts where the table does. */
+body:not(.small200) #graphPanel200#graphPanel200#graphPanel200 .web200{top:-2px}
+body:not(.small200) #graphPanel200#graphPanel200#graphPanel200 .trail200{height:29px;margin-bottom:4px}
+/* The small window has the list of the assemblies and no path. */
+body.small200 .pathCell200,body.small200 .rootPick200>svg{display:none}
+body.small200 .pathBox200{border:0;background:none;box-shadow:none}
+body.small200 .rootPick200{flex:1 1 0;width:auto;border:0;display:flex}
+/* The menu of the assemblies (openRootMenu200, 46-equal190.js): as wide as the field it opens from, a plain list with the lines of the tree. */
+#rootMenu200{position:fixed;z-index:1500;box-sizing:border-box;padding:4px;overflow:hidden auto;color:var(--ui-text);background:var(--ui-surface);border:1px solid var(--ui-accent);border-radius:6px;box-shadow:0 10px 34px #0007}
+#rootMenu200>button{display:flex;align-items:stretch;justify-content:flex-start;gap:0;width:100%;height:24px;min-height:0;padding:0 8px;border:0;border-radius:3px;background:transparent;color:var(--ui-text);font-size:14px;font-weight:400;text-align:left}
+#rootMenu200>button>span{flex:1;min-width:0;line-height:24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rootMenu200 small{margin-right:10px;font-size:inherit;color:var(--ui-muted)}
+#rootMenu200>button>i{position:relative;flex:0 0 20px}
+#rootMenu200>button>i:not([data-rail200=gap])::before{content:'';position:absolute;left:7px;top:0;bottom:0;border-left:1px dotted var(--ui-muted)}
+#rootMenu200>button>i[data-rail200=end]::before{bottom:50%}
+#rootMenu200>button>i:is([data-rail200=tee],[data-rail200=end])::after{content:'';position:absolute;left:7px;right:4px;top:50%;border-top:1px dotted var(--ui-muted)}
+#rootMenu200>button[aria-selected=true]{background:color-mix(in srgb,var(--ui-accent) 30%,var(--ui-surface));font-weight:600}
+#rootMenu200>button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ui-accent) 18%,var(--ui-surface));outline:0}
+#rootMenu200>button:focus-visible{box-shadow:inset 0 0 0 1px var(--ui-accent)}
+body[data-skin200]:not(.round200) #rootMenu200,body[data-skin200]:not(.round200) #rootMenu200>button{border-radius:0}

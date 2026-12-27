@@ -13,4 +13,4 @@ body.modern200 :is(#rows,#specRows,#buyRows,#dwBody){font-variant-numeric:tabula
 /* Small letters on a tinted ground: a step darker than the accent itself. */
 body.modern200:not(.dark) :is(#heads,#heads2,#specHeaders,#dwHead,#keyGuide) .modes80 button[aria-pressed=true]{color:color-mix(in srgb,var(--ui-accent) 78%,var(--ui-text))}
 body.modern200:not(.dark) #projects .project:not(.current) :is(.tabText200,button):not(#z200){color:color-mix(in srgb,var(--ui-muted) 75%,var(--ui-text))}
-#dlg #body:has(#advanced33)>nav>.group71:is(body.modern200 *){color:var(--ui-text);opacity:1}
+#dlg #body:is(#dlg.advanced200 *)>nav>.group71:is(body.modern200 *){color:var(--ui-text);opacity:1}

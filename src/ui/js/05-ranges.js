@@ -7,6 +7,7 @@ $('rows').onmousedown=e=>{
 if(e.button||e.target.closest('button,input,select,tr.context,.ownerText'))return
 let td=e.target.closest('[data-key]');if(!td)return
 let key=td.dataset.key
+if(!e.shiftKey&&!e.ctrlKey&&keepSet200(e,key))return
 if(!e.shiftKey||!originCell)originCell=key
 let keep=e.ctrlKey?new Set(picked):new Set()
 trail={keep,start:originCell}
@@ -19,11 +20,11 @@ $('rows').onmouseover=e=>{let td=e.target.closest('[data-key]');if(trail&&td&&!t
 window.addEventListener('mouseup',()=>trail=null)
 window.addEventListener('blur',()=>trail=null)
 function copyPickedCells122(){
- const keys=visibleCols(),rows=[],copiedColumns=new Set()
+ const keys=visibleCols(),rows=[],raws=[],copiedColumns=new Set()
  for(const tr of $('rows').rows){
   const row=data[tr.dataset.id]
   if(!row||tr.classList.contains('context'))continue
-  const values=new Map()
+  const values=new Map(),raw=new Map()
   for(const cell of tr.cells){
    const key=cell.dataset.key
    if(!picked.has(key))continue
@@ -34,16 +35,20 @@ function copyPickedCells122(){
     const name=cell.querySelector('[data-index-name63]')?row.name:''
     text=[code&&code!=='—'?code:'',name].filter(Boolean).join('-')||'—'
    }
+   if(column==='section')text=section130(row)
+   raw.set(column,rawCell200(row,column)??String(text??'').trim())
    values.set(column,String(text??'').replace(/[\t\r\n]+/g,' ').trim())
    copiedColumns.add(column)
   }
-  if(values.size)rows.push(values)
+  if(values.size){rows.push(values);raws.push(raw)}
  }
  const columns=keys.filter(key=>copiedColumns.has(key))
- return rows.map(row=>columns.map(key=>row.get(key)??'').join('\t')).join('\r\n')
+ const text=rows.map(row=>columns.map(key=>row.get(key)??'').join('\t')).join('\r\n')
+ cellClip200={text,grid:raws.map(row=>columns.map(key=>row.get(key)??'')),cols:columns}
+ return text
 }
 document.addEventListener('keydown',async e=>{
- if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyC'||!picked.size||!$('rows').getClientRects().length||
+ if(e.defaultPrevented||!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||e.code!=='KeyC'||cellHome200==='dw'&&drawingsOpen||!picked.size||!$('rows').getClientRects().length||
     wide45||document.querySelector('dialog[open]')||document.activeElement?.closest('input,textarea,[contenteditable="true"]'))return
  if(getSelection()?.toString())return
  const text=copyPickedCells122()
@@ -59,15 +64,11 @@ const fillSets76={
  cool:['Холодный','eef2f6 dde7f2 d3e6ee d2ebe8 d9e0f3 e0dcf2 e8e0ee dfe5e9 bfcddb a9c4e2 9fcadb 9ad3cc aab8e4 b9aee0 cbb2d8 b4c2cb 7f94aa 6f9ccb 62a8c2 5fb3a9 7c8fce 9180c8 a883bd 869aa7']
 }
 function fillSet76(){return Object.hasOwn(fillSets76,look.fillSet76)?look.fillSet76:'classic'}
-function fillPanel76(){
- return card74('Набор цветов для заливки','<p class="muted">Эти цвета предлагает окно «Заливка». Уже залитые ячейки свой цвет не меняют.</p>'+
-  Object.entries(fillSets76).map(([k,[name,colors]])=>'<label class="set74"><span><input type="radio" name="fillSet76" value="'+k+'" '+(k===fillSet76()?'checked':'')+'> '+name+'</span><span class="strip76">'+colors.split(' ').map(c=>'<i style="--paint:#'+c+'"></i>').join('')+'</span></label>').join(''))
-}
 function fillDialog76(keys){
 let colors=fillSets76[fillSet76()][1].split(' ')
 modal('Заливка ячеек · '+keys.length,digitLegend200()+'<div class="palette">'+colors.map(c=>'<button type="button" data-color="#'+c+'" style="--paint:#'+c+'"></button>').join('')+'</div>'+
  setting74('Насыщенность','<span class="fill76"><input type="range" id="fillAlpha76" min="10" max="100" step="5" value="'+fillAlpha76()+'"><output>'+fillAlpha76()+' %</output></span>','Чем меньше, тем прозрачнее. Действует на все залитые ячейки сразу')+
- '<p class="muted">Набор цветов меняется в «Настройки» → «Оформление».</p><div class="line"><button type="button" id="erase">Без заливки</button><span class="grow"></span>Свой цвет <input id="custom" type="color" value="#ffeb78"></div>',()=>apply($('custom').value))
+ '<p class="muted">Набор цветов меняется во «Внешнем виде» → «Цвета».</p><div class="line"><button type="button" id="erase">Без заливки</button><span class="grow"></span>Свой цвет <input id="custom" type="color" value="#ffeb78"></div>',()=>apply($('custom').value))
 function apply(c){saveStep();keys.forEach(k=>{if(c)paint[k]=c;else delete paint[k]});persist();render();$('dlg').close()}
 $('erase').onclick=()=>apply(null)
 $('body').querySelector('.digits200').onclick=e=>{const b=e.target.closest('[data-digit200]');if(b){digitRows200([...new Set(keys.map(k=>+k.split('-')[0]))],digitColors200[b.dataset.digit200]?.[1]);$('dlg').close()}}

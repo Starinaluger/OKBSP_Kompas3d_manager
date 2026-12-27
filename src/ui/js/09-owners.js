@@ -19,6 +19,8 @@
   g.ids.add(i);owners[i].add(g)
   if(shortIndex(x))indices[i].add(shortIndex(x))
  }
+ // An assembly without a drawing still has its specification to show (09-papers200.js).
+ for(const x of initial)if(x.a&&x.spw?.some(k=>snapshot.files[k]))group(x.id)
  rows.forEach((r,i)=>{if(!owners[i].size){let g=group(-1);owners[i].add(g);g.ids.add(i)}})
  const assemblies=new Map(),savedKey=r=>JSON.stringify([sid,r.key])
  // A drawing opens squeezed. What was opened by hand stays open.

@@ -1,6 +1,6 @@
 const measuring=document.createElement('canvas').getContext('2d')
 function measureCells(el){
- let css=getComputedStyle(el),font=look.font||css.fontFamily,px=Number(look.size)||parseFloat(css.fontSize)||13
+ let css=getComputedStyle(el),font=look.font||css.fontFamily,px=el===table&&tcSize200()||Number(look.size)||parseFloat(css.fontSize)||13
  measuring.font=(look.italic?'italic ':'')+(look.bold?'700 ':'500 ')+px+'px '+font
  let cache=new Map()
  return value=>{
@@ -24,27 +24,29 @@ function modelLinks(r,specs=false){
  const active=(attribute,label,content,tooltip=label)=>'<button type="button" class="plain" '+attribute+' aria-label="'+esc(label)+'" title="'+esc(tooltip)+'">'+content+'</button>'
  const model=hasModel?active('data-open','Открыть модель',modelIcon,'Открыть модель · '+baseName77(r.filename)):absent('Нет 3D-модели',modelIcon)
  const count=r.docs.length
- const drawing=count?active('data-doc',count===1?'Показать чертёж':'Выбрать чертёж',icon('doc'),
-  count===1?'Показать чертёж · двойной щелчок откроет в КОМПАСе\n'+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
+ const drawing=count?active('data-doc',count===1?'Открыть чертёж':'Выбрать чертёж',icon('doc'),
+  count===1?'Открыть чертёж в КОМПАСе\n'+(baseName77(snapshot.files[r.docs[0]])||'CDW'):'Связанных чертежей · '+count):absent('Нет чертежа КОМПАС',icon('doc'))
  const key=(specs||!structureSpw200()?structurePdfs200(r):r.pdf)[0],formats=(snapshot.pdfFormats?.[key]||'').trim().split(/\s+/).filter(Boolean)
  const label=formats.length?formats[0]+(formats.length>1?' ('+formats.length+')':''):'PDF'
  const tip=[formats.length?'Форматы листов · '+formats.join(' '):'Форматы листов недоступны',
   formats.length?'Всего листов · '+formats.length:'',baseName77(snapshot.files[key])].filter(Boolean).join('\n')
- const pdf=key?active('data-pdf','Показать PDF',esc(label),tip+'\nДвойной щелчок откроет PDF'):absent('Нет PDF','PDF',' noPdf110')
+ const pdf=key?active('data-pdf','Открыть PDF',esc(label),tip+'\nОткрыть PDF в приложении Windows'):absent('Нет PDF','PDF',' noPdf110')
  const sheets=r.spw||[]
- const spec=!r.a?'<span aria-hidden="true"></span>':sheets.length?active('data-spw110','Показать спецификацию','СП',
-  sheets.length===1?'Показать лист СП · двойной щелчок откроет в КОМПАСе\n'+(baseName77(snapshot.files[sheets[0]])||'SPW'):'Спецификаций · '+sheets.length):absent('Нет спецификации','СП')
+ const spec=!r.a?'<span aria-hidden="true"></span>':sheets.length?active('data-spw110','Открыть спецификацию','СП',
+  sheets.length===1?'Открыть СП в КОМПАСе\n'+(baseName77(snapshot.files[sheets[0]])||'SPW'):'Спецификаций · '+sheets.length):absent('Нет спецификации','СП')
  const cells={model,doc:drawing,spec,pdf},order=docOrder110().filter(k=>k!=='spec'||specs)
  return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>cells[k]).join('')+'</span>'
 }
-// The files of a specification in the grid of the documents: the SPW and how many sheets its PDF has; a pale «PDF» when it has none.
+// The files of a specification in the grid of the documents, in the places of the model, the drawing and the PDF of the other rows:
+// the SPW, its editable sheet (sheetButton150 in 33-spec-editor.js), the format of the PDF; a pale «PDF» when it has none.
 function specLinks200(key,specs){
  const pdf=snapshot.specPdf?.[key],sheets=pdf?(snapshot.pdfFormats?.[pdf]||'').trim().split(/\s+/).filter(Boolean):[]
- const text='PDF'+(sheets.length?' · '+sheets.length:'')
- const cells={file:'<button type="button" class="plain" data-spwfile200 title="'+esc('Открыть спецификацию в КОМПАСе\n'+baseName77(snapshot.files[key]))+'">СП</button>',
+ const text=sheets.length?sheets[0]+(sheets.length>1?' ('+sheets.length+')':''):'PDF'
+ const cells={model:'<button type="button" class="plain" data-spwfile200 title="'+esc('Открыть спецификацию в КОМПАСе\n'+baseName77(snapshot.files[key]))+'" aria-label="Открыть спецификацию">'+typeIcon200('spec')+'</button>',
+  doc:'<button type="button" class="plain" data-sheet150 title="Показать лист СП в просмотре · его можно править" aria-label="Показать лист СП">'+icon('doc')+'</button>',spec:'<span aria-hidden="true"></span>',
   pdf:pdf&&snapshot.files[pdf]?'<button type="button" class="plain" data-pdf33="'+esc(pdf)+'" title="'+esc('Открыть PDF · листов: '+(sheets.length||'не известно')+'\n'+baseName77(snapshot.files[pdf]))+'">'+text+'</button>':'<span class="docMissing61 noPdf110" title="PDF спецификации не выпущен" role="img" aria-label="PDF спецификации не выпущен">PDF</span>'}
- const order=docOrder110().filter(k=>k!=='spec'||specs),own=specs?'spec':'doc'
- return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>k==='pdf'?cells.pdf:k===own?cells.file:'<span aria-hidden="true"></span>').join('')+'</span>'
+ const order=docOrder110().filter(k=>k!=='spec'||specs)
+ return '<span class="docGrid61" style="grid-template-columns:'+order.map((k,i)=>k!=='pdf'?'minmax(18px,28px)':i===order.length-1?'minmax(44px,1fr)':'minmax(44px,64px)').join(' ')+'">'+order.map(k=>cells[k]).join('')+'</span>'
 }
 let fitted={}
 function longer60(a,b,measure){return measure(a)>=measure(b||'')?a:b}
@@ -54,7 +56,7 @@ function fitModels(){
  for(let k of visibleCols()){
   if(width[widthKey(k)])continue
   if(k==='docs'){fitted[k]=Math.max(showsSpecs110()?175:144,measure(cols[k][0])+36);continue}
-  let heading=measure(cols[k][0])+(k==='qty'?40:k==='idx'||k==='parentName'?70:k==='fname'?122:52)
+  let heading=measure(cols[k][0])+(look.tc200?28:k==='qty'?40:k==='idx'||k==='parentName'?70:k==='fname'?122:52)
   let w={preview:130,pdf:73,comment:130,type:135}[k]||0
   if(k==='pdf'&&look.pdfSheets!==false)for(let r of data)if(r.pdf.length)w=Math.max(w,Math.min(295,measure(pdf33Title(r.pdf[0]))+45))
   if(!['preview','docs','pdf','color'].includes(k))for(let r of data){
@@ -68,13 +70,37 @@ function fitModels(){
  }
 }
 function widthKey(k){return k==='idx'&&fullFile?'fullFile':k}
-function colWidth(k){if(foldedColumn38('main',k))return foldWidth38;return width[widthKey(k)]||fitted[k]||cols[k][1]}
+function ownWidth200(k){return width[widthKey(k)]||fitted[k]||cols[k][1]}
+function colWidth(k){if(foldedColumn38('main',k))return foldWidth38;return look.tc200&&k===nameCol200()&&nameWidth200()||ownWidth200(k)}
+// The columns as in Total Commander (99-tc-row200.js): the column of names takes the room that the others leave.
+function tcSize200(){return look.tc200?look.rows?.part?.size||0:0}
+function nameCol200(){return ['idx','name','fname','mark'].find(k=>visibleCols().includes(k)&&!foldedColumn38('main',k))}
+function tickWidth200(){return look.noTicks200?0:look.brackets111!==false&&!flat?Math.max(46,look.mainGap36||0):look.mainGap36||35}
+function freeWidth200(){
+ const room=table.parentNode.clientWidth,own=nameCol200()
+ return room&&room-tickWidth200()-visibleCols().reduce((a,k)=>a+(k===own?0:colWidth(k)),0)
+}
+function nameWidth200(){
+ const w=freeWidth200(),k=nameCol200(),set=width[widthKey(k)]
+ if(!w)return 0
+ // Too many columns for a narrow half: the names keep their own width and the table scrolls.
+ const least=set?Math.max(119,set):Math.max(180,Math.min(ownWidth200(k),table.parentNode.clientWidth*.55))
+ return Math.round(Math.max(least,w+Math.min(0,look.tcSlack200?.[side200]||0)))
+}
+// After a border is dragged the names stand as wide as they stood: a place left free at the right is kept as tcSlack200, and in a
+// table wider than its half it is the width of the column itself.
+function keepName200(k,to){
+ const free=freeWidth200(),all=look.tcSlack200??={}
+ if(to>free){delete all[side200];setColWidth(k,to)}
+ else{all[side200]=Math.round(to-free);if(width[widthKey(k)]>to)setColWidth(k,to)}
+}
 function setColWidth(k,w){width[widthKey(k)]=Math.round(w)}
 
 
 function sizeSide200(){
-table.style.width=((look.mainGap36||35)+visibleCols().reduce((a,k)=>a+colWidth(k),0))+'px'
-$('columns').innerHTML='<col style="width:'+(look.brackets111!==false&&!flat?Math.max(46,look.mainGap36||0):look.mainGap36||35)+'px">'+visibleCols().map(k=>'<col style="width:'+colWidth(k)+'px">').join('')
+const widths=[tickWidth200(),...visibleCols().map(colWidth)]
+table.style.width=widths.reduce((a,w)=>a+w,0)+'px'
+$('columns').innerHTML=widths.map(w=>'<col style="width:'+w+'px">').join('')
 }
 // Modes of a column under its title. A narrow column shows the current one only, and a click takes the next.
 const ownerModes80=[['idx','Внутр.','Внутренний индекс'],['mark','Децим.','Децимальный номер'],['name','Наим.','Наименование']]
@@ -94,10 +120,11 @@ heads.innerHTML='<th class="center"><input type="checkbox" id="all" title="Вс�
  const modes=k==='parentName'?modes80(ownerModes80,parentMode):k==='idx'?modes80(ownerModes80.slice(0,2),look.decimal60?'mark':'idx'):k==='fname'?modes80([['full','С инд.','Имя файла с индексом'],['bare','Без инд.','Имя файла без индекса']],look.fileIndex77===false?'bare':'full'):''
  const title=k==='idx'?'Переключить внутренний индекс и децимальный номер. Сейчас '+(look.decimal60?'децимальный номер':'внутренний индекс'):k==='fname'?'Показать имя файла '+(look.fileIndex77===false?'с индексом':'без индекса'):'Сортировать · убывание, возрастание, дерево'
  const filter=['qty','idx'].includes(k)?'':'<button class="plain filter '+(filters[k]?'active':'')+'" title="Фильтр · '+esc(cols[k][0])+'">'+icon('down')+'</button>'
- return '<th data-col="'+k+'" '+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':k==='fname'?'data-file77 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':k==='fname'?'Сортировать по имени файла':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+filter+modes+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
+ return '<th data-col="'+k+'" '+(filter&&filters[k]?'class="filtered200" ':'')+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':k==='fname'?'data-file77 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':k==='fname'?'Сортировать по имени файла':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+filter+modes+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
 }).join('')
 $('all').onchange=()=>{picked.clear();shown.forEach(({r})=>$('all').checked?selected.add(r.id):selected.delete(r.id));sync()}
 if(side200===2)$('all').id='all2'
+
 }
 function toggleIndex60(){look.decimal60=!look.decimal60;delete filters.idx;savePrefs();render()}
 function toggleFile77(){look.fileIndex77=look.fileIndex77===false;delete filters.fname;savePrefs();render()}
@@ -117,17 +144,29 @@ heads.onclick=e=>{
  if(sort){cycleModelSort63(sort.dataset.sort60);return}if(e.target.closest('.filter'))filterBox(e.target.closest('th').dataset.col)}
 heads.ondblclick=e=>{
  if(!e.target.matches('.resize'))return
- delete width[widthKey(e.target.parentNode.dataset.col)];fitModels();size();persist()
+ autoWidth200(e.target.parentNode.dataset.col)
+}
+function autoWidth200(k){
+ if(look.tc200&&k===nameCol200()){if(look.tcSlack200)delete look.tcSlack200[side200];delete width[widthKey(k)]}
+ else delete width[widthKey(k)]
+ fitModels();size();persist()
 }
 heads.onpointerdown=e=>{
 if(e.button||!e.target.matches('.resize'))return
 let k=e.target.parentNode.dataset.col,x=e.clientX,w=colWidth(k),el=e.target
 const boundary=resizeBoundary42(el,x)
+// The column of names keeps its width while another border is dragged, so the border stays under the mouse.
+const own=look.tc200&&nameCol200(),stand=own&&colWidth(own)
 el.setPointerCapture(e.pointerId)
-el.onpointermove=v=>{setColWidth(k,Math.max(k==='idx'?119:52,w+boundary.delta(v.clientX)));size();boundary.follow()}
+el.onpointermove=v=>{
+ const to=Math.round(Math.max(k==='idx'||k===own?119:own?30:52,w+boundary.delta(v.clientX)))
+ if(k!==own)setColWidth(k,to)
+ if(own)keepName200(own,k===own?to:stand)
+ size();boundary.follow()
+}
 el.onlostpointercapture=()=>{el.onpointermove=null;persist()}
 }
-heads.ondblclick=e=>{if(e.target.matches('.resize')){let k=e.target.parentNode.dataset.col;delete width[widthKey(k)];fitModels();size();persist()}}
+heads.ondblclick=e=>{if(e.target.matches('.resize'))autoWidth200(e.target.parentNode.dataset.col)}
 heads.ondragstart=e=>{drag=e.target.closest('th').dataset.col;e.dataTransfer.setData('text/plain',drag)}
 heads.ondragover=e=>{if(!drag)return;e.preventDefault();heads.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'));e.target.closest('th')?.classList.add('drop')}
 heads.ondragend=()=>{drag=null;heads.querySelectorAll('.drop').forEach(x=>x.classList.remove('drop'))}

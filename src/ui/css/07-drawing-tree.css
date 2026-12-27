@@ -12,7 +12,7 @@
 #dwBody .tree42 .dwNum{font-weight:600}
 #dwBody .tree42 strong{font-size:1.04em}
 #dwBody .file42{padding-left:calc(7px + min(42px,var(--level42)*10px))!important}
-#dwBody .dwGroup:has(.tree42) td{cursor:pointer}
+#dwBody .dwGroup.dwTree200 td{cursor:pointer}
  #dwBody tr[data-copy] textarea{display:block;margin-block:0;line-height:1.35}
 .pages42{justify-content:center;gap:12px;padding:4px;flex-shrink:0}
 .pages42 span{font-variant-numeric:tabular-nums}

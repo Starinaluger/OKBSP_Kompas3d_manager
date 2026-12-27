@@ -37,7 +37,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(content)
             return
         if self.path=='/clipboard-window':return self.reply(200,(assets/'ui'/'clipboard.html').read_text('utf8'),'text/html')
-        if self.path!='/' and not self.path.startswith('/?small='):return self.reply(404,'')
+        if self.path!='/' and not self.path.startswith(('/?small=','/?viewer=')):return self.reply(404,'')
 
         prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
         page=ui_page()
@@ -183,4 +183,4 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200,'Открыт PDF · '+p.name)
             doc=open_for_edit(p)
             self.reply(200,('КОМПАС оставил только чтение. Проверьте права и блокировку файла · ' if doc.ReadOnly else 'Редактирование · ')+p.name)
-        except Exception as e:self.reply(500,'КОМПАС не открыл файл. '+str(e))
+        except Exception as e:self.reply(500,('Не удалось открыть PDF. ' if p.suffix.lower()=='.pdf' else 'КОМПАС не открыл файл. ')+str(e))

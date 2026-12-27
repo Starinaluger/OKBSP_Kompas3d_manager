@@ -2,7 +2,7 @@
 body[data-max190=left] .split36>:is(.panel,.dwGrid){display:none}
 body[data-max190=left] .split36>.dock36{flex:1 1 auto}
 body[data-max190=left] .split36>.dock36>.panelGrip39{display:none}
-body[data-max190=right] .split36>.dock36:not(.dock2190),body[data-max190] .split36>.mid190{display:none}
+body[data-max190=right] .split36>.dock36:not(.dock2190),body[data-max190] .split36>.mid190>:not(#count){display:none}
 body[data-max190=left] .split36>.dock2190{display:none}
 .dockHeader134{cursor:default;user-select:none}
 /* The card and «Замечания» at the right half, by the data. */
@@ -110,9 +110,10 @@ body[data-side42=left] .halfBar190{flex-direction:row-reverse}
 .one190>.mid190{cursor:default}
 /* The list of sources belongs to «Просмотр» only: the other views are chosen in the header. */
 .halves190>.dock36:not([data-half190view=auto])>.dockHeader134>.dockSource134{display:none}
-body[data-max190=left] .halfBar190>:not([data-half190=main]),body[data-max190=right] .halfBar190>:not([data-half190=other]){display:none}
+body[data-max190=left] .halfBar190>:not([data-half190=main],i),body[data-max190=right] .halfBar190>:not([data-half190=other],i){display:none}
 body[data-max190=left] :is(.halfHead190,.cell200,.findCell200)[data-half190=main],body[data-max190=left] .halves190>.dock36:not(.dock2190){flex:1 1 0}
 /* «Просмотр» (F) has its own column instead of the headers. */
+body.detachedF200>header{display:none!important}
 body[data-view190] .halves190{padding-top:0}
 body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!important}
 
@@ -126,8 +127,8 @@ body[data-view190] .halves190>:is(.halfBar190,.mid190,.dock2190){display:none!im
 #drawingPanel.half200.stale200>*{display:none!important}
 #drawingPanel.half200.stale200::before{content:attr(data-wait200);padding:20px;text-align:center;color:var(--ui-muted)}
 /* The current row looks the same in «Структура» and in «Чертежи»: a fill and a frame over the whole width. */
-body #rows tr.cursor40>td,body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
-body #rows tr.cursor40>td:first-child,body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
+body #drawingPanel #dwBody tr.at200>td{outline:0;box-shadow:inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
+body #drawingPanel #dwBody tr.at200>td:first-child{box-shadow:inset 6px 0 var(--ui-accent),inset 0 2px var(--ui-accent),inset 0 -2px var(--ui-accent),inset 0 0 0 200px color-mix(in srgb,var(--ui-accent) 24%,transparent)!important}
 body:not([data-view190]) .halves190>.dock36:is([data-half190view=dw],[data-half190view=files],[data-half190view=tree2],[data-half190view=graph]){display:none!important}
 body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=other],body[data-max190=right] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]{display:none!important}
 body[data-max190=left] .halves190>.half200:is(#drawingPanel,#folderView111,#tree2Panel200,#graphPanel200)[data-half200=main]:not([hidden]){flex:1 1 0}
@@ -210,6 +211,7 @@ body[data-side42=right] .mid190 .side200 svg{transform:scaleX(-1)}
 #chipPop200 button{height:26px;min-height:0;padding:0 10px;border-radius:13px;font-size:12px;font-weight:400;border:1px solid var(--ui-edge);background:transparent;color:var(--ui-text)}
 #chipPop200 .chip200[aria-pressed=true]{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--actionInk,#fff);font-weight:600}
 #chipPop200 .chipSet200{border:0;padding:0 6px}
+body[data-palette] #chipPop200 .chip200[data-off200],body[data-palette] .chipTags200 button[data-off200]{background:var(--state-bad)!important;border-color:var(--state-bad)!important;color:#fff!important;font-weight:600;text-decoration:line-through}
 body[data-view190] .halves190>.find200{display:none!important}
 #chips200{position:fixed;inset:auto;margin:0;padding:8px;width:290px;max-height:80vh;overflow:auto;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);box-shadow:0 8px 28px #0005}
 #chips200 .row200{display:flex;align-items:center;gap:2px}
@@ -548,7 +550,7 @@ body[data-palette] #spaces200 button[aria-pressed=true]{background:var(--ui-acce
 .linkFiles200{height:min(176px,24vh);overflow:auto;border:1px solid var(--ui-edge);border-radius:6px;padding:4px}
 .linkFiles200 p{padding:5px 7px}
 .linkFiles200 label{display:flex;align-items:center;gap:8px;padding:4px 7px;border-radius:4px;cursor:pointer}
-.linkFiles200 label:has(:checked){background:color-mix(in srgb,var(--ui-accent) 18%,transparent)}
+.linkFiles200 label{overflow:hidden}.linkFiles200 input:checked{box-shadow:0 0 0 1200px color-mix(in srgb,var(--ui-accent) 18%,transparent)}
 .linkFiles200 label span{min-width:0;overflow-wrap:anywhere}
 .linkFiles200 small{margin-left:8px;color:var(--ui-muted)}
 

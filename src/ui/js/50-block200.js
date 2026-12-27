@@ -1,6 +1,7 @@
 // The frame round the block of the assembly in hand (user's request 2026-12-22): its row and everything under it, in
 // «Структура» and in «Чертежи». The current row may be the assembly itself, its specification or a part of it, so the
-// frame stays while one goes down the block. The whole product has no frame: it would run round the table.
+// frame stays while one goes down the block. The assembly at the top of the table is framed with what lies in it down to its first
+// subassembly (user's request 2026-12-27): a frame of the whole product would run round the table.
 // The frame is one box over the table, not borders of the cells: the box lies in a strip that sticks to the left edge of
 // the scrolling area, so both its sides are seen however far the columns are scrolled. «Слои → Рамка вокруг сборки».
 // In «Структура» a bracket of the shape of «Чертежи» goes with it (the user chose both): from the row of the assembly to
@@ -12,9 +13,17 @@ function treeBlock200(at){
  if(!row||flat||out182)return []
  let a=data[+(row.dataset.id??row.dataset.owner42)]
  if(a&&!a.a)a=data[a.parent]
- if(!a||a.parent==null)return []
+ if(!a)return []
+ const all=[...$('rows').rows].filter(tr=>!tr.hidden),top=all.find(tr=>data[+tr.dataset.id]?.a)
+ if(a.parent==null||top&&+top.dataset.id===a.id){
+  const from=all.indexOf(top),end=all.findIndex((tr,i)=>i>from&&data[+tr.dataset.id]?.a)
+  if(!top||+top.dataset.id!==a.id)return []
+  const list=all.slice(from,end<0?undefined:end)
+  // A part that stands after the subassemblies is not in that block.
+  return list.includes(row)?Object.assign(list,{main200:true}):[]
+ }
  const inside=tr=>{for(let r=data[+(tr.dataset.id??tr.dataset.owner42)];r;r=data[r.parent])if(r===a)return true;return false}
- return [...$('rows').rows].filter(tr=>!tr.hidden&&inside(tr))
+ return all.filter(inside)
 }
 function drawBlock200(at){
  const body=$('dwBody'),row=at||body.querySelector('tr.at200:not([hidden])')
@@ -22,10 +31,10 @@ function drawBlock200(at){
  const depth=tr=>parseFloat(tr.querySelector('.dwPath.tree42')?.style.paddingLeft)
  let head=row
  while(head&&!head.matches('.dwGroup'))head=head.previousElementSibling
- // Without the tree of the assemblies there are no levels; the first level is the product.
- if(!head||!(depth(head)>5))return []
- const list=[head]
- for(let tr=head.nextElementSibling;tr&&!(tr.matches('.dwGroup')&&!(depth(tr)>depth(head)));tr=tr.nextElementSibling)if(!tr.hidden)list.push(tr)
+ // Without the tree of the assemblies there are no levels; the first level is the product, framed down to its first subassembly.
+ if(!head||!(depth(head)>=0))return []
+ const list=[head],main=!(depth(head)>5)
+ for(let tr=head.nextElementSibling;tr&&!(tr.matches('.dwGroup')&&(main||!(depth(tr)>depth(head))));tr=tr.nextElementSibling)if(!tr.hidden)list.push(tr)
  return list
 }
 // Where a row chosen elsewhere stops (centerRow200, 16-dock.js): in the middle, but the assembly it belongs to is seen
@@ -41,8 +50,9 @@ function fitBlock200(row,want,top,bottom){
 function frameBlock200(box,rows,bracket,frame200){
  if(!box)return
  let layer=box.querySelector(':scope>.blockLayer200')
- const seen=(frame200||bracket)&&box.offsetWidth?rows().filter(tr=>tr.offsetHeight):[]
- if(seen.length<2){if(layer)layer.hidden=true;return}
+ const all=(frame200||bracket)&&box.offsetWidth?rows():[],seen=all.filter(tr=>tr.offsetHeight)
+ if(seen.length<2)bracket=false
+ if(seen.length<(all.main200&&frame200?1:2)){if(layer)layer.hidden=true;return}
  if(!layer){layer=document.createElement('div');layer.className='blockLayer200';layer.innerHTML='<i></i><div></div>';box.append(layer)}
  layer.hidden=false
  const zero=layer.getBoundingClientRect().top,first=seen[0].getBoundingClientRect(),last=seen.at(-1).getBoundingClientRect()

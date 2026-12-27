@@ -24,6 +24,8 @@
   return [...(enabled.length?[action(true,enabled)]:[]),...(disabled.length?[action(false,disabled)]:[])]
  }
  dwGrid.oncontextmenu=e=>{
+  const paper=e.target.closest('tr.paperRow200')
+  if(paper)return menuPaper200(e,paper)
   let tr=e.target.closest('tr[data-copy]'),td=e.target.closest('td')
   if(tr&&td?.cellIndex===0){
  e.preventDefault();let k=rows[+tr.dataset.copy].key,map=look.check42??={}
@@ -61,6 +63,7 @@
     ...(actions.length?[...actions,null]:[]),
     ['Перейти к модели',()=>locate70(tr)],
     ...graphAct200(owner200,rows[i].key),
+    ['Создать извещение…',()=>izvCreate200([owner200]),!local||!owner200],
     ['Прочитать ссылки чертежа…',()=>task('Читаю связи чертежа…',async()=>{
      const result=await request('/cdw',{inspectLinks:rows[i].key})
      const list=paths=>paths.length?'<ul>'+paths.map(path=>'<li style="overflow-wrap:anywhere">'+esc(path)+'</li>').join('')+'</ul>':'<p>Связей не найдено</p>'

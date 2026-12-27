@@ -18,7 +18,7 @@ function treeHits182(matches,q){
    n*=Number(p.qty)||1
   }
  }
- const what=[$('query').value.trim(),[...(filters.chips182||[])].join(' / ')].filter(Boolean).join(' · ')
+ const what=[$('query').value.trim(),chipsOn200(filters.chips182).join(' / ')].filter(Boolean).join(' · ')
  const out=new Map()
  for(const [id,n] of count)out.set(id,'<span class="hits182" title="Найдено в этой ветке с учётом количества вхождений">'+esc(what)+' · '+n+' шт</span>')
  return out

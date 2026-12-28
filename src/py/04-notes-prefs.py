@@ -100,6 +100,8 @@ def client_file():
 prefsFile=storage/'settings45.json'
 prefsBackup=storage/'settings.json'
 prefsCopies=storage/'Копии настроек'
+# The classifier alone looks as the manager does; it only reads the settings.
+if solo200:prefsFile=main200/'settings45.json';prefsBackup=main200/'settings.json';prefsCopies=main200/'Копии настроек'
 def factory_prefs132():
     try:
         result=json.loads((assets/'Настройки.json').read_text(encoding='utf-8-sig'))
@@ -127,6 +129,7 @@ def prefs_load():
         except (OSError,ValueError):pass
     return factory
 def prefs_save(params):
+    if solo200:return {}
     names=('okbsp3','okbspThemes','okbspLook','okbsp.tree.order')
     result={k:params[k] for k in names if k in params and isinstance(params[k],dict)}
     require(result.get('okbspLook'),'Получены неполные настройки')

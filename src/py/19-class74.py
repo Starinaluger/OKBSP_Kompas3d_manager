@@ -490,7 +490,9 @@ def suggest74(shape,threads=()):
     flat=flatten74(shape);groups=round74(shape,flat)
     loops=outline74(flat);area,raw=loops[0]
     L,B=box74(list(points74(raw)));H=flat['z'][1]-flat['z'][0]
-    if bends74(groups,flat,B):raise ValueError('Похоже на гнутую деталь из листа. Проверьте подкласс 745')
+    if bends74(groups,flat,B):
+        try:return suggest745(shape)
+        except ValueError as e:raise ValueError('Похоже на гнутую деталь из листа. Проверьте подкласс 745. '+str(e))
     if H>=B:raise ValueError('Не плоская: высота '+str(round(H,2)).replace('.',',')+' не меньше ширины '+str(round(B,2)).replace('.',','))
     P=list(points74(raw))
     for e in raw:
@@ -634,7 +636,7 @@ def eskd_item74(features):
     signs=variants74(features);codes=list(signs)
     if not codes:number74(features);raise ValueError('Проверьте признаки')
     if features.get('use','plain')!='plain':number74(features)
-    base=local_codes71('74');sure=len(codes)==1 and 'use' not in (features.get('doubt') or {})
+    sure=len(codes)==1 and 'use' not in (features.get('doubt') or {})
     same=os.path.commonprefix(codes)
     return dict(features=features,code=codes[0] if sure else '',mask=same.ljust(6,'_'),
-                why=why_item74(features,signs),variants=[dict(code=c,signs=signs[c],known=c in base if base else None) for c in codes],known=codes[0] in base if base and sure else None)
+                why=why_item74(features,signs),variants=[dict(code=c,signs=signs[c]) for c in codes])

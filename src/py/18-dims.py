@@ -110,7 +110,10 @@ def dims_light200(d,p,refs,skip=()):
     """Lights the loose sizes of an open drawing instead of those lit before."""
     gencache.EnsureModule('{0422828C-F174-495E-AC5D-D31014DBBE87}',0,1,0)
     lib=gencache.GetModuleForTypelib('{0422828C-F174-495E-AC5D-D31014DBBE87}',0,1,0)
-    flat=lib.ksDocument2D(lib.KompasObject(GetActiveObject('Kompas.Application.5')._oleobj_).TransferInterface(d,1,0)._oleobj_)
+    flat=lib.KompasObject(GetActiveObject('Kompas.Application.5')._oleobj_).TransferInterface(d,1,0)
+    # The two interfaces came from different processes: the drawing is open in one КОМПАС and the other has answered.
+    require(flat is not None,'Запущено несколько КОМПАСов, и чертёж открыт не в том, который ответил. Сохраните работу, закройте лишний КОМПАС и повторите.')
+    flat=lib.ksDocument2D(flat._oleobj_)
     for r in LIT200.pop(p,([],()))[0]:flat.ksLightObj(r,0)
     lit={s:at for s,at in refs.items() if s not in skip}
     LIT200[p]=([r for r,_ in lit.values()],skip)

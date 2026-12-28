@@ -6,8 +6,7 @@ from pathlib import Path
 
 SRC=Path(__file__).resolve().parents[1]/'src/py'
 api={'Path':Path,'re':re}
-for name in ('19-class71.py','19-class74.py'):exec((SRC/name).read_text('utf8'),api)
-api['local_codes71']=lambda cls='71':None
+for name in ('19-class71.py','19-class721.py','19-class753.py','19-class73.py','19-class74.py'):exec((SRC/name).read_text('utf8'),api)
 
 def poly(*pts):return [('L',a,b) for a,b in zip(pts,pts[1:]+pts[:1])]
 def rect(L,B):return poly((0,0),(L,0),(L,B),(0,B))
@@ -215,8 +214,7 @@ class TestDispatch(unittest.TestCase):
     """Class 71 first, then 741; one file with several versions."""
     def setUp(self):
         self.ns={'Path':Path,'re':re}
-        for name in ('19-class71.py','19-class74.py'):exec((SRC/name).read_text('utf8'),self.ns)
-        self.ns['local_codes71']=lambda cls='71':None
+        for name in ('19-class71.py','19-class721.py','19-class753.py','19-class73.py','19-class74.py'):exec((SRC/name).read_text('utf8'),self.ns)
 
     def test_manual_codes_of_both_classes(self):
         run=self.ns['class_action71']

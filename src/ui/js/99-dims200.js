@@ -1,11 +1,12 @@
 // «Проверка размеров» («Вид» in «Просмотр», the user's request of 2026-12-26): the sizes of a drawing with an end that holds on to nothing are marked on
 // its sheet, a dot at each loose end. The sheet comes first, the marks later: КОМПАС reads the sizes (POST /dims200, 18-dims.py), once for each version of the file.
-// Off by default (look.dimCheck200). A size left free on purpose: right button → «Не проверять», the same list as the other remarks (67-skips200.js).
+// On until it is switched off (look.dimCheck200 is false; the user's request of 2026-12-28). A size left free on purpose: right button → «Не проверять», the same list as the other remarks (67-skips200.js).
 paths.ok200='M5 12.5l4.5 4.5L19 7.5'
 const dims200={project:'',got:new Map(),known:new Map(),busy:'',turn:new Map(),file:new Map(),wait:false}
 // auto: the drawings rebuilt by the program (the user's request of 2026-12-28), their loose sizes are marked with the check switched off too.
 dims200.auto=new Set()
-const dimsOn200=key=>local&&(!!look.dimCheck200||dims200.auto.has(key))
+const dimCheckOn200=()=>look.dimCheck200!==false
+const dimsOn200=key=>local&&(dimCheckOn200()||dims200.auto.has(key))
 const dimKey200=p=>!p||p.spec||specPage200(p)?'':p.pdf?drawingOf200(p):/\.cdw$/i.test(snapshot.files[p.key]||'')?p.key:''
 function looseDims200(r){
  if(!dimsOn200(r.key)||r.error||r.old200)return []
@@ -25,7 +26,7 @@ function dimRowTip200(list){
 }
 // The drawings read in the earlier sessions: asked once for a reading of the project, КОМПАС is not needed.
 async function dimsKnown200(){
- if(!local||!look.dimCheck200&&!dims200.auto.size||!snapshot.project||!snapshot.settled200)return
+ if(!local||!dimCheckOn200()&&!dims200.auto.size||!snapshot.project||!snapshot.settled200)return
  dimsGot200('')
  const at=snapshot.project+'|'+snapshot.stamp
  if(dims200.asked===at)return
@@ -171,7 +172,7 @@ function dimsRenewed200(items){
  for(const x of items){
   if(!x.dims||!x.version)continue
   const n=dimFree200(x.key,x.dims).length
-  if(!n){dims200.auto.delete(x.key);if(look.dimCheck200)dims200.known.set(x.key,{...x.dims,version:x.version});continue}
+  if(!n){dims200.auto.delete(x.key);if(dimCheckOn200())dims200.known.set(x.key,{...x.dims,version:x.version});continue}
   loose+=n;files++;dims200.auto.add(x.key);dims200.known.set(x.key,{...x.dims,version:x.version})
  }
  scheduleCount181()
@@ -183,8 +184,8 @@ function dimsSwitch200(){
  // Pressed on a sheet marked by itself: the marks go away.
  const was=dimsOn200(dimKey200(strip190.pages[strip190.current]))
  dims200.auto.clear()
- if(was)delete look.dimCheck200;else look.dimCheck200=true
- if(look.dimCheck200)for(const [key,got] of dims200.got)if(got?.error||got?.missed)dims200.got.delete(key)
+ if(was)look.dimCheck200=false;else delete look.dimCheck200
+ if(!was)for(const [key,got] of dims200.got)if(got?.error||got?.missed)dims200.got.delete(key)
  savePrefs();strip190.dimAt200='';scheduleCount181()
  if(drawShown200())$('dwBody').dimsChanged200?.()
  for(const x of Object.values(strips200))if(x.box)inStrip200(x.n,()=>{dimsPaint200();dimsRest200()})

@@ -128,6 +128,9 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .tab74:is(:hover,:focus-within) [data-shut]{opacity:1}
 #class71 .window74{display:flex;gap:14px;height:calc(90vh - 184px);min-height:440px}
 #class71 .top74{flex:none}
+/* A model over the window. */
+#class71 .window74{position:relative}
+#class71.over74 .window74:after{content:'Отпустите модель';position:absolute;inset:0;z-index:5;display:grid;place-items:center;font-size:20px;font-weight:600;color:var(--ui-accent);background:color-mix(in srgb,var(--ui-bg) 86%,transparent);border:2px dashed var(--ui-accent);border-radius:var(--radius200,4px);pointer-events:none}
 #class71 .part74{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 #class71 .part74>*{flex:none}
 #class71 [data-executions]{margin-bottom:10px;max-height:210px;overflow:auto;scrollbar-width:thin}
@@ -152,8 +155,12 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .sheet74{display:block;flex:1;width:100%;height:auto;min-height:0;margin-top:5px;padding:0;border:1px solid var(--ui-edge);border-radius:0;background:#fff;cursor:zoom-in;overflow:hidden}
 #class71 .drawHead74{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #class71 .drawHead74 label{display:flex;align-items:center;gap:6px;cursor:pointer}
-#class71 .dark74 .sheet74{background:var(--darkPaper200,#1f1f1f)}
-#class71 .dark74 .sheet74 img{filter:var(--darkFilter200,invert(.88) hue-rotate(180deg))}
+#class71 [data-model] .drawHead74 label{visibility:hidden}
+#class71 [data-model]:not(.big74) .sheet74{flex:none;height:auto}
+#class71 [data-model]:not(.big74) .sheet74 img{height:auto;max-height:260px;filter:none}
+#class71 .no74{color:var(--ui-danger,#e5736b);font-size:14px}
+#class71 .dark74:not([data-model]) .sheet74{background:var(--darkPaper200,#1f1f1f)}
+#class71 .dark74:not([data-model]) .sheet74 img{filter:var(--darkFilter200,invert(.88) hue-rotate(180deg))}
 #class71 .sheet74 img{display:block;width:100%;height:100%;object-fit:contain}
 #class71 figure>small{display:block;margin-top:4px;overflow-wrap:anywhere}
 #class71 figure.big74{position:fixed;inset:2vh 2vw;width:auto;height:auto;color:inherit;margin:0;padding:12px;background:var(--ui-panel,var(--ui-bg));border:1px solid var(--ui-accent)}
@@ -210,6 +217,14 @@ body.dark #class71 svg.draw74{--f1:color-mix(in srgb,var(--bg) 84%,var(--ink));-
 #class71 .one74{flex:none}
 #class71 .one74+.facts74{flex:1}
 #class71 .pics74+.facts74{max-height:60%}
+#class71 .ask74 :is(.cards74,.stepsHead74){display:none}
+#class71 .ask74 .facts74{flex:1;max-height:none;margin-top:0}
+#class71 .use74{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
+#class71 .use74[hidden]{display:none}
+#class71 .uses74{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin:8px 0}
+#class71 .uses74 .step74{flex-direction:row;align-items:center;gap:10px;padding:3px 8px 3px 3px}#class71 .uses74 :is(svg.draw74,.pic74){flex:none;width:84px;height:56px}#class71 .uses74 .draw74 text{display:none}#class71 .uses74 .step74 span{margin:0;font-size:inherit}#class71 .uses74 .step74 b{margin:0}#class71 .uses74 small{display:block;font-size:12px}#class71 .uses74 em{margin:0 0 0 7px}
+#class71 .use74 [aria-pressed=true]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent);background:var(--ui-sel);color:var(--ui-text)}
+#class71 .use74 .line{flex-wrap:wrap}
 #class71 .why74{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
 #class71 .why74>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin-top:5px;line-height:1.35}
 #class71 .why74 div b{font-variant-numeric:tabular-nums}
@@ -225,6 +240,10 @@ body.dark #class71 svg.draw74{--f1:color-mix(in srgb,var(--bg) 84%,var(--ink));-
 #class71 .step74 .draw74 text{font-size:calc(13px*var(--k))}
 #class71 .keep74{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-top:6px}
 #class71 .part74>figure:has(.sheet74[hidden]){flex:none;min-height:0}
+/* Nothing is chosen: the place for the drawing asks for a model. */
+#class71 .part74>figure.empty74{flex:1 1 180px}
+#class71 .empty74 .drawHead74{display:none}
+#class71 .empty74>p{flex:1;display:grid;place-items:center;margin:0;padding:24px;text-align:center;font-size:15px;border:1px dashed var(--ui-edge)}
 #class71 .part74>figure p{margin:4px 0}
 #designations121 #classOut200{display:inline-flex;align-items:center;gap:7px;margin-bottom:9px}
 #class71 .say74 button{min-height:0;height:20px;padding:0 6px;color:var(--ui-accent)}
@@ -234,6 +253,8 @@ body.class200{min-width:0;overflow:hidden}
 #dlg:is(.class200 *):is(.class200 *){position:fixed;inset:0;width:100vw!important;max-width:none!important;height:100vh!important;max-height:none!important;margin:0;padding:10px 12px;border:0;border-radius:0;box-shadow:none;translate:none!important;transform:none!important;overflow:auto;box-sizing:border-box}
 .class200 #heading,.class200 #form>.line,.class200 #error:empty{display:none!important}
 .class200 #class71 .window74{height:calc(100vh - 22px);min-height:420px}
+/* The dialog is the whole window: no frame of the focus around it. */
+.class200 #dlg:focus-visible{outline:none}
 .class200 #class71 .part74{min-height:0}
 #classPin200{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
 #classPin200 svg{width:16px;height:16px;margin:0}

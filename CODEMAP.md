@@ -77,7 +77,7 @@
 | Заменить текст | 09-replace.js:114 | replaceDrawingText · 09-replace.js:1 | /cdw | cdw_action · `14-drawings.py`:120 |
 | Применить изменения | 10-apply.js:67 | submitReview · 10-apply.js:5 | /apply | apply_changes · `11-apply-changes.py`:4 |
 | PDF | 17-export.js:168 | export42 · 17-export.js:123 | /export | export · `08-export-pdf.py`:146 |
-| Открыть модель из структуры | 05-open.js:8 | openFile · 05-open.js:4 | /open/… | open_for_edit · `03-kompas.py`:33 |
+| Открыть модель из структуры | 05-open.js:9 | openFile · 05-open.js:5 | /open/… | open_for_edit · `03-kompas.py`:33 |
 | Открыть модель из папки | 26-files-actions.js:3 | openFile111 · 26-files-actions.js:1 | /files111 | open_for_edit · `03-kompas.py`:33 |
 | Изменить компонент | 19-component-dialogs.js:22 | changeDialog46 · 19-component-dialogs.js:1 | /change46 | change46 · `17-replace-component.py`:291 |
 | Проверить свойства | 10-apply.js:13 | submitReview · 10-apply.js:5 | /preflight | preflight · `12-excel-history.py`:213 |
@@ -102,11 +102,11 @@
 | `/clipboard` | `clipboard_text` | `19-thumbs.py`:29 | 05-cells200.js, 25-structure.js |
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js, 38-tree-search.js |
 | `/specPreview` | `spec_preview` | `18-spec-preview.py`:153 | 05-class-draw.js, 14-preview.js, 26-files-look.js, 42-strip190.js, 65-drawing-window200.js, 75-links200.js, 80-sheet-state200.js |
-| `/dims200` | `dims200` | `18-dims.py`:157 | 99-dims200.js, 99-field200.js |
+| `/dims200` | `dims200` | `18-dims.py`:160 | 99-dims200.js, 99-field200.js |
 | `/stale200` | `stale200` | `18-stale.py`:4 | 99-stale200.js |
 | `/spwSheet200` | `spw_sheet200` | `18-spw-sheet.py`:174 | 52-sheet200.js, 64-spec-zones200.js |
 | `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:136 | 52-sheet200.js, 53-templates200.js, 99-first200.js |
-| `/class71` | `class_action71` | `19-class71.py`:438 | 05-class-tree.js, 05-class71.js |
+| `/class71` | `class_action71` | `19-class71.py`:687 | 05-class-tree.js, 05-class71.js |
 | `/notices200` | `notices_action200` | `18-notices.py`:143 | 83-notice-look200.js, 83-notices200.js, 86-notice-journal200.js, 88-notice-editor200.js, 88-notice-groups200.js, 99-archive200.js |
 | `/sheetPdf200` | `sheet_pdf200` | `18-sheet-pdf.py`:47 | 56-sheet-pdf200.js |
 | `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
@@ -128,7 +128,7 @@
 | `/materials` | `material_action` | `09-materials.py`:170 | 22-materials.js |
 | `/history` | `history_action` | `12-excel-history.py`:121 | 10-tabs-home.js, 63-zones200.js, 89-record200.js |
 | `/cdw` | `cdw_action` | `14-drawings.py`:120 | 08-drawings-base.js, 09-commands.js, 09-replace.js, 09-save.js, 10-tabs-home.js, 23-links.js, 63-zones200.js, 89-record200.js, 90-graph200.js, 94-source200.js, 99-draw-graph200.js, 99-renew200.js, 99-stale200.js |
-| `/prefs` | `prefs_save` | `04-notes-prefs.py`:129 | 01-core.js |
+| `/prefs` | `prefs_save` | `04-notes-prefs.py`:131 | 01-core.js |
 | `/notes` | `note_action` | `04-notes-prefs.py`:70 | 01-core.js, 49-find200.js |
 | `/tabs` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js, 98-small200.js, 99-class-window200.js |
 | `/add` | `tabs_action` | `27-tabs.py`:40 | 10-projects.js |
@@ -179,7 +179,7 @@
 ### 04-notes-prefs.py
 Закрепление окна, заметки к файлам, настройки пользователя (`prefs_load`/`prefs_save`)
 
-`pin_window`:3, `note_key`:32, `note_catalog`:40, `note_read`:44, `note_save`:51, `note_action`:70, `copy_notes`:79, `client_file`:93, `factory_prefs132`:103, `prefs_load`:111, `prefs_save`:129
+`pin_window`:3, `note_key`:32, `note_catalog`:40, `note_read`:44, `note_save`:51, `note_action`:70, `copy_notes`:79, `client_file`:93, `factory_prefs132`:105, `prefs_load`:113, `prefs_save`:131
 
 ### 05-export-find.py
 Форматы листов PDF, поиск папок экспорта и готовых PDF для чертежей
@@ -284,7 +284,7 @@
 ### 18-dims.py
 «Проверка размеров»: размеры чертежа без привязки и их место на листе, только чтение (`dims200`, POST /dims200)
 
-`dim_links200`:7, `dim_loose200`:31, `dim_line200`:39, `dim_shape200`:48, `dims_read200`:64, `dims_light200`:109, `dims_show200`:119, `dims_after200`:136, `dims_known200`:147, `dims200`:157
+`dim_links200`:7, `dim_loose200`:31, `dim_line200`:39, `dim_shape200`:48, `dims_read200`:64, `dims_light200`:109, `dims_show200`:122, `dims_after200`:139, `dims_known200`:150, `dims200`:160
 
 ### 18-graph.py
 Граф сборки: что затронет правка (`touch200`, `paper_keys200`, `/graph200`); запись и окна перед ней спрашивают его
@@ -414,12 +414,32 @@
 ### 19-class71.py
 Классификатор ЕСКД: копия M3D, исполнения, класс 71, сверка кода с локальной базой, адрес /class71
 
-`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:93, `all_embodiments71`:114, `eskd_item71`:147, `comma71`:152, `why71`:154, `measure_direct71`:165, `export71`:180, `geometry71`:211, `suggest71`:242, `number71`:281, `local_codes71`:292, `measure_copy71`:311, `guide_page74`:336, `site74`:350, `keep_file74`:366, `keep_all74`:373, `keep74`:405, `answer74`:415, `guide74`:423, `class_action71`:438
+`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:96, `all_embodiments71`:117, `arcs72`:150, `sector71`:169, `eskd_item72`:199, `eskd_item71`:224, `comma71`:235, `why71`:237, `measure_direct71`:250, `import_step71`:288, `export71`:302, `geometry71`:337, `turned71`:368, `axis71`:387, `suggest71`:401, `number71`:470, `eskd_wide71`:490, `measure_copy71`:506, `guide_page74`:533, `site74`:547, `keep_file74`:563, `names71`:570, `keep_all74`:574, `keep74`:607, `answer74`:617, `guide74`:625, `measured71`:640, `model_class71`:648, `same_file71`:661, `upload71`:669, `class_action71`:687
+
+### 19-class721.py
+Классификатор ЕСКД: зубчатые колёса 721, модуль по числу зубьев и окружностям (`suggest721`, `number721`)
+
+`rows721`:6, `crowns721`:15, `suggest721`:51, `number721`:114, `eskd_item721`:133
+
+### 19-class73.py
+Классификатор ЕСКД: коды, зависящие от назначения: 731, 732, 733, 735, 743, 754 (`purposes73`, `unflat73`)
+
+`bases73`:4, `purpose73`:44, `gasket73`:51, `purposes73`:63, `unflat73`:110, `eskd_item73`:117
 
 ### 19-class74.py
 Плоские детали ЕСКД 741: чтение контуров API7, восстановление наружного контура, пазы, ступени, отверстия, код
 
-`read_shape74`:7, `dot74`:54, `shells74`:56, `plane_pair74`:69, `flatten74`:83, `in_face74`:143, `outline74`:151, `elements74`:235, `points74`:269, `box74`:276, `gap74`:296, `corners74`:300, `contour74`:334, `round74`:358, `holes74`:398, `relief74`:409, `bends74`:476, `suggest74`:486, `number74`:539, `variants74`:568, `why74`:588, `why_item74`:621, `eskd_item74`:629
+`read_shape74`:7, `dot74`:54, `shells74`:56, `plane_pair74`:69, `flatten74`:83, `in_face74`:143, `outline74`:151, `elements74`:235, `points74`:269, `box74`:276, `gap74`:296, `corners74`:300, `contour74`:334, `round74`:358, `holes74`:398, `relief74`:409, `bends74`:476, `suggest74`:486, `number74`:541, `variants74`:570, `why74`:590, `why_item74`:623, `eskd_item74`:631
+
+### 19-class745.py
+Классификатор ЕСКД: гнутые из листа, подкласс 745 (`suggest745`, `number745`)
+
+`contour745`:4, `suggest745`:23, `number745`:127, `eskd_item745`:149
+
+### 19-class753.py
+Классификатор ЕСКД: винтовые пружины 7535, код по выбранному назначению (`suggest753`, `springs753`)
+
+`suggest753`:3, `springs753`:34, `os_prefix753`:50, `eskd_item753`:54
 
 ### 19-folder.py
 Пути проекта, обход, проверка связей и корзина
@@ -499,6 +519,13 @@ files_action — навигация, открытие, переименован�
 `pick_assembly`:3, `choose_assembly`:9, `select_tab`:35, `tabs_action`:40
 
 Меняет общие переменные: `app`, `current`, `snapshot`
+
+### 28-class-solo.py
+Отдельная программа «Классификатор.exe»: своё окно без проектов, модели с ярлыка (`run_solo200`)
+
+`given_action71`:5, `models71`:16, `give_running71`:19, `run_solo200`:25
+
+Меняет общие переменные: `current`, `given_sent71`, `native`
 
 ### 28-clipboard.py
 История Windows, восстановление текста и CF_HDROP, окно буфера обмена
@@ -598,7 +625,7 @@ files_action — навигация, открытие, переименован�
 ### 05-open.js
 Открытие документов и команды строки
 
-`post`:2, `openFile`:4
+`post`:3, `openFile`:5
 
 ### 05-view.js
 Плотность строк и переключение представления
@@ -613,7 +640,7 @@ files_action — навигация, открытие, переименован�
 ### 05-class74.js
 —
 
-`panel74`:18, `blank`:19, `need`:22, `source`:30, `draw`:31, `size`:33, `fact`:34, `counts`:35, `value`:45, `own`:46
+`panel74`:25, `blank`:26, `need`:29, `source`:37, `draw`:38, `size`:40, `fact`:41, `counts`:42, `value`:52, `own`:53
 
 ### 05-class-draw.js
 —
@@ -633,7 +660,7 @@ files_action — навигация, открытие, переименован�
 ### 05-class71.js
 —
 
-`parseExport71`:3, `bindClass71`:8, `asm`:19, `options`:21, `label`:22, `choices`:23, `el`:55, `store`:65, `tab`:67, `keepTabs`:68, `keep`:69, `paintTabs`:75, `turnTo`:92, `sayWhy`:102, `put`:107, `inBase`:113, `panel`:114, `setMode`:115, `mm`:121, `displayItems`:122, `word`:123, `row`:143, `reset`:144, `select`:147, `update`:162, `show`:197, `show74`:225
+`parseExport71`:3, `bindClass71`:8, `asm`:19, `options`:21, `label`:22, `choices`:23, `el`:53, `store`:63, `tab`:65, `keepTabs`:66, `keep`:67, `paintTabs`:73, `turnTo`:93, `sayWhy`:103, `wide`:109, `paintUse`:110, `useTable`:121, `applyUse`:128, `plain`:137, `put`:148, `panel`:154, `setMode`:155, `mm`:161, `displayItems`:162, `word`:163, `row`:185, `reset`:186, `select`:189, `update`:204, `show`:239, `show74`:280, `measure`:295, `adopted`:304, `forget`:321, `measureOutside71`:357, `classOver71`:367, `classDrop71`:372
 
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
@@ -743,7 +770,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-projects.js
 Вкладки, архив и домашняя страница
 
-`paintTabs`:5, `stash`:14, `activate`:20, `switchTab`:47, `addProject`:57, `close`:81, `bindTabMove111`:91, `place`:99, `move`:105, `up`:114, `orderTabs111`:130, `closeTab200`:141, `send`:170, `bytes79`:177, `archive79`:178, `watchArchive79`:191, `free`:193, `newTab`:213, `leaveBlank`:224, `hasFiles`:233, `dragOff`:234, `initTabs`:265, `openHome56`:322, `closeHome56`:335, `drawHome56`:339, `loadNext`:346, `pathField76`:369, `homePath76`:374, `bindPick76`:375, `saveHome76`:387, `addHome76`:394, `hint`:396, `editHome56`:404, `editTilePicture121`:423, `setFile`:431, `save`:444, `paste`:472, `bindTileMove56`:522, `clear`:532, `move`:533, `up`:548
+`paintTabs`:5, `stash`:14, `activate`:20, `switchTab`:47, `addProject`:57, `close`:81, `bindTabMove111`:91, `place`:99, `move`:105, `up`:114, `orderTabs111`:130, `closeTab200`:141, `send`:170, `bytes79`:177, `archive79`:178, `watchArchive79`:191, `free`:193, `newTab`:213, `leaveBlank`:224, `hasFiles`:233, `dragOff`:234, `initTabs`:267, `openHome56`:325, `closeHome56`:338, `drawHome56`:342, `loadNext`:349, `pathField76`:372, `homePath76`:377, `bindPick76`:378, `saveHome76`:390, `addHome76`:397, `hint`:399, `editHome56`:407, `editTilePicture121`:426, `setFile`:434, `save`:447, `paste`:475, `bindTileMove56`:525, `clear`:535, `move`:536, `up`:551
 
 ### 10-browse.js
 Встроенный проводник выбора сборки `pickAssembly113`: домашняя папка, диски, окно Windows как запасной вариант
@@ -1333,7 +1360,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-dims200.js
 —
 
-`dimsOn200`:8, `dimKey200`:9, `looseDims200`:10, `dimRow200`:16, `dimRowTip200`:23, `dimsKnown200`:27, `dimsShow200`:42, `dimsGot200`:48, `dimsForget200`:57, `dimsFile200`:70, `dimFree200`:81, `dimText200`:82, `dimHalf200`:83, `dimOut200`:85, `dimEdge200`:86, `mid`:87, `dimFits200`:92, `dimsPage200`:93, `dimOverlay200`:98, `dimsPaint200`:111, `dimsNote200`:117, `dimsRest200`:138, `here`:146, `ask`:147, `dimsSkips200`:167, `dimsRenewed200`:168, `dimsSwitch200`:182, `dimsChoose200`:192, `dimsInKompas200`:197, `dimsNext200`:206, `own`:241
+`dimCheckOn200`:8, `dimsOn200`:9, `dimKey200`:10, `looseDims200`:11, `dimRow200`:17, `dimRowTip200`:24, `dimsKnown200`:28, `dimsShow200`:43, `dimsGot200`:49, `dimsForget200`:58, `dimsFile200`:71, `dimFree200`:82, `dimText200`:83, `dimHalf200`:84, `dimOut200`:86, `dimEdge200`:87, `mid`:88, `dimFits200`:93, `dimsPage200`:94, `dimOverlay200`:99, `dimsPaint200`:112, `dimsNote200`:118, `dimsRest200`:139, `here`:147, `ask`:148, `dimsSkips200`:168, `dimsRenewed200`:169, `dimsSwitch200`:183, `dimsChoose200`:193, `dimsInKompas200`:198, `dimsNext200`:207, `own`:242
 
 ### 99-stale200.js
 —
@@ -1378,7 +1405,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-class-window200.js
 —
 
-`openClass200`:4, `classWindow200`:11, `pin`:20
+`openClass200`:4, `classWindow200`:11, `pin`:21
 
 ## CSS: `src/ui/css`
 

@@ -9,10 +9,17 @@ const SIGNS74={
  flat:['Выступы',{true:'Плоские',false:'Неплоские'}],
  grooves:['Пазы на основных плоскостях',{false:'Нет',true:'Есть'}],
  sides:['Пазы на гранях',{false:'Нет',true:'Есть'}],
- holes:['Отверстия',{no:'Нет',round:'Круглые',other:'Некруглые',both:'Круглые и некруглые'}],
- use:['Назначение',{plain:'Плоскостная',bent:'Изогнутая из листа',lever:'Рычаг, тяга',support:'Опора, кронштейн',body:'Корпус'}]}
-// A part with another purpose is not of 741. Only the subclass is known, its last digits are chosen by the guide.
-const PURPOSE74={bent:['745___','Изогнутые из листов, полос и лент — подкласс 745','изогнутая из листа'],lever:['743___','Рычажные, шатунные, кулисные, грузовые, тяговые — подкласс 743','рычаг, тяга'],support:['73____','Опоры и кронштейны — класс 73, обычно 733 или 734','опора, кронштейн'],body:['73____','Корпуса — класс 73, обычно 731 или 732','корпус']}
+ holes:['Отверстия',{no:'Нет',round:'Круглые',other:'Некруглые',both:'Круглые и некруглые'}]}
+// The purpose is not seen in the shape: the user says it. The codes for each come with the measurement (19-class73.py), here are the words.
+// word: what in the name of the part speaks for it. It only puts the choice first and never makes it.
+const USES74={
+ 733:{name:'Опорная',say:'кронштейн, стойка',pic:'7331',short:'опора',word:/кроншт|стойк|опор|плеч/i},
+ 731:{name:'Корпус без разъёма',say:'цельный корпус, блок',pic:'7311',short:'корпус',word:/корпус|блок/i},
+ 732:{name:'Корпус с разъёмом',say:'есть плоскость разъёма',pic:'7321',short:'корпус с разъёмом',word:/картер/i},
+ 735:{name:'Крышка, короб',say:'кожух, футляр, поддон',pic:'7352',short:'крышка',word:/крышк|короб|кожух|футляр|поддон|чехол/i},
+ press:{num:'75351',short:'сжатия',word:/сжат/i},pull:{num:'75355',short:'растяжения',word:/растяж/i},turn:{num:'75357',short:'кручения',word:/круч/i},
+ 743:{short:'рычаг',word:/рычаг|тяг|коромысл|шатун/i},754:{short:'прокладка',word:/прокладк|уплотнит/i},741:{short:'плоская',word:/^$/}}
+const PURPOSE74={bent:['745___']}
 // A measured sign is the usual case and has no word beside it.
 const SOURCES74={user:'вручную',guess:'не проверено'}
 function panel74(host,changed){
@@ -55,7 +62,6 @@ function panel74(host,changed){
  return {
   show(next){f={...blank(),...next};draw()},
   clear(){f=blank();draw()},
-  purpose(){return PURPOSE74[f.use]},
   value(){return f},
   use(k){f.use=k;own('use');draw()},
   read(){return f.length>0&&f.width>0&&f.height>0&&+f.width<=+f.length?f:null}

@@ -31,13 +31,18 @@ function classDrawing(host){
   if(src)img.src=src
  }
  async function load(r){
-  if(shown===r)return
-  shown=r;big(false);dark()
+  // A model from outside the project has no drawing, only the picture it keeps in itself.
+  const picture74=r?.outside&&r.picture||''
+  if(shown===r&&r&&host.dataset.model===(r?.outside?picture74||'0':undefined))return
+  host.classList.toggle('empty74',!r)
+  shown=r;if(r?.outside)host.dataset.model=picture74||'0';else delete host.dataset.model
+  host.querySelector('.drawHead74 span').textContent=r?.outside?'Модель':'Чертёж';big(false);dark()
   const at=++turn,rows=r?data.filter(x=>x.file===r.file):[],stem=k=>baseName77(snapshot.files[k]||'').replace(/\.[^.]+$/,'').toLowerCase()
   const docs=[...new Set(rows.flatMap(x=>x.docs||[]))].filter(k=>/\.cdw$/i.test(snapshot.files[k]||''))
   const key=docs.find(k=>stem(k)===stem(r.file))||docs[0],pdf=key?drawingPdf200(key)||archivePdf200(key):rows.flatMap(x=>x.pdf||[]).find(k=>snapshot.files[k])
   sheet.hidden=true;img.removeAttribute('src');bar.hidden=true;note.textContent='';page=0
-  if(!key&&!pdf){say.textContent='Чертежа нет';return}
+  if(r?.outside){say.textContent=picture74?'':r.filename;if(picture74){img.src=picture74;sheet.hidden=false;note.textContent=r.filename}return}
+  if(!key&&!pdf){say.textContent=r?'Чертежа нет':'Перетащите сюда модель .m3d или .step из любой папки';return}
   say.textContent='Открываю чертёж…'
   let got={state:'current'}
   if(key)got=await request('/specPreview',{key,drawing:true,pdf:pdf||''}).catch(e=>({text:e.message}))

@@ -9,11 +9,12 @@ function openClass200(){
  request('/mini200',{action:'class',sid:snapshot.project,row:row.id??-1,stamp:snapshot.stamp,top}).catch(e=>modal('Классификатор ЕСКД','<p>'+esc(e.message)+'</p>'))
 }
 function classWindow200(row){
- document.title='Классификатор ЕСКД · '+root.name
+ if(class200)document.title='Классификатор ЕСКД'+(root?.name?' · '+root.name:'')
  modal('Классификатор ЕСКД','<div id="designations121"><details id="class71" open><summary hidden></summary></details></div>')
  const box=$('class71'),line=box.ownerDocument.createElement('button')
  if(data[row]?.file){selected.clear();selected.add(row)}
  bindClass71(box,data,snapshot.project)
+ if(!class200)return
  line.type='button';line.id='classPin200';line.title='Держать окно поверх КОМПАСа и других программ'
  line.innerHTML=icon('mPin200')+'Поверх окон'
  box.querySelector('.top74 .line').append(line)

@@ -185,7 +185,7 @@ function guideNav74(host,onpick){
   say.textContent=x.run?'Скачиваю названия · '+(x.total?x.done+' из '+x.total:'разделов прочитано: '+x.read):x.error?x.error:x.full?'Названия сохранены на этом компьютере':'Названия: classinform.ru'
   button.hidden=!!x.full&&!x.run;button.dataset.act=x.run?'stop':'start'
   button.textContent=x.run?'Остановить':'Скачать все названия'
-  button.title=x.run?'Скачанное останется, позже можно продолжить':'Названия всех ступеней классов 71–76 сохранятся на этом компьютере и будут видны без интернета. Около 10 минут, можно работать дальше'
+  button.title=x.run?'Скачанное останется, позже можно продолжить':'Все ступени классов 71–76 до шестой цифры сохранятся на этом компьютере и будут видны без интернета. Около 45 минут, можно работать дальше'
   if(x.run)timer=setTimeout(kept,2000)
  }
  button.onclick=()=>kept(button.dataset.act)

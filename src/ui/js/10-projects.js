@@ -231,12 +231,13 @@ $('pickFile').title='Новая вкладка · домашняя страни�
 // The built-in explorer replaces the Windows dialog; that one stays as a button inside it.
 $('browseFile').onclick=async()=>{const path=await pickAssembly113();if(path)addProject(false,'',path)}
 const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files')
-function dragOff(){pdfLight200(null);document.body.classList.remove('dragFile')}
+function dragOff(){pdfLight200(null);classOver71(false);document.body.classList.remove('dragFile')}
 window.addEventListener('dragover',e=>{
 if(!hasFiles(e)||e.target.closest?.('#tileDrop121'))return
 e.preventDefault()
 // Our own files dragged out of «Папка проекта» (dragOut130) are not taken back by the window.
 if(window.dragOut130){e.dataTransfer.dropEffect='none';return}
+if(classOver71()){e.dataTransfer.dropEffect='copy';return}
 if($('dlg').open||document.body.classList.contains('busy')){e.dataTransfer.dropEffect='none';return}
 // A PDF goes to a bought part (93-datasheet200.js).
 if(pdfOnly200(e)){const at=pdfTarget200(e);pdfLight200(at?.el||null);e.dataTransfer.dropEffect=at?'copy':'none';return}
@@ -251,10 +252,11 @@ if(window.dragOut130){e.preventDefault();e.stopPropagation();return}
 if(e.target.closest?.('#tileDrop121'))return
 if(!hasFiles(e)&&!e.dataTransfer?.files?.length)return
 e.preventDefault();e.stopPropagation()
-if($('dlg').open||document.body.classList.contains('busy'))return
 const files=e.dataTransfer.files
+if((classOver71(false)||!document.body.classList.contains('busy'))&&classDrop71(files))return
+if($('dlg').open||document.body.classList.contains('busy'))return
 if(files.length&&[...files].every(f=>/[.]pdf$/i.test(f.name)))return dropDatasheet200(pdfTarget200(e),files)
-if(files.length!==1||!/[.]a3d$/i.test(files[0].name))return modal('Выберите сборку','<p>Перетащите один файл сборки КОМПАС с расширением .a3d.</p>')
+if(files.length!==1||!/[.]a3d$/i.test(files[0].name))return modal('Выберите сборку','<p>Перетащите один файл сборки КОМПАС с расширением .a3d. Деталь .m3d или .step откроется в классификаторе.</p>')
 try{
 window.chrome.webview.postMessageWithAdditionalObjects('FilesDropped',files)
 addProject(false,files[0].name)
@@ -294,6 +296,7 @@ if(detachedF200){
  window.seekViewer200(detachedF200,+new URLSearchParams(location.search).get('row'))
  return
  }
+if(class200==='solo'){projectReady=true;classWindow200(-1);return takeGiven71()}
 if(class200){
  const s=state.items.find(x=>x.project===class200)
  projectReady=true

@@ -1,4 +1,5 @@
-const local=location.origin==='http://127.0.0.1:49288'
+// 49289: «Классификатор.exe».
+const local=location.origin==='http://127.0.0.1:49288'||location.origin==='http://127.0.0.1:49289'
 function post(path){return fetch(path,{method:'POST',headers:{'X-Project':snapshot.project||'','X-Manager':'1'}})}
 if(local)setInterval(()=>post('/ping').catch(()=>{}),30000)
 async function openFile(file){

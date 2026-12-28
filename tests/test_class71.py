@@ -120,14 +120,15 @@ END-ISO-10303-21;"""
         asked=[]
         def site(path,limit=0):
             asked.append(path)
-            code=path[4:-5];below=[code+'1'] if code=='74' else ['7411','7412'] if code=='741' else ['74111'] if code=='7411' else []
+            code=path[4:-5];below=[code+'1'] if code=='74' else ['7411','7412'] if code=='741' else ['74111'] if code=='7411' else ['741111','741112'] if code=='74111' else []
             return ''.join('<a href="kod-'+n+'.html">Ступень</a>' for n in below).encode('cp1251')
         g=api['keep_all74'].__globals__
         with tempfile.TemporaryDirectory() as folder,patch.dict(g,storage=Path(folder),site74=site,json=__import__('json'),uuid=__import__('uuid')):
             g['keep_state74'].update(run=True,done=0,total=0,error='',stop=False)
             api['keep_all74'](0)
             state=api['keep74']('state')
-            self.assertEqual((state['run'],state['done'],state['total'],state['full'],state['error']),(False,2,2,True,''))
+            self.assertEqual((state['run'],state['done'],state['total'],state['full'],state['error']),(False,1,1,True,''))
+            self.assertEqual([x['code'] for x in api['guide74']('74111')['items']],['741111','741112'])
             # A step read once is not asked for again.
             self.assertEqual(asked.count('kod-741.html'),1)
             def gone(*a):raise OSError
@@ -174,7 +175,7 @@ END-ISO-10303-21;"""
             return dict(length=[23,21][i],diameter=10.5,shape=1,bore=4,holes=False,slots=False,end=False)
         collect=api['all_embodiments71']
         client=SimpleNamespace(CastTo=lambda x,t:manager if t=='IEmbodimentsManager' else x)
-        with patch.dict('sys.modules',{'win32com.client':client}),patch.dict(collect.__globals__,local_codes71=lambda:None):
+        with patch.dict('sys.modules',{'win32com.client':client}):
             items=collect(Document(),measure)
             self.assertEqual([r.get('code') for r in items],['715141','713141',None])
             self.assertTrue(items[1]['mark'].endswith('-01'))
@@ -190,6 +191,81 @@ END-ISO-10303-21;"""
     def test_invalid_import(self):
         for code in ['710000','713141.021','771122','740122','71234']:
             with self.assertRaises(ValueError):api['class_action71']({'code':code})
+
+
+class PartsOfRings(unittest.TestCase):
+    def tree(self,out,inner=(),r=40,L=30,ops=(),more=()):
+        """Cylinders of R 50 and r round the axis z; an arc is (from, to) in degrees."""
+        import math
+        at=lambda q,a,z:(q*math.cos(math.radians(a)),q*math.sin(math.radians(a)),z)
+        faces=[]
+        for q,arcs,s in ((50.,out,1),(float(r),inner,-1)):
+            for a,b in arcs:
+                m=(a+b)/2
+                # The normal of the surface always looks from the axis; the outer side is told by normal.
+                faces.append(dict(ref=len(faces),r=q,v=(0.,0.,1.),p=at(q,m,L/2),n=at(1.,m,0.),span=(math.radians(a),math.radians(b)),normal=s>0,salient=1,
+                                  pts=[at(q,x,z) for x in (a,b) for z in (0.,float(L))]))
+        return dict(bodies=1,ops=list(ops),threads=[],faces=faces,pts=[p for f in faces for p in f['pts']]+list(more),box=None)
+    def code(self,*a,**k):
+        got=api['eskd_item71'](api['suggest71'](tree=self.tree(*a,**k)))
+        return got['code'] or '/'.join(v['code'] for v in got['variants'])
+    def test_parts_go_to_class_72(self):
+        self.assertEqual(self.code([(10,190)],[(10,190)]),'723374')
+        self.assertEqual(self.code([(350,470)],[(350,470)]),'723324')
+        self.assertEqual(self.code([(0,40)],[(0,40)]),'723321')
+        self.assertEqual(self.code([(0,200)],[(0,200)]),'723327')
+        # Cut by a plane, not along the radii.
+        self.assertEqual(self.code([(30,150)],[(50,130)]),'723351')
+        self.assertEqual(self.code([(0,355)],[(0,354)]),'72321')
+    def test_a_half_of_a_shaft(self):
+        self.assertEqual(self.code([(0,180)]),'723375')
+        self.assertEqual(self.code([(0,120)],more=[(0.,0.,0.)]),'723331')
+        self.assertEqual(self.code([(0,120)]),'723361')
+    def test_a_sheet_and_a_whole(self):
+        self.assertEqual(self.code([(0,120)],[(0,120)],r=47,ops=['Обечайка:1','Согнуть:1']),'723414')
+        self.assertEqual(self.code([(0,121.5)],[(0,119)],r=47,ops=['Обечайка:1','Элемент выдавливания:3']),'723414/723325')
+        # The way it is made is not seen: a thin even wall may be a sheet.
+        self.assertEqual(self.code([(0,120)],[(0,120)],r=47),'723324/723414')
+    def test_two_halves_of_one_face_and_a_flat_inside_the_arc(self):
+        self.assertEqual(self.code([(0,80),(100,180)],[(0,80),(100,180)]),'723374')
+    def test_whole_parts_stay_in_class_71(self):
+        self.assertEqual(self.code([(0,360)],[(0,360)])[:2],'71')
+        # A flat and a keyway outside leave the bore whole, a groove in the bore leaves the outside whole.
+        self.assertEqual(self.code([(0,300)],[(0,360)])[:2],'71')
+        self.assertEqual(self.code([(0,170)],[(0,360)])[:2],'71')
+        self.assertEqual(self.code([(0,360)],[(0,340)])[:2],'71')
+        self.assertEqual(self.code([(0,300)])[:2],'71')
+
+
+class ModelFromAnyFolder(unittest.TestCase):
+    def send(self,body,size=None,**say):
+        import io
+        from urllib.parse import quote
+        seen={}
+        def measure(path,direct,mode):
+            seen.update(path=path,data=path.read_bytes(),mode=mode,direct=direct)
+            return [dict(index=0,code='711142'),dict(index=1,code='713141')]
+        headers={'Content-Length':str(len(body) if size is None else size),'X-Model':quote(json.dumps(say))}
+        with patch.dict(api['upload71'].__globals__,json=json,base64=base64,unquote=__import__('urllib.parse').parse.unquote,measure_copy71=measure,
+                        model_thumb=lambda p:None,snapshot=self.snapshot,read_shared200=lambda p:Path(p).read_bytes()):
+            try:return api['upload71'](SimpleNamespace(headers=headers,rfile=io.BytesIO(body))),seen
+            finally:self.assertFalse(seen and seen['path'].parent.exists())
+    snapshot=dict(rows=[],files={})
+    def test_the_dropped_model_is_measured_and_not_kept(self):
+        got,seen=self.send(b'model',name='C:\\x\\Деталь.M3D',mode='auto',method='tree',emb=1)
+        self.assertEqual((got['code'],len(got['embodiments']),got['same']),('713141',2,''))
+        self.assertEqual((seen['data'],seen['mode'],seen['direct'],seen['path'].suffix),(b'model','auto',True,'.m3d'))
+        got,seen=self.send(b'ISO',name='АБВГ.711142.001 - Втулка.STP',mode='auto')
+        self.assertEqual((seen['path'].suffix,got['mark'],got['name'],got['picture'],got['embodiments'][1]['name']),('.stp','АБВГ.711142.001','Втулка','','Втулка'))
+    def test_the_same_file_of_the_project_is_known(self):
+        with tempfile.TemporaryDirectory() as d:
+            own=Path(d)/'Деталь.m3d';own.write_bytes(b'model')
+            self.snapshot=dict(rows=[dict(file='k')],files={'k':str(own)})
+            self.assertEqual(self.send(b'model',name='деталь.m3d',mode='auto')[0]['same'],'k')
+            self.assertEqual(self.send(b'other',name='деталь.m3d',mode='auto')[0]['same'],'')
+    def test_other_files_and_a_broken_sending_are_refused(self):
+        for name,size in (('a.a3d',None),('a.igs',None),('a.m3d',0),('a.m3d',99),('a.m3d',500_000_000)):
+            with self.assertRaises(ValueError):self.send(b'model',size,name=name,mode='auto')
 
 
 class OwnPictures(unittest.TestCase):

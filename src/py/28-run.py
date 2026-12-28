@@ -158,6 +158,7 @@ def browser_file200(folder,exe):
 
 def run():
     global native
+    if solo200:return run_solo200()
     setup_tabs()
     if frozen:browser_file200(Path(sys.executable).parent,Path(sys.executable).name)
     try:server=Server((host,port),Handler)
@@ -218,4 +219,4 @@ if __name__=='__main__':
     except Exception as e:
         import traceback
         (storage/'client-error.log').write_text(traceback.format_exc(),encoding='utf8')
-        ctypes.windll.user32.MessageBoxW(0,str(e),'Менеджер проекта',16)
+        ctypes.windll.user32.MessageBoxW(0,str(e),'Классификатор ЕСКД' if solo200 else 'Менеджер проекта',16)

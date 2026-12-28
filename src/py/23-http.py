@@ -21,6 +21,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith('/preview/'):return preview_request(self)
         if self.path.startswith('/file111/'):return file_thumb(self)
         if self.path.startswith('/eskd74/'):return answer74(self)
+        if solo200 and self.path=='/':
+            self.send_response(302);self.send_header('Location','/?class=solo');self.end_headers();return
         if self.path.startswith('/pdf/'):
             key=self.path.split('/')[2]
             p=Path(next((s['files'][key] for s in list(projects.values()) if key in s['files']),''))
@@ -50,6 +52,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(403,'')
         self.server.last=time.monotonic()
         if self.path=='/ping':return self.reply(200,'')
+        if solo200 and self.path not in SOLO200:return self.reply(403,'Этого нет в отдельном классификаторе')
+        if self.path=='/classModel71':
+            # A model dropped on the classifier: 19-class71.py.
+            try:
+                if self.headers.get('X-Project') in projects:select_tab(self.headers['X-Project'])
+                result=logged200('/class71',{},lambda:upload71(self))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if self.path=='/clipboardHistory':
             try:
                 size=int(self.headers.get('Content-Length','0'))

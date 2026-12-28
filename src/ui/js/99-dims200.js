@@ -2,7 +2,7 @@
 // its sheet, a dot at each loose end. The sheet comes first, the marks later: КОМПАС reads the sizes (POST /dims200, 18-dims.py), once for each version of the file.
 // Off by default (look.dimCheck200). A size left free on purpose: right button → «Не проверять», the same list as the other remarks (67-skips200.js).
 paths.ok200='M5 12.5l4.5 4.5L19 7.5'
-const dims200={project:'',got:new Map(),known:new Map(),busy:''}
+const dims200={project:'',got:new Map(),known:new Map(),busy:'',turn:new Map(),file:new Map(),wait:false}
 const dimsOn200=()=>local&&!!look.dimCheck200
 const dimKey200=p=>!p||p.spec||specPage200(p)?'':p.pdf?drawingOf200(p):/\.cdw$/i.test(snapshot.files[p.key]||'')?p.key:''
 function looseDims200(r){
@@ -15,7 +15,7 @@ function dimRow200(r,drawn){
  if(!dimsOn200()||!r.docs?.length||unchecked113(r))return []
  return r.docs.map(key=>{
   const got=dimsGot200(key),item=drawn?.get(key)
-  return [key,dimFree200(key,got?.free?got:dims200.known.get(key)||(item?.pending?null:item?.dimensions200))]
+  return [key,dimFree200(key,got?.free?got:dims200.known.get(key)||(item?.pending||dims200.turn.has(key)?null:item?.dimensions200))]
  }).filter(x=>x[1].length)
 }
 function dimRowTip200(list){
@@ -45,10 +45,36 @@ function dimsShow200(r){
 }
 function dimsGot200(key){
  if(dims200.project!==snapshot.project||dims200.stamp!==snapshot.stamp){
-  dims200.project=snapshot.project;dims200.stamp=snapshot.stamp;dims200.got=new Map();dims200.known=new Map()
+  dims200.project=snapshot.project;dims200.stamp=snapshot.stamp;dims200.got=new Map();dims200.known=new Map();dims200.turn=new Map();dims200.file=new Map()
  }
  return dims200.got.get(key)
 }
+// These drawings are saved anew (the user's report of 2026-12-28: the mark of a size put right stayed on the new sheet). Their marks go at once,
+// the sizes are read again. turn: an answer that was asked before the saving is thrown away.
+function dimsForget200(keys){
+ dimsGot200('')
+ let any=false
+ for(const key of keys){dims200.turn.set(key,(dims200.turn.get(key)||0)+1);any=true;dims200.got.delete(key);dims200.known.delete(key)}
+ if(!any||!dimsOn200())return
+ scheduleCount181()
+ if(drawShown200())for(const key of keys)$('dwBody').dimsChanged200?.(key)
+ // КОМПАС is not asked while the user works in it: the reading waits for the return to this window.
+ const now=document.hasFocus()
+ dims200.wait=!now
+ for(const x of Object.values(strips200))if(x.box&&!x.box.hidden)inStrip200(x.n,()=>{dimsPaint200();if(now)dimsRest200()})
+}
+// v: the version of the file as sheetNews200 (99-renew200.js) sees it, also after a writing of the program itself.
+function dimsFile200(key,v){
+ dimsGot200('')
+ if(dims200.file.get(key)===v)return
+ dims200.file.set(key,v)
+ if(dims200.got.get(key)?.version!==v)dimsForget200([key])
+}
+addEventListener('focus',()=>{
+ if(!dims200.wait)return
+ dims200.wait=false
+ for(const x of Object.values(strips200))if(x.box&&!x.box.hidden)inStrip200(x.n,dimsRest200)
+})
 const dimFree200=(key,got)=>(got?.free||[]).filter(x=>!skipOn200(key,x.sign))
 const dimText200=x=>'Размер '+String(x.value).replace('.',',')+' · '+x.view
 const dimHalf200=x=>x.ends?.length===1
@@ -111,10 +137,12 @@ function dimsRest200(){
   if(!here())return
   if(document.body.classList.contains('busy')||dims200.busy)return void(s.dims200=setTimeout(()=>ask(ready),400))
   dims200.busy=key
+  const turn=dims200.turn.get(key)
   let got
   try{got=await request('/dims200',{key,pdf:p.pdf?p.key:'',ready,quiet:true})}catch(e){got={error:e.message}}
   finally{dims200.busy=''}
   if(snapshot.project!==project||snapshot.stamp!==stamp)return
+  if(dims200.turn.get(key)!==turn)return void(here()&&(s.dims200=setTimeout(()=>ask(true),200)))
   if(got.state==='ask'){dimsGot200(key);dims200.got.delete(key);inStrip200(s.n,dimsPaint200);s.dims200=setTimeout(()=>ask(false),700);return}
   dimsGot200(key);dims200.got.set(key,got);scheduleCount181()
   if(drawShown200())$('dwBody').dimsChanged200?.(key)
@@ -160,6 +188,9 @@ function dimsNext200(){
  fileSwitch200=()=>{turn();dimsPaint200()}
  zonesPaint200=()=>{paint();dimsNote200()}
  zoneCurrent200=()=>{current();dimsRest200()}
+ // A new PDF is no longer older than its drawing.
+ const fresh=freshPdf200
+ freshPdf200=done=>{fresh(done);dimsForget200([...dims200.got].filter(x=>x[1]?.oldPdf).map(x=>x[0]))}
  const count=count181
  count181=()=>{count();dimsKnown200()}
  // A click on a mark only chooses it: the sheet under it neither turns nor grows.

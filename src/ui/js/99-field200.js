@@ -164,11 +164,12 @@ function fieldDims200(f){
   }
   if(dimsGot200(key)||!fieldSeen200(f,next))return fieldDims200(f)
   f.dimRunning=true;dims200.busy=key
+  const turn=dims200.turn.get(key)
   let result
   try{result=await request('/dims200',{key,pdf:next.p.pdf?next.p.key:'',quiet:true})}
   catch(e){result={error:e.message}}
   finally{dims200.busy='';f.dimRunning=false}
-  if(!live()){if(f.el.isConnected)fieldDims200(f);return}
+  if(!live()||dims200.turn.get(key)!==turn){if(f.el.isConnected)fieldDims200(f);return}
   dimsGot200(key);dims200.got.set(key,result);scheduleCount181()
   fieldDims200(f)
   if(drawShown200())$('dwBody').dimsChanged200?.(key)

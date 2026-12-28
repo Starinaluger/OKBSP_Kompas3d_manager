@@ -1278,7 +1278,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-field200.js
 —
 
-`sheetMm200`:10, `fieldPages200`:15, `fieldShelves200`:27, `fieldGroups200`:35, `fieldGroupSize200`:48, `fieldPlace200`:54, `place`:57, `fieldBuild200`:68, `fieldCode200`:92, `fieldName200`:93, `fieldTitle200`:94, `fieldPicture200`:96, `fieldSeen200`:116, `fieldDims200`:123, `live`:160, `fieldSharp200`:179, `fieldDraw200`:189, `fieldLeast200`:202, `fieldFit200`:203, `fieldZoom200`:210, `fieldMark200`:218, `fieldPick200`:226, `fieldOpen200`:236, `place`:247, `fieldClose200`:266, `fieldSay200`:279, `fieldMouse200`:284, `tile`:285
+`sheetMm200`:10, `fieldPages200`:15, `fieldShelves200`:27, `fieldGroups200`:35, `fieldGroupSize200`:48, `fieldPlace200`:54, `place`:57, `fieldBuild200`:68, `fieldCode200`:92, `fieldName200`:93, `fieldTitle200`:94, `fieldPicture200`:96, `fieldSeen200`:116, `fieldDims200`:123, `live`:160, `fieldSharp200`:180, `fieldDraw200`:190, `fieldLeast200`:203, `fieldFit200`:204, `fieldZoom200`:211, `fieldMark200`:219, `fieldPick200`:227, `fieldOpen200`:237, `place`:248, `fieldClose200`:267, `fieldSay200`:280, `fieldMouse200`:285, `tile`:286
 
 ### 99-home-tips200.js
 —
@@ -1318,7 +1318,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-renew200.js
 —
 
-`renewTip200`:5, `renewHtml200`:6, `renewLate200`:11, `renewPaint200`:17, `renewDraw200`:25, `go`:29, `renewRun200`:33, `renewSeen200`:52, `renewSheets200`:62, `sheetNews200`:81, `take`:86
+`renewTip200`:5, `renewHtml200`:6, `renewLate200`:11, `renewPaint200`:17, `renewDraw200`:25, `go`:29, `renewRun200`:33, `renewSeen200`:52, `renewSheets200`:62, `sheetNews200`:82, `take`:87
 
 ### 99-dark200.js
 —
@@ -1328,7 +1328,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-dims200.js
 —
 
-`dimsOn200`:6, `dimKey200`:7, `looseDims200`:8, `dimRow200`:14, `dimRowTip200`:21, `dimsKnown200`:25, `dimsShow200`:40, `dimsGot200`:46, `dimFree200`:52, `dimText200`:53, `dimHalf200`:54, `dimFits200`:56, `dimsPage200`:57, `dimOverlay200`:62, `dimsPaint200`:75, `dimsNote200`:81, `dimsRest200`:101, `here`:109, `ask`:110, `dimsSwitch200`:127, `dimsChoose200`:134, `dimsNext200`:138, `own`:166
+`dimsOn200`:6, `dimKey200`:7, `looseDims200`:8, `dimRow200`:14, `dimRowTip200`:21, `dimsKnown200`:25, `dimsShow200`:40, `dimsGot200`:46, `dimsForget200`:54, `dimsFile200`:67, `dimFree200`:78, `dimText200`:79, `dimHalf200`:80, `dimFits200`:82, `dimsPage200`:83, `dimOverlay200`:88, `dimsPaint200`:101, `dimsNote200`:107, `dimsRest200`:127, `here`:135, `ask`:136, `dimsSwitch200`:155, `dimsChoose200`:162, `dimsNext200`:166, `own`:197
 
 ### 99-stale200.js
 —

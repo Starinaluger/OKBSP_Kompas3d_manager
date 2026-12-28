@@ -60,6 +60,7 @@ async function renewSeen200(keys){
 }
 // The sheets of this drawing are drawn anew in both strips; the place and the scale stay.
 function renewSheets200(key,rest=false){
+ dimsForget200([key])
  for(const n of [1,2])inStrip200(n,()=>{
   const s=strip190
   if(!s.box||s.box.hidden)return
@@ -90,6 +91,7 @@ function sheetNews200(){
  for(const [k,[m,v]] of now){
   const was=z.at.get(k)
   if(!was)continue
+  if(was[1]!==v)dimsFile200(k,v)
   if(was[0]!==m)models.push(k)
   if(was[0]!==m||was[1]!==v&&zones200.rows.get(k)?.version!==v)news.push(k)
  }

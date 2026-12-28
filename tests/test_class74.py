@@ -1,13 +1,13 @@
 """ESKD 741 on synthetic solids. No КОМПАС, no installed classifier: the solids are written as plain data of read_shape74."""
 import math
 import re
-import runpy
 import unittest
 from pathlib import Path
 
 SRC=Path(__file__).resolve().parents[1]/'src/py'
-api=runpy.run_path(str(SRC/'19-class74.py'),init_globals={
-    'Path':Path,'re':re,'local_codes71':lambda cls='71':None})
+api={'Path':Path,'re':re}
+for name in ('19-class71.py','19-class74.py'):exec((SRC/name).read_text('utf8'),api)
+api['local_codes71']=lambda cls='71':None
 
 def poly(*pts):return [('L',a,b) for a,b in zip(pts,pts[1:]+pts[:1])]
 def rect(L,B):return poly((0,0),(L,0),(L,B),(0,B))
@@ -173,6 +173,43 @@ class TestClass74(unittest.TestCase):
         f=api['suggest74'](Solid(rect(60,30),4).shape())
         self.assertNotEqual(f['src']['use'],'geometry')
         with self.assertRaises(ValueError):api['eskd_item74'](dict(f,use='other'))
+
+class TestWhy(unittest.TestCase):
+    def test_every_code_is_explained(self):
+        import itertools
+        n=0
+        for form,angles,convex,curves,repeat,holes,grooves,steps,flat,sides,L in itertools.product(('quad','tri','poly','curve','comb'),('right','oblique','mixed'),(True,False),
+                ('out','in','both'),(False,True),('no','round','other','both'),(False,True),(0,1,2),(True,False),(False,True),(20,90)):
+            f=dict(kind=74,length=L,width=20,height=5,form=form,angles=angles,convex=convex,curves=curves,repeat=repeat,holes=holes,grooves=grooves,steps=steps,flat=flat,sides=sides,round=2,other=1)
+            try:code=api['number74'](f)
+            except ValueError:continue
+            why=api['why74'](f,code);n+=1
+            self.assertEqual([r[0] for r in why],['741',code[:4],code[:5],code]);self.assertTrue(all(r[1] for r in why))
+        self.assertGreater(n,1000)
+    def test_ratio_is_said_only_where_it_chooses(self):
+        """The same signs with another L: the code changes exactly when the reasons name L/B."""
+        base=dict(kind=74,width=20,height=5,angles='right',curves='out',repeat=False,holes='no',sides=False,flat=True)
+        for form,angles,convex,steps,grooves in ((a,b,c,d,e) for a in ('quad','tri','poly','curve','comb') for b in ('right','oblique','mixed') for c in (True,False) for d in (0,1) for e in (True,False)):
+            f=dict(base,form=form,angles=angles,convex=convex,steps=steps,grooves=grooves)
+            a,b=(api['number74'](dict(f,length=L)) for L in (30,90))
+            self.assertEqual(a!=b,'L/B' in str(api['why74'](dict(f,length=30),a)),(f,a,b))
+    def test_plate(self):
+        f=dict(kind=74,length=68,width=44,height=14.8,form='poly',angles='mixed',convex=True,curves='out',repeat=False,holes='both',grooves=False,steps=1,flat=True,sides=False,round=5,other=2)
+        r=api['eskd_item74'](f)
+        self.assertEqual(r['code'],'741512')
+        self.assertEqual(r['why'],[['741','не тело вращения, плоская (высота 14,8 меньше ширины 44), основные плоскости параллельны'],['7415','плоскости ступенчатые с одной стороны'],
+            ['74151','выступы плоские, пазов на основных плоскостях нет, контур прямолинейный, L/B = 1,55 — не больше 3'],['741512','пазов на гранях нет, отверстия есть: 7']])
+        self.assertIn(['741512','пазов на гранях нет, отверстия есть'],api['eskd_item74'](dict(f,src={'holes':'user'}))['why'])
+    def test_two_codes_name_the_sign(self):
+        f=dict(kind=74,length=30,width=20,height=5,form='quad',angles='right',convex=True,curves='out',repeat=False,holes='no',grooves=False,steps=0,flat=True,sides=False,doubt={'grooves':[True]})
+        r=api['eskd_item74'](f)
+        self.assertEqual(r['why'],[['741','не тело вращения, плоская (высота 5 меньше ширины 20), основные плоскости параллельны'],[r['variants'][0]['code'],'если пазов на основных плоскостях нет'],[r['variants'][1]['code'],'если пазы на основных плоскостях есть']])
+    def test_round(self):
+        r=api['eskd_item71'](dict(length=30,diameter=20,shape=3,bore=4,holes=True,slots=False,end=False,offAxis=2))
+        self.assertEqual(r['code'],'713342')
+        self.assertEqual([w[0] for w in r['why']],['71','713','7133','71334','713342'])
+        self.assertEqual(r['why'][1][1],'L/D = 1,5 — больше 0,5, не больше 2')
+        self.assertTrue(r['why'][4][1].startswith('отверстия вне оси есть: 2, '))
 
 class TestDispatch(unittest.TestCase):
     """Class 71 first, then 741; one file with several versions."""

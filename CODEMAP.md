@@ -106,7 +106,7 @@
 | `/stale200` | `stale200` | `18-stale.py`:4 | 99-stale200.js |
 | `/spwSheet200` | `spw_sheet200` | `18-spw-sheet.py`:174 | 52-sheet200.js, 64-spec-zones200.js |
 | `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:136 | 52-sheet200.js, 53-templates200.js, 99-first200.js |
-| `/class71` | `class_action71` | `19-class71.py`:425 | 05-class-tree.js, 05-class71.js |
+| `/class71` | `class_action71` | `19-class71.py`:438 | 05-class-tree.js, 05-class71.js |
 | `/notices200` | `notices_action200` | `18-notices.py`:143 | 83-notice-look200.js, 83-notices200.js, 86-notice-journal200.js, 88-notice-editor200.js, 88-notice-groups200.js, 99-archive200.js |
 | `/sheetPdf200` | `sheet_pdf200` | `18-sheet-pdf.py`:47 | 56-sheet-pdf200.js |
 | `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
@@ -414,12 +414,12 @@
 ### 19-class71.py
 Классификатор ЕСКД: копия M3D, исполнения, класс 71, сверка кода с локальной базой, адрес /class71
 
-`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:93, `all_embodiments71`:114, `eskd_item71`:147, `measure_direct71`:152, `export71`:167, `geometry71`:198, `suggest71`:229, `number71`:268, `local_codes71`:279, `measure_copy71`:298, `guide_page74`:323, `site74`:337, `keep_file74`:353, `keep_all74`:360, `keep74`:392, `answer74`:402, `guide74`:410, `class_action71`:425
+`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:93, `all_embodiments71`:114, `eskd_item71`:147, `comma71`:152, `why71`:154, `measure_direct71`:165, `export71`:180, `geometry71`:211, `suggest71`:242, `number71`:281, `local_codes71`:292, `measure_copy71`:311, `guide_page74`:336, `site74`:350, `keep_file74`:366, `keep_all74`:373, `keep74`:405, `answer74`:415, `guide74`:423, `class_action71`:438
 
 ### 19-class74.py
 Плоские детали ЕСКД 741: чтение контуров API7, восстановление наружного контура, пазы, ступени, отверстия, код
 
-`read_shape74`:7, `dot74`:54, `shells74`:56, `plane_pair74`:69, `flatten74`:83, `in_face74`:143, `outline74`:151, `elements74`:235, `points74`:269, `box74`:276, `gap74`:296, `corners74`:300, `contour74`:334, `round74`:358, `holes74`:398, `relief74`:409, `bends74`:476, `suggest74`:486, `number74`:539, `variants74`:568, `eskd_item74`:580
+`read_shape74`:7, `dot74`:54, `shells74`:56, `plane_pair74`:69, `flatten74`:83, `in_face74`:143, `outline74`:151, `elements74`:235, `points74`:269, `box74`:276, `gap74`:296, `corners74`:300, `contour74`:334, `round74`:358, `holes74`:398, `relief74`:409, `bends74`:476, `suggest74`:486, `number74`:539, `variants74`:568, `why74`:588, `why_item74`:621, `eskd_item74`:629
 
 ### 19-folder.py
 Пути проекта, обход, проверка связей и корзина
@@ -618,7 +618,7 @@ files_action — навигация, открытие, переименован�
 ### 05-class-draw.js
 —
 
-`classDrawing`:8, `big`:14, `pages`:19, `picture`:20, `load`:29
+`classDrawing`:8, `big`:18, `pages`:23, `picture`:24, `load`:33
 
 ### 05-class-pics.js
 —
@@ -628,12 +628,12 @@ files_action — навигация, открытие, переименован�
 ### 05-class-tree.js
 —
 
-`fact74`:3, `n`:5, `part74`:52, `unpackPics74`:56, `guideImg74`:64, `guideNav74`:72, `parts`:77, `forced`:79, `kids`:80, `tags`:81, `paint`:82, `walk`:84, `sight`:105, `pictures`:112, `load`:122, `fill`:130, `go`:139, `fold`:145, `to`:159, `kept`:168, `names`:181
+`part74`:42, `unpackPics74`:46, `guideImg74`:54, `guideNav74`:62, `mark`:70, `step`:78, `parts`:82, `forced`:84, `kids`:85, `tags`:86, `paint`:87, `walk`:89, `sight`:110, `pictures`:117, `load`:127, `fill`:135, `go`:144, `fold`:151, `to`:165, `kept`:181, `names`:194
 
 ### 05-class71.js
 —
 
-`parseExport71`:3, `bindClass71`:8, `asm`:19, `options`:21, `label`:22, `choices`:23, `el`:42, `store`:62, `tab`:64, `keepTabs`:65, `keep`:66, `paintTabs`:72, `turnTo`:89, `put`:98, `inBase`:103, `panel`:104, `setMode`:105, `mm`:111, `displayItems`:112, `word`:113, `row`:133, `reset`:134, `select`:137, `update`:152, `show`:187, `show74`:215
+`parseExport71`:3, `bindClass71`:8, `asm`:19, `options`:21, `label`:22, `choices`:23, `el`:55, `store`:65, `tab`:67, `keepTabs`:68, `keep`:69, `paintTabs`:75, `turnTo`:92, `sayWhy`:102, `put`:107, `inBase`:113, `panel`:114, `setMode`:115, `mm`:121, `displayItems`:122, `word`:123, `row`:143, `reset`:144, `select`:147, `update`:162, `show`:197, `show74`:225
 
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы

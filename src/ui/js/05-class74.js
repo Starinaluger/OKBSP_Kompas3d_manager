@@ -5,14 +5,14 @@ const SIGNS74={
  convex:['Контур в плане',{true:'Выпуклый',false:'Вогнутый'}],
  curves:['Элементы криволинейности',{out:'Выпуклые',in:'Вогнутые',both:'Выпуклые и вогнутые'}],
  repeat:['Повторяющиеся элементы контура',{false:'Нет',true:'Есть'}],
- holes:['Отверстия',{no:'Нет',round:'Круглые',other:'Некруглые',both:'Круглые и некруглые'}],
  steps:['Основные плоскости',{0:'Гладкие',1:'Ступенчатые, с одной стороны',2:'Ступенчатые, с двух сторон'}],
  flat:['Выступы',{true:'Плоские',false:'Неплоские'}],
  grooves:['Пазы на основных плоскостях',{false:'Нет',true:'Есть'}],
  sides:['Пазы на гранях',{false:'Нет',true:'Есть'}],
+ holes:['Отверстия',{no:'Нет',round:'Круглые',other:'Некруглые',both:'Круглые и некруглые'}],
  use:['Назначение',{plain:'Плоскостная',bent:'Изогнутая из листа',lever:'Рычаг, тяга',support:'Опора, кронштейн',body:'Корпус'}]}
 // A part with another purpose is not of 741. Only the subclass is known, its last digits are chosen by the guide.
-const PURPOSE74={bent:['745___','Изогнутые из листов, полос и лент — подкласс 745'],lever:['743___','Рычажные, шатунные, кулисные, грузовые, тяговые — подкласс 743'],support:['73____','Опоры и кронштейны — класс 73, обычно 733 или 734'],body:['73____','Корпуса — класс 73, обычно 731 или 732']}
+const PURPOSE74={bent:['745___','Изогнутые из листов, полос и лент — подкласс 745','изогнутая из листа'],lever:['743___','Рычажные, шатунные, кулисные, грузовые, тяговые — подкласс 743','рычаг, тяга'],support:['73____','Опоры и кронштейны — класс 73, обычно 733 или 734','опора, кронштейн'],body:['73____','Корпуса — класс 73, обычно 731 или 732','корпус']}
 // A measured sign is the usual case and has no word beside it.
 const SOURCES74={user:'вручную',guess:'не проверено'}
 function panel74(host,changed){
@@ -27,18 +27,18 @@ function panel74(host,changed){
    k==='repeat'?!steps&&!f.convex&&(f.form==='poly'||f.form==='comb'):
    k==='flat'?steps:k==='sides'?steps&&f.flat:true
  }
- const source=(k,name)=>k==='check'?'<button type="button" class="src74 check" data-ok="'+name+'" title="Признак определён ненадёжно. Щелчок — подтвердить это значение">уточнить</button>':'<small class="src74">'+(SOURCES74[k]||'')+'</small>'
+ const source=(k,name)=>k==='check'?'<button type="button" class="src74 check" data-ok="'+name+'" title="Признак определён ненадёжно. Щелчок — подтвердить это значение">уточнить</button>':SOURCES74[k]?'<small class="src74">'+SOURCES74[k]+'</small>':''
  function draw(){
   const at=host.contains(document.activeElement)?document.activeElement.dataset:{}
   const size=(k,t,hint)=>'<label title="'+hint+'">'+t+' <input class="edit" type="number" step="any" min="0" data-size="'+k+'" value="'+esc(String(f[k]))+'"></label>'
-  const fact=(t,v,s)=>'<span>'+t+'</span><span>'+v+'</span>'+source(s)
+  const fact=(t,v,hint='')=>'<span>'+t+'</span><span class="found74"'+(hint?' title="'+hint+'"':'')+'>'+v+'</span>'
   const counts=(...list)=>list.filter(x=>x[1]).map(x=>x[0]+x[1]).join(', ')
-  host.innerHTML='<div class="line sizes74">'+size('length','Длина L','Большая сторона контура')+size('width','Ширина B','Меньшая сторона контура')+size('height','Высота H','Толщина, размер между основными плоскостями')+'<span class="muted">'+(f.length&&f.width?'L/B = '+(f.length/f.width).toFixed(2).replace('.',','):'')+'</span></div><div class="signs74">'+
+  host.innerHTML='<div class="line sizes74">'+size('length','L','Длина. Большая сторона контура')+size('width','B','Ширина. Меньшая сторона контура')+size('height','H','Высота. Толщина, размер между основными плоскостями')+'<span class="muted">'+(f.length&&f.width?'L/B = '+(f.length/f.width).toFixed(2).replace('.',','):'')+'</span></div><div class="signs74">'+
    Object.entries(SIGNS74).filter(([k])=>need(k)).map(([k,[t,vals]])=>'<label for="sign74'+k+'">'+t+'</label><select class="edit" id="sign74'+k+'" data-sign="'+k+'">'+
     Object.entries(vals).map(([v,n])=>'<option value="'+v+'"'+(String(f[k])===v?' selected':'')+'>'+n+'</option>').join('')+'</select>'+source(f.src?.[k],k)).join('')+
-   (f.sides_n?(f.chamfers||f.fillets?fact('Не учтены на углах',counts(['фаски: ',f.chamfers],['скругления: ',f.fillets]),'geometry'):'')+
-    (f.round||f.other?fact('Найдено отверстий',counts(['круглых: ',f.round],['некруглых: ',f.other]),'geometry'):'')+
-    (f.threads?fact('Условная резьба','Есть','tree'):''):'')+'</div>'
+   (f.sides_n?(f.chamfers||f.fillets?fact('Не учтены на углах',counts(['фаски: ',f.chamfers],['скругления: ',f.fillets]),'Правило записано для тел вращения, здесь по аналогии'):'')+
+    (f.round||f.other?fact('Найдено отверстий',counts(['круглых: ',f.round],['некруглых: ',f.other])):'')+
+    (f.threads?fact('Условная резьба','Есть'):''):'')+'</div>'
   const back=at.sign?'[data-sign="'+at.sign+'"]':at.size?'[data-size="'+at.size+'"]':''
   if(back)host.querySelector(back)?.focus()
  }

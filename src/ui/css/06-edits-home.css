@@ -103,7 +103,7 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .edit{width:auto;max-width:100%;min-width:0}
 #class71 select[name=model]{flex:1 1 225px;max-width:520px}
 #class71 input[type=number]{width:74px}
-#class71 .sizes74 input{width:62px}
+#class71 .sizes74 input{width:78px;padding-inline:8px 2px}
 #class71 input[name=prefix]{width:66px}
 #class71 [data-code]{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 #class71 small[role=status]{flex:1 1 260px;min-width:0}
@@ -111,7 +111,7 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #dlg:has(#class71[open]){width:min(1560px,97vw);max-width:97vw}
 #designations121:has(#class71[open])>:not(#class71),#dlg:has(#class71[open]) #ok{display:none!important}
 #class71[open]{margin:0;padding:0;border:0}
-#class71 .split74{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);gap:18px;flex:1;min-height:0;margin-top:10px}
+#class71 .split74{display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:18px;flex:1;min-height:0;margin-top:10px}
 #class71 .main74{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
 #class71 .parts74{flex:0 0 172px;display:flex;flex-direction:column;min-height:0;margin-top:7px;padding-right:10px;border-right:1px solid var(--ui-edge)}
 #class71 .parts74 h4{margin:0 0 6px;padding:0 6px;font-size:12px;font-weight:600;color:var(--ui-muted)}
@@ -130,9 +130,9 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .top74{flex:none}
 #class71 .part74{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 #class71 .part74>*{flex:none}
-#class71 [data-executions]{margin-top:9px;max-height:20vh;overflow:auto}
+#class71 [data-executions]{margin-bottom:10px;max-height:210px;overflow:auto;scrollbar-width:thin}
 #class71 [data-executions] strong{display:block;margin-bottom:4px}
-#class71 .embHead71,#class71 [data-emb]{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,1fr) 1.1fr;align-items:center;padding:4px 9px;width:100%;text-align:right;font-variant-numeric:tabular-nums}
+#class71 .embHead71,#class71 [data-emb]{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,1fr) 1.1fr;column-gap:6px;align-items:center;padding:4px 9px;width:100%;text-align:right;font-variant-numeric:tabular-nums}
 #class71 .embHead71{color:var(--ui-muted);background:var(--ui-shade);position:sticky;top:0}
 #class71 [data-emb]{border:1px solid transparent;background:transparent;height:auto;color:inherit}
 #class71 [data-emb]:is(:hover,[aria-pressed=true]){background:var(--ui-shade);border-color:currentColor}
@@ -140,25 +140,34 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .embError71{grid-column:2/-1;white-space:normal}
 #class71 .modes74{display:inline-flex;gap:4px}
 #class71 .modes74 button[aria-pressed=true]{background:var(--ui-accent)!important;border-color:var(--ui-accent)!important;color:var(--actionInk,#fff)!important}
-#class71 .signs74{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,10fr) auto minmax(0,8fr) minmax(0,10fr) auto;align-items:center;gap:4px 7px;margin-top:7px}
-/* The words of the classifier are long: in a narrow column one sign in a row. */
-#class71 .part74{container-type:inline-size}
-@container (max-width:680px){#class71 .signs74{grid-template-columns:minmax(0,9fr) minmax(0,11fr) auto;gap:3px 9px}#class71 .signs74 .edit{height:28px;min-height:0;padding-block:0}}
-#class71 .signs74 .edit{width:100%;padding-inline:8px 4px}
-#class71 .src74{font-size:12px;color:var(--ui-muted);margin-right:6px}
+#class71 .signs74{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,12fr) auto;align-items:center;gap:4px 9px;margin-top:9px}
+/* A sign without a word beside it takes the whole width. */
+#class71 .signs74 .edit:not(:has(+.src74)),#class71 .signs74>.found74{grid-column:2/-1}
+#class71 .signs74>:is(label,span:not(.found74)){grid-column:1}
+#class71 .signs74 .edit{width:100%;height:28px;min-height:0;padding-block:0;padding-inline:8px 4px}
+#class71 .src74{font-size:12px;color:var(--ui-muted)}
 #class71 .src74.check{min-height:0;height:auto;padding:1px 7px;color:var(--state-warn-ink);border:1px solid var(--state-warn);background:none}
 #class71 figure{margin:0;min-width:0}
 #class71 .part74>figure{flex:1 1 180px;min-height:180px;display:flex;flex-direction:column}
 #class71 .sheet74{display:block;flex:1;width:100%;height:auto;min-height:0;margin-top:5px;padding:0;border:1px solid var(--ui-edge);border-radius:0;background:#fff;cursor:zoom-in;overflow:hidden}
+#class71 .drawHead74{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#class71 .drawHead74 label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#class71 .dark74 .sheet74{background:var(--darkPaper200,#1f1f1f)}
+#class71 .dark74 .sheet74 img{filter:var(--darkFilter200,invert(.88) hue-rotate(180deg))}
 #class71 .sheet74 img{display:block;width:100%;height:100%;object-fit:contain}
 #class71 figure>small{display:block;margin-top:4px;overflow-wrap:anywhere}
 #class71 figure.big74{position:fixed;inset:2vh 2vw;width:auto;height:auto;color:inherit;margin:0;padding:12px;background:var(--ui-panel,var(--ui-bg));border:1px solid var(--ui-accent)}
 #class71 .big74 .sheet74{overflow:auto;cursor:zoom-out;text-align:center}
 #class71 .big74 .sheet74 img{display:inline-block;width:auto;height:100%;max-width:none}
-#class71 .nav74{display:grid;grid-template-columns:minmax(300px,54fr) minmax(0,46fr);gap:16px;min-width:0;min-height:0;padding-left:18px;border-left:1px solid var(--ui-edge)}
+#class71 .nav74{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;min-width:0;min-height:0;padding-left:18px;border-left:1px solid var(--ui-edge)}
 #class71 :is(.tree74,.steps74){display:flex;flex-direction:column;min-width:0;min-height:0}
 #class71 .treeHead74{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:6px}
-#class71 .treeHead74 input{width:130px}
+#class71 .treeHead74 input{width:130px;margin-left:auto}
+#class71 .treeHead74 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#class71 .treeHead74 span{display:flex;flex:none;gap:2px}
+#class71 .treeHead74 button{display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0}
+#class71 .treeHead74 button svg{width:16px;height:16px;margin:0}
+#class71 .treeHead74 button:disabled{opacity:.35}
 #class71 .stepsHead74{min-height:32px;margin-bottom:6px;line-height:1.35;overflow-wrap:anywhere}
 #class71 .stepsHead74 b{font-size:16px;margin-right:4px;font-variant-numeric:tabular-nums}
 /* The tree: a row for a step, the text to the full, thin lines down from the open steps. */
@@ -166,6 +175,9 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .tree74 ul:focus-visible{outline:2px solid var(--ui-accent);outline-offset:-1px}
 #class71 .tree74 li{position:relative;display:grid;grid-template-columns:20px max-content minmax(0,1fr);align-items:start;gap:0 7px;padding:4px 8px 4px calc(4px + var(--at)*var(--step74));line-height:20px;cursor:pointer;user-select:none}
 #class71 .tree74 li:before{content:'';position:absolute;top:0;bottom:0;left:13px;width:calc(var(--at)*var(--step74));pointer-events:none;background:repeating-linear-gradient(90deg,var(--ui-edge) 0 1px,transparent 1px var(--step74))}
+/* The way from the class to the chosen step. */
+#class71 .tree74 .way74{background:color-mix(in srgb,var(--ui-accent) 9%,transparent)}
+#class71 .tree74 .way74 b{color:var(--ui-accent)}
 #class71 .tree74 li:hover{background:var(--ui-shade)}
 #class71 .tree74 li[aria-selected=true]{background:var(--ui-sel);box-shadow:inset 3px 0 var(--ui-accent)}
 #class71 .tree74 .head74{display:block;padding:7px 10px 3px;color:var(--ui-muted);font-size:12px;cursor:default;background:none}
@@ -191,7 +203,17 @@ main.drawMode #toolbar #dwColumns{width:76px}
 /* Our own pictures: 05-class-pics.js. The top face is the lightest in both themes. */
 #class71 svg.draw74{--ink:var(--ui-text);--bg:var(--ui-surface);--f1:color-mix(in srgb,var(--bg) 98%,var(--ink));--f2:color-mix(in srgb,var(--bg) 88%,var(--ink));--f3:color-mix(in srgb,var(--bg) 79%,var(--ink));--m:color-mix(in srgb,var(--bg) 55%,var(--ui-accent));--mark:var(--ui-accent);display:block;width:100%;height:auto;max-height:46vh;margin:0;aspect-ratio:3/2;background:var(--bg);box-sizing:border-box}
 body.dark #class71 svg.draw74{--f1:color-mix(in srgb,var(--bg) 84%,var(--ink));--f2:color-mix(in srgb,var(--bg) 91%,var(--ink));--f3:color-mix(in srgb,var(--bg) 96%,var(--ink))}
-#class71 .group74 svg.draw74{border:1px solid var(--ui-edge)}
+#class71 .group74 svg.draw74{border:1px solid var(--ui-edge);max-height:min(26vh,250px)}
+/* Under the picture: the executions, why this code, the signs. One picture stands still and they scroll; many pictures scroll by themselves. */
+#class71 .facts74{flex:0 1 auto;min-height:0;overflow:hidden auto;scrollbar-width:thin;margin-top:10px;padding-right:6px}
+#class71 .facts74 .modes74 button{padding-inline:9px}
+#class71 .one74{flex:none}
+#class71 .one74+.facts74{flex:1}
+#class71 .pics74+.facts74{max-height:60%}
+#class71 .why74{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
+#class71 .why74>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin-top:5px;line-height:1.35}
+#class71 .why74 div b{font-variant-numeric:tabular-nums}
+#class71 .facts74 [data-signs]{margin-top:0}
 .draw74 path{fill:none;stroke:none;stroke-linejoin:round;stroke-linecap:round}
 .draw74 .l{stroke:var(--ink);stroke-width:calc(1.5px*var(--k)*var(--l,1))}
 .draw74 .hx{stroke:var(--ink);stroke-width:calc(.5px*var(--k)*var(--l,1))}
@@ -217,7 +239,7 @@ body.class200{min-width:0;overflow:hidden}
 #classPin200 svg{width:16px;height:16px;margin:0}
 body[data-palette] #classPin200[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important;border-color:var(--ui-accent)!important}
 @media(max-height:760px){#class71 .window74{min-height:380px}#class71 .part74>figure{min-height:140px}}
-@media(max-width:1180px){#class71 .window74{height:auto;flex-direction:column}#class71 .parts74{flex:none;max-height:130px;padding:0;border:0}#class71 .split74{grid-template-columns:minmax(0,1fr)}#class71 .part74>figure{height:300px;flex:none}#class71 .nav74{padding:0;border:0;height:520px}}
+@media(max-width:1180px){#class71 .window74{height:auto;flex-direction:column}#class71 .parts74{flex:none;max-height:130px;padding:0;border:0}#class71 .split74{grid-template-columns:minmax(0,1fr)}#class71 .part74>figure{height:300px;flex:none}#class71 .nav74{padding:0;border:0;height:680px}}
 @media(max-width:760px){#class71 .nav74{height:auto;grid-template-columns:minmax(0,1fr)}#class71 :is(.cards74,.tree74 ul){max-height:60vh}}
 #designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}
 .designationGrid121{max-height:34vh;overflow:auto;border:1px solid var(--ui-edge)}

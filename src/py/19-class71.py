@@ -147,7 +147,20 @@ def all_embodiments71(doc,measure):
 def eskd_item71(features):
     if features.get('kind')==74:return eskd_item74(features)
     code=number71(features);codes=local_codes71()
-    return dict(features=features,code=code,known=code in codes if codes else None)
+    return dict(features=features,code=code,why=why71(features,code),known=code in codes if codes else None)
+
+def comma71(x,k=2):return f'{float(x):.{k}f}'.rstrip('0').rstrip('.').replace('.',',')
+
+def why71(f,code):
+    """[[step, what has chosen it]] for the code of number71."""
+    ratio=float(f['length'])/float(f['diameter'])
+    limit=dict(zip('135',('не больше 0,5','больше 0,5, не больше 2','больше 2')))[code[2]]
+    shape=('гладкая, без резьбы','гладкая, с резьбой','ступенчатая с одной стороны, без резьбы','ступенчатая с двух сторон, без резьбы','ступенчатая, с резьбой','с закрытыми уступами, без резьбы','с закрытыми уступами, с резьбой')[int(code[3])-1]
+    bore=('центрального отверстия нет','центральное отверстие глухое, без резьбы','центральное отверстие глухое, с резьбой','центральное отверстие сквозное гладкое, без резьбы','центральное отверстие сквозное ступенчатое, без резьбы','центральное отверстие сквозное, с резьбой')[int(code[4])-1]
+    last=['отверстия вне оси есть'+(': '+str(f['offAxis']) if f.get('offAxis') else '') if f['holes'] else 'отверстий вне оси нет',
+          'пазы или шлицы снаружи есть' if f['slots'] else 'пазов и шлицев снаружи нет']
+    if code[2]!='5':last.append('кольцевые пазы на торцах есть' if f['end'] else 'кольцевых пазов на торцах нет')
+    return [['71','тело вращения'],[code[:3],'L/D = '+comma71(ratio,3)+' — '+limit],[code[:4],'снаружи '+shape],[code[:5],bore],[code,', '.join(last)]]
 
 def measure_direct71(doc,mode):
     tree=None;first=None

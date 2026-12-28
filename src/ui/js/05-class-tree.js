@@ -1,15 +1,5 @@
 // The classifier as an ordinary tree: 74 → 741 → 7412 → 74126 → 741264, one level for a digit. Every word in it is the word of the classifier
 // (guide74, picture74 in 19-class71.py take it from classinform.ru once and keeps it on this computer): the program adds only the marks and what it measured.
-function fact74(p,f){
- if(!f)return ''
- const n=(x,k)=>(+x).toFixed(k).replace('.',',')
- if(p==='711'||p==='713'||p==='715')return f.length>0&&f.diameter>0?'L/D = '+n(f.length/f.diameter,3):''
- if(f.kind!==74||!/^741/.test(p))return ''
- if(p.length===4)return f.sides_n&&/[123]$/.test(p)?'сторон: '+f.sides_n:''
- // The steps that are chosen by L up to or over 3B.
- if(p.length===5)return /^741(1[2356]|2[123467]|3[34]|[56][1245])$/.test(p)&&f.length>0&&f.width>0?'L/B = '+n(f.length/f.width,2):''
- return p.length===6&&(f.round||f.other)?'отверстий: '+((f.round||0)+(f.other||0)):''
-}
 const CLASSES74=['71','72','73','74','75','76']
 // The classes of assemblies and products. Their names are here, so that the window opens without 34 pages of the site; the steps below come as for the parts.
 // The site has no pictures for them. The same list of numbers is OTHER74 in 19-class71.py.
@@ -70,10 +60,25 @@ function guideImg74(code){
 const steps74=new Map(),names74=new Map(OTHER74)
 /** The classifier to walk through: the tree on the left, the pictures of the chosen step on the right. onpick(code) gets every chosen step. */
 function guideNav74(host,onpick){
- host.innerHTML='<div class="tree74"><div class="treeHead74"><b>Классификатор ЕСКД</b><input class="edit" inputmode="numeric" maxlength="6" placeholder="Перейти к коду" aria-label="Перейти к коду"></div><ul role="tree" tabindex="0" aria-label="Ступени классификатора"></ul></div>'+
-  '<div class="steps74"><div class="stepsHead74"></div><div class="cards74"></div><div class="keep74"><small class="muted" role="status"></small><button type="button" hidden></button></div></div>'
+ host.innerHTML='<div class="tree74"><div class="treeHead74"><b>Классификатор</b><span role="group" aria-label="Открытые ступени"><button type="button" class="plain" data-way="-1" title="Назад · Alt+←" aria-label="Назад" disabled>'+icon('back111')+'</button><button type="button" class="plain" data-way="1" title="Вперёд · Alt+→" aria-label="Вперёд" disabled>'+icon('ahead111')+'</button></span><input class="edit" inputmode="numeric" maxlength="6" placeholder="Перейти к коду" aria-label="Перейти к коду"></div><ul role="tree" tabindex="0" aria-label="Ступени классификатора"></ul></div>'+
+  '<div class="steps74"><div class="stepsHead74"></div><div class="cards74"></div><div class="facts74"></div><div class="keep74"><small class="muted" role="status"></small><button type="button" hidden></button></div></div>'
  const list=host.querySelector('ul'),cards=host.querySelector('.cards74'),head=host.querySelector('.stepsHead74'),jump=host.querySelector('input'),keep=host.querySelector('.keep74')
- let s={at:'',found:[],own:'',facts:null},open=new Set(),lost=new Set(),turn=0,shownAt=null
+ let s={at:'',found:[],own:''},open=new Set(),lost=new Set(),turn=0,shownAt=null
+ // «Назад» and «Вперёд» over the opened steps. The steps passed on the run (the arrows, the typed digits, what the program opened itself) leave one place, the last.
+ let past=[],at=-1,run=false
+ const ways=host.querySelectorAll('[data-way]')
+ function mark(code,quick){
+  if(code&&code!==past[at]){
+   if(quick&&run&&at>=0)past.length=at--
+   past.length=at+1;past.push(code);at++;run=quick
+   if(past[at-1]===code){past.pop();at--}
+  }else if(!quick)run=false
+  ways[0].disabled=at<1;ways[1].disabled=at>=past.length-1
+ }
+ function step(d){
+  if(!past[at+d])return
+  at+=d;run=false;mark(past[at]);go(past[at],true,null)
+ }
  const parts=c=>Array.from({length:Math.max(0,c.length-1)},(_,i)=>c.slice(0,i+2)),named=c=>names74.get(c)||''
  // The codes by the model and in the mark have a row even when the site is out of reach.
  const forced=()=>[...new Set([s.at,s.own,...s.found].flatMap(parts))]
@@ -84,11 +89,11 @@ function guideNav74(host,onpick){
   function walk(p,level){
    for(const c of kids(p)){
     if(!p&&(c===CLASSES74[0]||c===OTHER74.keys().next().value))rows.push('<li class="head74" role="presentation">'+(part74(c)?'Детали':'Сборки и изделия')+'</li>')
-    const leaf=c.length===6,on=open.has(c),deeper=on&&kids(c).length,model=s.found.some(f=>f.startsWith(c)),fact=model?fact74(c,s.facts):''
+    const leaf=c.length===6,on=open.has(c),deeper=on&&kids(c).length
     // A mark stands at the last visible row of its way, not at every row above it.
     const mark=(s.found.some(f=>f.startsWith(c)&&(!deeper||f===c))?'<em class="model74">по модели</em>':'')+(s.own.startsWith(c)&&s.own&&(!deeper||s.own===c)?'<em class="own74">в обозначении</em>':'')
-    rows.push('<li role="treeitem" id="t74-'+c+'" style="--at:'+level+'" aria-level="'+(level+1)+'" aria-selected="'+(c===s.at)+'"'+(leaf?'':' aria-expanded="'+on+'"')+' data-go="'+c+'">'+
-     '<i class="fold74"'+(leaf?'':' data-fold="'+c+'" title="'+(on?'Свернуть':'Развернуть')+'"')+'>'+(leaf?'':icon(on?'down':'right'))+'</i><b>'+c+'</b><span>'+esc(named(c))+(fact?' <small>'+esc(fact)+'</small>':'')+mark+'</span></li>')
+    rows.push('<li role="treeitem" id="t74-'+c+'" style="--at:'+level+'" aria-level="'+(level+1)+'" aria-selected="'+(c===s.at)+'"'+(c!==s.at&&s.at.startsWith(c)?' class="way74"':'')+(leaf?'':' aria-expanded="'+on+'"')+' data-go="'+c+'">'+
+     '<i class="fold74"'+(leaf?'':' data-fold="'+c+'" title="'+(on?'Свернуть':'Развернуть')+'"')+'>'+(leaf?'':icon(on?'down':'right'))+'</i><b>'+c+'</b><span>'+esc(named(c))+mark+'</span></li>')
     if(on){
      walk(c,level+1)
      if(!steps74.has(c))rows.push('<li class="say74" style="--at:'+(level+1)+'">'+(lost.has(c)?'Нет связи с classinform.ru <button type="button" class="plain" data-again="'+c+'">Повторить</button>':'Загружаю…')+'</li>')
@@ -136,8 +141,9 @@ function guideNav74(host,onpick){
    if(now===turn&&host.isConnected){paint();if(look)sight()}
   }))
  }
- function go(code,tell=true){
+ function go(code,tell=true,quick=false){
   s.at=code
+  if(quick!==null)mark(code,quick)
   for(const p of parts(code))if(p.length<6)open.add(p)
   fill(parts(code),true)
   if(tell)onpick(code)
@@ -156,12 +162,19 @@ function guideNav74(host,onpick){
   e.preventDefault();e.stopPropagation()
   const rows=[...list.querySelectorAll('[data-go]')].map(x=>x.dataset.go),i=rows.indexOf(s.at)
   // The arrows only move along the rows, a branch is opened by «→».
-  const to=c=>{if(!c||c===s.at)return;s.at=c;paint();sight();onpick(c)}
+  const to=c=>{if(!c||c===s.at)return;s.at=c;mark(c,true);paint();sight();onpick(c)}
   if(e.key==='ArrowRight'){if(!s.at)to(rows[0]);else if(s.at.length<6&&!open.has(s.at))fold(s.at);else to(rows[i+1]?.startsWith(s.at)?rows[i+1]:'')}
   else if(e.key==='ArrowLeft'){if(open.has(s.at)&&s.at.length<6)fold(s.at);else if(s.at.length>2)to(s.at.slice(0,-1))}
   else to(e.key==='Home'?rows[0]:e.key==='End'?rows[rows.length-1]:rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))])
  })
- jump.oninput=()=>{const c=jump.value.replace(/\D/g,'').slice(0,6);if(jump.value!==c)jump.value=c;if(c.length>1&&class74(c))go(c)}
+ jump.oninput=()=>{const c=jump.value.replace(/\D/g,'').slice(0,6);if(jump.value!==c)jump.value=c;if(c.length>1&&class74(c))go(c,true,true)}
+ for(const b of ways)b.onclick=()=>step(+b.dataset.way)
+ const home=host.closest('#class71')||host
+ home.addEventListener('keydown',e=>{
+  if(!e.altKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault();e.stopPropagation();step(e.key==='ArrowLeft'?-1:1)
+ })
+ home.addEventListener('mouseup',e=>{if(e.button===3||e.button===4){e.preventDefault();e.stopPropagation();step(e.button===3?-1:1)}})
  // ---- the copy on this computer: the server walks through the site by itself, without haste, and goes on from where it stopped.
  let timer=0
  const say=keep.querySelector('small'),button=keep.querySelector('button')
@@ -181,18 +194,20 @@ function guideNav74(host,onpick){
  async function names(){for(const c of CLASSES74){if(!host.isConnected)return;if(!named(c)){await load(c);paint()}}}
  return {
   /** A step chosen before: the same as a click on it. */
-  pick(code){go(code)},
+  pick(code){go(code,true,true)},
+  /** Another part has its own way. */
+  fresh(){past=[];at=-1;run=false;mark('')},
   /** The window is open: the names of the classes and the state of the copy are asked for. */
   wake(){if(asked)return;asked=true;kept();names()},
   /** found: codes or known digits by the model; the tree opens where they still agree. */
-  show({found=[],own='',facts=null,at}){
+  show({found=[],own='',at}){
    let same=found[0]||''
    for(const c of found)while(!c.startsWith(same))same=same.slice(0,-1)
-   s={found,own,facts,at:''};open=new Set();jump.value=''
+   s={found,own,at:''};open=new Set();jump.value=''
    const start=found.length?(same.length>1?same:''):at||''
    // Two possible codes are both in sight.
    const ways=[...new Set(found.flatMap(parts))].filter(p=>p.length<6&&!found.includes(p))
-   s.at=start
+   s.at=start;mark(start,true)
    for(const p of [...parts(start),...ways])if(p.length<6)open.add(p)
    list.scrollTop=0;fill([...open],true)
   }

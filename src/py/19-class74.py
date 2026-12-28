@@ -577,6 +577,55 @@ def variants74(f):
         codes.setdefault(c,signs)
     return codes
 
+SAY74=dict(form=dict(quad='контур четырёхугольный',tri='контур треугольный',poly='контур пяти- и более угольный',curve='контур криволинейный',comb='контур комбинированный'),
+    angles=dict(right='углы прямые',oblique='углы непрямые',mixed='углы прямые и непрямые'),
+    convex={True:'в плане выпуклый',False:'в плане вогнутый'},
+    curves={'out':'криволинейные элементы выпуклые','in':'криволинейные элементы вогнутые','both':'криволинейные элементы выпуклые и вогнутые'},
+    repeat={True:'элементы контура повторяются',False:'элементы контура не повторяются'},
+    grooves={True:'пазы на основных плоскостях есть',False:'пазов на основных плоскостях нет'},
+    steps={0:'плоскости гладкие',1:'плоскости ступенчатые с одной стороны',2:'плоскости ступенчатые с двух сторон'})
+
+def why74(f,code):
+    """[[step, what has chosen it]] for the code of number74: the same order of the questions."""
+    L,B,H=(float(f[k]) for k in ('length','width','height'))
+    say=lambda *keys:', '.join(SAY74[k][int(f[k]) if k=='steps' else f[k]] for k in keys)
+    ratio=', L/B = '+comma71(L/B)+(' — больше 3' if L>3*B else ' — не больше 3')
+    top='не тело вращения, плоская'+(' (высота '+comma71(H)+' меньше ширины '+comma71(B)+')' if H<B else '')+', основные плоскости параллельны'
+    # The counts are of the model; a sign changed by hand has none.
+    counted=(f.get('src') or {}).get('holes')!='user';n=[(int(f.get(k) or 0)) if counted else 0 for k in ('round','other')]
+    if f['holes']=='no':hole=seen='отверстий нет'
+    else:
+        seen='отверстия есть'+(': '+str(sum(n)) if sum(n) else '')
+        hole='отверстия '+(dict(round='круглые',other='некруглые',both='круглые и некруглые')[f['holes']])
+        if f['holes']=='both' and all(n):hole=f'отверстия круглые: {n[0]}, некруглые: {n[1]}'
+        elif sum(n):hole+=': '+str(sum(n))
+    form,steps=f['form'],int(f['steps']);straight='контур прямолинейный' if form in ('tri','quad','poly') else SAY74['form'][form]
+    if steps:
+        four=say('steps')
+        if f['flat']:five='выступы плоские, '+say('grooves')+', '+straight+(ratio if form in ('tri','quad','poly') else '');six='пазы на гранях есть, '+seen if f['sides'] else 'пазов на гранях нет, '+seen
+        else:five='выступы неплоские, '+say('grooves');six=straight+', '+seen
+    else:
+        six=hole
+        if f['grooves']:
+            four=say('steps','grooves');five=say('form')+(', '+say('angles') if form=='quad' else ', '+say('convex') if form=='poly' else '')
+        else:
+            four=say('steps','grooves','form')
+            if form=='tri':five='контур треугольный'
+            elif form=='quad' or form=='poly' and not f['convex'] and not f['repeat']:
+                five=(say('convex')+', ' if form=='poly' else '')+say('angles')+('' if f['angles']=='oblique' else ratio)
+            elif form=='curve':five=say('convex')
+            elif f['convex']:five=say('convex')+ratio
+            else:five=say('convex','repeat') if f['repeat'] or form=='poly' else say('convex','curves')
+    return [['741',top],[code[:4],four],[code[:5],five],[code,six]]
+
+def why_item74(f,signs):
+    """One code: its way. Several: the common way and the sign that parts them."""
+    import os
+    codes=list(signs)
+    if len(codes)==1:return why74(dict(f,**signs[codes[0]]),codes[0])
+    same=os.path.commonprefix(codes);keys=[k for k in signs[codes[0]] if len({str(signs[c][k]) for c in codes})>1]
+    return [r for r in why74(dict(f,**signs[codes[0]]),codes[0]) if same.startswith(r[0])]+[[c,'если '+', '.join(SAY74[k][signs[c][k]] for k in keys)] for c in codes]
+
 def eskd_item74(features):
     """One code only when nothing is doubtful, else the variants and the known digits: 7413__."""
     import os
@@ -588,4 +637,4 @@ def eskd_item74(features):
     base=local_codes71('74');sure=len(codes)==1 and 'use' not in (features.get('doubt') or {})
     same=os.path.commonprefix(codes)
     return dict(features=features,code=codes[0] if sure else '',mask=same.ljust(6,'_'),
-                variants=[dict(code=c,signs=signs[c],known=c in base if base else None) for c in codes],known=codes[0] in base if base and sure else None)
+                why=why_item74(features,signs),variants=[dict(code=c,signs=signs[c],known=c in base if base else None) for c in codes],known=codes[0] in base if base and sure else None)

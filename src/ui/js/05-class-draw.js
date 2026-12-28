@@ -6,10 +6,14 @@ window.addEventListener('keydown',e=>{
  if(open){e.preventDefault();e.stopImmediatePropagation();open.fold74()}
 },true)
 function classDrawing(host){
- host.innerHTML='<span class="muted">Чертёж</span><button type="button" class="sheet74" title="Щелчок — на весь экран, ещё раз — обратно. Колесо меняет масштаб" hidden><img alt="Чертёж детали"></button><p class="muted" role="status"></p>'+
+ host.innerHTML='<div class="drawHead74"><span class="muted">Чертёж</span><label title="Тёмный фон и светлые линии только на экране. Цвета: «Настройки» → «Чёрный лист»"><input type="checkbox">Чёрный лист</label></div><button type="button" class="sheet74" title="Щелчок — на весь экран, ещё раз — обратно. Колесо меняет масштаб" hidden><img alt="Чертёж детали"></button><p class="muted" role="status"></p>'+
   '<span class="line" hidden><button type="button" data-step="-1" aria-label="Предыдущий лист">‹</button><span></span><button type="button" data-step="1" aria-label="Следующий лист">›</button></span><small class="muted"></small>'
  const sheet=host.querySelector('.sheet74'),img=sheet.firstChild,say=host.querySelector('p'),bar=host.querySelector('.line'),note=host.querySelector('small')
  let turn=0,shown=null,url='',page=0,count=1,zoom=1
+ // «Чёрный лист» as in «Просмотр», with the colours of the PDF (99-dark200.js). The window of the classifier does not write the settings, so the tick is kept in the browser part.
+ const tick=host.querySelector('.drawHead74 input'),dark=()=>{host.classList.toggle('dark74',tick.checked);darkPaint200(host,false)}
+ try{tick.checked=localStorage.okbspClassDark==='1'}catch{}
+ tick.onchange=()=>{dark();try{localStorage.okbspClassDark=tick.checked?'1':'0'}catch{}}
  // A popover: the window is shifted by «translate», a fixed box would stay inside it.
  const big=on=>{
   host.classList.toggle('big74',on);zoom=1;img.style.height=''
@@ -28,7 +32,7 @@ function classDrawing(host){
  }
  async function load(r){
   if(shown===r)return
-  shown=r;big(false)
+  shown=r;big(false);dark()
   const at=++turn,rows=r?data.filter(x=>x.file===r.file):[],stem=k=>baseName77(snapshot.files[k]||'').replace(/\.[^.]+$/,'').toLowerCase()
   const docs=[...new Set(rows.flatMap(x=>x.docs||[]))].filter(k=>/\.cdw$/i.test(snapshot.files[k]||''))
   const key=docs.find(k=>stem(k)===stem(r.file))||docs[0],pdf=key?drawingPdf200(key)||archivePdf200(key):rows.flatMap(x=>x.pdf||[]).find(k=>snapshot.files[k])

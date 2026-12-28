@@ -9,17 +9,20 @@ function bindClass71(box,rows,project){
  const byFile=new Map()
  let active=null
  for(const r of rows){
-  if(r.excluded||!r.file||!inProject83(r)||!/\.m3d$/i.test(r.filename))continue
+  if(r.excluded||!r.file||!inProject83(r)||!/\.(m3d|a3d)$/i.test(r.filename))continue
   const prev=byFile.get(r.file)
   if(!prev||(!r.emb&&prev.emb))byFile.set(r.file,r)
   if(!active&&selected.has(r.id))active=r
  }
  if(active)byFile.set(active.file,active)
- const models=[...byFile.values()]
+ // Parts first: the program measures them. An assembly has only the tree and its drawing.
+ const asm=r=>/\.a3d$/i.test(r?.filename||'')
+ const models=[...byFile.values()].sort((a,b)=>asm(a)-asm(b)),parts=models.filter(r=>!asm(r)).length
+ const options=(from,to)=>models.slice(from,to).map((r,i)=>'<option value="'+(from+i)+'">'+esc(label(r))+'</option>').join('')
  const label=r=>[shortIndex(r)||r.idx||r.filename.split(/[\\/]/).pop(),r.name].filter(Boolean).join(' · ')
  const choices=(name,items)=>'<select class="edit" name="'+name+'">'+items.map((s,i)=>'<option value="'+(i+1)+'">'+s+'</option>').join('')+'</select>'
- box.insertAdjacentHTML('beforeend',`<div class="window74"><div class="top74">
- <div class="line"><select class="edit" name="model" aria-label="Деталь">${models.map((r,i)=>'<option value="'+i+'">'+esc(label(r))+'</option>').join('')||'<option>Нет отдельных M3D</option>'}</select>
+ box.insertAdjacentHTML('beforeend',`<div class="window74"><aside class="parts74" aria-label="Открытые детали"><h4>Детали</h4><div></div></aside><div class="main74"><div class="top74">
+ <div class="line"><select class="edit" name="model" aria-label="Деталь или сборка">${(parts?'<optgroup label="Детали">'+options(0,parts)+'</optgroup>':'')+(parts<models.length?'<optgroup label="Сборки">'+options(parts)+'</optgroup>':'')||'<option>Нет моделей</option>'}</select>
  <button type="button" class="primary" name="run" title="Измерить копию модели в отдельном КОМПАСе и подобрать код">Определить по модели</button>
  <button type="button" name="step" title="Только тела вращения: сравнить через временный STEP, без условной резьбы">Через STEP</button>
  <button type="button" name="open" title="Код из TXT программы Classifier: Сохранять код в текстовый файл">Из TXT…</button><input type="file" accept=".txt" hidden name="txt"></div>
@@ -27,7 +30,7 @@ function bindClass71(box,rows,project){
  <div class="split74"><section class="part74" aria-label="Деталь">
  <figure data-drawing></figure>
  <div data-executions hidden></div>
- <div class="line"><span class="muted">Признаки</span><span class="modes74" role="group" aria-label="Признаки"><button type="button" data-mode="auto" aria-pressed="true" title="Программа сама отличит тело вращения от плоской детали">По модели</button><button type="button" data-mode="71" aria-pressed="false">Ввести: вращение</button><button type="button" data-mode="74" aria-pressed="false">Ввести: плоская</button></span></div>
+ <div class="line" data-signs><span class="muted">Признаки</span><span class="modes74" role="group" aria-label="Признаки"><button type="button" data-mode="auto" aria-pressed="true" title="Программа сама отличит тело вращения от плоской детали">По модели</button><button type="button" data-mode="71" aria-pressed="false">Ввести: вращение</button><button type="button" data-mode="74" aria-pressed="false">Ввести: плоская</button></span></div>
   <div data-panel="71" hidden>
  <div class="line"><label>Длина L, мм <input class="edit" type="number" step="any" name="length"></label><label>Наружный диаметр D, мм <input class="edit" type="number" step="any" name="diameter"></label><span class="muted" data-ratio></span></div>
  <div class="line"><label>Наружная поверхность ${choices('shape',['Гладкая, без резьбы','Гладкая, с резьбой','Ступенчатая односторонняя, без резьбы','Ступенчатая двухсторонняя, без резьбы','Ступенчатая, с резьбой','С закрытыми уступами, без резьбы','С закрытыми уступами, с резьбой'])}</label>
@@ -35,24 +38,62 @@ function bindClass71(box,rows,project){
  <div class="line"><label><input type="checkbox" name="holes"> Отверстия вне оси детали</label><label><input type="checkbox" name="slots"> Пазы и/или шлицы на наружной поверхности</label><label><input type="checkbox" name="end"> Кольцевые пазы на торцах</label></div>
  </div>
  <div data-panel="74" hidden></div>
- </section><section class="nav74" aria-label="Классификатор"></section></div></div>`)
+ </section><section class="nav74" aria-label="Классификатор"></section></div></div></div>`)
  const el=n=>box.querySelector('[name="'+n+'"]'),out=box.querySelector('[data-code]'),msg=box.querySelector('[role=status]'),ratio=box.querySelector('[data-ratio]')
  const fields=['length','diameter','shape','bore','holes','slots','end']
  let rev=0,code='',current=null,mode71='auto'
  const flat=panel74(box.querySelector('[data-panel="74"]'),()=>update('manual'))
  const drawing=classDrawing(box.querySelector('[data-drawing]'))
  box.addEventListener('toggle',()=>{if(box.open){drawing(row());nav.wake()}})
- const ref=box.querySelector('[data-ref]'),mark=()=>current?.mark||row()?.mark||'',own=()=>/(?:^|\.)(7[1-6]\d{4})(?:\.|$)/.exec(mark())?.[1]||''
+ const ref=box.querySelector('[data-ref]'),mark=()=>current?.mark||row()?.mark||'',own=()=>{const c=/(?:^|\.)(\d{6})(?:\.|$)/.exec(mark())?.[1]||'';return class74(c)?c:''}
  const nav=guideNav74(box.querySelector('.nav74'),async picked=>{
   const seq=++rev
   code=picked.length===6?picked:'';out.textContent=picked.length>1?picked.padEnd(6,'_'):'—';el('copy').disabled=!code
   const other=known.length&&!known.some(c=>c.startsWith(picked)||picked.startsWith(c))?' По модели — '+known.join(' или ')+'.':''
   msg.textContent=(code?'Код выбран вами.':picked.length>1?'Выберите следующую ступень в дереве.':'')+other
-  if(!code)return
+  keep({at:picked,picked:true})
+  if(!code||!part74(code))return
   const got=await request('/class71',{code}).catch(()=>null)
   if(seq===rev&&got)msg.textContent='Код выбран вами. '+inBase(got)+'.'+other
  })
  let known=[]
+ // The open parts stand on the left, as «Избранное» of the explorer (the user's request of 2026-12-28). The files and the chosen steps are kept
+ // in the browser part of the program, what was measured only while the window lives.
+ const store=()=>{try{return JSON.parse(localStorage.okbspClassParts||'{}')}catch{return {}}}
+ const tabs71=(store()[project]||[]).filter(t=>byFile.has(t.f)),measured=new Map(),side=box.querySelector('.parts74>div')
+ const tab=()=>tabs71.find(t=>t.f===row()?.file)
+ function keepTabs(){const all=store();if(tabs71.length)all[project]=tabs71;else delete all[project];try{localStorage.okbspClassParts=JSON.stringify(all)}catch{}}
+ function keep(more){
+  if(!row())return
+  let t=tab()
+  if(!t){t={f:row().file};tabs71.push(t)}
+  Object.assign(t,more);keepTabs();paintTabs()
+ }
+ function paintTabs(){
+  side.innerHTML=tabs71.map((t,i)=>{
+   const r=byFile.get(t.f),mark=shortIndex(r)||r.idx||r.filename.split(/[\\/]/).pop(),now=t.f===row()?.file
+   return '<div class="tab74"'+(now?' data-now':'')+'><button type="button" class="plain" data-part="'+i+'"'+(now?' aria-current="true"':'')+' title="'+esc(label(r))+'"><b>'+esc(mark)+'</b><span>'+esc(r.name||'')+'</span><small'+(t.at?.length===6?'':' class="muted"')+'>'+(t.at?.length>1?t.at.padEnd(6,'_'):'код не выбран')+'</small></button><button type="button" class="plain" data-shut="'+i+'" title="Убрать из списка" aria-label="Убрать из списка">'+'×</button></div>'
+  }).join('')
+  side.querySelector('[data-now]')?.scrollIntoView({block:'nearest'})
+ }
+ side.onclick=e=>{
+  const shut=e.target.closest('[data-shut]'),b=e.target.closest('[data-part]')
+  if(shut){
+   const i=+shut.dataset.shut,now=tabs71[i]===tab()
+   measured.delete(tabs71[i].f);tabs71.splice(i,1);keepTabs()
+   const next=tabs71[Math.min(i,tabs71.length-1)]
+   if(now&&next)turnTo(next.f);else paintTabs()
+  }else if(b&&tabs71[+b.dataset.part]!==tab())turnTo(tabs71[+b.dataset.part].f)
+ }
+ // Another part: what was measured and what was chosen for it comes back.
+ function turnTo(f){
+  const i=models.findIndex(m=>m.file===f)
+  if(i<0)return
+  el('model').value=String(i);select()
+  const was=measured.get(f),t={...tab()}
+  if(was){setMode(was.mode);select();if(was.result.embodiments)displayItems(was.result.embodiments,was.by);show(was.shown||was.result,was.by)}
+  if(t.at&&(t.picked||!was))nav.pick(t.at)
+ }
  // The number and the way to it change together.
  function put(text,list,facts){
   out.textContent=text
@@ -86,6 +127,7 @@ function bindClass71(box,rows,project){
    const b=e.target.closest('[data-emb]')
    if(!b)return
    reset();show(items[+b.dataset.emb],mode)
+   if(measured.has(row().file))measured.get(row().file).shown=items[+b.dataset.emb]
   }
  }
  const row=()=>models[+el('model').value]
@@ -96,13 +138,16 @@ function bindClass71(box,rows,project){
   reset()
   current=null;table.hidden=true;table.replaceChildren();table.onclick=null
   for(const name of fields){const e=el(name);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?'1':''}
-  flat.clear();panel(mode71==='auto'?'':mode71)
+  const whole=asm(row())
+  box.querySelector('[data-signs]').hidden=whole
+  flat.clear();panel(whole||mode71==='auto'?'':mode71)
   el('end').disabled=false
-  el('step').disabled=el('run').disabled=!row()
+  el('step').disabled=el('run').disabled=el('open').disabled=!row()||whole
   ref.textContent=row()?.mark?'В обозначении '+row().mark:''
-  msg.textContent=mode71==='auto'?'Нажмите «Определить по модели» или выберите ступень в дереве.':mode71==='74'?'Введите размеры и признаки плоской детали.':'Введите размеры и признаки цилиндрической детали.'
-  known=[];nav.show({own:own(),at:mode71==='71'?'71':mode71==='74'?'741':own().slice(0,5)})
+  msg.textContent=whole?'Код сборки выберите в дереве.':mode71==='auto'?'Нажмите «Определить по модели» или выберите ступень в дереве.':mode71==='74'?'Введите размеры и признаки плоской детали.':'Введите размеры и признаки цилиндрической детали.'
+  known=[];nav.show({own:own(),at:whole||mode71==='auto'?own().slice(0,5):mode71==='71'?'71':'741'})
   if(box.open)drawing(row())
+  if(row())keep({})
  }
  async function update(mode,wanted){
   reset()
@@ -135,6 +180,8 @@ function bindClass71(box,rows,project){
    if(seq!==rev||!box.isConnected||snapshot.project!==project)return
    if(result.embodiments)displayItems(result.embodiments,mode)
    show(result,mode)
+   if(mode!=='manual')measured.set(row().file,{result,by:mode,mode:mode71})
+   keep({at:code||'',picked:false})
   }catch(e){if(seq===rev)msg.textContent=e.message}
  }
  function show(result,mode){
@@ -175,7 +222,7 @@ function bindClass71(box,rows,project){
  }
  box.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()}
  if(active)el('model').value=String(models.indexOf(active))
- el('model').onchange=select
+ el('model').onchange=()=>turnTo(row().file)
  for(const b of box.querySelectorAll('[data-mode]'))b.onclick=()=>{setMode(b.dataset.mode);select()}
  for(const key of ['run','step'])el(key).onclick=async()=>{
   const wanted=current?.index
@@ -192,12 +239,14 @@ function bindClass71(box,rows,project){
   if(!/^[А-ЯЁA-Z]{4}$/.test(prefix)){msg.textContent='Укажите четыре буквы организации';return}
   if(!code||snapshot.project!==project)return
   const name=current?.name||row()?.name
-  const text=prefix+'.'+code+(name?' — '+name:'')
+  // The bureau writes three digits more after the point.
+  const text=prefix+'.'+code+'.'+(name?' — '+name:'')
   msg.textContent=await copyText111(text)?'Скопировано · '+text:text
  }
  // The window with the classifier alone goes to the row chosen in the manager (99-class-window200.js).
- box.pick71=r=>{const i=models.findIndex(m=>m.file===r?.file);if(i>=0&&i!==+el('model').value){el('model').value=String(i);select()}}
- select()
+ box.pick71=r=>{const i=models.findIndex(m=>m.file===r?.file);if(i>=0&&i!==+el('model').value)turnTo(r.file)}
+ const first=active?.file||tabs71[tabs71.length-1]?.f
+ if(first)turnTo(first);else select()
  // The window opens as it was left: with the classifier or with the list of numbers.
  box.addEventListener('toggle',()=>{if(box.open===!!look.eskd74)return;look.eskd74=box.open;savePrefs()})
  if(look.eskd74)box.open=true

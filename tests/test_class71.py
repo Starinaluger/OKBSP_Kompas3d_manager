@@ -1,3 +1,6 @@
+import json
+import base64,zlib,xml.dom.minidom
+import uuid
 """Read-only ESKD 71. No installed classifier or running KOMPAS required."""
 import re
 import runpy
@@ -102,26 +105,31 @@ END-ISO-10303-21;"""
         for bad in ('7','77','741111','../74','74a'):
             with self.assertRaises(ValueError):api['guide74'](bad)
 
-    def test_pictures_stay_on_this_computer(self):
+    def test_classes_of_assemblies(self):
+        g=api['guide74'].__globals__
+        with tempfile.TemporaryDirectory() as d,patch.dict(g,json=json,uuid=uuid,storage=Path(d),site74=lambda path:('<a href="kod-3011.html">Корпусные</a>'+path).encode('cp1251')):
+            self.assertEqual(api['guide74']('301')['items'],[dict(code='3011',name='Корпусные')])
+            for bad in ('05','3','99','301111'):
+                with self.assertRaises(ValueError):api['guide74'](bad)
+        # The window and the server know the same classes.
+        tree=(Path(__file__).parents[1]/'src/ui/js/05-class-tree.js').read_text('utf8')
+        self.assertEqual(re.findall(r"^ \['(\d\d)','",tree,re.M),g['OTHER74'])
+        self.assertEqual(len(g['OTHER74']),34)
+
+    def test_names_stay_on_this_computer(self):
         asked=[]
         def site(path,limit=0):
             asked.append(path)
-            if path.startswith('img/'):return b'\xff\xd8pic' if path=='img/7411.jpg' else None
             code=path[4:-5];below=[code+'1'] if code=='74' else ['7411','7412'] if code=='741' else ['74111'] if code=='7411' else []
             return ''.join('<a href="kod-'+n+'.html">Ступень</a>' for n in below).encode('cp1251')
-        g=api['picture74'].__globals__
+        g=api['keep_all74'].__globals__
         with tempfile.TemporaryDirectory() as folder,patch.dict(g,storage=Path(folder),site74=site,json=__import__('json'),uuid=__import__('uuid')):
-            self.assertEqual(api['picture74']('7411'),b'\xff\xd8pic')
-            self.assertIsNone(api['picture74']('7412'))
-            # Neither the picture nor its absence is asked for again.
-            api['picture74']('7411');api['picture74']('7412')
-            self.assertEqual(asked,['img/7411.jpg','img/7412.jpg'])
-            for bad in ('741','7711','../7411'):
-                with self.assertRaises(ValueError):api['picture74'](bad)
             g['keep_state74'].update(run=True,done=0,total=0,error='',stop=False)
             api['keep_all74'](0)
             state=api['keep74']('state')
-            self.assertEqual((state['run'],state['done'],state['total'],state['pictures'],state['full'],state['error']),(False,2,2,1,True,''))
+            self.assertEqual((state['run'],state['done'],state['total'],state['full'],state['error']),(False,2,2,True,''))
+            # A step read once is not asked for again.
+            self.assertEqual(asked.count('kod-741.html'),1)
             def gone(*a):raise OSError
             with patch.dict(g,site74=gone):
                 self.assertEqual(api['guide74']('741')['items'][0]['code'],'7411')
@@ -182,3 +190,16 @@ END-ISO-10303-21;"""
     def test_invalid_import(self):
         for code in ['710000','713141.021','771122','740122','71234']:
             with self.assertRaises(ValueError):api['class_action71']({'code':code})
+
+
+class OwnPictures(unittest.TestCase):
+    def test_every_group_is_drawn(self):
+        root=Path(__file__).parents[1];api=runpy.run_path(str(root/'class_pictures.py'))
+        kept=(root/'src/ui/js/05-class-pics.js').read_text('utf8')
+        self.assertIn(api['mark'](),kept.split('\n')[0],'Запусти python class_pictures.py')
+        made=json.loads(zlib.decompress(base64.b64decode(re.search(r"packPics74='([^']+)'",kept)[1])))
+        self.assertEqual(list(made),re.search(r"ownGroups74='([^']+)'",kept)[1].split())
+        self.assertEqual(list(made),api['groups']());self.assertEqual(len(made),204)
+        for g,svg in made.items():
+            self.assertRegex(svg,r'^<svg[^>]*class="draw74"');self.assertIn('>%s00</text>'%g,svg)
+            self.assertNotIn('nan',svg);xml.dom.minidom.parseString(svg)

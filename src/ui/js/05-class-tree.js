@@ -11,9 +11,63 @@ function fact74(p,f){
  return p.length===6&&(f.round||f.other)?'отверстий: '+((f.round||0)+(f.other||0)):''
 }
 const CLASSES74=['71','72','73','74','75','76']
-// One picture for a group of four digits. The server gives the kept copy or takes the picture from classinform.ru.
-const guideImg74=group=>'<img src="/eskd74/'+group+'.jpg" data-group="'+group+'" alt="Рисунок группы '+group+'">'
-const steps74=new Map(),names74=new Map()
+// The classes of assemblies and products. Their names are here, so that the window opens without 34 pages of the site; the steps below come as for the parts.
+// The site has no pictures for them. The same list of numbers is OTHER74 in 19-class71.py.
+const OTHER74=new Map([
+ ['04','Оборудование для обработки резанием, прессовое, литейное и сварочно-механическое'],
+ ['06','Оборудование гидрохимических, тепловых, массообменных процессов'],
+ ['10','Оборудование упаковочное и продовольственное'],
+ ['16','Оборудование полиграфическое, средства оргтехники, оборудование учебное'],
+ ['20','Средства оптико-механические, оптико-электронные наблюдения, управления движением; средства фотометрические, топографические, микрофильмирования, фото-, киноаппаратуры'],
+ ['27','Оборудование сельско-, лесохозяйственное, рыбоводства и водного промысла'],
+ ['28','Оснастка технологическая; инструмент режущий'],
+ ['29','Оснастка технологическая, кроме инструмента режущего'],
+ ['30','Сборочные единицы общемашиностроительные'],
+ ['31','Подшипники качения'],
+ ['32','Тара, мебель'],
+ ['33','Изделия культурно-бытового назначения и хозяйственного обихода'],
+ ['38','Двигатели (кроме электрических)'],
+ ['40','Средства измерений линейных и угловых размеров, параметров движения, времени, силы, массы, температуры, давления, расхода, количества и уровня'],
+ ['41','Средства измерений электрических и магнитных величин, ионизирующих излучений; средства интроскопии, определения состава и физико-химических свойств веществ'],
+ ['42','Устройства и системы контроля и регулирования параметров технологических процессов, средства телемеханики, охранной и пожарной сигнализации'],
+ ['43','Микросхемы, приборы полупроводниковые, электровакуумные, пьезоэлектрические, квантовой электроники, резисторы, соединители, преобразователи электроэнергии, средства вторичного электропитания'],
+ ['44','Оборудование технологическое специфическое'],
+ ['45','Средства безрельсового транспорта'],
+ ['47','Комплексы, агрегаты, машины и аппараты металлургические'],
+ ['48','Оборудование подъемно-транспортное и погрузочно-разгрузочное'],
+ ['49','Арматура трубопроводная'],
+ ['52','Машины электрические вращающиеся'],
+ ['56','Источники электрической энергии, системы электроснабжения. Комплекты электрооборудования'],
+ ['61','Оборудование буровое, горношахтное, нефтепромысловое, коксовое; оборудование для дробления, разделения, окускования и перемешивания твердых веществ'],
+ ['62','Установки котельные и турбинные'],
+ ['63','Оборудование строительное, дорожное, коммунальное, кондиционирования и вентиляции воздуха; техника пожарная'],
+ ['64','Аппараты коммутационные на напряжение до 1000 В вкл.'],
+ ['65','Турбогенераторы. Компенсаторы. Гидрогенераторы. Агрегаты электромашинные. Системы возбуждения, охлаждения электрических машин. Электродвигатели погружные, тяговые, линейные, дугостаторы. Электроприводы. Комплектные устройства на напряжение до 1000 В вкл.'],
+ ['66','Средства рельсового транспорта'],
+ ['67','Трансформаторы. Конденсаторы. Аппараты электрические высоковольтные (на напряжение свыше 1000 В). Источники света. Приборы и комплексы световые. Электромагниты'],
+ ['68','Оборудование электротермическое, электросварочное и для диффузионной сварки. Устройства магнитопроводящие, токопроводящие, электроизолирующие, электромонтажные. Монтаж механический'],
+ ['69','Оборудование технологическое стекольной промышленности и предприятий торговли'],
+ ['70','Оборудование холодильное, криогенное, для газотермической обработки материалов, для производства изделий из полимерных материалов; бумагоделательное']
+])
+const part74=c=>CLASSES74.includes(c.slice(0,2)),class74=c=>part74(c)||OTHER74.has(c.slice(0,2))
+// The pictures of the groups are our own drawings (class_pictures.py). They are unpacked once, when the classifier is opened, and take the places kept for them.
+const ownPics74={}
+let unpacking74=null
+function unpackPics74(){
+ return unpacking74||=(async()=>{
+  const bytes=Uint8Array.from(atob(packPics74),c=>c.charCodeAt(0))
+  Object.assign(ownPics74,await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate'))).json())
+  for(const x of document.querySelectorAll('.pic74'))x.outerHTML=ownPics74[x.dataset.pic]
+ })().catch(e=>{unpacking74=null;console.error(e)})
+}
+/** The picture of a step: of its group or, for a class and a subclass, of the first group in it. */
+function guideImg74(code){
+ const g=ownGroups74.find(x=>x.startsWith(code.slice(0,4)))
+ if(!g)return ''
+ if(!ownPics74[g])unpackPics74()
+ return ownPics74[g]||'<i class="pic74" data-pic="'+g+'"></i>'
+}
+const steps74=new Map(),names74=new Map(OTHER74)
 /** The classifier to walk through: the tree on the left, the pictures of the chosen step on the right. onpick(code) gets every chosen step. */
 function guideNav74(host,onpick){
  host.innerHTML='<div class="tree74"><div class="treeHead74"><b>Классификатор ЕСКД</b><input class="edit" inputmode="numeric" maxlength="6" placeholder="Перейти к коду" aria-label="Перейти к коду"></div><ul role="tree" tabindex="0" aria-label="Ступени классификатора"></ul></div>'+
@@ -23,12 +77,13 @@ function guideNav74(host,onpick){
  const parts=c=>Array.from({length:Math.max(0,c.length-1)},(_,i)=>c.slice(0,i+2)),named=c=>names74.get(c)||''
  // The codes by the model and in the mark have a row even when the site is out of reach.
  const forced=()=>[...new Set([s.at,s.own,...s.found].flatMap(parts))]
- const kids=p=>!p?CLASSES74:[...new Set([...(steps74.get(p)?.items||[]).map(x=>x.code),...forced().filter(c=>c.length===p.length+1&&c.startsWith(p))])].sort()
+ const kids=p=>!p?[...CLASSES74,...OTHER74.keys()]:[...new Set([...(steps74.get(p)?.items||[]).map(x=>x.code),...forced().filter(c=>c.length===p.length+1&&c.startsWith(p))])].sort()
  const tags=c=>(s.found.some(f=>f.startsWith(c))?'<em class="model74">по модели</em>':'')+(s.own&&s.own.startsWith(c)?'<em class="own74">в обозначении</em>':'')
  function paint(){
   const rows=[]
   function walk(p,level){
    for(const c of kids(p)){
+    if(!p&&(c===CLASSES74[0]||c===OTHER74.keys().next().value))rows.push('<li class="head74" role="presentation">'+(part74(c)?'Детали':'Сборки и изделия')+'</li>')
     const leaf=c.length===6,on=open.has(c),deeper=on&&kids(c).length,model=s.found.some(f=>f.startsWith(c)),fact=model?fact74(c,s.facts):''
     // A mark stands at the last visible row of its way, not at every row above it.
     const mark=(s.found.some(f=>f.startsWith(c)&&(!deeper||f===c))?'<em class="model74">по модели</em>':'')+(s.own.startsWith(c)&&s.own&&(!deeper||s.own===c)?'<em class="own74">в обозначении</em>':'')
@@ -55,11 +110,11 @@ function guideNav74(host,onpick){
   last.scrollIntoView({block:'nearest'});now.scrollIntoView({block:'nearest'})
  }
  function pictures(){
-  const p=s.at,many=p.length<4,html=many?kids(p).map(c=>'<button type="button" class="step74" data-go="'+c+'">'+guideImg74((c+'11').slice(0,4))+'<b>'+c+'</b><span>'+esc(named(c))+'</span>'+tags(c)+'</button>').join(''):
-   '<figure class="group74">'+guideImg74(p.slice(0,4))+'<figcaption class="muted">Рисунок группы '+p.slice(0,4)+'</figcaption></figure>'
+  const p=s.at,many=p.length<4,html=p&&!part74(p)?'<p class="muted">Для сборок и изделий рисунков в классификаторе нет</p>':many?(p?kids(p):CLASSES74).map(c=>'<button type="button" class="step74" data-go="'+c+'">'+guideImg74(c)+'<b>'+c+'</b><span>'+esc(named(c))+'</span>'+tags(c)+'</button>').join(''):
+   guideImg74(p)?'<figure class="group74">'+guideImg74(p)+'</figure>':'<p class="muted">Рисунка группы нет</p>'
   // A number may hold a code the classifier does not have.
   const up=steps74.get(p.slice(0,-1)),none=up&&!up.items.some(x=>x.code===p)
-  head.innerHTML=p?'<b>'+p+'</b> <span'+(none?' class="muted"':'')+'>'+esc(named(p)||(none?'Такого кода в классификаторе нет':''))+'</span>':'<span>Выберите класс детали</span>'
+  head.innerHTML=p?'<b>'+p+'</b> <span'+(none?' class="muted"':'')+'>'+esc(named(p)||(none?'Такого кода в классификаторе нет':''))+'</span>':'<span>Выберите класс</span>'
   if(cards.html74===html)return
   const same=shownAt===p,top=cards.scrollTop
   shownAt=p;cards.html74=html;cards.className='cards74 '+(many?'pics74':'one74');cards.innerHTML=html;cards.scrollTop=same?top:0
@@ -106,16 +161,7 @@ function guideNav74(host,onpick){
   else if(e.key==='ArrowLeft'){if(open.has(s.at)&&s.at.length<6)fold(s.at);else if(s.at.length>2)to(s.at.slice(0,-1))}
   else to(e.key==='Home'?rows[0]:e.key==='End'?rows[rows.length-1]:rows[Math.max(0,Math.min(rows.length-1,i+(e.key==='ArrowDown'?1:-1)))])
  })
- jump.oninput=()=>{const c=jump.value.replace(/\D/g,'').slice(0,6);if(jump.value!==c)jump.value=c;if(/^7[1-6]/.test(c))go(c)}
- // A subclass can begin with another group. A picture that is nowhere leaves the words.
- host.addEventListener('error',e=>{
-  const i=e.target
-  if(i.tagName!=='IMG')return
-  const g=i.dataset.group,own=i.closest('.step74')?.dataset.go||''
-  if(own.length===3&&+g[3]<4){const next=g.slice(0,3)+(+g[3]+1);i.dataset.group=next;i.src='/eskd74/'+next+'.jpg'}
-  else if(i.closest('.group74'))i.closest('.group74').innerHTML='<p class="muted">Рисунка группы нет</p>'
-  else i.remove()
- },true)
+ jump.oninput=()=>{const c=jump.value.replace(/\D/g,'').slice(0,6);if(jump.value!==c)jump.value=c;if(c.length>1&&class74(c))go(c)}
  // ---- the copy on this computer: the server walks through the site by itself, without haste, and goes on from where it stopped.
  let timer=0
  const say=keep.querySelector('small'),button=keep.querySelector('button')
@@ -123,10 +169,10 @@ function guideNav74(host,onpick){
   clearTimeout(timer)
   const x=await request('/class71',{keep:act,quiet:true}).catch(()=>null)
   if(!x||!host.isConnected)return
-  say.textContent=x.run?'Скачиваю рисунки · '+(x.total?x.done+' из '+x.total:'разделов прочитано: '+x.read):x.error?x.error:x.full?'Рисунки сохранены на этом компьютере':'Названия и рисунки: classinform.ru'
+  say.textContent=x.run?'Скачиваю названия · '+(x.total?x.done+' из '+x.total:'разделов прочитано: '+x.read):x.error?x.error:x.full?'Названия сохранены на этом компьютере':'Названия: classinform.ru'
   button.hidden=!!x.full&&!x.run;button.dataset.act=x.run?'stop':'start'
-  button.textContent=x.run?'Остановить':x.pictures?'Докачать рисунки':'Скачать все рисунки'
-  button.title=x.run?'Скачанное останется, позже можно продолжить':'Все рисунки и названия групп классов 71–76 сохранятся на этом компьютере и будут видны без интернета. Около 20 минут, можно работать дальше'
+  button.textContent=x.run?'Остановить':'Скачать все названия'
+  button.title=x.run?'Скачанное останется, позже можно продолжить':'Названия всех ступеней классов 71–76 сохранятся на этом компьютере и будут видны без интернета. Около 10 минут, можно работать дальше'
   if(x.run)timer=setTimeout(kept,2000)
  }
  button.onclick=()=>kept(button.dataset.act)
@@ -134,6 +180,8 @@ function guideNav74(host,onpick){
  // The names of the classes stand on the pages of the classes.
  async function names(){for(const c of CLASSES74){if(!host.isConnected)return;if(!named(c)){await load(c);paint()}}}
  return {
+  /** A step chosen before: the same as a click on it. */
+  pick(code){go(code)},
   /** The window is open: the names of the classes and the state of the copy are asked for. */
   wake(){if(asked)return;asked=true;kept();names()},
   /** found: codes or known digits by the model; the tree opens where they still agree. */

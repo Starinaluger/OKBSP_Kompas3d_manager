@@ -6,7 +6,7 @@ window.addEventListener('keydown',e=>{
  if(open){e.preventDefault();e.stopImmediatePropagation();open.fold74()}
 },true)
 function classDrawing(host){
- host.innerHTML='<span class="muted">Чертёж детали</span><button type="button" class="sheet74" title="Щелчок — на весь экран, ещё раз — обратно. Колесо меняет масштаб" hidden><img alt="Чертёж детали"></button><p class="muted" role="status"></p>'+
+ host.innerHTML='<span class="muted">Чертёж</span><button type="button" class="sheet74" title="Щелчок — на весь экран, ещё раз — обратно. Колесо меняет масштаб" hidden><img alt="Чертёж детали"></button><p class="muted" role="status"></p>'+
   '<span class="line" hidden><button type="button" data-step="-1" aria-label="Предыдущий лист">‹</button><span></span><button type="button" data-step="1" aria-label="Следующий лист">›</button></span><small class="muted"></small>'
  const sheet=host.querySelector('.sheet74'),img=sheet.firstChild,say=host.querySelector('p'),bar=host.querySelector('.line'),note=host.querySelector('small')
  let turn=0,shown=null,url='',page=0,count=1,zoom=1
@@ -33,7 +33,7 @@ function classDrawing(host){
   const docs=[...new Set(rows.flatMap(x=>x.docs||[]))].filter(k=>/\.cdw$/i.test(snapshot.files[k]||''))
   const key=docs.find(k=>stem(k)===stem(r.file))||docs[0],pdf=key?drawingPdf200(key)||archivePdf200(key):rows.flatMap(x=>x.pdf||[]).find(k=>snapshot.files[k])
   sheet.hidden=true;img.removeAttribute('src');bar.hidden=true;note.textContent='';page=0
-  if(!key&&!pdf){say.textContent='У детали нет чертежа';return}
+  if(!key&&!pdf){say.textContent='Чертежа нет';return}
   say.textContent='Открываю чертёж…'
   let got={state:'current'}
   if(key)got=await request('/specPreview',{key,drawing:true,pdf:pdf||''}).catch(e=>({text:e.message}))

@@ -44,10 +44,10 @@ function ticks200(box,verb){
 }
 // The drawings go in one request: one line in «История», one undo. One that fails keeps its former file and does not stop the others.
 async function staleRun200(chosen){
- const name=key=>baseName77(snapshot.files[key]||''),bad=[],late=chosen.filter(x=>x.late).map(x=>x.key),done=new Set();let step='',warning=''
+ const name=key=>baseName77(snapshot.files[key]||''),bad=[],late=chosen.filter(x=>x.late).map(x=>x.key),done=new Set(),fresh=[];let step='',warning=''
  if(late.length){
-  const res=await request('/cdw',{renew:late});step=res.step||'';warning=res.warning||''
-  for(const x of res.items){if(x.error||x.note)bad.push(name(x.key)+' · '+(x.error||x.note));else done.add(x.key)}
+  const res=await request('/cdw',{renew:late,skips:dimsSkips200(late)});step=res.step||'';warning=res.warning||''
+  for(const x of res.items){if(x.error||x.note)bad.push(name(x.key)+' · '+(x.error||x.note));else{done.add(x.key);fresh.push(x)}}
   if(step)zones200.step=step
   await renewSeen200([...done])
  }
@@ -64,6 +64,6 @@ async function staleRun200(chosen){
  }
  for(const key of done)renewSheets200(key)
  if(done.size&&drawShown200())refreshDrawings77()
- noteStatus('Обновлено · чертежей '+done.size+' · PDF '+made+(warning?' · '+warning:''))
+ noteStatus('Обновлено · чертежей '+done.size+' · PDF '+made+dimsRenewed200(fresh)+(warning?' · '+warning:''))
  if(bad.length)modal('Обновлено не всё','<p>Чертежей обновлено: '+done.size+', PDF: '+made+'. Остальное осталось прежним.</p><div class="review">'+bad.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
 }

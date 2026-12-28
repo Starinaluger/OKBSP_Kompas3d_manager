@@ -149,7 +149,7 @@ def cdw_action(params):
             except Exception:
                 errors.append(spec.name)
         return dict(models=sorted(map(str,models)),specs=sorted(map(str,specs)),unread=errors)
-    if params.get('renew'):return renew_drawings200(params['renew'],known,folder)
+    if params.get('renew'):return renew_drawings200(params['renew'],known,folder,params.get('skips'))
     if 'closeKeys' in params:return close_drawings(known,docs,params['closeKeys'],folder)
     if not params.get('edits'):return list_drawings77(known,docs,folder,params,offline)
     result=[]

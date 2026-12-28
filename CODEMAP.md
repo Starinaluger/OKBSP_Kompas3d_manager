@@ -101,12 +101,12 @@
 | `/notify200` | `notify200` | `28-notify200.py`:71 | 99-notify200.js |
 | `/clipboard` | `clipboard_text` | `19-thumbs.py`:29 | 05-cells200.js, 25-structure.js |
 | `/files111` | `files_action` | `19-storage.py`:1 | 26-folder.js, 38-tree-search.js |
-| `/specPreview` | `spec_preview` | `18-spec-preview.py`:151 | 05-class-draw.js, 14-preview.js, 26-files-look.js, 42-strip190.js, 65-drawing-window200.js, 75-links200.js, 80-sheet-state200.js |
-| `/dims200` | `dims200` | `18-dims.py`:114 | 99-dims200.js, 99-field200.js |
+| `/specPreview` | `spec_preview` | `18-spec-preview.py`:153 | 05-class-draw.js, 14-preview.js, 26-files-look.js, 42-strip190.js, 65-drawing-window200.js, 75-links200.js, 80-sheet-state200.js |
+| `/dims200` | `dims200` | `18-dims.py`:157 | 99-dims200.js, 99-field200.js |
 | `/stale200` | `stale200` | `18-stale.py`:4 | 99-stale200.js |
 | `/spwSheet200` | `spw_sheet200` | `18-spw-sheet.py`:174 | 52-sheet200.js, 64-spec-zones200.js |
 | `/spwStamp200` | `spw_stamp200` | `18-spw-stamp.py`:136 | 52-sheet200.js, 53-templates200.js, 99-first200.js |
-| `/class71` | `class_action71` | `19-class71.py`:441 | 05-class-tree.js, 05-class71.js |
+| `/class71` | `class_action71` | `19-class71.py`:425 | 05-class-tree.js, 05-class71.js |
 | `/notices200` | `notices_action200` | `18-notices.py`:143 | 83-notice-look200.js, 83-notices200.js, 86-notice-journal200.js, 88-notice-editor200.js, 88-notice-groups200.js, 99-archive200.js |
 | `/sheetPdf200` | `sheet_pdf200` | `18-sheet-pdf.py`:47 | 56-sheet-pdf200.js |
 | `/closeDoc200` | `close_doc200` | `03-kompas.py`:17 | 54-spec-issues200.js |
@@ -284,7 +284,7 @@
 ### 18-dims.py
 «Проверка размеров»: размеры чертежа без привязки и их место на листе, только чтение (`dims200`, POST /dims200)
 
-`dim_links200`:7, `dim_loose200`:31, `dim_line200`:39, `dim_shape200`:48, `dims_read200`:64, `dims_known200`:104, `dims200`:114
+`dim_links200`:7, `dim_loose200`:31, `dim_line200`:39, `dim_shape200`:48, `dims_read200`:64, `dims_light200`:109, `dims_show200`:119, `dims_after200`:136, `dims_known200`:147, `dims200`:157
 
 ### 18-graph.py
 Граф сборки: что затронет правка (`touch200`, `paper_keys200`, `/graph200`); запись и окна перед ней спрашивают его
@@ -384,7 +384,7 @@
 ### 18-spec-preview.py
 Предпросмотр листов спецификации SPW
 
-`spec_sheet`:7, `drawing_sheet132`:8, `views_file200`:17, `views_read200`:18, `views_keep200`:22, `views_time200`:27, `late_models200`:31, `rebuilt_sheet200`:50, `fresh_drawing200`:80, `renew_drawings200`:93, `spec_preview`:151, `prepare_spec_sheet200`:187
+`spec_sheet`:7, `drawing_sheet132`:8, `views_file200`:17, `views_read200`:18, `views_keep200`:22, `views_time200`:27, `late_models200`:31, `rebuilt_sheet200`:50, `fresh_drawing200`:80, `renew_drawings200`:93, `spec_preview`:153, `prepare_spec_sheet200`:189
 
 ### 18-spec-rows.py
 Строки СП из сборки и ручные: удаление, правка граф, перенос раздела, «Вернуть в СП» (часть `spec_number200`)
@@ -414,7 +414,7 @@
 ### 19-class71.py
 Классификатор ЕСКД: копия M3D, исполнения, класс 71, сверка кода с локальной базой, адрес /class71
 
-`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:93, `all_embodiments71`:114, `eskd_item71`:147, `measure_direct71`:152, `export71`:167, `geometry71`:198, `suggest71`:229, `number71`:268, `local_codes71`:279, `measure_copy71`:298, `guide_page74`:321, `site74`:335, `keep_file74`:351, `picture_path74`:357, `picture74`:358, `keep_all74`:370, `keep74`:402, `answer74`:413, `guide74`:426, `class_action71`:441
+`copy71`:3, `box71`:37, `length71`:51, `read_tree71`:56, `tree_geometry71`:93, `all_embodiments71`:114, `eskd_item71`:147, `measure_direct71`:152, `export71`:167, `geometry71`:198, `suggest71`:229, `number71`:268, `local_codes71`:279, `measure_copy71`:298, `guide_page74`:323, `site74`:337, `keep_file74`:353, `keep_all74`:360, `keep74`:392, `answer74`:402, `guide74`:410, `class_action71`:425
 
 ### 19-class74.py
 Плоские детали ЕСКД 741: чтение контуров API7, восстановление наружного контура, пазы, ступени, отверстия, код
@@ -620,15 +620,20 @@ files_action — навигация, открытие, переименован�
 
 `classDrawing`:8, `big`:14, `pages`:19, `picture`:20, `load`:29
 
+### 05-class-pics.js
+—
+
+—
+
 ### 05-class-tree.js
 —
 
-`fact74`:3, `n`:5, `guideImg74`:15, `guideNav74`:18, `parts`:23, `forced`:25, `kids`:26, `tags`:27, `paint`:28, `walk`:30, `sight`:50, `pictures`:57, `load`:67, `fill`:75, `go`:84, `fold`:90, `to`:104, `kept`:122, `names`:135
+`fact74`:3, `n`:5, `part74`:52, `unpackPics74`:56, `guideImg74`:64, `guideNav74`:72, `parts`:77, `forced`:79, `kids`:80, `tags`:81, `paint`:82, `walk`:84, `sight`:105, `pictures`:112, `load`:122, `fill`:130, `go`:139, `fold`:145, `to`:159, `kept`:168, `names`:181
 
 ### 05-class71.js
 —
 
-`parseExport71`:3, `bindClass71`:8, `label`:19, `choices`:20, `el`:39, `put`:57, `inBase`:62, `panel`:63, `setMode`:64, `mm`:70, `displayItems`:71, `word`:72, `row`:91, `reset`:92, `select`:95, `update`:107, `show`:140, `show74`:168
+`parseExport71`:3, `bindClass71`:8, `asm`:19, `options`:21, `label`:22, `choices`:23, `el`:42, `store`:62, `tab`:64, `keepTabs`:65, `keep`:66, `paintTabs`:72, `turnTo`:89, `put`:98, `inBase`:103, `panel`:104, `setMode`:105, `mm`:111, `displayItems`:112, `word`:113, `row`:133, `reset`:134, `select`:137, `update`:152, `show`:187, `show74`:215
 
 ### 06-order-colors.js
 Порядок групп, цвета, слои, сортировка таблицы
@@ -798,7 +803,7 @@ showDrawings — состояние панели и выбор строк
 ### 20-layout.js
 mountBars72 — группы, кнопки, перенос старых настроек
 
-`mountBars72`:1, `presets`:23, `rank`:38, `outside75`:42, `layers98`:53, `folder111`:64, `print112`:71, `stepBar130`:77, `related`:90, `normalize75`:91, `common200`:108, `topBar200`:115
+`mountBars72`:1, `presets`:23, `rank`:39, `outside75`:43, `layers98`:54, `folder111`:65, `print112`:72, `stepBar130`:78, `related`:91, `normalize75`:92, `common200`:109, `topBar200`:116
 
 ### 20-position.js
 Расчёт положения блоков и привязки
@@ -903,7 +908,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 29-tips.js
 —
 
-`tip129`:75
+`tip129`:76
 
 ### 30-typo130.js
 —
@@ -1328,7 +1333,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 99-dims200.js
 —
 
-`dimsOn200`:6, `dimKey200`:7, `looseDims200`:8, `dimRow200`:14, `dimRowTip200`:21, `dimsKnown200`:25, `dimsShow200`:40, `dimsGot200`:46, `dimsForget200`:54, `dimsFile200`:67, `dimFree200`:78, `dimText200`:79, `dimHalf200`:80, `dimFits200`:82, `dimsPage200`:83, `dimOverlay200`:88, `dimsPaint200`:101, `dimsNote200`:107, `dimsRest200`:127, `here`:135, `ask`:136, `dimsSwitch200`:155, `dimsChoose200`:162, `dimsNext200`:166, `own`:197
+`dimsOn200`:8, `dimKey200`:9, `looseDims200`:10, `dimRow200`:16, `dimRowTip200`:23, `dimsKnown200`:27, `dimsShow200`:42, `dimsGot200`:48, `dimsForget200`:57, `dimsFile200`:70, `dimFree200`:81, `dimText200`:82, `dimHalf200`:83, `dimOut200`:85, `dimEdge200`:86, `mid`:87, `dimFits200`:92, `dimsPage200`:93, `dimOverlay200`:98, `dimsPaint200`:111, `dimsNote200`:117, `dimsRest200`:138, `here`:146, `ask`:147, `dimsSkips200`:167, `dimsRenewed200`:168, `dimsSwitch200`:182, `dimsChoose200`:192, `dimsInKompas200`:197, `dimsNext200`:206, `own`:241
 
 ### 99-stale200.js
 —

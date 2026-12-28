@@ -318,6 +318,8 @@ def measure_copy71(src,direct,mode='71'):
 
 SITE74='https://classinform.ru/ok-eskd/'
 guide_wait74={}
+# The classes of assemblies and products: only names, no pictures. The names are in OTHER74 of 05-class-tree.js.
+OTHER74='04 06 10 16 20 27 28 29 30 31 32 33 38 40 41 42 43 44 45 47 48 49 52 56 61 62 63 64 65 66 67 68 69 70'.split()
 def guide_page74(text,code):
     """A page of the classifier: the names of the way to this step and of the steps below it."""
     import html
@@ -354,21 +356,9 @@ def keep_file74(path,data):
         part=path.with_name(uuid.uuid4().hex+'.part');part.write_bytes(data);part.replace(path)
     except OSError:pass
 
-def picture_path74(group):return storage/'Классификатор ЕСКД'/'Рисунки'/(group+'.jpg')
-def picture74(group):
-    """The picture of a group of four digits: the copy on this computer, else from the site. None: there is none. An empty file says so too."""
-    if not re.fullmatch(r'7[1-6]\d\d',group):raise ValueError('Нужна группа классов 71–76')
-    kept=picture_path74(group)
-    try:return kept.read_bytes() or None
-    except OSError:pass
-    data=site74('img/'+group+'.jpg',5_000_000) or b''
-    if data and not data.startswith(b'\xff\xd8'):return None
-    keep_file74(kept,data)
-    return data or None
-
 keep_state74=dict(run=False,done=0,total=0,error='')
 def keep_all74(pause=1.5):
-    """All the names down to five digits and all the pictures. The site asks for 1,5 s between the requests (robots.txt). What is here already is not asked again."""
+    """All the names down to five digits. The site asks for 1,5 s between the requests (robots.txt). What is here already is not asked again."""
     import time
     s=keep_state74
     def step(path,ask):
@@ -393,7 +383,7 @@ def keep_all74(pause=1.5):
         groups=[g for c in ('74','71','73','75','72','76') for sub in page(c) for g in page(sub)]
         s['total']=len(groups)
         for g in groups:
-            page(g);step(picture_path74(g),lambda:picture74(g));s['done']+=1
+            page(g);s['done']+=1
         keep_file74(storage/'Классификатор ЕСКД'/'Полностью.json',json.dumps(dict(groups=len(groups))).encode())
     except InterruptedError:pass
     except Exception:s['error']='Нет связи с classinform.ru. Скачанное сохранено, остальное можно докачать позже'
@@ -407,25 +397,19 @@ def keep74(act):
         threading.Thread(target=keep_all74,daemon=True).start()
     elif act=='stop':s['stop']=True
     folder=storage/'Классификатор ЕСКД'
-    pictures=0 if s['run'] and not s.get('stop') else sum(1 for p in (folder/'Рисунки').glob('*.jpg') if p.stat().st_size)
-    return dict(run=s['run'] and not s.get('stop'),read=s.get('read',0),done=s['done'],total=s['total'],error=s['error'],pictures=pictures,full=(folder/'Полностью.json').is_file())
+    return dict(run=s['run'] and not s.get('stop'),read=s.get('read',0),done=s['done'],total=s['total'],error=s['error'],full=(folder/'Полностью.json').is_file())
 
 def answer74(handler):
-    """GET /eskd74/741.json and /eskd74/7411.jpg: a step of the classifier and the picture of a group."""
-    found=re.fullmatch(r'/eskd74/(\d{2,5})\.(json|jpg)',handler.path)
+    """GET /eskd74/741.json: a step of the classifier."""
+    found=re.fullmatch(r'/eskd74/(\d{2,5})\.json',handler.path)
     try:
         if not found:raise ValueError
-        if found[2]=='json':return handler.reply(200,json.dumps(guide74(found[1]),ensure_ascii=False),'application/json')
-        data=picture74(found[1])
-    except (ValueError,OSError):data=None
-    if not data:return handler.reply(404,'')
-    handler.send_response(200)
-    for k,v in (('Content-Type','image/jpeg'),('Content-Length',str(len(data))),('Cache-Control','private, max-age=604800')):handler.send_header(k,v)
-    handler.end_headers();handler.wfile.write(data)
+        return handler.reply(200,json.dumps(guide74(found[1]),ensure_ascii=False),'application/json')
+    except (ValueError,OSError):return handler.reply(404,'')
 
 def guide74(code):
     """Steps of the classifier for the tree. Only the digits go to the site; a page read once is kept on this computer, never in the project."""
-    if not re.fullmatch(r'7[1-6]\d{0,3}',code):raise ValueError('Нужна ступень классов 71–76')
+    if not re.fullmatch(r'\d{2,5}',code) or not ('71'<=code[:2]<='76' or code[:2] in OTHER74):raise ValueError('Такого класса в классификаторе нет')
     kept=storage/'Классификатор ЕСКД'/(code+'.json')
     try:
         got=json.loads(kept.read_text('utf8'))

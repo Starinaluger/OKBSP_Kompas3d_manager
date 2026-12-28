@@ -6,7 +6,7 @@ function openClass200(){
  let top=true
  try{top=localStorage.okbspClassTop!=='0'}catch{}
  $('dlg').close()
- request('/mini200',{action:'class',sid:snapshot.project,row:row.id||0,stamp:snapshot.stamp,top}).catch(e=>modal('Классификатор ЕСКД','<p>'+esc(e.message)+'</p>'))
+ request('/mini200',{action:'class',sid:snapshot.project,row:row.id??-1,stamp:snapshot.stamp,top}).catch(e=>modal('Классификатор ЕСКД','<p>'+esc(e.message)+'</p>'))
 }
 function classWindow200(row){
  document.title='Классификатор ЕСКД · '+root.name

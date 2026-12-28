@@ -90,11 +90,11 @@ def fresh_drawing200(p,force=False):
         log200('  вид не перестроен: '+p.name+' · '+str(e));return 'late',str(e)
     return 'fresh',''
 
-def renew_drawings200(keys,known,folder):
+def renew_drawings200(keys,known,folder,skips=None):
     """«Обновить» beside the CDW: the views are built from the models as they are saved, and the drawing is saved. Asked by the user, so it is
     done whether the file looks old or not. One open in КОМПАС is rebuilt in its window and stays open; it is saved only when it had no
     unsaved changes (КОМПАС marks a drawing changed by itself when it is opened after its model)."""
-    backup=newfolder(storage,'Резервные копии');result=[];saved={}
+    backup=newfolder(storage,'Резервные копии');result=[];saved={};skips=skips or {}
     for key in dict.fromkeys(keys):
         p=known.get(key);started=False;dest=None;active=None
         try:
@@ -112,8 +112,9 @@ def renew_drawings200(keys,known,folder):
                 try:
                     log_file200(p,'перестраиваю в открытом окне без сохранения')
                     require(CastTo(active,'IKompasDocument2D1').RebuildDocument(),'КОМПАС не перестроил чертёж')
+                    dims=dims_after200(active,p,True,skips.get(key) or (),False)
                 finally:app.HideMessage=hide
-                result.append(dict(key=key,note='Виды перестроены в открытом окне КОМПАСа. Там есть несохранённые изменения, поэтому файл не записан: проверьте чертёж и сохраните его в КОМПАСе'));continue
+                result.append(dict(key=key,dims=dims,note='Виды перестроены в открытом окне КОМПАСа. Там есть несохранённые изменения, поэтому файл не записан: проверьте чертёж и сохраните его в КОМПАСе'));continue
             dest=backup/p.relative_to(folder);dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(p,dest)
             hide=app.HideMessage;app.HideMessage=1
             try:
@@ -131,9 +132,10 @@ def renew_drawings200(keys,known,folder):
             if masses and not asm and not active and ticks.get('mass'):mass_again200(p,masses,True)
             with document(p,opened()) as d:
                 actual=cdw_read(d);continued=cdw_continued(d);mass=stamp_mass(d);ticks=ticks200(d,props_by_id200(d))
+                dims=dims_after200(d,p,bool(active),skips.get(key) or ())
             require(actual.get('tt')==old.get('tt'),'После перестроения изменились технические требования')
             saved[p]={'mass':[was_mass,mass]}
-            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=mass,src200=ticks))
+            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=mass,src200=ticks,dims=dims))
         except Exception as e:
             reason=str(e)
             if started:

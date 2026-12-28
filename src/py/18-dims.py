@@ -61,8 +61,9 @@ def dim_shape200(x,kind,value=None,turn=0):
     if kind=='ArcDimensions':
         d=CastTo(x,'IArcDimension');return [(d.X1,d.Y1),(d.X3,d.Y3),(d.X2,d.Y2)]
     d=CastTo(x,'IHeightDimension');return [(d.X,d.Y),(d.X1,d.Y1),(d.X2,d.Y2)]
-def dims_read200(d):
-    """All the sizes of the drawing: how many there are and those with a loose end, in millimetres of the sheet (origin top left)."""
+def dims_read200(d,refs=None):
+    """All the sizes of the drawing: how many there are and those with a loose end, in millimetres of the sheet (origin top left).
+    refs: a dict that gets {sign: (reference, line in the coordinates of the drawing)}. A reference is good while the document is open."""
     sizes=[]
     for i in range(d.LayoutSheets.Count):
         f=d.LayoutSheets.Item(i).Format;w,h=f.FormatWidth,f.FormatHeight;sizes.append((w,h))
@@ -86,7 +87,7 @@ def dims_read200(d):
         try:
             text=CastTo(x,'IDimensionText');value=text.NominalValue;auto=bool(text.AutoNominalValue)
             line=[(v.X+co*px-si*py,v.Y+si*px+co*py) for px,py in dim_shape200(x,kind,value if auto else None,a)]
-            free.append(dict(view=str(v.Name),kind=kind[:-10],value=round(value,3),own=not auto,line=line,ends=ends if kind=='LineDimensions' else []))
+            free.append(dict(view=str(v.Name),kind=kind[:-10],value=round(value,3),own=not auto,line=line,ends=ends if kind=='LineDimensions' else [],ref=x.Reference,raw=line))
         except Exception:missed+=1
     out=[]
     for x in free:
@@ -100,7 +101,49 @@ def dims_read200(d):
     for x in sorted(out,key=lambda x:(x['sign'],len(x['ends'])==1,x['line'][0])):
         seen[x['sign']]+=1
         if seen[x['sign']]>1:x['sign']+='|%d'%seen[x['sign']]
+        at=(x.pop('ref'),x.pop('raw'))
+        if refs is not None:refs[x['sign']]=at
     return dict(total=total,free=out,missed=missed,sheets=[[round(w,1),round(h,1)] for w,h in sizes])
+# «Показать в КОМПАСе»: {file: (the references lit there, the signs switched off by hand)}. The light is not kept in the file and does not mark it as changed.
+LIT200={}
+def dims_light200(d,p,refs,skip=()):
+    """Lights the loose sizes of an open drawing instead of those lit before."""
+    gencache.EnsureModule('{0422828C-F174-495E-AC5D-D31014DBBE87}',0,1,0)
+    lib=gencache.GetModuleForTypelib('{0422828C-F174-495E-AC5D-D31014DBBE87}',0,1,0)
+    flat=lib.ksDocument2D(lib.KompasObject(GetActiveObject('Kompas.Application.5')._oleobj_).TransferInterface(d,1,0)._oleobj_)
+    for r in LIT200.pop(p,([],()))[0]:flat.ksLightObj(r,0)
+    lit={s:at for s,at in refs.items() if s not in skip}
+    LIT200[p]=([r for r,_ in lit.values()],skip)
+    for r in LIT200[p][0]:flat.ksLightObj(r,1)
+    return flat,lit
+def dims_show200(params):
+    """Opens the drawing in КОМПАС with its loose sizes lit. sign: this one is brought closer, otherwise the whole drawing is shown."""
+    key=params.get('key')
+    require(any(key in r.get('docs',[]) for r in snapshot['rows']),'Обновите список документов.')
+    p=Path(snapshot['files'].get(key,''));require(p.suffix.lower()=='.cdw' and p.is_file(),'Чертёж не найден')
+    d=open_for_edit(p);refs={};dims_read200(d,refs);sign=params.get('sign') or ''
+    flat,lit=dims_light200(d,p,refs,set(params.get('skip') or []))
+    frame=d.DocumentFrames.Item(0)
+    if sign in lit:
+        xs,ys=zip(*lit[sign][1]);x,y=(min(xs)+max(xs))/2,(min(ys)+max(ys))/2;half=max(max(xs)-min(xs),max(ys)-min(ys),30)
+        # ksZoom counts in the active view, the lines are in the coordinates of the drawing.
+        v=CastTo(d,'IKompasDocument2D').ViewsAndLayersManager.Views.ActiveView;a=math.radians(v.Angle or 0);s=v.Scale or 1
+        x,y,half=((x-v.X)*math.cos(a)+(y-v.Y)*math.sin(a))/s,((y-v.Y)*math.cos(a)-(x-v.X)*math.sin(a))/s,half/s
+        flat.ksZoom(x-half,y-half,x+half,y+half)
+    else:frame.ZoomPrevNextOrAll(2)
+    frame.RefreshWindow();kompas_front200()
+    return dict(lit=len(lit),found=not sign or sign in lit,readonly=bool(d.ReadOnly))
+def dims_after200(d,p,active,skip=(),keep=True):
+    """The sizes of a drawing the program has just rebuilt, read from its open document. An open window gets them lit; keep: the file is saved as it is read."""
+    try:
+        refs={};result=dims_read200(d,refs)
+        if active:
+            dims_light200(d,p,refs,set(skip));d.DocumentFrames.Item(0).RefreshWindow()
+        if keep:DIMS200.mkdir(parents=True,exist_ok=True);save_json(DIMS200/(ident((2,str(p).casefold(),pathstat(p)))+'.json'),result)
+        return result
+    except Exception as e:
+        # The drawing is rebuilt all the same.
+        log200('  размеры после перестроения: '+p.name+' · '+str(e));return None
 def dims_known200():
     """What was read before for the drawings of the project as they are saved now, {key: result}. КОМПАС is not asked."""
     out={}
@@ -113,6 +156,7 @@ def dims_known200():
     return out
 def dims200(params):
     if params.get('known') is True:return dict(known=dims_known200())
+    if params.get('show') is True:return dims_show200(params)
     key=params.get('key')
     require(any(key in r.get('docs',[]) for r in snapshot['rows']),'Обновите список документов.')
     p=Path(snapshot['files'].get(key,''));require(p.suffix.lower()=='.cdw' and p.is_file(),'Чертёж не найден')
@@ -129,7 +173,15 @@ def dims200(params):
         require(not(active and active.Changed),'в КОМПАСе несохранённые правки')
         hide=app.HideMessage;app.HideMessage=1
         try:
-            with document(p,docs) as d:result=dims_read200(d)
+            refs={}
+            with document(p,docs) as d:
+                result=dims_read200(d,refs)
+                # A size put right loses its light as soon as the drawing is saved and read again.
+                if p in LIT200:
+                    if active:
+                        try:dims_light200(d,p,refs,LIT200[p][1]);d.DocumentFrames.Item(0).RefreshWindow()
+                        except Exception as e:log200('  подсветка размеров: '+str(e))
+                    else:LIT200.pop(p)
         finally:app.HideMessage=hide
         require(pathstat(p)==version,'чертёж изменился во время чтения')
         DIMS200.mkdir(parents=True,exist_ok=True);save_json(kept,result)

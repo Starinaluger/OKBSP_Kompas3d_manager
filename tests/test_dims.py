@@ -102,6 +102,34 @@ class Dims(unittest.TestCase):
         a.Constraints, b.Constraints = [link(11, 0, b)], [link(11, 0, a)]
         self.assertEqual(self.ends(a, b), [[0, 1], [0, 1]])
 
+    def light(self, d, **params):
+        """«Показать в КОМПАСе»: журнал подсветки, приближения и ответ."""
+        log = []
+        flat = N(ksLightObj=lambda r, on: log.append(('light', r, on)), ksZoom=lambda *q: log.append(('zoom', *(round(x, 1) for x in q))))
+        lib = N(KompasObject=lambda o: N(TransferInterface=lambda *a: N(_oleobj_=0)), ksDocument2D=lambda o: flat)
+        d.ReadOnly = False
+        d.DocumentFrames = N(Item=lambda i: N(ZoomPrevNextOrAll=lambda k: log.append(('all', k)), RefreshWindow=lambda: None))
+        self.scope.update(gencache=N(EnsureModule=lambda *a: None, GetModuleForTypelib=lambda *a: lib), GetActiveObject=lambda n: N(_oleobj_=0),
+                          open_for_edit=lambda p: d, kompas_front200=lambda: None)
+        return self.scope['dims200'](dict(key='c', show=True, **params)), log
+
+    def test_the_loose_sizes_are_lit_in_kompas(self):
+        one, two, held = size(), size(X2=20), size(BOTH)
+        two.NominalValue = 20.0
+        v = view('Вид 1', [one, two, held], x=100, y=50, scale=2)
+        d = drawing(v)
+        d.ViewsAndLayersManager.Views.ActiveView = v
+        got, log = self.light(d, skip=['dim|Вид 1|Line|20'])
+        self.assertEqual((got, log), (dict(lit=1, found=True, readonly=False), [('light', one.Reference, 1), ('all', 2)]))
+        # Прежняя подсветка гаснет; приближение считается в активном виде.
+        got, log = self.light(d, sign='dim|Вид 1|Line|20')
+        self.assertEqual((log[0], got['lit'], log[-1]), (('light', one.Reference, 0), 2, ('zoom', -10, -17.5, 30, 22.5)))
+        got, log = self.light(d, sign='нет такого')
+        self.assertEqual((got['found'], log[-1]), (False, ('all', 2)))
+
+    def test_the_reference_is_not_kept(self):
+        self.assertFalse({'ref', 'raw'} & set(self.read(view('Вид 1', [size()]))['free'][0]))
+
     def test_a_hidden_view_is_not_on_the_sheet(self):
         self.assertEqual(self.read(view('Вид 1', [size()], shown=False))['total'], 0)
 

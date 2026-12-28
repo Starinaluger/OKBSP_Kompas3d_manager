@@ -31,9 +31,9 @@ function renewDraw200(key,after){
  modal('Обновить сборочный чертёж?','<p>'+esc(name)+'</p><p>КОМПАС перестроит все виды. У большой сборки это минуты, и всё это время он занят.</p>',()=>{setTimeout(go,0)},'Обновить')
 }
 async function renewRun200(key,name,after){
- const res=await request('/cdw',{renew:[key]}),x=res.items[0]
+ const res=await request('/cdw',{renew:[key],skips:dimsSkips200([key])}),x=res.items[0]
  if(x.error)throw Error(x.error)
- if(x.note){after?.();return modal('Чертёж перестроен, но не сохранён','<p>'+esc(name)+'</p><p>'+esc(x.note)+'</p>')}
+ if(x.note){after?.();return modal('Чертёж перестроен, но не сохранён','<p>'+esc(name)+'</p><p>'+esc(x.note)+'</p>'+(x.dims&&dimFree200(key,x.dims).length?'<p>Подсвечены отвязанные размеры · '+dimFree200(key,x.dims).length+'</p>':''))}
  const z=zones200
  if(res.step)z.step=res.step
  await renewSeen200([key])
@@ -44,8 +44,8 @@ async function renewRun200(key,name,after){
   if(bad.length)modal('CDW обновлён, PDF не сделан','<div class="review">'+bad.map(v=>'<p>'+esc(v)+'</p>').join('')+'</div>')
   say+=made?' · PDF обновлён':' · PDF прежний'
  }
- noteStatus(say+(res.warning?' · '+res.warning:''))
- renewSheets200(key);after?.()
+ renewSheets200(key)
+ noteStatus(say+dimsRenewed200([x])+(res.warning?' · '+res.warning:''));after?.()
  if(drawShown200())refreshDrawings77()
 }
 // These drawings have just been rebuilt: what was known of them is read again.

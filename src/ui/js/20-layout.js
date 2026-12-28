@@ -30,6 +30,7 @@ function mountBars72(){
   const b=document.createElement('button');b.id=id;b.textContent=title;heading.append(b)
  }
  $('designationsButton121').onclick=importDesignations121
+ $('classButton200').onclick=()=>nativeClient?openClass200():classWindow200(anchor)
  const defaults=presets(),allIds200=defaults.flat().flatMap(g=>g.ids),ids=allIds200,nodes=new Map()
  const sizes=[56,40,40],small75=['preview55',...exports]
  let prefs=look.bars72??={heights:sizes.slice(),hidden:[],rows:presets()}

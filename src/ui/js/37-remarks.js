@@ -65,7 +65,7 @@ function remarksHere200(){
 }
 function count181(){
  const b=$('remarks181'),here=remarksHere200()
- $('notices200').hidden=$('designationsButton121').hidden=!here
+ $('notices200').hidden=$('designationsButton121').hidden=$('classButton200').hidden=!here
  if(!here||b.dataset.project!==snapshot.project){
   b.hidden=true;b.classList.remove('hasRemarks181');b.textContent='Замечания'
   b.title='';b.dataset.project=here?snapshot.project:''

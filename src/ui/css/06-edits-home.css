@@ -112,7 +112,21 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #designations121:has(#class71[open])>:not(#class71),#dlg:has(#class71[open]) #ok{display:none!important}
 #class71[open]{margin:0;padding:0;border:0}
 #class71 .split74{display:grid;grid-template-columns:minmax(0,41fr) minmax(0,59fr);gap:18px;flex:1;min-height:0;margin-top:10px}
-#class71 .window74{display:flex;flex-direction:column;height:calc(90vh - 184px);min-height:440px}
+#class71 .main74{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
+#class71 .parts74{flex:0 0 172px;display:flex;flex-direction:column;min-height:0;margin-top:7px;padding-right:10px;border-right:1px solid var(--ui-edge)}
+#class71 .parts74 h4{margin:0 0 6px;padding:0 6px;font-size:12px;font-weight:600;color:var(--ui-muted)}
+#class71 .parts74>div{overflow:hidden auto;min-height:0;scrollbar-width:thin}
+#class71 .tab74{position:relative;border-radius:var(--radius200,4px)}
+#class71 .tab74:hover{background:var(--ui-shade)}
+#class71 .tab74[data-now]{background:var(--ui-sel);box-shadow:inset 3px 0 var(--ui-accent)}
+#class71 .tab74 [data-part]{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;width:100%;height:auto;min-height:0;padding:5px 24px 6px 9px;border:0;background:none;color:inherit;text-align:left;font-weight:400;line-height:1.35}
+#class71 .tab74 :is(b,span){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#class71 .tab74 b{font-weight:600}
+#class71 .tab74 small{font-variant-numeric:tabular-nums;color:var(--ui-accent)}
+#class71 .tab74 small.muted{color:var(--ui-muted)}
+#class71 .tab74 [data-shut]{position:absolute;top:4px;right:3px;width:20px;height:20px;min-height:0;padding:0;border:0;background:none;color:var(--ui-muted);opacity:0}
+#class71 .tab74:is(:hover,:focus-within) [data-shut]{opacity:1}
+#class71 .window74{display:flex;gap:14px;height:calc(90vh - 184px);min-height:440px}
 #class71 .top74{flex:none}
 #class71 .part74{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto}
 #class71 .part74>*{flex:none}
@@ -154,6 +168,8 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .tree74 li:before{content:'';position:absolute;top:0;bottom:0;left:13px;width:calc(var(--at)*var(--step74));pointer-events:none;background:repeating-linear-gradient(90deg,var(--ui-edge) 0 1px,transparent 1px var(--step74))}
 #class71 .tree74 li:hover{background:var(--ui-shade)}
 #class71 .tree74 li[aria-selected=true]{background:var(--ui-sel);box-shadow:inset 3px 0 var(--ui-accent)}
+#class71 .tree74 .head74{display:block;padding:7px 10px 3px;color:var(--ui-muted);font-size:12px;cursor:default;background:none}
+#class71 .tree74 .head74:before{display:none}
 #class71 .tree74 b{font-weight:700}
 #class71 .tree74 span{overflow-wrap:anywhere}
 #class71 .tree74 small{color:var(--ui-muted);margin-left:4px;white-space:nowrap}
@@ -168,12 +184,23 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .pics74{display:grid;align-content:start;grid-auto-rows:max-content;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #class71 .step74{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;height:auto;min-height:0;padding:4px 4px 7px;border:1px solid var(--ui-edge);border-radius:var(--radius200,4px);background:none;color:inherit;text-align:left;white-space:normal;font-weight:400;line-height:1.35}
 #class71 .step74:hover{border-color:var(--ui-accent);background:var(--ui-shade)}
-#class71 .step74 img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fff}
+#class71 .pic74{display:block;width:100%;max-height:46vh;aspect-ratio:3/2}
 #class71 .step74 b{margin:5px 5px 0;font-variant-numeric:tabular-nums}
 #class71 .step74 span{margin:0 5px;font-size:12px;overflow-wrap:anywhere}
 #class71 .step74 em{align-self:flex-start;margin:4px 5px 0}
-#class71 .group74 img{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain;background:#fff;border:1px solid var(--ui-edge)}
-#class71 .group74 figcaption{margin-top:4px;font-size:12px}
+/* Our own pictures: 05-class-pics.js. The top face is the lightest in both themes. */
+#class71 svg.draw74{--ink:var(--ui-text);--bg:var(--ui-surface);--f1:color-mix(in srgb,var(--bg) 98%,var(--ink));--f2:color-mix(in srgb,var(--bg) 88%,var(--ink));--f3:color-mix(in srgb,var(--bg) 79%,var(--ink));--m:color-mix(in srgb,var(--bg) 55%,var(--ui-accent));--mark:var(--ui-accent);display:block;width:100%;height:auto;max-height:46vh;margin:0;aspect-ratio:3/2;background:var(--bg);box-sizing:border-box}
+body.dark #class71 svg.draw74{--f1:color-mix(in srgb,var(--bg) 84%,var(--ink));--f2:color-mix(in srgb,var(--bg) 91%,var(--ink));--f3:color-mix(in srgb,var(--bg) 96%,var(--ink))}
+#class71 .group74 svg.draw74{border:1px solid var(--ui-edge)}
+.draw74 path{fill:none;stroke:none;stroke-linejoin:round;stroke-linecap:round}
+.draw74 .l{stroke:var(--ink);stroke-width:calc(1.5px*var(--k)*var(--l,1))}
+.draw74 .hx{stroke:var(--ink);stroke-width:calc(.5px*var(--k)*var(--l,1))}
+.draw74 .ax{stroke:var(--ink);stroke-width:calc(.6px*var(--k)*var(--l,1));stroke-dasharray:calc(5px*var(--l,1)) calc(1.4px*var(--l,1)) calc(1.2px*var(--l,1)) calc(1.4px*var(--l,1))}
+.draw74 .mx{stroke:var(--mark);stroke-width:calc(1.3px*var(--k)*var(--l,1));stroke-dasharray:calc(6px*var(--l,1)) calc(1.8px*var(--l,1)) calc(1.4px*var(--l,1)) calc(1.8px*var(--l,1))}
+.draw74 .f1{fill:var(--f1)}.draw74 .f2{fill:var(--f2)}.draw74 .f3{fill:var(--f3)}.draw74 .m{fill:var(--m)}.draw74 .bg{fill:var(--bg)}
+.draw74 .j{stroke-width:calc(.3px*var(--l,1))}.draw74 .f1.j{stroke:var(--f1)}.draw74 .f2.j{stroke:var(--f2)}.draw74 .f3.j{stroke:var(--f3)}.draw74 .m.j{stroke:var(--m)}
+.draw74 text{font:600 calc(11px*var(--k)) "Segoe UI",sans-serif;fill:var(--ink);text-anchor:end}
+#class71 .step74 .draw74 text{font-size:calc(13px*var(--k))}
 #class71 .keep74{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-top:6px}
 #class71 .part74>figure:has(.sheet74[hidden]){flex:none;min-height:0}
 #class71 .part74>figure p{margin:4px 0}
@@ -190,7 +217,7 @@ body.class200{min-width:0;overflow:hidden}
 #classPin200 svg{width:16px;height:16px;margin:0}
 body[data-palette] #classPin200[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--actionInk,#fff)!important;border-color:var(--ui-accent)!important}
 @media(max-height:760px){#class71 .window74{min-height:380px}#class71 .part74>figure{min-height:140px}}
-@media(max-width:1180px){#class71 .window74{height:auto}#class71 .split74{grid-template-columns:minmax(0,1fr)}#class71 .part74>figure{height:300px;flex:none}#class71 .nav74{padding:0;border:0;height:520px}}
+@media(max-width:1180px){#class71 .window74{height:auto;flex-direction:column}#class71 .parts74{flex:none;max-height:130px;padding:0;border:0}#class71 .split74{grid-template-columns:minmax(0,1fr)}#class71 .part74>figure{height:300px;flex:none}#class71 .nav74{padding:0;border:0;height:520px}}
 @media(max-width:760px){#class71 .nav74{height:auto;grid-template-columns:minmax(0,1fr)}#class71 :is(.cards74,.tree74 ul){max-height:60vh}}
 #designationText121{display:block;width:100%;margin:6px 0 8px;resize:vertical}
 .designationGrid121{max-height:34vh;overflow:auto;border:1px solid var(--ui-edge)}

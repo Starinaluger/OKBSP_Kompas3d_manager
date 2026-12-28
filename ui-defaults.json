@@ -1,0 +1,2857 @@
+{
+  "okbsp3": {
+    "autoWidth": true,
+    "order": [
+      "parentName",
+      "idx",
+      "docs",
+      "fname",
+      "type",
+      "name",
+      "preview",
+      "qty",
+      "total",
+      "first200",
+      "mat",
+      "mass",
+      "modified",
+      "comment",
+      "color",
+      "layer",
+      "section",
+      "note200",
+      "izm200",
+      "arch200"
+    ],
+    "width": {
+      "qty": 52,
+      "mat": 99,
+      "mass": 62,
+      "type": 237,
+      "idx": 450,
+      "name": 274,
+      "docs": 102,
+      "parentName": 123,
+      "layer": 82,
+      "fname": 375,
+      "first200": 192,
+      "section": 136
+    },
+    "hidden": [
+      "fname",
+      "name",
+      "preview",
+      "total",
+      "first200",
+      "comment",
+      "color"
+    ],
+    "parentMode": "idx",
+    "fullFile": false
+  },
+  "okbspThemes": {
+    "light": "skinLight",
+    "dark": "skinGraphite"
+  },
+  "okbspLook": {
+    "colors": {
+      "graphite": {
+        "bg": "#191919",
+        "surface": "#222222",
+        "shade": "#2d2d2d",
+        "edge": "#3b3b3b",
+        "text": "#ececec",
+        "muted": "#bababa",
+        "accent": "#79cbbd",
+        "root": "#195e55",
+        "sub": "#2b4946",
+        "deep": "#303f49",
+        "sel": "#2e4541"
+      },
+      "excelDark": {
+        "bg": "#141b19",
+        "surface": "#1d2525",
+        "shade": "#293636",
+        "edge": "#3a4948",
+        "text": "#e5f2ee",
+        "muted": "#abc7be",
+        "accent": "#75cf9f",
+        "root": "#185641",
+        "sub": "#224457",
+        "deep": "#263d49",
+        "sel": "#305446"
+      },
+      "skinGraphite": {
+        "bg": "#23252a",
+        "surface": "#1d2025",
+        "shade": "#303640",
+        "edge": "#3f4651",
+        "text": "#e0e5ec",
+        "muted": "#a0a9b6",
+        "accent": "#9eb9d9",
+        "root": "#1d2025",
+        "sub": "#1d2025",
+        "deep": "#1d2025",
+        "sel": "#34465e"
+      }
+    },
+    "dwKeys": [
+      "file",
+      "idx",
+      "name",
+      "mat",
+      "stampMass",
+      "ra",
+      "parent",
+      "first",
+      "stamp:0:1500",
+      "tt",
+      "modified"
+    ],
+    "dwWidths": {
+      "tt": 337,
+      "ra": 92,
+      "first": 138,
+      "sheetFormat": 54,
+      "name": 155,
+      "mat": 151,
+      "stampMass": 69,
+      "parent": 149,
+      "file": 395,
+      "idx": 143,
+      "modified": 172
+    },
+    "hoverPdf": true,
+    "bold": true,
+    "italic": true,
+    "font": "Segoe UI",
+    "size": 12,
+    "fontColumns38": null,
+    "rows": {
+      "main": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "sub": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "part": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "fastener": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "bought": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "spec": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      },
+      "outside": {
+        "size": 16,
+        "bold": false,
+        "italic": false
+      }
+    },
+    "rowSpeed43": 6,
+    "pan": {
+      "right": {
+        "mode": "classic",
+        "invert": true,
+        "speed": 100
+      },
+      "middle": {
+        "mode": "auto",
+        "invert": true,
+        "speed": 100
+      }
+    },
+    "format46": {
+      "ra": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "file": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "preview": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "mass": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "name": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "mark": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "mat": {
+        "a": 1,
+        "h": 2,
+        "wrap": false
+      },
+      "first": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "tt": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "idx": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "parentName": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "modified": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "state": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "type": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "qty": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "total": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "docs": {
+        "a": 3,
+        "h": 2,
+        "wrap": false
+      },
+      "pdf": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "comment": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "color": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "layer": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      },
+      "parents": {
+        "a": 2,
+        "h": 2,
+        "wrap": false
+      }
+    },
+    "pdfSheets": false,
+    "diffRa": false,
+    "hover3": false,
+    "hidePki38": false,
+    "hideOther38": true,
+    "pair41": true,
+    "thumbStyle": "normal",
+    "ra": "3,2",
+    "rowH": 34,
+    "islands48": [
+      "otherTab",
+      "owner44",
+      "allRows43",
+      "fold",
+      "tree",
+      "specTab",
+      "quick42",
+      "clear",
+      "layout",
+      "open",
+      "fill",
+      "batch",
+      "paintModels",
+      "more"
+    ],
+    "dwRow38": 116,
+    "panelSide42": "left",
+    "align38": "left",
+    "dock36": true,
+    "columns33": true,
+    "preview26": true,
+    "autoWidth29": true,
+    "initial45": true,
+    "layers42": true,
+    "rules33": [
+      {
+        "text": "[ПРОЧИЕ]",
+        "idx": true
+      }
+    ],
+    "geo36": false,
+    "orientation39": "auto",
+    "hoverCol": "idx",
+    "panelWidth39": 1762,
+    "drawZoom": 100,
+    "drawField45": "name",
+    "foldedCols38": {
+      "draw": [
+        "idx",
+        "name"
+      ],
+      "main": [
+        "layer",
+        "comment",
+        "fname",
+        "first200",
+        "name"
+      ]
+    },
+    "barRight42": false,
+    "barCenter46": false,
+    "mainField45": "mark",
+    "showSpecs42": true,
+    "viewerColumns55": {
+      "mainField45": {
+        "fields": [
+          "mark",
+          "name"
+        ],
+        "sortColumn": 0,
+        "direction": -1,
+        "mode": "list"
+      },
+      "drawField45": {
+        "fields": [
+          "mark",
+          "name"
+        ],
+        "sortColumn": 0,
+        "direction": -1,
+        "mode": "list"
+      }
+    },
+    "typeLabels60": {
+      "root": "●СБ●",
+      "sub": "CБ",
+      "part": "Дет",
+      "fastener": "Креп",
+      "bought": "ПКИ",
+      "spec": "СП",
+      "other": "[Проч]",
+      "virtual": "Вирт"
+    },
+    "decimal60": true,
+    "internalName63": true,
+    "decimalName63": true,
+    "sharedToolSide59": "left",
+    "centerSearch65": false,
+    "viewerNav": {
+      "rows": {
+        "widths": {},
+        "decimal": true,
+        "flat": true
+      },
+      "specRows": {
+        "widths": {},
+        "decimal": true,
+        "flat": true
+      },
+      "dwBody": {
+        "widths": {}
+      }
+    },
+    "dwGrouped": true,
+    "dwOwnerMode": "mark",
+    "drawDecimal69": false,
+    "specWidths36": {
+      "0": 330,
+      "1": 65,
+      "2": 159,
+      "3": 141,
+      "4": 153,
+      "6": 144
+    },
+    "drawFull70": true,
+    "layerRules71": {
+      "idx": [],
+      "name": [],
+      "mark": [],
+      "mat": [],
+      "first": [],
+      "tt": [],
+      "ra": [],
+      "dup": [],
+      "docs": [],
+      "spw": [],
+      "fileNames": [
+        "покупные каталожные",
+        "покупные спец",
+        "кабели",
+        "электроника"
+      ]
+    },
+    "bars72": {
+      "heights": [
+        34,
+        34,
+        40
+      ],
+      "hidden": [
+        "fill"
+      ],
+      "rows": [
+        [
+          {
+            "ids": [
+              "folder111",
+              "tree",
+              "specTab",
+              "specEditorTab150",
+              "drawingTab",
+              "fast",
+              "pki",
+              "otherTab",
+              "other33"
+            ],
+            "x": 0.4,
+            "snap74": {
+              "id": "@table",
+              "side": "left"
+            }
+          },
+          {
+            "ids": [
+              "reset",
+              "undo",
+              "review"
+            ],
+            "x": 0,
+            "w": 450
+          },
+          {
+            "ids": [
+              "update",
+              "read"
+            ],
+            "x": 0.28807391740409954,
+            "snap74": {
+              "id": "reset",
+              "side": "after"
+            }
+          },
+          {
+            "ids": [
+              "repair45",
+              "historyBtn"
+            ],
+            "x": 0.43884838006464705,
+            "snap74": {
+              "id": "update",
+              "side": "after"
+            }
+          }
+        ],
+        [
+          {
+            "ids": [
+              "dwRead",
+              "dwFill"
+            ],
+            "w": 330,
+            "x": 0
+          },
+          {
+            "ids": [
+              "search73"
+            ],
+            "x": 0.5146871008939975,
+            "snap74": {
+              "id": "clear",
+              "side": "before"
+            }
+          },
+          {
+            "ids": [
+              "clear",
+              "dwClear"
+            ],
+            "x": 0.6498120097400627
+          },
+          {
+            "ids": [
+              "dwRevert72",
+              "dwSave"
+            ],
+            "w": 450,
+            "x": 0.5,
+            "snap74": {
+              "id": "clear",
+              "side": "after"
+            }
+          },
+          {
+            "ids": [
+              "dwStamp130"
+            ]
+          }
+        ],
+        [
+          {
+            "ids": [
+              "dwCloseDocs"
+            ],
+            "w": 222,
+            "x": 0
+          },
+          {
+            "ids": [
+              "preview55"
+            ],
+            "x": 0.4560573344971746,
+            "snap74": {
+              "id": "flat",
+              "side": "before"
+            }
+          },
+          {
+            "ids": [
+              "flat",
+              "owner44",
+              "dwOwners",
+              "fold",
+              "dwFoldAll",
+              "layers98"
+            ],
+            "w": 717,
+            "x": 0.4,
+            "snap74": {
+              "id": "@table",
+              "side": "left"
+            }
+          },
+          {
+            "ids": [
+              "nameCheck",
+              "excel"
+            ],
+            "w": 323,
+            "x": 0.5,
+            "snap74": {
+              "id": "flat",
+              "side": "after"
+            }
+          },
+          {
+            "ids": [
+              "dwOnly",
+              "dwEditedOnly"
+            ],
+            "w": 323,
+            "x": 0.5,
+            "snap74": {
+              "id": "flat",
+              "side": "after"
+            }
+          },
+          {
+            "ids": [
+              "fill",
+              "more"
+            ],
+            "w": 125.796875,
+            "x": 0.5,
+            "snap74": {
+              "id": "nameCheck",
+              "side": "after",
+              "alt": "dwOnly"
+            }
+          },
+          {
+            "ids": [
+              "status"
+            ],
+            "w": 276.4,
+            "x": 0.3518484367339412,
+            "snap74": {
+              "id": "quick42",
+              "side": "before"
+            }
+          },
+          {
+            "ids": [
+              "quick42",
+              "water42",
+              "step130",
+              "formats42",
+              "print112"
+            ],
+            "x": 0.5045306774911991
+          },
+          {
+            "ids": [
+              "dwGrouping",
+              "dwReplace49",
+              "dwFill33"
+            ],
+            "w": 290,
+            "x": 0.5,
+            "snap74": {
+              "id": "nameCheck",
+              "side": "after",
+              "alt": "dwOnly"
+            }
+          }
+        ],
+        [],
+        [],
+        []
+      ],
+      "migrated": true,
+      "extra": [
+        false,
+        false,
+        false
+      ],
+      "left73": [],
+      "right73": [],
+      "outside75": true
+    },
+    "outside75": true,
+    "tableSide75": true,
+    "fillSet76": "pastel",
+    "specCols": [
+      3,
+      0,
+      1,
+      2,
+      6,
+      4
+    ],
+    "specDocs77": true,
+    "fileIndex77": false,
+    "marks98": {
+      "check": true,
+      "links": false,
+      "count": false,
+      "specs": false,
+      "pos": false,
+      "notices200": true
+    },
+    "rowsOpen80": false,
+    "matColor78": true,
+    "specOwnerMode77": "idx",
+    "wheel107": 100,
+    "fold107": "middle",
+    "docOrder110": [
+      "model",
+      "doc",
+      "pdf",
+      "spec"
+    ],
+    "mainGap36": 24,
+    "folder111": {
+      "view": "details",
+      "sort": "time",
+      "dir": -1,
+      "hide": [],
+      "widths": {
+        "time": 203,
+        "ext": 50,
+        "size": 50,
+        "used": 135
+      },
+      "info": 51,
+      "infoLeft": true,
+      "left119": true,
+      "look111": false,
+      "lookRail": 900,
+      "lookFilter": "all"
+    },
+    "openH111": 64,
+    "asmOpen111": true,
+    "dwOpen111": false,
+    "brackets111": true,
+    "dwQuickOff111": false,
+    "sharpSpw111": true,
+    "sbSep33": "",
+    "dwOrder111": [
+      "file",
+      "preview",
+      "idx",
+      "name",
+      "mat",
+      "stampMass",
+      "ra",
+      "parent",
+      "first",
+      "tt",
+      "modified",
+      "state"
+    ],
+    "dwAfter111": {
+      "ra": [
+        "file",
+        "idx",
+        "name",
+        "mat",
+        "stampMass"
+      ],
+      "parent": [
+        "file",
+        "idx",
+        "name",
+        "mat",
+        "stampMass",
+        "ra"
+      ],
+      "preview": [
+        "file"
+      ],
+      "state": [
+        "file",
+        "idx",
+        "name",
+        "mat",
+        "stampMass",
+        "ra",
+        "first",
+        "tt"
+      ],
+      "modified": [
+        "file",
+        "idx",
+        "name",
+        "mat",
+        "stampMass",
+        "ra",
+        "first",
+        "tt"
+      ]
+    },
+    "nameSep77": "any",
+    "outSep77": " - ",
+    "outName77": true,
+    "excel122": {
+      "font": "GOST Type BU",
+      "size": 12,
+      "italic": true,
+      "head": "#f6c6ad",
+      "asm": "#d0dfe6",
+      "stripes": true,
+      "zebra": "#f4f4f4",
+      "zoom": 115
+    },
+    "indexExamples122": "АШСД.12.20.21\nАШСД.21.Т2.00.06",
+    "typeColors64": {
+      "dark": {
+        "root": {
+          "fg": "#d4efeb",
+          "bg": "#275a55"
+        },
+        "sub": {
+          "fg": "#cbe3f1",
+          "bg": "#334f62"
+        },
+        "part": {
+          "fg": "#97d8bd",
+          "bg": "#244b3e"
+        },
+        "fastener": {
+          "fg": "#e3c4e7",
+          "bg": "#513c56"
+        },
+        "bought": {
+          "fg": "#ead8a9",
+          "bg": "#504632"
+        },
+        "spec": {
+          "fg": "#bde3e1",
+          "bg": "#7a8b3c"
+        },
+        "other": {
+          "fg": "#d0d4db",
+          "bg": "#424650"
+        },
+        "virtual": {
+          "fg": "#c5cce0",
+          "bg": "#40485d"
+        }
+      }
+    },
+    "barShots75": [
+      {
+        "name": "мой",
+        "date": "21.12.2026",
+        "bars": {
+          "heights": [
+            56,
+            40,
+            40
+          ],
+          "hidden": [],
+          "rows": [
+            [
+              {
+                "ids": [
+                  "preview55"
+                ],
+                "x": 0
+              },
+              {
+                "ids": [
+                  "quick42",
+                  "water42",
+                  "formats42",
+                  "print112"
+                ],
+                "x": 0.5,
+                "snap74": {
+                  "id": "preview55",
+                  "side": "after"
+                }
+              },
+              {
+                "ids": [
+                  "folder111",
+                  "tree",
+                  "specTab",
+                  "drawingTab",
+                  "fast",
+                  "pki",
+                  "otherTab",
+                  "other33"
+                ],
+                "x": 0.4,
+                "snap74": {
+                  "id": "@table",
+                  "side": "left"
+                }
+              }
+            ],
+            [
+              {
+                "ids": [
+                  "read",
+                  "update"
+                ],
+                "w": 330,
+                "x": 0
+              },
+              {
+                "ids": [
+                  "dwRead",
+                  "dwFill"
+                ],
+                "w": 330,
+                "x": 0
+              },
+              {
+                "ids": [
+                  "search73"
+                ],
+                "x": 0.5259319138507037,
+                "snap74": {
+                  "id": "clear",
+                  "side": "before"
+                }
+              },
+              {
+                "ids": [
+                  "clear",
+                  "dwClear"
+                ],
+                "x": 0.6498120097400627
+              },
+              {
+                "ids": [
+                  "reset",
+                  "undo",
+                  "review"
+                ],
+                "w": 450,
+                "x": 0.5,
+                "snap74": {
+                  "id": "clear",
+                  "side": "after"
+                }
+              },
+              {
+                "ids": [
+                  "dwRevert72",
+                  "dwSave"
+                ],
+                "w": 450,
+                "x": 0.5,
+                "snap74": {
+                  "id": "clear",
+                  "side": "after"
+                }
+              },
+              {
+                "ids": [
+                  "designationsButton121"
+                ]
+              }
+            ],
+            [
+              {
+                "ids": [
+                  "repair45",
+                  "historyBtn"
+                ],
+                "w": 222,
+                "x": 0
+              },
+              {
+                "ids": [
+                  "dwCloseDocs"
+                ],
+                "w": 222,
+                "x": 0
+              },
+              {
+                "ids": [
+                  "flat",
+                  "owner44",
+                  "dwOwners",
+                  "fold",
+                  "dwFoldAll",
+                  "layers98"
+                ],
+                "w": 549,
+                "x": 0.4,
+                "snap74": {
+                  "id": "@table",
+                  "side": "left"
+                }
+              },
+              {
+                "ids": [
+                  "nameCheck",
+                  "excel"
+                ],
+                "w": 323,
+                "x": 0.5,
+                "snap74": {
+                  "id": "flat",
+                  "side": "after"
+                }
+              },
+              {
+                "ids": [
+                  "dwOnly",
+                  "dwEditedOnly"
+                ],
+                "w": 323,
+                "x": 0.5,
+                "snap74": {
+                  "id": "flat",
+                  "side": "after"
+                }
+              },
+              {
+                "ids": [
+                  "status",
+                  "fill",
+                  "more"
+                ],
+                "w": 290,
+                "x": 0.5,
+                "snap74": {
+                  "id": "nameCheck",
+                  "side": "after",
+                  "alt": "dwOnly"
+                }
+              },
+              {
+                "ids": [
+                  "dwGrouping",
+                  "dwReplace49",
+                  "dwFill33"
+                ],
+                "w": 290,
+                "x": 0.5,
+                "snap74": {
+                  "id": "nameCheck",
+                  "side": "after",
+                  "alt": "dwOnly"
+                }
+              }
+            ],
+            [],
+            [],
+            []
+          ],
+          "extra": [
+            false,
+            false,
+            false
+          ],
+          "left73": [],
+          "right73": [],
+          "outside75": true
+        }
+      }
+    ],
+    "typo130": {
+      "on": true,
+      "min": 3,
+      "dist": 1,
+      "skip": [
+        "допускаются"
+      ],
+      "off": []
+    },
+    "checks130": {},
+    "sheetDock150": false,
+    "stripDock190": true,
+    "interactiveDock190": false,
+    "pinCols190": [
+      "idx",
+      "parentName",
+      "qty"
+    ],
+    "halfViews190": {
+      "main": "strip",
+      "other": "tree"
+    },
+    "beforeFiles200": "tree",
+    "chips182": [
+      "Сборки",
+      "Спецификации",
+      "Детали",
+      "Крепёж",
+      "ПКИ",
+      "Виртуальные",
+      "Исключённые",
+      "С комментарием",
+      "С замечаниями",
+      "Вне сборки",
+      "ИЗВ"
+    ],
+    "decimal200": {
+      "sp": false,
+      "sb": false,
+      "auto": true,
+      "strip": false
+    },
+    "chipsNew200": true,
+    "sections200": true,
+    "bracket200": true,
+    "block200": true,
+    "norm200": {
+      "on": false
+    },
+    "outFormat200": true,
+    "zones200": true,
+    "docsSpw200": true,
+    "bars200": {
+      "split200": true,
+      "heights": [
+        34,
+        34,
+        40
+      ],
+      "hidden": [],
+      "rows": [
+        [
+          {
+            "ids": [
+              "folder111",
+              "tree",
+              "specTab",
+              "specEditorTab150",
+              "drawingTab",
+              "fast",
+              "pki",
+              "otherTab",
+              "other33"
+            ]
+          },
+          {
+            "ids": [
+              "search73"
+            ]
+          },
+          {
+            "ids": [
+              "clear",
+              "dwClear"
+            ]
+          },
+          {
+            "ids": [
+              "preview55"
+            ]
+          },
+          {
+            "ids": [
+              "reset",
+              "historyBtn",
+              "undo",
+              "review"
+            ],
+            "x": 0.597495840218514
+          },
+          {
+            "ids": [
+              "repair45",
+              "read",
+              "update"
+            ],
+            "x": 0.8466830524910037,
+            "snap74": {
+              "id": "reset",
+              "side": "after"
+            }
+          },
+          {
+            "ids": [
+              "quick42",
+              "water42",
+              "step130",
+              "formats42",
+              "print112"
+            ],
+            "x": 1
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "extra": [
+        false,
+        false,
+        false
+      ],
+      "left73": [],
+      "right73": [],
+      "outside75": true,
+      "migrated": true
+    },
+    "spaces200": {
+      "items": [
+        {
+          "id": "build",
+          "name": "Состав изделия",
+          "left": "strip",
+          "right": "tree",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "preview",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified",
+                "state"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": true,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section",
+                "note200",
+                "first200",
+                "izm200"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 566,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        },
+        {
+          "id": "draw",
+          "name": "Чертежи",
+          "left": "strip",
+          "right": "dw",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "preview",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified",
+                "state"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": false,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section",
+                "note200",
+                "first200"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 566,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        },
+        {
+          "id": "spec",
+          "name": "Спецификация",
+          "left": "sp",
+          "right": "tree",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "preview",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified",
+                "state"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": true,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section",
+                "note200",
+                "first200"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 566,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        },
+        {
+          "id": "pos",
+          "name": "Позиции",
+          "left": "sb",
+          "right": "sp",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "preview",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified",
+                "state"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": true,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section",
+                "note200",
+                "first200"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 566,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        },
+        {
+          "id": "compare",
+          "name": "Сверка",
+          "left": "strip",
+          "right": "sp",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": false,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true,
+                  "notices200": false
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false,
+                "notices200": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false,
+                "strip2": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "preview",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified",
+                "state"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": false,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": false,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section",
+                "note200",
+                "first200",
+                "izm200"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 242,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": true,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.517
+          }
+        },
+        {
+          "id": "control",
+          "name": "Контроль",
+          "left": "strip",
+          "right": "tree",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false,
+                "notices200": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "state",
+                "modified",
+                "preview"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "parent",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": false,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "izm200",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "note200",
+                "first200",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 530,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        },
+        {
+          "id": "files",
+          "name": "Файлы",
+          "left": "strip",
+          "right": "files",
+          "pin": true,
+          "kept": {
+            "look": {
+              "layers200": {
+                "tree2": {
+                  "check": true,
+                  "links": false,
+                  "count": false,
+                  "specs": true,
+                  "pos": false,
+                  "rows42": true,
+                  "block200": true,
+                  "bracket200": true,
+                  "sections200": true
+                }
+              },
+              "marks98": {
+                "check": true,
+                "links": false,
+                "count": false,
+                "specs": true,
+                "pos": false,
+                "notices200": false
+              },
+              "showSpecs42": true,
+              "block200": true,
+              "bracket200": true,
+              "sections200": true,
+              "decimal200": {
+                "sp": false,
+                "sb": false,
+                "auto": true,
+                "strip": false
+              },
+              "rowsOpen80": false,
+              "drawDecimal69": true,
+              "drawFull70": false,
+              "dwWidths": {
+                "tt": 337,
+                "ra": 92,
+                "first": 138,
+                "sheetFormat": 54,
+                "name": 155,
+                "mat": 151,
+                "stampMass": 69,
+                "parent": 149,
+                "file": 395,
+                "idx": 143
+              },
+              "dwOrder111": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "state",
+                "modified",
+                "preview"
+              ],
+              "dwAfter111": {
+                "ra": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass"
+                ],
+                "parent": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra"
+                ],
+                "preview": [
+                  "file"
+                ],
+                "state": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "parent",
+                  "first",
+                  "tt"
+                ],
+                "modified": [
+                  "file",
+                  "idx",
+                  "name",
+                  "mat",
+                  "stampMass",
+                  "ra",
+                  "first",
+                  "tt"
+                ]
+              },
+              "dwQuickOff111": false,
+              "foldedCols38": {
+                "draw": [
+                  "idx",
+                  "name"
+                ],
+                "main": [
+                  "fname",
+                  "comment",
+                  "layer"
+                ]
+              },
+              "pinCols190": [
+                "idx"
+              ]
+            },
+            "strip": {
+              "one": true,
+              "model": false,
+              "cdw": true
+            },
+            "zones": true,
+            "all": false,
+            "cols": {
+              "order": [
+                "parentName",
+                "idx",
+                "fname",
+                "izm200",
+                "docs",
+                "name",
+                "type",
+                "preview",
+                "qty",
+                "total",
+                "note200",
+                "first200",
+                "mat",
+                "mass",
+                "modified",
+                "comment",
+                "color",
+                "layer",
+                "section"
+              ],
+              "width": {
+                "qty": 55,
+                "mat": 83,
+                "mass": 63,
+                "type": 69,
+                "idx": 530,
+                "name": 274,
+                "docs": 120,
+                "parentName": 132,
+                "layer": 82,
+                "fname": 331
+              },
+              "hidden": [
+                "name",
+                "preview",
+                "total",
+                "modified",
+                "color"
+              ]
+            },
+            "draw": {
+              "keys": [
+                "file",
+                "idx",
+                "name",
+                "mat",
+                "stampMass",
+                "ra",
+                "parent",
+                "first",
+                "tt",
+                "modified"
+              ],
+              "group": true
+            },
+            "decimal": false,
+            "flat": [
+              false,
+              false
+            ],
+            "off": false,
+            "share": 0.5137
+          }
+        }
+      ],
+      "active": "draw"
+    },
+    "layers200": {
+      "tree2": {
+        "check": true,
+        "links": false,
+        "count": false,
+        "specs": true,
+        "pos": false,
+        "rows42": true,
+        "block200": true,
+        "bracket200": true,
+        "sections200": true
+      }
+    },
+    "sbLook200": [
+      true,
+      false,
+      false,
+      false
+    ],
+    "strip2200": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "mouse200": {
+      "arrows": false
+    },
+    "graphKind200": "links",
+    "cardMore200": false,
+    "webMore200": false,
+    "specParts200": {
+      "file": false,
+      "sb": false,
+      "rows": false,
+      "form": false,
+      "docs": false,
+      "sheets": true,
+      "row5": false,
+      "row15": false,
+      "row20": false,
+      "row25": false,
+      "row30": false,
+      "row35": false
+    },
+    "menus200": {
+      "order": [
+        [
+          "fix",
+          "attach"
+        ],
+        [
+          "compass",
+          "graph",
+          "graphwin",
+          "card",
+          "model",
+          "preview",
+          "inspec",
+          "sheet",
+          "-2",
+          "read",
+          "speccard",
+          "speccheck"
+        ],
+        [
+          "exppdf",
+          "expstep",
+          "-1",
+          "look",
+          "open",
+          "openmodel",
+          "draw",
+          "pdf",
+          "spec",
+          "newspec",
+          "newdraw",
+          "pdfobj",
+          "pdfall",
+          "izv",
+          "form",
+          "links"
+        ],
+        [
+          "stamp",
+          "tt",
+          "first",
+          "code",
+          "text"
+        ],
+        [
+          "take",
+          "inproject",
+          "explorer",
+          "path",
+          "pathdraw",
+          "pathmodel",
+          "files",
+          "rename",
+          "namefrom",
+          "nameto"
+        ],
+        [
+          "row",
+          "all",
+          "branch",
+          "eye",
+          "eyeouter",
+          "owner",
+          "fresh",
+          "clear",
+          "rowmenu",
+          "several"
+        ],
+        [
+          "-3",
+          "asmcolor",
+          "paint",
+          "paintbranch",
+          "layer",
+          "layers",
+          "look3d"
+        ],
+        [
+          "-4",
+          "virtual",
+          "topart",
+          "untrash"
+        ]
+      ],
+      "off": {
+        "row": [
+          "pathdraw",
+          "asmcolor",
+          "preview",
+          "sheet",
+          "look",
+          "draw",
+          "pdf",
+          "rename",
+          "branch",
+          "all",
+          "row",
+          "graph",
+          "paintbranch"
+        ]
+      }
+    },
+    "buttons200": "",
+    "drawParts200": {
+      "people": true
+    },
+    "viewRow200": true,
+    "stripDark200": true,
+    "spacesOff200": true,
+    "asmColors200": {},
+    "topBar200": {
+      "top200": true,
+      "heights": [
+        39,
+        40,
+        40
+      ],
+      "hidden": [],
+      "rows": [
+        [
+          {
+            "ids": [
+              "undo",
+              "dwRevert72",
+              "review",
+              "dwSave"
+            ]
+          },
+          {
+            "ids": [
+              "update",
+              "dwRead",
+              "read",
+              "dwFill"
+            ]
+          },
+          {
+            "ids": [
+              "dwOwners",
+              "dwOnly",
+              "dwEditedOnly",
+              "dwStamp130"
+            ]
+          },
+          {
+            "ids": [
+              "status"
+            ]
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "extra": [
+        false,
+        false,
+        false
+      ],
+      "left73": [],
+      "right73": [],
+      "outside75": true,
+      "migrated": true
+    },
+    "codeCol200": true,
+    "dimCheck200": true,
+    "glyph200": 18,
+    "noRails200": false,
+    "noGrid200": true,
+    "miniH200": 22,
+    "badges200": "night",
+    "skin200": "",
+    "structureRow200": "",
+    "profile200": "custom",
+    "tc200": true,
+    "tcBefore200": {
+      "font": "Tahoma",
+      "rows": {
+        "main": {
+          "size": 12,
+          "bold": true,
+          "italic": false
+        },
+        "sub": {
+          "size": 12,
+          "bold": true,
+          "italic": false
+        },
+        "part": {
+          "size": 12,
+          "bold": false,
+          "italic": false
+        },
+        "fastener": {
+          "size": 12,
+          "bold": false,
+          "italic": false
+        },
+        "bought": {
+          "size": 12,
+          "bold": false,
+          "italic": false
+        },
+        "spec": {
+          "size": 12,
+          "bold": false,
+          "italic": false
+        },
+        "outside": {
+          "size": 12,
+          "bold": false,
+          "italic": false
+        }
+      },
+      "miniH200": 19,
+      "glyph200": 13,
+      "noGrid200": true
+    },
+    "noTicks200": false,
+    "tcSlack200": {},
+    "openAll200": true,
+    "subH200": 0,
+    "mainH200": 0,
+    "partH200": 0,
+    "asmRows200": {
+      "dark": {
+        "sub": "#344f70",
+        "deep": "#344f70",
+        "root": "#344f70"
+      }
+    },
+    "stripOne200": true,
+    "halfRow200": true,
+    "stripCdw200": false
+  },
+  "okbsp.tree.order": {
+    "order": [
+      "Спецификация",
+      "Деталь",
+      "ПКИ",
+      "Крепёж",
+      "Сборка"
+    ],
+    "native": false,
+    "nameTypes": [
+      "Деталь",
+      "Сборка",
+      "ПКИ",
+      "Крепёж"
+    ]
+  }
+}

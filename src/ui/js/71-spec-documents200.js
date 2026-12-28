@@ -72,7 +72,7 @@ async function specDocPreview200(doc,ref,view){
  box.querySelector('header small').textContent=doc.note??(doc.attached?'Подключён к строке':'Найден по имени, не подключён')
  box.querySelector('header button:last-child').onclick=backSpecDoc200
  if(doc.open)box.querySelector('.docOpen200').onclick=doc.open
- const p=specDocPane200={box,host,half,back,sign:ref.sign,project:view.project}
+ const p=specDocPane200={box,host,half,back,sign:ref.sign,project:view.project,noticeRow:ref.el?.closest?.('.izvRow200')}
  if(parent){
   const resize=()=>{
    if(snapshot.project!==p.project||!host.offsetWidth){if(specDocPane200===p)closeSpecDoc200();return}
@@ -95,13 +95,15 @@ async function specDocPreview200(doc,ref,view){
   if(!current())return
   if(res.note)box.querySelector('header small').textContent=res.note
   if(res.blocks)return docText200(img.parentElement,res)
+  if(doc.edit&&!res.thumbnail)noticeInline200(p,doc,res)
+  if(res.draft)res.pages=res.count
   if(!res.pages){status.textContent='Не удалось прочитать листы';return}
   let page=0,turn=0
   const paint=async()=>{
    const id=++turn
    foot.querySelector('span').textContent=(page+1)+' / '+res.pages
    try{
-    const src=await loadThumb('/preview/'+view.project+'/spdoc-'+(res.doc||doc.key)+'?page='+page+
+    const src=res.draft?'data:image/png;base64,'+(page===res.page?res:await doc.ask(page)).image:await loadThumb('/preview/'+view.project+'/spdoc-'+(res.doc||doc.key)+'?page='+page+
      (res.thumbnail?'&thumb=1':'')+'&v='+encodeURIComponent(res.version||''))
     if(!current()||turn!==id)return
     img.hidden=!src

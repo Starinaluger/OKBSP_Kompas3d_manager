@@ -68,7 +68,7 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
     (virtual?specField+field('virtualMass46',input('virtualMass46','inputmode="decimal" maxlength="24"')):
      field('idx',r.file?input('idx','maxlength="250"'):'')+
      (r.a?'':field('mat',input('mat','list="cardMaterials105" maxlength="250"')))+
-     specField)+'</dl>'+(virtual?'':moreHtml200)+
+     specField)+firstField200(r)+archField200(r)+'</dl>'+(virtual?'':moreHtml200)+
     (!r.a&&writable?'<datalist id="cardMaterials105">'+[...new Set(mats)].map(name=>'<option value="'+esc(name)+'"></option>').join('')+'</datalist>':''),
     r.file&&!r.a?act('mat','Справочник материалов'):'' )+
    (local&&(r.file||virtual)?recordBox200(r):'')+
@@ -118,6 +118,7 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
  // The drawings may not have been looked at yet: they come from what was read before, without КОМПАС.
  if(local&&r.docs.length&&!r.docs.every(k=>zones200.rows.has(k)))zonesLoad200().then(()=>{if(box.isConnected)drawFactsPaint200(r)})
  box.querySelector('.more200')?.addEventListener('toggle',e=>{if(!waits&&look.cardMore200!==e.target.open){look.cardMore200=e.target.open;savePrefs()}})
+ firstMount200(r);archMount200(r)
  $('cardNote105').oninput=e=>typeNote105(r,e.target.value)
  // The card is drawn again, so the remarks appear or go away.
  bindSkip113(box,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)card105(now)})

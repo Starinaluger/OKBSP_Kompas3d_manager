@@ -25,7 +25,8 @@ function marks88(r,drawn){
  // An object out of the checks keeps a grey mark: through it the checks are turned on again.
  const off=unchecked113(r)?'<button type="button" class="plain count85 off113" data-problems88 title="Не проверяется · исключён вручную&#10;Щелчок — включить проверку">⊘</button>':''
  const red=off||(bad||fixed?'<button type="button" class="plain count85'+(bad?'':' fixed200')+'" data-problems88 aria-label="'+(bad?'Замечаний · '+bad:'Исправлено, не записано')+'" title="'+esc([bad>1?'Замечаний · '+bad:'',fixed?'Изменено, но ещё не применено':'',issue?.tip,note,...torn,lost?'Виды чертежа построены не из этой модели':'',tip,'Щелчок — посмотреть и исправить'].filter(Boolean).join('\n'))+'">'+(bad||'✓')+'</button>':'')
- return '<span class="marks88"'+(tip?' data-clash200="'+esc(tip)+'"':'')+'>'+red+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать граф"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
+ const loose=dimRowTip200(dimRow200(r,drawn)),violet=loose&&!off?'<button type="button" class="plain count85 loose200" data-loose200 aria-label="'+esc(loose.split('\n')[0])+'" title="'+esc(loose)+'"></button>':''
+ return '<span class="marks88"'+(tip?' data-clash200="'+esc(tip)+'"':'')+(violet?' data-dims200="'+esc(loose)+'"':'')+'>'+red+violet+(links?'<button type="button" class="plain count85 good88" data-links88 title="Связей · '+links+'&#10;Щелчок — показать граф"><span>'+links+'</span>'+icon('link')+'</button>':'')+'</span>'
 }
 // The file name is an index and a title. Only the title is compared with the name.
 function splitTitle88(stem){
@@ -208,7 +209,7 @@ function drawFactsHtml200(r,key){
     x.say?'<span class="'+x.state+'">'+esc(x.say)+'</span>':'')+signSvg200(x.state)+'</em></div>').join('')+'</div>'+
   (row.old200?'<div class="line"><span class="grow muted">Чертёж сохранён позже, чем прочитан</span><button type="button" data-fact200="read">Перечитать</button></div>':'')
 }
-function drawFactsPaint200(r){for(const box of document.querySelectorAll('#cardLinks105 [data-facts200]'))box.innerHTML=drawFactsHtml200(r,box.dataset.facts200)}
+function drawFactsPaint200(r){firstPaint200(r);for(const box of document.querySelectorAll('#cardLinks105 [data-facts200]'))box.innerHTML=drawFactsHtml200(r,box.dataset.facts200)}
 async function drawFactsRead200(r,key,b){
  b.disabled=true;b.textContent='Читаю…'
  try{

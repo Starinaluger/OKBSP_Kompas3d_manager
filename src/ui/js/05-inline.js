@@ -18,7 +18,7 @@ function canInline60(cell,key=cell?.dataset.k){
  if(!cell||cell.classList.contains('folded38'))return false
  const row=data[+cell.closest('tr').dataset.id]
  if(!row||!['idx','mark','mat','name','layer','note200','first200'].includes(key))return false
- if(key==='first200')return local&&!!row.spw?.length
+ if(key==='first200')return local&&(!!row.spw?.length||firstRows200(row).length>0)
  if(key==='note200')return canSection130(row)
  if(key==='layer'&&row.parent==null)return false
  return key!=='idx'||inProject83(row)
@@ -32,11 +32,11 @@ function inlineEdit60(cell,key=cell?.dataset.k){
  input.className='inline60'
  input.type='text'
  input.setAttribute('aria-label',labels[key])
- input.value=key==='first200'?first200(row):key==='note200'?targets.every(r=>specNote200(r)===specNote200(row))?specNote200(row):'':key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
+ input.value=key==='first200'?first200(row)||firstState200(row).value:key==='note200'?targets.every(r=>specNote200(r)===specNote200(row))?specNote200(row):'':key==='idx'?row.idx+row.filename.slice(-4):String(original??'')
  input.placeholder=many?labels[key]+' · строк '+targets.length:''
  const tip=document.createElement('div')
  tip.className='inlineTip60'
- tip.textContent=many?labels[key]+' · впишется в выделенные строки · '+targets.length+' · Enter — принять':key==='first200'?'Штамп СП этой сборки. Enter — записать в SPW':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Записать»':String(row[key]??'')
+ tip.textContent=many?labels[key]+' · впишется в выделенные строки · '+targets.length+' · Enter — принять':key==='first200'?row.spw?.length?'Штамп СП этой сборки. Enter — записать в SPW':'Штамп чертежа этой детали. Enter — записать в чертёж':key==='note200'?'Примечание в СП этой сборки. Enter — принять, запись кнопкой «Записать»':String(row[key]??'')
  document.body.append(tip)
  const bounds=cell.getBoundingClientRect()
  tip.style.left=Math.max(4,Math.min(bounds.left,innerWidth-tip.offsetWidth-6))+'px'
@@ -62,7 +62,7 @@ function inlineEdit60(cell,key=cell?.dataset.k){
   if(e.key==='Escape'){cancel();return}
   if(key==='first200'){
    const text=input.value.trim();cancel()
-   if(text!==first200(row))askFirst200(row,text)
+   if(text!==first200(row))row.spw?.length?askFirst200(row,text):firstWrite200(row,oneLine200(text))
    return
   }
   let change

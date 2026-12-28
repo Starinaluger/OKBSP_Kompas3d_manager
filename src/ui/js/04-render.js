@@ -78,7 +78,7 @@ check.title=(onlyIssues?'Вернуть предыдущий вид':'Показ
 if(!onlyIssues)check.title=nameTypes.size?check.title+' · '+[...nameTypes].map(k=>checkLabels[k]).join(', '):'Выбрать типы для проверки имён'
 if(!Number.isInteger(foldId))makeHead()
 $('clear').hidden=!filter&&!off200
-const area=treeArea200(),found200=r=>(!q||!!findIn200(r,q,drawn88))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='chips182'?chipMatch182(r,s):k==='nameCheck'?pairs83.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k)))
+const area=treeArea200(),found200=r=>(!q||!!findIn200(r,q,drawn88))&&Object.entries(filters).every(([k,s])=>k==='quick'?true:k==='chips182'?chipMatch182(r,s):k==='nameCheck'?pairs83.has(r.id):k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k))||k==='type'&&s.has('ИЗВ')&&chipHit182(r,'ИЗВ'))
 const baseMatch=area?r=>area.ids.has(r.id)&&found200(r):found200
 matchForCount=baseMatch
 const quick200=r=>!filters.quick||quickMatch(r,[...filters.quick][0])
@@ -88,7 +88,7 @@ const signature=JSON.stringify([snapshot.project,area?.id,q,Object.entries(filte
 if(filterSig!==signature){filterSig=signature;filterClosed.clear();filterClosed.structure=false;eyeDone200?.delete(filterClosed)}
 foldSet=filter?filterClosed:area?area.folded:closed
 // The chips leave what the eye has put out folded; a search by words and the remarks open it, they lead to a row inside.
-if(!filter||!q&&Object.keys(filters).every(k=>k==='chips182'))eyeFold200(foldSet)
+if(!filter||!q&&Object.keys(filters).every(k=>k==='chips182'))eyeFold200(foldSet,true)
 const tree=new Map(),matches=new Set(data.filter(match).map(r=>r.id)),keep=new Set(matches)
 $('rows').viewerModels=data.filter(r=>matches.has(r.id))
 if(!flat&&(filter||off200))for(let id of matches){
@@ -126,7 +126,7 @@ let idx=(r.out182||r.outHead182)?'<div class="branch">'+lines+'<span class="inde
 // What stands in the cell, for the styles: :has() there made one row restyle all the rows after it (2026-12-27).
 idx=idx.replace('class="branch"',()=>'class="branch'+(idx.includes('class="indexText63')?' branchText200':'')+(idx.includes('<i class="treeSlot64"')?' branchSlot200':'')+'"')
 
-let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r,false,structurePdfs200(r)[0]||null):'',parentName:parentCell(r),comment:(r.out182||r.outHead182)?'':'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110()),izm200:izmCell200(r),section:sectionVisible?sectionSelect130(r):''}
+let cells={idx,fname:!r.file?'—':'<span class="ndText">'+(issue77&&r.idx.endsWith(fileTitle77(r))&&fileTitle77(r).endsWith(issue77.fileTitle)?esc(fileTitle77(r).slice(0,fileTitle77(r).length-issue77.fileTitle.length))+pair80.file:esc(fileTitle77(r)))+'</span>',preview:visibleCols().includes('preview')?thumbCell(r,false,structurePdfs200(r)[0]||null):'',parentName:parentCell(r),comment:(r.out182||r.outHead182)?'':'<input class="note" aria-label="Комментарий" maxlength="8000" title="Общий комментарий к модели" placeholder="Написать…" value="'+esc(notes[r.uid]||'')+'">',pdf:r.pdf.length?'<button class="plain pdf" data-pdf title="'+esc(baseName77(snapshot.files[r.pdf[0]]))+'">'+icon('doc')+esc(pdf33Title(r.pdf[0]))+'</button>':'—',type:badge64(typeKey64(r)),color:!r.color?'—':'<span class="swatch" style="background:'+r.color+'"></span>',mat:esc(materialShort60(r.mat)),docs:modelLinks(r,showsSpecs110()),izm200:izmCell200(r),arch200:archHtml200(archKeys200(r)),section:sectionVisible?sectionSelect130(r):''}
 // A file outside the assembly has a name and a kind of file only.
 if(r.out182)Object.assign(cells,{type:r.outHead182||!r.filename?'':esc(r.idx.includes('.')?r.idx.split('.').pop().toUpperCase():'—'),docs:'',pdf:'',qty:'',total:'',parentName:'',section:''})
 return '<tr data-font="'+rowType(r)+'" data-id="'+r.id+'" data-depth="'+level+'"'+assemblyAppearance64(r,level)+' title="'+esc([baseName77(r.filename),skipped71(r),freshRow200(r)&&'Изменён '+modifiedLabel(r)].filter(Boolean).join(' · '))+'" class="'+(context?'context ':'')+(q&&fold182&&matches.has(r.id)?'hit182 ':'')+rowSize111(r)+(idx.includes('class="marks88"')?'marked200 ':'')+(r.excluded?'dim ':'')+(r.a?'asm ':'')+(eyeBranch200(r)?'eyeOff200 ':'')+(r.id===root.id?'root ':'')+(freshRow200(r)?'fresh200 ':'')+(Object.keys(labels).some(k=>propertyChanged(r,initial[r.id],k))?'edited99 ':'')+'"><td class="center">'+(context?'<span title="Родительская сборка вне фильтра">↳</span>':'<input type="checkbox" title="'+(r.a?'Двойной клик — выбрать видимую ветку':'Выбрать строку')+'">')+(r.a&&parents60.has(r.id)?'<button class="plain branchSelect60" data-branch60 title="Выделить всю ветку" aria-label="Выделить всю ветку">▸</button>':'')+'</td>'+visibleCols().map(k=>{
@@ -156,7 +156,7 @@ updateOwnerCaption59()
 rails42=new Map(displayed.map(x=>[x.r.id,x.rails]));mainSpecs42(foldSet,patched);noticeRows200()
 if(visibleCols().includes('parentName')&&!outside)groupOwners200($('rows'))
 tallyFiles();observeThumbs($('rows'))
-loadNotes200();loadFirst200();izvNeed200()
+loadNotes200();loadFirst200();izvNeed200();archNeed200()
 $('titleidx').textContent=shortIndex(data[root.id])
 document.querySelector('h1').textContent=data[root.id].name
 $('undo').disabled=!historyList.length

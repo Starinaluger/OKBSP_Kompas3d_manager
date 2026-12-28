@@ -3,6 +3,12 @@
   rows[i].draft[k]=v;updateLine(rows[i],i)
  }
  let redraw=()=>{rows.forEach(updateLine);refresh()}
+ $('dwBody').dimsChanged200=key=>{
+  if(snapshot.project!==sid)return
+  if(!key)return redraw()
+  const i=rows.findIndex(r=>r.key===key)
+  if(i>=0&&copies[i]){updateLine(rows[i],i);refresh()}
+ }
  $('dwRevert72').onclick=()=>{
   if(saving||!pending().length)return
   modal('Вернуть всё?','Отменить неприменённые правки всех чертежей этой вкладки, включая скрытые строки?',()=>{

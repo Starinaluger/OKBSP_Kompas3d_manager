@@ -122,7 +122,7 @@ heads.innerHTML='<th class="center"><input type="checkbox" id="all" title="Вс�
  const filter=['qty','idx'].includes(k)?'':'<button class="plain filter '+(filters[k]?'active':'')+'" title="Фильтр · '+esc(cols[k][0])+'">'+icon('down')+'</button>'
  return '<th data-col="'+k+'" '+(filter&&filters[k]?'class="filtered200" ':'')+(active?'aria-sort="'+(direction>0?'ascending':'descending')+'"':'')+'><div class="head"><span draggable="true" '+(k==='idx'?'data-index60 role="button" tabindex="0"':k==='fname'?'data-file77 role="button" tabindex="0"':'')+' title="'+esc(title)+'">'+(!sort&&active?dir+' ':'')+esc(cols[k][0])+'</span>'+(sort?'<button class="plain sort60" data-sort60="'+k+'" title="'+(k==='idx'?'Сортировать по внутреннему индексу':k==='parentName'?'Сортировать по родительской сборке':k==='fname'?'Сортировать по имени файла':'Сортировать по количеству')+'" aria-label="Сортировка">'+dir+'</button>':'')+filter+modes+'</div><i class="resize" title="Потяните для изменения ширины"></i></th>'
 }).join('')
-$('all').onchange=()=>{picked.clear();shown.forEach(({r})=>$('all').checked?selected.add(r.id):selected.delete(r.id));sync()}
+$('all').onchange=()=>{picked.clear();specChoice200.delete(selected);if(onlySpecs200()){selected.clear();for(const box of $('rows').querySelectorAll('[data-sp42]'))markSpec200(box.value,$('all').checked)}else shown.forEach(({r})=>$('all').checked?selected.add(r.id):selected.delete(r.id));sync()}
 if(side200===2)$('all').id='all2'
 
 }

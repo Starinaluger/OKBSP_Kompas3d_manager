@@ -101,7 +101,18 @@ def dims_read200(d):
         seen[x['sign']]+=1
         if seen[x['sign']]>1:x['sign']+='|%d'%seen[x['sign']]
     return dict(total=total,free=out,missed=missed,sheets=[[round(w,1),round(h,1)] for w,h in sizes])
+def dims_known200():
+    """What was read before for the drawings of the project as they are saved now, {key: result}. КОМПАС is not asked."""
+    out={}
+    for key in {k for r in snapshot['rows'] for k in r.get('docs',[])}:
+        p=Path(snapshot['files'].get(key,''))
+        if p.suffix.lower()!='.cdw':continue
+        version=pathstat(p)
+        try:out[key]=dict(json.loads((DIMS200/(ident((2,str(p).casefold(),version))+'.json')).read_text('utf8')),version=version)
+        except (OSError,ValueError):pass
+    return out
 def dims200(params):
+    if params.get('known') is True:return dict(known=dims_known200())
     key=params.get('key')
     require(any(key in r.get('docs',[]) for r in snapshot['rows']),'Обновите список документов.')
     p=Path(snapshot['files'].get(key,''));require(p.suffix.lower()=='.cdw' and p.is_file(),'Чертёж не найден')
@@ -125,4 +136,4 @@ def dims200(params):
         for past in sorted(DIMS200.glob('*.json'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[600:]:
             try:past.unlink()
             except OSError:pass
-    return dict(result,state='ready',oldPdf=old)
+    return dict(result,state='ready',oldPdf=old,version=version)

@@ -175,7 +175,10 @@ let matchForCount=()=>true
 function selectBranch(r){
 const ids=[...branchIds60(r.id)]
 let remove=ids.every(i=>selected.has(i))
-for(let id of ids)remove?selected.delete(id):selected.add(id)
+for(let id of ids){
+ for(const key of data[id].spw||[])specChoice200.get(selected)?.delete(key)
+ remove?selected.delete(id):selected.add(id)
+}
 picked=new Set([...selected].flatMap(id=>visibleCols().map(k=>id+'-'+k)))
 anchor=r.id;originCell=null;sync()
 }

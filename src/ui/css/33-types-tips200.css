@@ -15,6 +15,7 @@ body.dark :is([data-type200=sub],[data-type200=root]){--type200:#ffd266}
 [data-type200=virtual]{--type200:var(--dot-virtual)}
 [data-type200=spec]{--type200:var(--dot-spec)}
 [data-type200=draw]{--type200:var(--dot-draw)}
+[data-type200=izv]{--type200:var(--dot-izv)}
 .typeIcons200{display:flex;flex-wrap:wrap;gap:6px 14px}
 .typeIcon200{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .typeIcon200 svg{width:16px;height:16px}

@@ -76,6 +76,9 @@ window.addEventListener('keydown',e=>{
  else if($('browse113')?.open)close=()=>browse113.finish?.('')
  // «Внешний вид» stands above the settings.
  else if($('quickLook200'))close=()=>$('quickLook200').querySelector('[data-close]').click()
+ else if(e.target.closest?.('#noticeDraft200,.inlineDraft200')?.querySelector('.noticeSuggest200:not([hidden])'))return
+ // A panel of the editor of notices goes first, the window with its text stays.
+ else if(document.querySelector('[data-esc200]:not([hidden])'))close=()=>document.querySelector('[data-esc200]:not([hidden])').esc200()
  else if($('dlg').open)close=()=>{if(!$('cancel').disabled)$('dlg').close()}
  else if(popups.length)close=()=>[...popups].at(-1).hidePopover()
  else if(!hover33.hidden)close=cancel33
@@ -168,7 +171,7 @@ if(!drawingsOpen&&!specMode)actions.push([(look.freshOff200?'':'✓ ')+'Подс
 actions.push(null)
 }
 else actions.push(['Копировать пути',()=>copyPaths90(rows.filter(x=>x.file).map(x=>x.filename)),!rows.some(x=>x.file)],null)
-actions.push([single?'Создать извещение…':'Создать извещения… · '+rows.length,()=>izvCreate200(rows),!local||!rows.some(izvDocs200)],null)
+actions.push([single?'Создать извещение…':'Создать извещения… · '+rows.length,()=>izvCreate200(rows),!local||!rows.some(izvDocs200)],['Сдано в архив…'+(single?'':' · '+rows.length),()=>archAsk200(rows),!local||!rows.some(izvDocs200)],null)
 actions.push(['Экспорт PDF из чертежей',()=>exportMenu('pdf'),!rows.some(x=>x.docs.length)],['Экспорт STEP',()=>exportMenu('step'),!rows.some(x=>x.file)],null)
 if(rows.some(x=>x.spw?.length&&inProject83(x)))actions.push(['Применить шаблон СП…',()=>askForm200(rows.filter(x=>x.spw?.length&&inProject83(x)).map(x=>x.spw[0]))],null)
 if(rows.some(x=>x.a))actions.push(['Цвет сборки…',()=>askAsmColor200(rows)])

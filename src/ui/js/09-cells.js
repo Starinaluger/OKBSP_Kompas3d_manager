@@ -26,6 +26,7 @@
 
  let sorted110=false
  function build(){
+  if(snapshot.project===sid&&initial===base77)remarkRows181.set(snapshot,rows)
   // Sorting always shows the list, without sorting the former view comes back.
   if(sort.key)grouped=false
   else if(sorted110)grouped=look.dwGrouped!==false

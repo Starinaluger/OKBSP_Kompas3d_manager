@@ -132,6 +132,16 @@ class Dims(unittest.TestCase):
         self.assertEqual(ask(dict(key='c', ready=True, pdf='d')), dict(state='ask'))
         self.assertTrue(ask(dict(key='c', pdf='d'))['oldPdf'])
 
+    def test_known_sizes_come_without_reading(self):
+        ask = self.scope['dims200']
+        self.assertEqual(ask(dict(known=True)), dict(known={}))
+        ask(dict(key='c'))
+        self.assertEqual(len(ask(dict(known=True))['known']['c']['free']), 1)
+        self.assertEqual(self.reads, 1)
+        # Чертёж сохранён заново: прежний ответ о нём уже ничего не говорит.
+        os.utime(self.cdw, (time.time() + 5,) * 2)
+        self.assertEqual(ask(dict(known=True)), dict(known={}))
+
     def test_unsaved_edits_are_not_read(self):
         self.scope['opened'] = lambda: {self.cdw: N(Changed=True)}
         with self.assertRaisesRegex(ValueError, 'несохранённые'):

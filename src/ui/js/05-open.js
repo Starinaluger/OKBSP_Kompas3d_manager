@@ -14,6 +14,7 @@ let tr=e.target.closest('tr');if(!tr)return
 let id=+tr.dataset.id,r=data[id]
 if(e.target.closest('[data-branch60]'))return selectBranch(r)
 if(e.target.closest('[data-problems88]'))return problems88(r)
+if(e.target.closest('[data-loose200]'))return dimsShow200(r)
 if(e.target.closest('[data-links88]'))return local&&(r.file||r.parent!=null)?openGraph200(r):links88(r)
 if(e.target.closest('[data-graph200]'))return local&&(r.file||r.parent!=null)?openGraph200(r):card105(r)
 if(e.target.closest('[data-open],[data-doc],[data-pdf],[data-spw110]')){
@@ -25,6 +26,7 @@ if(e.target.closest('[data-open],[data-doc],[data-pdf],[data-spw110]')){
 if(e.target.closest('[data-fold]'))return foldRow60(r)
 if(!e.target.closest('input[type=checkbox]'))return
 picked.clear();originCell=null
+for(const key of r.spw||[])specChoice200.get(selected)?.delete(key)
 let pos=shown.findIndex(x=>x.r.id===anchor),end=shown.findIndex(x=>x.r.id===id)
 if(e.shiftKey&&pos>=0)shown.slice(Math.min(pos,end),Math.max(pos,end)+1).forEach(x=>selected.add(x.r.id))
 else{selected.has(id)?selected.delete(id):selected.add(id);anchor=id}

@@ -216,7 +216,7 @@ function viewMark190(i){
 }
 function view190Toggle(on=!document.body.dataset.view190){
  if(on&&(specMode||drawingsOpen||outside||buy||inFolder111()||$('workspace').hidden||!snapshot.project))return
- if(!on&&detachedF200)return request('/mini200',{action:'closeViewer',sid:detachedF200}).catch(e=>noteStatus(e.message))
+ if(!on&&detachedF200)return request('/mini200',{action:'closeViewer',sid:snapshot.project}).catch(e=>noteStatus(e.message))
  viewMount190()
  let tr=$('rows').querySelector('tr.cursor40[data-id]')||$('rows').querySelector('tr.sel[data-id]')||$('rows').querySelector('tr[data-id]')
  if(on){
@@ -225,7 +225,8 @@ function view190Toggle(on=!document.body.dataset.view190){
   const now=twoStrips200()&&strip190.pages[strip190.current]?.r
   if(now)tr=$('rows').querySelector('tr[data-id="'+now.id+'"]')||{dataset:{id:String(now.id)}}
   if(nativeClient&&!detachedF200){
-   return request('/mini200',{action:'viewer',sid:snapshot.project,row:Number(tr?.dataset.id)||0}).catch(e=>noteStatus(e.message))
+   try{localStorage.okbspF200='1'}catch{}
+   return request('/mini200',{action:'viewer',sid:snapshot.project,row:Number(tr?.dataset.id)||0,stamp:snapshot.stamp}).catch(e=>noteStatus(e.message))
   }
   document.body.dataset.view190='on';delete document.body.dataset.max190
   if(!twoStrips200()){activeStrip200=1;setStrip200(1)}
@@ -245,6 +246,11 @@ function view190Toggle(on=!document.body.dataset.view190){
  if(tr&&!dock.hidden)showDock36($('rows'),tr,true)
  if(on){viewRoots190();viewList190()}
  requestAnimationFrame(()=>{scheduleTT?.();if(strip190.current>=0)stripGo190(strip190.current)})
+}
+// Who uses F gets its window made in advance, unseen, a little after the start (28-mini.py).
+function warmViewer200(){
+ if(!nativeClient||!localStorage.okbspF200)return
+ setTimeout(()=>{if(snapshot?.project)request('/mini200',{action:'warm',sid:snapshot.project,quiet:true}).catch(()=>{})},5000)
 }
 // The button over the table, by the name of the project.
 document.querySelector('#workspace .projectHeading59 h1').insertAdjacentHTML('beforebegin','<button type="button" id="look190" aria-pressed="false" title="Просмотр чертежей: лента слева, список справа · F">Просмотр</button>')

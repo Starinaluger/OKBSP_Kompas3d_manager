@@ -46,10 +46,12 @@ const card200=()=>{const r=data[+e.target.closest('tr')?.dataset.id];if(r)card10
 const own200=e.target.closest('td'),column200=own200?.dataset.key?.replace(/^\d+-/,'')
 // A click past the tick is not a wish for the card.
 if(own200?.matches('.center'))return
+if(column200==='arch200')return local&&archAsk200(archRows200(data[+own200.closest('tr').dataset.id]))
 if(column200==='first200'){
  const r=data[+own200.closest('tr').dataset.id]
  if(canInline60(own200,'first200'))return inlineEdit60(own200,'first200')
- return noteStatus(r.a?'У сборки нет СП: записывать некуда':'«Перв. примен.» детали правится в «Чертежах»')
+ if(r.docs?.length&&!firstRows200(r).length)return zonesLoad200().then(()=>firstRows200(r).length?inlineEdit60(document.querySelector(':is(#rows,#rows2) td[data-key="'+own200.dataset.key+'"]')||own200,'first200'):noteStatus('Чертёж ещё не прочитан: откройте «Чертежи»'))
+ return noteStatus(r.a?'У сборки нет СП: записывать некуда':'У детали нет чертежа: записывать некуда')
 }
 if(column200==='note200'&&!canInline60(own200,'note200'))return noteStatus('У главной сборки нет строки в СП: примечание писать некуда')
 // The own fields of an assembly are edited by a double click anywhere in the cell, as those of a part.

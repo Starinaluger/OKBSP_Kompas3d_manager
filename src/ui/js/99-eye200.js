@@ -1,7 +1,7 @@
 // The eye on the row of a subassembly (the user's request of 2026-12-25): the assembly is put out. Its row stays, low and grey, its
-// branch is folded, the wheel of «Просмотр» passes its sheets by, its block in «Чертежи» is folded. Only the look: the masses, the
+// branch is folded and so are the assemblies inside of it, the wheel of «Просмотр» passes its sheets by, its block in «Чертежи» is folded. Only the look: the masses, the
 // specification, the export and the remarks count it as before. The search still finds what is inside.
-// look.eye200 = {project:{uid:1}}, 2 when its branch was folded before. A branch opened by hand stays open, and choosing a row inside of it
+// look.eye200 = {project:{uid:1}}, 2 when its branch was folded before. A branch opened by hand stays open until the project is opened again, and choosing a row inside of it
 // brings its sheets back. How many remarks and unwritten edits lie inside is said beside the eye (eyeInside200).
 var eyeDone200
 const eyeOff200=r=>!!r?.a&&r.parent!=null&&!!look.eye200?.[snapshot?.project]?.[r.uid]
@@ -28,7 +28,7 @@ function eyeFold200(set,deep=false){
  const off=new Set(look.eye200?.[snapshot?.project]?data.filter(r=>r.a&&(deep?eyeBranch200(r):eyeOff200(r))).map(r=>r.id):[])
  // After a new reading the set comes folded already: how the branch was before the eye is kept with the eye itself.
  const kept=look.eye200?.[snapshot?.project]
- for(const id of off)if(!was.ids.has(id)){const k=kept[data[id].uid];was.ids.set(id,set.structure||!k||deep?set.has(id):k===2);set.add(id)}
+ for(const id of off)if(!was.ids.has(id)){const k=kept[data[id].uid];was.ids.set(id,set.structure||!k||set!==foldSet?set.has(id):k===2);set.add(id)}
  for(const [id,had] of was.ids)if(!off.has(id)){was.ids.delete(id);if(!had)set.delete(id)}
 }
 // What a folded branch hides: a number, so that a remark or an edit is not lost in it.

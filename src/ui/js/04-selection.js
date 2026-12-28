@@ -14,6 +14,23 @@ function tintCells76(){
 // sync(): 51-two200.js.
 // A table keeps its own index until the next render.
 const selectionCells200=new WeakMap()
+// SPW files have keys, not model row ids. Share their choices between the two halves.
+const specChoice200=new WeakMap()
+function markSpec200(key,on){
+ if(!specChoice200.has(selected))specChoice200.set(selected,new Map())
+ specChoice200.get(selected).set(key,on)
+}
+function syncSpecs200(specs){
+ const manual=specChoice200.get(selected)
+ let count=0
+ for(const {tr,box,owner} of specs){
+  const on=manual?.get(box.value)??selected.has(owner)
+  if(box.checked!==on)box.checked=on
+  tr.classList.toggle('sel',on)
+  if(on)count++
+ }
+ return count
+}
 function syncPicked200(body){
  let state=selectionCells200.get(body)
  if(!state){
@@ -22,15 +39,19 @@ function syncPicked200(body){
    cells.set(cell.dataset.key,cell)
    if(cell.classList.contains('picked'))previous.add(cell.dataset.key)
   }
-  const branches=[],byId=new Map()
+  const branches=[],byId=new Map(),specs=[]
   for(const tr of body.rows){
+   if(tr.dataset.spw42){
+    const box=tr.querySelector('[data-sp42]')
+    if(box)specs.push({tr,box,owner:+tr.dataset.owner42})
+   }
    if(!tr.hasAttribute('data-id'))continue
    const id=+tr.dataset.id
    if(!tr.classList.contains('context'))byId.set(id,{tr,id,tick:tr.querySelector('input')})
    const toggle=tr.querySelector('[data-branch60]')
    if(toggle)branches.push({toggle,id})
   }
-  state={cells,previous,branches,byId,sel:new Set(),n:0}
+  state={cells,previous,branches,byId,specs,sel:new Set(),n:0}
   selectionCells200.set(body,state)
  }
  for(const key of state.previous)if(!picked.has(key))state.cells.get(key)?.classList.remove('picked')
@@ -39,7 +60,6 @@ function syncPicked200(body){
  return state
 }
 function syncSide200(){
-$('export').textContent=selected.size?'Экспорт · '+selected.size:'Экспорт'
 $('fill').disabled=!selected.size;$('open').disabled=selected.size!==1
 const st=syncPicked200($('rows')),{branches,byId,sel}=st
 // Rows marked one by one or several at once: 40-tc-row200.css.
@@ -62,8 +82,11 @@ for(const {toggle,id} of branches){
  const pressed=count===totals.get(id)?'true':count?'mixed':'false'
  if(toggle.getAttribute('aria-pressed')!==pressed)toggle.setAttribute('aria-pressed',pressed)
 }
-$('all').checked=n>0&&n===shown.length;$('all').indeterminate=n>0&&n<shown.length
-$('status').textContent=picked.size?'Ячеек '+picked.size:'Строк '+selected.size
+const ticked=syncSpecs200(st.specs),total=byId.size+st.specs.length
+const visibleN=ticked+[...selected].filter(id=>byId.has(id)).length
+$('all').checked=total>0&&visibleN===total;$('all').indeterminate=visibleN>0&&visibleN<total
+$('export').textContent=visibleN?'Экспорт · '+visibleN:'Экспорт'
+$('status').textContent=picked.size?'Ячеек '+picked.size:'Строк '+visibleN
 $('batch').disabled=![...selected].some(i=>!data[i].a)
 $('more').disabled=!selected.size
  selectObject180('tree',anchor!=null?data[anchor]||null:null)
@@ -101,9 +124,9 @@ $('legend').onclick=()=>{
  line(icon('tree')+badge64('root'),'Главная сборка. Линии слева показывают, куда входит каждый компонент.','','background:var(--asmRoot200,var(--ui-root));color:var(--asmRootInk200,var(--assembly-root-ink64))')+
  line(icon('tree')+badge64('sub'),'Подсборка. Стрелка раскрывает или сворачивает ветку.','','background:var(--asmSub200,var(--ui-sub));color:var(--asmSubInk200,var(--assembly-sub-ink64))')+
  line('└─ '+icon('tree')+badge64('sub'),'Другой фон отмечает вложенность на втором уровне и глубже.','','background:var(--asmDeep200,var(--ui-deep));color:var(--asmDeepInk200,var(--assembly-deep-ink64))')+
- line(typeIcon200('sub'),'Значок перед обозначением показывает тип объекта и открывает его граф: свойства, связи и состав. <span class="typeIcons200">'+['sub','part','fastener','bought','other','virtual','spec','draw'].map(k=>'<span class="typeIcon200" data-type200="'+k+'">'+typeIcon200(k)+graphTypes200[k]+'</span>').join('')+'</span>Карточка объекта: правая кнопка мыши. Файл открывается из столбца «Документы».')+
+ line(typeIcon200('sub'),'Значок перед обозначением показывает тип объекта и открывает его граф: свойства, связи и состав. <span class="typeIcons200">'+['sub','part','fastener','bought','other','virtual','spec','izv','draw'].map(k=>'<span class="typeIcon200" data-type200="'+k+'">'+typeIcon200(k)+graphTypes200[k]+'</span>').join('')+'</span>Карточка объекта: правая кнопка мыши. Файл открывается из столбца «Документы».')+
  line(badge64('part')+badge64('bought'),'Деталь и покупное комплектующее изделие (ПКИ).')+
- line(badge64('fastener')+badge64('spec'),'Крепёж и спецификация. Подписи и цвета меняются в настройках.')+
+ line(badge64('fastener')+badge64('spec')+badge64('izv'),'Крепёж, спецификация и извещение. Подписи и цвета меняются в настройках.')+
  '<h3>Обозначение и имя файла</h3>'+
  line('<span>'+pairText80('Крышка верхняя','Крышка нижняя')[0]+'</span>','Наименование не совпадает с именем файла. Отличие подсвечено в «Чертежах» и в окне замечаний, в «Структуре» у строки стоит точка.')+
  line('<span>'+pairText80('Крышка','Крышкаа')[0]+'</span>','Черта отмечает место, где в другой строке есть лишние буквы.')+
@@ -111,6 +134,7 @@ $('legend').onclick=()=>{
  line('Заголовок',(foldButtons107[foldButton107()][1]?foldButtons107[foldButton107()][1]+' сворачивает столбец или строку. ':'')+'Щелчок по узкой полоске раскрывает столбец. '+(foldButton107()==='right'?'Ctrl + ':'')+'ПКМ открывает меню столбца: режим, сортировка, фильтр, ширина и выбор столбцов.')+
  line('<span class="dot200"></span>','У строки «Структуры» есть замечания. Точки стоят в одну линию слева в «Обозначении». Наведите, чтобы увидеть причину, щёлкните, чтобы исправить. «Замечания» → «Показать в таблице» оставит только такие строки.')+
  line('<span class="dot200 ring200"></span><span class="dot200 off200"></span>','Красное кольцо — исправлено, но ещё не записано. Серое — объект исключён из проверок.')+
+ line('<span class="dot200 loose200"></span>','Фиолетовая точка — на чертеже есть отвязанные размеры. Щелчок показывает их на листе. Видна, когда включён «Вид» → «Проверка размеров».')+
  line('Имя файла','Столбец без расширения. Щелчок по заголовку скрывает или возвращает индекс.')+
  '<h3>Состояние и выбор</h3>'+
  line('⊘ '+badge64('part'),'Компонент исключён в КОМПАСе. Его ветка пропускается в закупке и Excel.','dim')+

@@ -84,13 +84,16 @@ function recordJudge200(){
  recordPaint200()
 }
 // The marks of the rows are changed in place: the table is not drawn again and does not move.
-function recordPaint200(){
+function dotsPaint200(){
  const drawn=drawings88()
  for(const tr of document.querySelectorAll('#rows tr[data-id],#rows2 tr[data-id]')){
   const r=data[tr.dataset.id],box=tr.querySelector('.marks88'),tip=r?clashTip200(clashes200(r)):''
-  if(!box||(box.dataset.clash200||'')===tip)continue
+  if(!box||(box.dataset.clash200||'')===tip&&(box.dataset.dims200||'')===dimRowTip200(dimRow200(r,drawn)))continue
   box.outerHTML=marks88(r,drawn)
  }
+}
+function recordPaint200(){
+ dotsPaint200()
  const card=$('dlg').open&&$('record200'),r=card&&data.find(x=>x.uid===card.dataset.uid200)
  if(r)card.innerHTML=recordHtml200(r,card.dataset.only200==='1')
  recordNews200()
@@ -138,7 +141,7 @@ function recordQuick200([key,v]){
 // One file at a time, only while the window of the program is in front and nobody touches it: the user who works in КОМПАС is not
 // disturbed there, and КОМПАС answers one question after another.
 async function recordCatchUp200(){
- if(small200)return
+ if(small200||detachedF200||class200)return
  const z=record200,idle=performance.now()-z.touched
  if(z.off===z.facts?.sig||!z.facts||!document.hasFocus()||$('dlg').open)return
  const next=recordStale200().filter(x=>!z.asked.has(x[0]+x[1])&&recordQuick200(x)).sort((a,b)=>b[2]-a[2])[0]
@@ -165,16 +168,25 @@ function recordNews200(){
 }
 // ---- the card
 function recordEdits200(r){return diffs().filter(d=>d.r===r||r.file&&d.r.file===r.file&&d.r.emb===r.emb&&['name','mark','mat','color','finish','idx'].includes(d.k)).filter((d,i,all)=>all.findIndex(x=>x.k===d.k)===i).map(({k})=>k)}
+// All the places of an object with the name of its file, and what they come to in a few words: the card and the graph say the same.
+function recordPlaces200(r){
+ const all=places200(r),issue=compareNames(r),bad=!!issue&&!(issue.markFix&&!issue.fields.includes('name'))
+ if(r.file)all.splice(1,0,{kind:'file',title:'Имя файла',file:r.filename,state:bad?'bad':'ok',bad:bad?[{k:'idx',now:issue.fileTitle}]:[]})
+ return all
+}
+function recordSay200(all){
+ const bad=all.filter(p=>p.state==='bad').length,open=all.filter(p=>['old','unread'].includes(p.state)).length
+ return {bad,open,text:bad?'Расходится · '+bad:open?'Не сверено · '+open:'Везде одинаково'}
+}
 function recordHtml200(r,only=false){
- const all=places200(r),issue=compareNames(r),onlyMark=!!issue?.markFix&&!issue.fields.includes('name')
+ const all=only?places200(r):recordPlaces200(r),{bad,text}=recordSay200(all)
  if(!record200.facts)return only?'':'<h4>Где записано</h4><p class="muted">Смотрю файлы…</p>'
- if(r.file&&!only)all.splice(1,0,{kind:'file',title:'Имя файла',file:r.filename,state:issue&&!onlyMark?'bad':'ok',bad:issue&&!onlyMark?[{k:'idx',now:issue.fileTitle}]:[]})
- const list=only?all.filter(p=>p.state==='bad'):all,bad=all.filter(p=>p.state==='bad').length,open=all.filter(p=>['old','unread'].includes(p.state)).length
+ const list=only?all.filter(p=>p.state==='bad'):all
  if(only&&!list.length)return ''
  const words={ok:'совпадает',old:'файл новее, сверьте',unread:'не прочитано',none:'строки нет',shared:'чертёж другой детали',gone:'файла нет'}
  const state=p=>p.state==='bad'?p.bad.map(b=>'<span class="bad">'+esc(b.now?'«'+b.now+'»':'пусто')+'</span>').join('<br>'):'<span class="'+(p.state==='ok'?'ok200':p.state==='old'||p.state==='gone'?'warn':'muted')+'">'+(p.later?'имя то же, файл новее':words[p.state])+'</span>'
  const edits=recordEdits200(r),fix=all.some(p=>p.state==='bad'&&['asm','spec','stamp','sheet'].includes(p.kind)),other=all.some(p=>p.kind==='model'&&p.state==='bad')
- return '<h4>Где записано<small class="'+(bad?'bad':'')+'">'+(bad?'Расходится · '+bad:open?'Не сверено · '+open:'Везде одинаково')+'</small><button type="button" class="plain" data-rec200="read" title="Прочитать из КОМПАСа только файлы этого объекта">Сверить с КОМПАСом</button></h4>'+
+ return '<h4>Где записано<small class="'+(bad?'bad':'')+'">'+text+'</small><button type="button" class="plain" data-rec200="read" title="Прочитать из КОМПАСа только файлы этого объекта">Сверить с КОМПАСом</button></h4>'+
   '<div class="places200">'+list.map(p=>'<div title="'+esc(p.file||'')+'"><span>'+esc(p.title)+'</span><b>'+esc(baseName77(p.file||''))+'</b><em>'+state(p)+'</em></div>').join('')+'</div>'+
   (other?'<div class="line"><span class="grow">В КОМПАСе у этой модели другое имя, таблица прочитана раньше.</span><button type="button" data-rec200="update">Обновить таблицу</button></div>':
    edits.length||fix?'<div class="line"><button type="button" class="primary" data-rec200="write">'+(edits.length?'Записать · '+edits.length:'Исправить везде…')+'</button></div>':'')

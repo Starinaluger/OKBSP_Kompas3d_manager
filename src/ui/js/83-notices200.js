@@ -40,7 +40,7 @@ async function openNotice200(number,ctx={}){
   html+='<div class="line"><button type="button"'+(r&&!r.main?' class="primary"':'')+' data-notice200="attach">'+(r?.main?'Привязать другой…':'Привязать файл…')+'</button>'+
    (r?.main?'<button type="button" data-notice200="look">Просмотр</button>':'')+
    (r?.attached?'<button type="button" data-notice200="detach">Отвязать</button>':'')+
-   (r&&!r.main?'<button type="button" disabled title="Выпуск извещений будет позже">Создать</button>':'')+
+   (r&&!r.main?'<button type="button" data-notice200="draft">Создать черновик</button>':'')+
    (ctx.edit?'<button type="button" data-notice200="edit">Исправить номер</button>':'')+'<button type="button" data-notice200="journal">Все извещения…</button></div>'
   const open=[...pop.querySelectorAll('details')].map(d=>d.open)
   pop.innerHTML=html
@@ -62,6 +62,7 @@ async function openNotice200(number,ctx={}){
   const f=e.target.closest('[data-noticeopen200]')?.dataset.noticeopen200,a=e.target.closest('[data-notice200]')?.dataset.notice200
   if(f)open(f)
   else if(a==='edit'){zoneClose200();ctx.edit()}
+  else if(a==='draft'){zoneClose200();izvEdit200('',number,ctx.doc)}
   else if(a==='journal'){zoneClose200();journal200(r?.id||'')}
   else if(a==='look'){zoneClose200();noticeFile200(r.main,r.pdf,{el:ctx.el,sign:'notice:'+noticeText200(number)})}
   else if(a==='attach')ask('attach','Выберите файл…')

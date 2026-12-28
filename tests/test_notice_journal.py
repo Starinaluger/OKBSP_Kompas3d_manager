@@ -83,6 +83,7 @@ class Journal(unittest.TestCase):
         one = got['sets'][0]
         self.assertEqual((one['name'], one['total'], len(one['items'])), ('АБВГ.34-2026', 2, 1))
         self.assertIn('нет извещений: 2', ' '.join(one['issues']))
+        self.assertEqual(one['items'][0]['izm'], 1)
         states = {d['mark']: d['state'] for d in one['items'][0]['docs']}
         self.assertEqual((states['АБВГ.713141.001'], states['АБВГ.713141.002']), ('ok', 'bad'))
         self.assertIn('аннулирован, а деталь есть в составе', ' '.join(x['text'] for x in one['items'][0]['issues']))

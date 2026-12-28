@@ -66,7 +66,7 @@
     r.failed=x.error||''
     if(x.error){errors++;continue}
     track71(savedKey(r),r,x.version,other(r))
-    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.version=x.version;r.original={[drawCode200]:'',...x.fields};r.draft={[drawCode200]:'',...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}
+    fresh.push(r.key);r.opened=false;savedDrawings.set(savedKey(r),x.version);r.stampMass=x.stampMass;r.continued=x.continued;r.dimensions200=x.dimensions200;r.version=x.version;r.original={[drawCode200]:'',...x.fields};r.draft={[drawCode200]:'',...x.fields,...Object.fromEntries(Object.keys(mine(r)).map(k=>[k,r.draft[k]]))}
    }
    status.textContent='Записано и проверено · '+(edits.length-errors)+' · Пропущено · '+errors+' '+(result.warning||'')
    if(errors<edits.length)pdfRevision132++

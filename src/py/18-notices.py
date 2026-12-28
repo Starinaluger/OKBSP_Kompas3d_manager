@@ -127,9 +127,30 @@ def notices_read200():
     return saved if isinstance(saved,dict) else {}
 def notices_write200(items):save_json(notices_path200(),items)
 
+def notice_gallery200():
+    base=project_base(rootfile());pairs={}
+    for entry in files_scan(base):
+        p=Path(entry.path);ext=p.suffix.lower()
+        if ext not in ('.pdf','.cdw'):continue
+        parts=p.relative_to(base).parts[:-1]
+        if notice_old200(parts,p.stem):continue
+        if not (notice_place200(parts,False)==0 or re.search(r'извещени|^[А-ЯЁA-Z]{2,8}[. ]?\d+-20\d\d-\d+',p.stem,re.I)):continue
+        try:pairs.setdefault(str(p.with_suffix('')).casefold(),{})[ext]=notice_file200(p,base)
+        except OSError:continue
+    return dict(items=[dict(main=v.get('.cdw') or v.get('.pdf'),pdf=v.get('.pdf')) for v in pairs.values() if v],
+                groups=notice_groups_view200(notice_groups_read200()))
+
 def notices_action200(params):
     action=params.get('action')
+    if action=='sheet-fields':return notice_sheet_fields200(params)
+    if action=='gallery':return notice_gallery200()
+    if action in ('issue','sheet'):return notice_issue200(params)
+    if action=='draft-save':return notice_draft200(params)
+    if action in ('draft-preview','draft-pdf'):return notice_proof200(params)
+    if action=='draft-files':return notice_catalog200()
     if action=='journal':return notice_journal200()
+    if action=='archive':return archive_view200()
+    if action=='archive-save':return archive_save200(params)
     if action in ('groups','group-new','group-save','izm'):return notice_groups_action200(params)
     if action=='preview':return notice_preview200(params)
     if action=='open':

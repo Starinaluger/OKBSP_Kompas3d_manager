@@ -11,9 +11,11 @@ class Server(HTTPServer):
         so they are seen while a long writing goes on (docs/MAP-SPACES.md, «Просмотр во время записи»)."""
         import queue
         self.stopping200=threading.Event();self.stopped200=threading.Event()
-        self.slow200=queue.Queue();self.fast200=queue.Queue()
+        self.slow200=queue.Queue();self.fast200=queue.Queue();self.net200=queue.Queue()
         self.quick200=threading.Thread(target=self.look200,args=(poll_interval,),daemon=True)
         beside=[threading.Thread(target=self.accept200,args=(poll_interval,),daemon=True),self.quick200]
+        # The classifier may have to ask its site: nobody else waits for that. Three pictures come at a time.
+        beside+=[threading.Thread(target=self.look200,args=(poll_interval,self.net200),daemon=True) for _ in range(3)]
         for t in beside:t.start()
         try:
             while not self.stopping200.is_set():
@@ -25,16 +27,17 @@ class Server(HTTPServer):
         finally:
             self.stopping200.set()
             for t in beside:t.join(5)
-            for line in (self.slow200,self.fast200):
+            for line in (self.slow200,self.fast200,self.net200):
                 while not line.empty():self.shutdown_request(line.get()[0])
             self.stopped200.set()
     def answer200(self,conn,address):
         try:self.process_request(conn,address)
         except Exception:self.shutdown_request(conn)
-    def look200(self,poll_interval):
+    def look200(self,poll_interval,line=None):
         import queue
+        line=line or self.fast200
         while not self.stopping200.is_set():
-            try:conn,address=self.fast200.get(timeout=poll_interval)
+            try:conn,address=line.get(timeout=poll_interval)
             except queue.Empty:continue
             self.answer200(conn,address)
     def line200(self,conn):
@@ -42,7 +45,8 @@ class Server(HTTPServer):
         import socket
         start=conn.recv(64,socket.MSG_PEEK)
         if start.startswith((b'GET /preview/',b'GET /file111/',b'GET /pdf/')):return self.fast200
-        if start.startswith((b'POST /graph200 ',b'POST /ping ')) and (filesHold200.is_set() or not self.slow200.empty()):return self.fast200
+        if start.startswith(b'GET /eskd74/'):return self.net200
+        if start.startswith((b'POST /graph200 ',b'POST /ping ',b'POST /mini200 ',b'GET /?')) and (filesHold200.is_set() or not self.slow200.empty()):return self.fast200
         return self.slow200
     def accept200(self,poll_interval):
         """WebView2 opens connections in advance and says nothing on them: such a one is kept aside until its request comes.
@@ -195,6 +199,8 @@ def run():
                 save_place130(native,'main')
                 if clipboard_window131:save_place130(clipboard_window131,'clipboard')
                 if mini_window200:save_place130(mini_window200,'mini')
+                for w in viewer_windows200.values():save_place130(w,'viewer')
+                if class_window200 and not spare200.get('class'):save_place130(class_window200['window'],'class')
             native.events.closing+=closing
             native.events.closed+=close_clipboard131
             native.events.closed+=close_mini200

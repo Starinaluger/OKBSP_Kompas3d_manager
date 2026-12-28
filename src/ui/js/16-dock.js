@@ -221,11 +221,10 @@ document.addEventListener('keydown',event=>{
 // marks190: rows of the tree are collected with Space or their boxes, and the arrows keep them. A plain click on a row
 // gives a single selection again, which the arrows carry.
 let marks190=false
-// The row of a specification has no tick of its own: chosen, it takes the single one off the row before, or two rows
-// would look chosen. A set of several ticks stays.
+// Selecting an SPW alone must not select its assembly for export.
 function specCurrent200(row){
  if(selected.size>1||marks190&&selected.size)return
- selected=new Set();picked.clear();anchor=+row.dataset.owner42;sync()
+ selected=new Set();picked.clear();anchor=+row.dataset.owner42;markSpec200(row.dataset.spw42,true);sync()
 }
 $('rows').addEventListener('click',e=>{
  const row=e.target.closest('tr[data-spw42]')

@@ -8,6 +8,9 @@ FACTORY = Path(__file__).resolve().parent / 'src' / 'Настройки.json'
 GRID = {'autoWidth','order','width','hidden','parentMode','fullFile'}
 ORDER = {'order','native','nameTypes'}
 LOOK = set("""
+dimCheck200 verticalHeads200 asmColors200 asmRows200 badges200 codeCol200 colors glyph200 mainH200 miniH200
+noGrid200 noRails200 noTicks200 openAll200 partH200 profile200 skin200 structureRow200 subH200
+tc200 tcBefore200 tcSlack200 topBar200
 dwKeys dwWidths hoverPdf bold italic font size fontColumns38 rows rowSpeed43 pan format46
 pdfSheets diffRa hover3 hidePki38 hideOther38 pair41 thumbStyle ra rowH islands48 dwRow38
 panelSide42 align38 dock36 columns33 preview26 autoWidth29 initial45 layers42 rules33 geo36
@@ -42,7 +45,7 @@ def clean(value):
 
 def profile_defaults(profile):
     groups={'okbsp3':GRID,'okbspThemes':THEMES,'okbspLook':LOOK,'okbsp.tree.order':ORDER}
-    return {key:clean({k:v for k,v in profile.get(key,{}).items() if k in allowed})
+    return {key:clean({k:v for k,v in profile.get(key,{}).items() if k in allowed and (k!="colors" or v)})
             for key,allowed in groups.items()}
 
 def main():
@@ -55,6 +58,11 @@ def main():
         defaults=profile_defaults(source)
     else:
         defaults=json.loads(FACTORY.read_text(encoding='utf8'))
+        # Frozen UI snapshot, never read the developer's live profile during a build.
+        ui=Path(__file__).with_name('ui-defaults.json')
+        if ui.is_file():
+            for group, values in profile_defaults(json.loads(ui.read_text(encoding='utf8'))).items():
+                defaults.setdefault(group,{}).update(values)
     if not defaults.get('okbspLook'):parser.error('Нет общих настроек')
     args.target.parent.mkdir(parents=True,exist_ok=True)
     args.target.write_text(json.dumps(defaults,ensure_ascii=False,indent=2)+'\n',encoding='utf8')

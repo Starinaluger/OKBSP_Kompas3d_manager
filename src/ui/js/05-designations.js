@@ -47,7 +47,7 @@ function importDesignations121(){
  if(outside||specMode||buy||drawingsOpen||inFolder111())return noteStatus('Децимальные номера назначаются в «Структуре». Щёлкните по ней')
  let groups=[],entries=[],rejected=[],assigned=new Map(),candidates=new Set(),selectedEntry=null,parsed=false
  const project=snapshot.project
- modal('Децимальные номера','<div id="designations121"><label>Список номеров<textarea class="edit" id="designationText121" rows="4" placeholder="АШСД.713562.019-Оправа фильтра защитного"></textarea></label>'+
+ modal('Децимальные номера','<div id="designations121">'+(nativeClient?'<button type="button" id="classOut200" title="Своё окно: можно свернуть и держать поверх КОМПАСа">'+icon('open')+'Классификатор ЕСКД…</button>':'')+'<details id="class71"'+(nativeClient?' hidden':'')+'><summary>Классификатор ЕСКД <small class="muted">Эксперимент</small></summary></details><label>Список номеров<textarea class="edit" id="designationText121" rows="4" placeholder="АШСД.713562.019-Оправа фильтра защитного"></textarea></label>'+
   '<div class="line"><button type="button" id="designationFind121">Найти соответствия</button><input class="edit" id="designationSearch121" type="search" placeholder="Найти деталь или сборку" aria-label="Найти деталь или сборку"><label><input type="checkbox" id="designationAll121"> Все модели</label></div>'+
   '<div id="designationResults121" hidden><p class="muted" id="designationStatus121" role="status"></p><div id="designationPool121" title="Сюда можно вернуть назначенный номер"></div><div class="designationGrid121"><table><thead><tr><th>Деталь или сборка</th><th>Новый децимальный номер</th></tr></thead><tbody id="designationRows121"></tbody></table></div><details id="designationRejected121" hidden><summary>Пропущенные строки</summary><pre></pre></details>'+
   '<p class="muted">Перетащите номер в нужную строку или нажмите на номер, затем на ячейку справа. Для записи в модели используйте «Записать» в структуре.</p></div></div>',()=>{
@@ -59,6 +59,8 @@ function importDesignations121(){
    render()
   },'Присвоить децимальные номера')
  const box=$('designations121'),body=$('designationRows121'),pool=$('designationPool121')
+ if(nativeClient)$('classOut200').onclick=openClass200
+ else bindClass71(box.querySelector('#class71'),data,project)
  function chip(index,showName=false){
   const {code,name}=entries[index]
   return '<button type="button" draggable="true" class="designationChip121" data-entry="'+index+'" aria-pressed="'+(selectedEntry===index)+'" title="'+esc(name)+'">'+esc(code)+(showName?' <small>'+esc(name)+'</small>':'')+'</button>'

@@ -47,6 +47,7 @@ function drawChip200(item,tr,models){
  // The drawing of a part that stands in several places goes away when it is out in all of them.
  if(own.length&&own.every(r=>chipOut200(r,set)))return false
  if(!on.length)return true
+ if(on.includes('ИЗВ')&&izmState200({docs:[item.key]}))return true
  for(const c of on)if(c==='С замечаниями'?tr.dataset.warn==='1':(models.get(item.key)||[]).some(r=>r.parent!=null&&chipHit182(r,c)||c==='Сборки'&&r.a))return true
  return false
 }
@@ -184,6 +185,7 @@ function pickChip200(view,c,off=false){
   if(c==='Вне сборки')return toggleOut182()
   if(out182)toggleOut182(false)
  }
+ if(stripOf200(view)&&c==='ИЗВ'&&!off){showChips200('');return noticeGallery200(strips200[stripOf200(view)].box)}
  const set=new Set(findChips200(view))
  const key=off?'не:'+c:c
  set.delete(off?c:'не:'+c)
@@ -193,6 +195,7 @@ function pickChip200(view,c,off=false){
   clearSelection();renderOwn200();return syncFinds200()
  }
  find200.chips[baseView200(view)]=set
+ if(view==='dw'&&c==='ИЗВ')$('dwBody').papersAgain200?.()
  if(view==='dw')$('dwQuery').dispatchEvent(new Event('input',{bubbles:true}))
  applyFind200(view)
 }

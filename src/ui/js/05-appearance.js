@@ -6,7 +6,8 @@ const types64={
  bought:['Покупное / стандартное изделие','ПКИ','#ead8a9','#504632','#584728','#f2e7ca'],
  spec:['Спецификация','SPW','#bde3e1','#334d51','#285057','#d9ecee'],
  other:['Прочие','Проч.','#d0d4db','#424650','#404956','#e1e5eb'],
- virtual:['Виртуальная','Вирт.','#c5cce0','#40485d','#384666','#e1e7f6']
+ virtual:['Виртуальная','Вирт.','#c5cce0','#40485d','#384666','#e1e7f6'],
+ izv:['Извещение','ИЗВ','#f3bfa0','#5c3b2c','#6e3a20','#f6ddcf']
 }
 const assemblyLabels64={root:'Главная сборка',sub:'Подсборки 1-го уровня',deep:'Подсборки 2-го уровня и глубже'}
 const swatches64={dark:['#205b54','#345259','#383e43','#344f70','#4e405f','#364d48'],light:['#bedcd6','#c4dadd','#d6dfe8','#cadced','#ded4e8','#cbded2']}
@@ -21,18 +22,18 @@ function defaultTypeColor64(key,mode=dark){
  return {fg:entry[mode?2:4],bg:entry[mode?3:5]}
 }
 function safeColor64(value,fallback){return /^#[\da-f]{6}$/i.test(value||'')?value:fallback}
-// «Ярлычки» типов: формы и палитры по образцу OKBSP_Badge_Palettes.html (2026-12-26). Порядок: root, sub, part, fastener, bought, spec, other, virtual.
-const badgeTypeKeys200=['root','sub','part','fastener','bought','spec','other','virtual']
+// «Ярлычки» типов: формы и палитры по образцу OKBSP_Badge_Palettes.html (2026-12-26). Порядок: root, sub, part, fastener, bought, spec, other, virtual, izv.
+const badgeTypeKeys200=['root','sub','part','fastener','bought','spec','other','virtual','izv']
 const badgePalettes200={
- pastel:{name:'Пастель',form:'fill',colors:['#d8e7fc','#dfd6f4','#dcecc9','#f0d2e4','#f6e3b6','#cdebe8','#d9dde3','#ddd3ef'],borders:['#91add2','#aa91cb','#9cb77c','#bd88ac','#c5a569']},
- vivid:{name:'Насыщенные',form:'fill',colors:['#315d9d','#127a85','#42783d','#75469b','#a96117','#1b7f79','#5c6570','#7a5aa6']},
- steel:{name:'Инженерные',form:'fill',colors:['#536d88','#7c9da7','#a9bd91','#aba0c4','#d3b275','#93b6b4','#b9bfc6','#b9aed4']},
- retro:{name:'Ретро',form:'fill',colors:['#d8c99f','#c7b4a0','#b8c7a3','#aabbd3','#e3b794','#c3d5cf','#cfcdc2','#c0b8d8']},
- ice:{name:'Холодная',form:'fill',colors:['#adc9f2','#9ddbdc','#b7dfce','#d5c5f3','#f5dfa5','#b8e4e0','#cfd8e2','#ded2f0']},
- night:{name:'Глубокие',form:'fill',colors:['#263b63','#215c55','#3c572c','#58406e','#74501d','#1e4a56','#3c4148','#4a3a60']},
- outline:{name:'Контур',form:'outline',colors:['#386eb3','#12818a','#538235','#9261ad','#b47a1d','#3b8c88','#7d868f','#8668ab']},
- stripe:{name:'Цветная кромка',form:'stripe',colors:['#3670bd','#1a8a8d','#5a883c','#9665b4','#c18524','#2f8f8a','#6f7c88','#8a6db0']},
- contrast:{name:'Сигнальные',form:'fill',colors:['#85bbff','#72d4d8','#b4d76b','#d5a5ef','#ffd06a','#9fe3df','#c3ccd6','#dcbdf2']}
+ pastel:{name:'Пастель',form:'fill',colors:['#d8e7fc','#dfd6f4','#dcecc9','#f0d2e4','#f6e3b6','#cdebe8','#d9dde3','#ddd3ef','#f6d3bf'],borders:['#91add2','#aa91cb','#9cb77c','#bd88ac','#c5a569']},
+ vivid:{name:'Насыщенные',form:'fill',colors:['#315d9d','#127a85','#42783d','#75469b','#a96117','#1b7f79','#5c6570','#7a5aa6','#a8492c']},
+ steel:{name:'Инженерные',form:'fill',colors:['#536d88','#7c9da7','#a9bd91','#aba0c4','#d3b275','#93b6b4','#b9bfc6','#b9aed4','#cda08a']},
+ retro:{name:'Ретро',form:'fill',colors:['#d8c99f','#c7b4a0','#b8c7a3','#aabbd3','#e3b794','#c3d5cf','#cfcdc2','#c0b8d8','#dcae97']},
+ ice:{name:'Холодная',form:'fill',colors:['#adc9f2','#9ddbdc','#b7dfce','#d5c5f3','#f5dfa5','#b8e4e0','#cfd8e2','#ded2f0','#f3cbb8']},
+ night:{name:'Глубокие',form:'fill',colors:['#263b63','#215c55','#3c572c','#58406e','#74501d','#1e4a56','#3c4148','#4a3a60','#6b3626']},
+ outline:{name:'Контур',form:'outline',colors:['#386eb3','#12818a','#538235','#9261ad','#b47a1d','#3b8c88','#7d868f','#8668ab','#c0603a']},
+ stripe:{name:'Цветная кромка',form:'stripe',colors:['#3670bd','#1a8a8d','#5a883c','#9665b4','#c18524','#2f8f8a','#6f7c88','#8a6db0','#c0603a']},
+ contrast:{name:'Сигнальные',form:'fill',colors:['#85bbff','#72d4d8','#b4d76b','#d5a5ef','#ffd06a','#9fe3df','#c3ccd6','#dcbdf2','#ffb08c']}
 }
 function badgeMix200(a,b,t){const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));return '#'+h(a).map((x,i)=>Math.round(x*(1-t)+h(b)[i]*t).toString(16).padStart(2,'0')).join('')}
 function badgeLum200(h){const l=n=>{n=n/255;return n<=.04045?n/12.92:((n+.055)/1.055)**2.4};const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .2126*l(c[0])+.7152*l(c[1])+.0722*l(c[2])}

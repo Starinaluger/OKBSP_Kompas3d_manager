@@ -72,6 +72,7 @@ def notice_group_save200(groups,rev):
             require(1<=izm<=99,'Номер изменения: от 1 до 99')
             require(len(docs)<=100 and all(0<len(d)<=1000 for d in docs),'Неверный список документов')
             items.append(dict(id=own(x),name=line(x['name'],200) or 'Без названия',number=line(x.get('number'),100),izm=izm,mark=line(x.get('mark'),200),docs=docs))
+            if 'details' in x:items[-1]['details']=notice_details200(x['details'])
         if items:out.append(dict(id=own(g),name=line(g['name'],200) or 'Без названия',created=line(g.get('created'),10),items=items))
     return notice_groups_write200(dict(rev=saved['rev'],groups=out))
 

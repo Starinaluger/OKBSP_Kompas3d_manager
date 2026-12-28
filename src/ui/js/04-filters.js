@@ -1,4 +1,4 @@
-function clearSelection(){selected.clear();picked.clear();originCell=null;anchor=null}
+function clearSelection(){specChoice200.delete(selected);selected.clear();picked.clear();originCell=null;anchor=null}
 function filterValue(r,k){
  if(k==='idx'&&look.decimal60)return r.mark||'—'
  if(k==='mat')return String(r.mat||'—')
@@ -77,6 +77,7 @@ function filterBox(k){
 if(k==='mass')return massFilter34()
 if(k==='parentName')return ownerFilter33()
 const list=[...new Set(k==='modified'?data.slice().sort((a,b)=>(modifiedTime(b)??-Infinity)-(modifiedTime(a)??-Infinity)).map(modifiedLabel):data.map(r=>filterValue(r,k)))]
+if(k==='type'&&!list.includes('ИЗВ'))list.push('ИЗВ')
 if(k!=='modified')list.sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))
 const spw=k==='docs'?'<label class="option"><input id="showSpw200" type="checkbox" '+(structureSpw200()?'checked':'')+'> SPW · Спецификации</label>':''
 modal('Фильтр · '+cols[k][0],spw+'<button type="button" class="plain" id="hide">Скрыть столбец</button><input class="edit" id="find"  placeholder="Поиск значений"><div class="line" style="justify-content:space-between;margin:6px 0"><label class="option"><input type="checkbox" id="every">Все видимые</label><button type="button" class="plain" id="remove">Снять фильтр</button></div><div id="options">'+list.map((v,i)=>'<label><input type="checkbox" value="'+i+'" '+(!filters[k]||filters[k].has(v)?'checked':'')+'>'+(k==='color'?'<i class="swatch" style="background:'+v+'"></i>':'')+esc(v)+'</label>').join('')+'</div>',()=>{

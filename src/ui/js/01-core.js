@@ -3,6 +3,8 @@ var side200=1,mute200=false,dumb200=false
 // The project of the small window with «Структура» alone (98-small200.js), '' in the main window.
 const detachedF200=new URLSearchParams(location.search).get('viewer')||''
 const small200=new URLSearchParams(location.search).get('small')||''
+// The window with the classifier alone (99-class-window200.js).
+const class200=new URLSearchParams(location.search).get('class')||''
 const own200={rows:'rows2',heads:'heads2',columns:'columns2',empty:'empty2',query:'query2',all:'all2'}
 const $=id=>dumb200&&toolIds200.has(id)?standIn200(id):side200===2&&own200[id]?document.getElementById(own200[id])||document.querySelector('#heads2 #'+id):document.getElementById(id)
 // Before everything else: while КОМПАС writes, only looking goes on (95-watch200.js).
@@ -40,18 +42,20 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 let mats=[],snapshot={rows:[],files:{},materials:[]},labels={idx:'Полное имя файла',mark:'Обозначение',name:'Наименование',mat:'Материал',color:'Цвет',layer:'Слой',finish:'Оптика (%)',section130:'Раздел спецификации',virtualMass46:'Масса, г',note200:'Примечание'}
 const SECTIONS130=['Сборочные единицы','Детали','Стандартные изделия','Прочие изделия','Материалы','Комплекты']
 // The filter chips of the tree (38-tree-search.js): the kinds of rows. The set shown is chosen in «Настройки» (look.chips182).
-const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты'],['С комментарием','Есть комментарий'],['С замечаниями','Есть замечания программы'],['Вне сборки','Файлы в папке сборки, которых нет в дереве · группой в конце дерева']]
+const chipKinds182=[['Сборки','Сборки и подсборки'],['Спецификации','Сборки со спецификацией'],['ИЗВ','Извещения по документам проекта'],['Детали','Детали'],['Крепёж','Стандартные изделия и крепёж'],['ПКИ','Покупные изделия'],['Виртуальные','Виртуальные позиции'],['Исключённые','Исключённые (погашенные) компоненты'],['С комментарием','Есть комментарий'],['С замечаниями','Есть замечания программы'],['Вне сборки','Файлы в папке сборки, которых нет в дереве · группой в конце дерева']]
 // The ready chips and the user's own ones (look.ownChips200: a name and words, 49-find200.js). look.chips182 keeps the
 // chosen ones in their order; the chips that came later are added to an older choice once.
 function chipAll200(){return [...chipKinds182,...(look.ownChips200||[]).map(x=>[x.name,'Свой чипс: '+x.text])]}
 function chipShown182(){
  if(!Array.isArray(look.chips182))return chipKinds182
  if(!look.chipsNew200){look.chipsNew200=true;look.chips182=[...new Set([...look.chips182,'С комментарием','С замечаниями','Вне сборки'])]}
+ if(!look.noticeChip200){look.noticeChip200=true;if(!look.chips182.includes('ИЗВ'))look.chips182.push('ИЗВ')}
  const all=new Map(chipAll200().map(x=>[x[0],x]))
  return look.chips182.map(c=>all.get(c)).filter(Boolean)
 }
 function chipHit182(r,c){
  switch(c){
+ case 'ИЗВ':return !!izmState200(r)
  case 'Сборки':return !!r.a
  case 'Спецификации':return !!(r.spw||[]).length
  case 'Детали':return r.type==='Деталь'&&!r.virtual46
@@ -85,19 +89,20 @@ function chipMatch182(r,set){
  if(chipOut200(r,set))return false
  if(!chipsOn200(set).length)return true
  // The product itself is a frame of the tree, but its specification is one of the specifications.
- if(r.parent==null)return set.has('Спецификации')&&chipHit182(r,'Спецификации')
+ if(r.parent==null)return set.has('ИЗВ')&&chipHit182(r,'ИЗВ')||set.has('Спецификации')&&chipHit182(r,'Спецификации')
  for(const c of set)if(chipHit182(r,c))return true
  return false
 }
 let initial=snapshot.rows,root=initial[0]
 let data=structuredClone(initial),selected=new Set,closed=new Set,flat=false,shown=[],historyList=[],anchor=null
 const diffs=()=>data.flatMap(r=>Object.keys(labels).filter(k=>r[k]!==initial[r.id][k]).map(k=>({r,k,old:initial[r.id][k]})))
-const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],first200:['Перв. примен.',140],izm200:['Изм.',58],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
+const cols={idx:['Обозначение',222],fname:['Имя файла',240],preview:['Предпросмотр',159],mark:['Обозначение',156],name:['Наименование',205],parentName:['Вхождение',247],type:['Тип',114],qty:['Шт.',68],total:['Всего',81],note200:['Прим.',96],first200:['Перв. примен.',140],izm200:['Изм.',58],arch200:['Архив',104],mat:['Материал',172],mass:['Масса, г',96],docs:['Документы',144],pdf:['PDF',72],modified:['Дата изменения',174],comment:['Комментарий',180],color:['Цвет',76],layer:['Слой',98],section:['Раздел спецификации',170]}
 const modelKeys60=()=>Object.keys(cols).filter(k=>!['mark','pdf'].includes(k))
 const factoryPrefs132=/*FACTORY_PREFS*/{}
 const factoryGrid132=factoryPrefs132.okbsp3||{},factoryLook132=factoryPrefs132.okbspLook||{}
 // «Прим.» came later than the saved orders: it takes the place it has in a specification, after the quantity.
-const noteOrder200=(list,had)=>{list=noteFirst200(list,had);if(had?.includes('izm200'))return list;list=list.filter(k=>k!=='izm200');const at=list.indexOf('docs');list.splice(at<0?list.length:at,0,'izm200');return list}
+const noteOrder200=(list,had)=>{list=noteIzm200(list,had);if(had?.includes('arch200'))return list;list=list.filter(k=>k!=='arch200');list.splice(list.indexOf('izm200')+1,0,'arch200');return list}
+const noteIzm200=(list,had)=>{list=noteFirst200(list,had);if(had?.includes('izm200'))return list;list=list.filter(k=>k!=='izm200');const at=list.indexOf('docs');list.splice(at<0?list.length:at,0,'izm200');return list}
 const noteFirst200=(list,had)=>{list=noteOnly200(list,had);if(had?.includes('first200'))return list;list=list.filter(k=>k!=='first200');list.splice(list.indexOf('note200')+1,0,'first200');return list}
 const noteOnly200=(list,had)=>{if(had?.includes('note200'))return list;list=list.filter(k=>k!=='note200');list.splice(Math.max(list.indexOf('qty'),list.indexOf('total'))+1,0,'note200');return list}
 const defaultOrder132=()=>noteOrder200([...new Set([...(factoryGrid132.order||[]),...modelKeys60()])].filter(k=>modelKeys60().includes(k)),factoryGrid132.order)
@@ -112,7 +117,7 @@ let lastPrefs=''
 // «Внешний вид» is open: look is its working copy (99-quick-look200.js).
 let lookOpen200=false
 function savePrefs(){
-if(detachedF200)return
+if(detachedF200||class200)return
 if(lookOpen200)return
 if(side200!==1)return inSide200(1,savePrefs)
 if(strip190.n!==1)return inStrip200(1,savePrefs)

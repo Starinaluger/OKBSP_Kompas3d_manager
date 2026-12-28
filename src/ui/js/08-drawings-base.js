@@ -106,13 +106,13 @@ let cdwTurn77=0
 // onPart(items) gets every portion as it comes: the grey rows from the cache become normal one by one.
 async function readDrawings77(fresh=false,progress=true,onPart=null){
  const items=new Map()
- let part=await request('/cdw',{budget:true,fresh,quiet:!progress}),order=part.order,total=(order||part.items).length
+ let part=await request('/cdw',{budget:true,fresh,dims200:dimsOn200(),quiet:!progress}),order=part.order,total=(order||part.items).length
  for(;;){
   for(const x of part.items)items.set(x.key,x)
   if(onPart)onPart(part.items,total-(part.rest?.length||0),total)
   if(!part.rest?.length)break
   if(progress)busy('Читаю чертежи · '+(total-part.rest.length)+' из '+total)
-  part=await request('/cdw',{budget:true,fresh,keys:part.rest,quiet:!progress})
+  part=await request('/cdw',{budget:true,fresh,dims200:dimsOn200(),keys:part.rest,quiet:!progress})
  }
  return (order||[...items.keys()]).map(k=>items.get(k)).filter(Boolean)
 }

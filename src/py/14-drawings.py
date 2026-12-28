@@ -28,6 +28,10 @@ def read_drawing77(p,docs,item):
         ticks=ticks200(d,props_by_id200(d))
         data=dict(fields=fields,rough=rough_,locals35=locals_,sheetFormat=formats,stampMass=mass,continued=continued,leaders130=leaders,src200=ticks)
         whole=not data['rough'].get('error') and data['locals35']['complete'] and leaders['complete'] and '?' not in data['sheetFormat']
+        if item.pop('_dims200',False):
+            step('привязки размеров')
+            try:data['dimensions200']=dims_read200(d)
+            except Exception as exc:data['dimensions200']={'error':str(exc)}
         step('ссылки на модели')
         try:data['links']=[str(x) for x in links(d) if x.suffix.lower() in ('.m3d','.a3d')]
         except Exception:data['links']=[];whole=False
@@ -66,9 +70,16 @@ def list_drawings77(known,docs,folder,params,offline):
                     rest.append(key);continue
                 if offline:raise offline
                 done+=1
+                if params.get('dims200'):item['_dims200']=True
                 data=read_drawing77(p,docs,item)
                 if data:cache[str(p)]=dict(version=item['version'],data=data);changed=True
                 elif cache.pop(str(p),None):changed=True
+            if params.get('dims200') and 'dimensions200' not in item and p not in docs:
+                # A cached table must not open KOMPAS just to fill the badge.
+                try:
+                    cached=dims200(dict(key=key,ready=True))
+                    if cached.get('state')=='ready':item['dimensions200']=cached
+                except (OSError,ValueError,RuntimeError):pass
             item['opened']=p in docs
             # The files the views were built from that are no longer there.
             item['lost200']=[x for x in item.get('links') or [] if not Path(x).is_file()]

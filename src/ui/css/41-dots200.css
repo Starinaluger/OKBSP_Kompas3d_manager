@@ -12,6 +12,15 @@ body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85:not(.good88):before{co
 body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85.fixed200:before{background:none;border:2px solid var(--state-bad)}
 body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85.off113:before{background:none;border:2px solid var(--ui-muted);opacity:.7}
 body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85:not(.good88):is(:hover,:focus-visible):before{width:12px;height:12px}
+/* The violet dot: loose sizes on a drawing (99-dims200.js). Alone it stands in the same line, beside a red one they share the place. */
+body{--dot-loose200:#8a35d8}body.dark{--dot-loose200:#b985ff}
+body[data-palette] :is(#rows,#rows2) tr.eyeOff200{--dot-loose200:var(--off200)}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>.count85.loose200:before{background:var(--dot-loose200)}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88:has(>.loose200):has(>[data-problems88])>.count85:not(.good88){width:9px}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88>[data-problems88]~.count85.loose200{left:9px}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88:has(>.loose200):has(>[data-problems88])>.count85:not(.good88):before{width:7px;height:7px}
+body :is(#rows,#rows2):is(#rows,#rows2) .marks88:has(>.loose200):has(>[data-problems88])>.count85:not(.good88):is(:hover,:focus-visible):before{width:9px;height:9px}
+#keyGuide .dot200.loose200{background:var(--dot-loose200)}
 /* What the dot replaces: the red bars and grounds of the cells, the yellow edge, the red letters. */
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.marked200:not(.idle200 .cursor40)>td:is(.nameMismatch,.pos33):not(.painted,.changed){background-image:none!important}
 body :is(#rows,#rows2):is(#rows,#rows2) tr.marked200>td.nameMismatch:after{display:none}

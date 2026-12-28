@@ -39,7 +39,7 @@
         const row=rows.find(row=>row.key===item.key)
         if(row){
          track71(savedKey(row),row,item.version,edit.patch)
-         row.version=item.version;row.opened=false;row.stampMass=item.stampMass;row.continued=item.continued
+         row.dimensions200=item.dimensions200;row.version=item.version;row.opened=false;row.stampMass=item.stampMass;row.continued=item.continued
          row.original={...item.fields};row.draft={...item.fields};row.failed=''
          savedDrawings.set(savedKey(row),item.version)
         }

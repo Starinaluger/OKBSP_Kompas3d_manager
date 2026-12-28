@@ -7,7 +7,7 @@
  const paperKeys200=x=>layer200('dwSpecs200','dw')?(x?.spw||[]).filter(k=>snapshot.files[k]):[]
  const paperSignNow200=()=>JSON.stringify([izv200.project,izv200.groups,[...izv200.izm]])
  function paperNotes200(key){
-  if(!layer200('dwIzv200','dw')||izv200.project!==snapshot.project)return []
+  if((!layer200('dwIzv200','dw')&&!find200.chips.dw.has('ИЗВ'))||find200.chips.dw.has('не:ИЗВ')||izv200.project!==snapshot.project)return []
   const done=izmDone200({docs:[key]}),plan=izvOf200({docs:[key]})
   return [...(done?[{done,text:'Изм.'+done.n+' '+(done.number||'')}]:[]),...plan.map(x=>({x,text:'Изм.'+x.izm+' '+x.name+' '+x.number}))]
  }
@@ -16,11 +16,12 @@
   papers200.push(p)
   return '<tr class="paperRow200 '+cls+'" '+attrs+'><td class="dwCheck"></td><td colspan="'+drawKeys.length+'"><div class="paperLine200">'+html+'</div></td></tr>'
  }
+ const izvSign200='<span class="typeIcon200" data-type200="izv" aria-hidden="true">'+typeIcon200('izv')+'</span>'+badge64('izv')
  function paperNoteRows200(key,g,j){
   return paperNotes200(key).map(({x,done})=>{
-   if(done)return paperRow200({g,j,key},'data-paperdone200="'+esc(done.id||'')+'" data-paperdoc200="'+esc(key)+'" data-number200="'+esc(done.number||'')+'"','paperIzv200','<span class="izvTag200 done200">Изм.'+done.n+'</span><span>Внесено</span><button type="button" class="plain" data-paper200="notice" title="Просмотр извещения в соседней половине">'+(done.number?'№ '+esc(done.number):'Номер не указан')+'</button>')
-   const top=Math.max(3,x.izm,...izv200.groups.flatMap(g=>g.items.map(y=>y.izm)))+1
-   return paperRow200({g,j,key},'data-izvitem200="'+esc(x.id)+'"','paperIzv200','<select data-izvset200="izm" aria-label="Номер изменения" title="Номер изменения">'+Array.from({length:top},(_,n)=>'<option value="'+(n+1)+'"'+(n+1===x.izm?' selected':'')+'>Изм.'+(n+1)+'</option>').join('')+'</select><input class="name200" data-izvset200="name" maxlength="200" value="'+esc(x.name)+'" aria-label="Название извещения" title="Название извещения · готовится"><input class="number200" data-izvset200="number" maxlength="100" value="'+esc(x.number)+'" placeholder="№ из бюро" aria-label="Номер извещения" title="Номер извещения"><button type="button" data-paper200="look" title="Файл извещения в соседней половине">Просмотр</button>')
+   if(done)return paperRow200({g,j,key},'data-paperdone200="'+esc(done.id||'')+'" data-paperdoc200="'+esc(key)+'" data-number200="'+esc(done.number||'')+'"','paperIzv200',izvSign200+'<span class="izvTag200 done200">Изм.'+done.n+'</span><span>Внесено</span><button type="button" class="plain" data-paper200="notice" title="Просмотр извещения в соседней половине">'+(done.number?'№ '+esc(done.number):'Номер не указан')+'</button>')
+   const top=Math.min(99,Math.max(3,x.izm,...izv200.groups.flatMap(g=>g.items.map(y=>y.izm)))+1)
+   return paperRow200({g,j,key},'data-izvitem200="'+esc(x.id)+'"','paperIzv200',izvSign200+'<select data-izvset200="izm" aria-label="Номер изменения" title="Номер изменения">'+Array.from({length:top},(_,n)=>'<option value="'+(n+1)+'"'+(n+1===x.izm?' selected':'')+'>Изм.'+(n+1)+'</option>').join('')+'</select><input class="name200" data-izvset200="name" maxlength="200" value="'+esc(x.name)+'" aria-label="Название извещения" title="Название извещения · готовится"><input class="number200" data-izvset200="number" maxlength="100" value="'+esc(x.number)+'" placeholder="№ из бюро" aria-label="Номер извещения" title="Номер извещения"><button type="button" data-paper200="look" title="Файл извещения в соседней половине">Просмотр</button>')
   }).join('')
  }
  function paperSpecRows200(x,g){
@@ -50,7 +51,8 @@
   let notes=0
   for(const p of papers200){
    const parent=p.spec?null:typeof p.j==='number'?lines[p.j]:p.j.el
-   p.hit=p.spec?!narrow&&!off&&(!p.g||relevant(p.g))&&(!q||p.text.includes(q)||paperText200(p.key).includes(q)):typeof p.j==='number'?parent.dataset.viewerMatch==='1':p.j.hit
+   p.hit=p.spec?(!narrow||find200.chips.dw.has('ИЗВ')&&paperNotes200(p.key).length>0)&&!off&&(!p.g||relevant(p.g))&&(!q||p.text.includes(q)||paperText200(p.key).includes(q)):typeof p.j==='number'?parent.dataset.viewerMatch==='1':p.j.hit
+   if(!p.spec&&(!layer200('dwIzv200','dw')&&!find200.chips.dw.has('ИЗВ')||find200.chips.dw.has('не:ИЗВ')))p.hit=false
    p.el.hidden=!p.hit||(p.spec?!!p.g&&(p.g.block42||folded.has(p.g.id)):parent.hidden)
    p.el.classList.remove('branchEnd')
    if(!p.hit)continue
@@ -87,7 +89,7 @@
    const number=tr.dataset.number200
    return number?(markDraw200(tr),noticeLook200(number,{el:tr,x:e.clientX,y:e.clientY,doc:tr.dataset.paperdoc200})):journal200(tr.dataset.paperdone200)
   }
-  if(act==='look'){markDraw200(tr);return noticeLook200(tr.querySelector('.number200').value,{el:tr,x:e.clientX,y:e.clientY})}
+  if(tr.dataset.izvitem200&&!e.target.closest('input,select')){markDraw200(tr);return noticeDraftView200(tr.dataset.izvitem200,tr)}
   if(!key||e.target.closest('input,select'))return
   if(act==='graph')return showSpecGraph200(key)
   if(act==='open')return openFile(key)
@@ -98,7 +100,7 @@
   const key=tr.dataset.paperspec200,id=tr.dataset.izvitem200,r=data[+tr.dataset.paperowner200]
   if(e.target.closest('input'))return
   if(key)return openMenu(e,'Спецификация',[['Править на листе',()=>paperSheet200(r,key,true)],null,...paperMenu200(r,key)],'spw',{r,key})
-  if(id)return openMenu(e,'Извещение',[['Просмотр',()=>noticeLook200(tr.querySelector('.number200').value,{el:tr,x:e.clientX,y:e.clientY})],['Все извещения…',()=>izvEdit200(id)]])
+  if(id)return openMenu(e,'Извещение',[['Просмотр',()=>noticeDraftView200(id,tr)],['Выпустить CDW и PDF…',()=>issueNotice200(id)],['Править извещение…',()=>izvEdit200(id)],['Проверочный PDF…',()=>izvProof200(id)],['Все извещения…',()=>izvOpen200('all',id)]])
   return openMenu(e,'Извещение',[['Просмотр',()=>noticeLook200(tr.dataset.number200,{el:tr,x:e.clientX,y:e.clientY,doc:tr.dataset.paperdoc200}),!tr.dataset.number200],['Файл извещения…',()=>openNotice200(tr.dataset.number200,{x:e.clientX,y:e.clientY,open:false,doc:tr.dataset.paperdoc200}),!tr.dataset.number200],['Сверка извещений…',()=>journal200(tr.dataset.paperdone200)]])
  }
  // The lines are as wide as the part of the table that is seen.

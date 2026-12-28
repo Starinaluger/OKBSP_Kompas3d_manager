@@ -1,0 +1,204 @@
+// «Классификатор ЕСКД»: class 71 by the fields of this file, flat parts of 741 by panel74 (05-class74.js).
+// The export file contains one result. Registration numbers belong to the bureau.
+function parseExport71(text){
+ const hits=[...text.matchAll(/(?:^|[^0-9])([0-9]{6})(?![0-9])/g)]
+ if(hits.length!==1||!/^7[14][1-9]/.test(hits[0][1]))throw Error('Выберите TXT с одним кодом детали класса 71 или 74')
+ return hits[0][1]
+}
+function bindClass71(box,rows,project){
+ const byFile=new Map()
+ let active=null
+ for(const r of rows){
+  if(r.excluded||!r.file||!inProject83(r)||!/\.m3d$/i.test(r.filename))continue
+  const prev=byFile.get(r.file)
+  if(!prev||(!r.emb&&prev.emb))byFile.set(r.file,r)
+  if(!active&&selected.has(r.id))active=r
+ }
+ if(active)byFile.set(active.file,active)
+ const models=[...byFile.values()]
+ const label=r=>[shortIndex(r)||r.idx||r.filename.split(/[\\/]/).pop(),r.name].filter(Boolean).join(' · ')
+ const choices=(name,items)=>'<select class="edit" name="'+name+'">'+items.map((s,i)=>'<option value="'+(i+1)+'">'+s+'</option>').join('')+'</select>'
+ box.insertAdjacentHTML('beforeend',`<div class="window74"><div class="top74">
+ <div class="line"><select class="edit" name="model" aria-label="Деталь">${models.map((r,i)=>'<option value="'+i+'">'+esc(label(r))+'</option>').join('')||'<option>Нет отдельных M3D</option>'}</select>
+ <button type="button" class="primary" name="run" title="Измерить копию модели в отдельном КОМПАСе и подобрать код">Определить по модели</button>
+ <button type="button" name="step" title="Только тела вращения: сравнить через временный STEP, без условной резьбы">Через STEP</button>
+ <button type="button" name="open" title="Код из TXT программы Classifier: Сохранять код в текстовый файл">Из TXT…</button><input type="file" accept=".txt" hidden name="txt"></div>
+ <div class="line result74"><input class="edit" name="prefix" aria-label="Код организации" value="АШСД" maxlength="4"><b data-code>—</b><button type="button" name="copy" disabled>Копировать для бюро</button><span class="muted" data-ref></span><small role="status"></small></div></div>
+ <div class="split74"><section class="part74" aria-label="Деталь">
+ <figure data-drawing></figure>
+ <div data-executions hidden></div>
+ <div class="line"><span class="muted">Признаки</span><span class="modes74" role="group" aria-label="Признаки"><button type="button" data-mode="auto" aria-pressed="true" title="Программа сама отличит тело вращения от плоской детали">По модели</button><button type="button" data-mode="71" aria-pressed="false">Ввести: вращение</button><button type="button" data-mode="74" aria-pressed="false">Ввести: плоская</button></span></div>
+  <div data-panel="71" hidden>
+ <div class="line"><label>Длина L, мм <input class="edit" type="number" step="any" name="length"></label><label>Наружный диаметр D, мм <input class="edit" type="number" step="any" name="diameter"></label><span class="muted" data-ratio></span></div>
+ <div class="line"><label>Наружная поверхность ${choices('shape',['Гладкая, без резьбы','Гладкая, с резьбой','Ступенчатая односторонняя, без резьбы','Ступенчатая двухсторонняя, без резьбы','Ступенчатая, с резьбой','С закрытыми уступами, без резьбы','С закрытыми уступами, с резьбой'])}</label>
+ <label>Центральное отверстие ${choices('bore',['Нет','Глухое, без резьбы','Глухое, с резьбой','Сквозное гладкое, без резьбы','Сквозное ступенчатое, без резьбы','Сквозное, с резьбой'])}</label></div>
+ <div class="line"><label><input type="checkbox" name="holes"> Отверстия вне оси детали</label><label><input type="checkbox" name="slots"> Пазы и/или шлицы на наружной поверхности</label><label><input type="checkbox" name="end"> Кольцевые пазы на торцах</label></div>
+ </div>
+ <div data-panel="74" hidden></div>
+ </section><section class="nav74" aria-label="Классификатор"></section></div></div>`)
+ const el=n=>box.querySelector('[name="'+n+'"]'),out=box.querySelector('[data-code]'),msg=box.querySelector('[role=status]'),ratio=box.querySelector('[data-ratio]')
+ const fields=['length','diameter','shape','bore','holes','slots','end']
+ let rev=0,code='',current=null,mode71='auto'
+ const flat=panel74(box.querySelector('[data-panel="74"]'),()=>update('manual'))
+ const drawing=classDrawing(box.querySelector('[data-drawing]'))
+ box.addEventListener('toggle',()=>{if(box.open){drawing(row());nav.wake()}})
+ const ref=box.querySelector('[data-ref]'),mark=()=>current?.mark||row()?.mark||'',own=()=>/(?:^|\.)(7[1-6]\d{4})(?:\.|$)/.exec(mark())?.[1]||''
+ const nav=guideNav74(box.querySelector('.nav74'),async picked=>{
+  const seq=++rev
+  code=picked.length===6?picked:'';out.textContent=picked.length>1?picked.padEnd(6,'_'):'—';el('copy').disabled=!code
+  const other=known.length&&!known.some(c=>c.startsWith(picked)||picked.startsWith(c))?' По модели — '+known.join(' или ')+'.':''
+  msg.textContent=(code?'Код выбран вами.':picked.length>1?'Выберите следующую ступень в дереве.':'')+other
+  if(!code)return
+  const got=await request('/class71',{code}).catch(()=>null)
+  if(seq===rev&&got)msg.textContent='Код выбран вами. '+inBase(got)+'.'+other
+ })
+ let known=[]
+ // The number and the way to it change together.
+ function put(text,list,facts){
+  out.textContent=text
+  known=(list||[text]).map(c=>c.replace(/_+$/,'')).filter(c=>/^7\d+$/.test(c))
+  nav.show({found:known,own:own(),facts})
+ }
+ const inBase=v=>v.known===false?'Нет в базе АСКОН':v.known?'Есть в базе АСКОН':'База АСКОН недоступна'
+ function panel(kind){for(const p of box.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==String(kind)}
+ function setMode(m){
+  mode71=m
+  for(const b of box.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===m))
+  el('step').hidden=m==='74'
+ }
+ const table=box.querySelector('[data-executions]')
+ const mm=n=>String(n).replace('.',',')
+ function displayItems(items,mode){
+  const word=x=>x.code||(x.variants||[]).map(v=>v.code).join(' / '),is74=x=>x.features?.kind===74
+  const lists=items.filter(x=>x.features).map(x=>x.code?[x.code]:(x.variants||[]).map(v=>v.code))
+  const different=lists.some(a=>lists.some(b=>!a.some(c=>b.includes(c)))),flats=items.some(is74),rounds=items.some(x=>x.features&&!is74(x))
+  const head=flats&&rounds?['Длина L, мм','Ширина B / Ø, мм','Высота H / L:D']:flats?['Длина L, мм','Ширина B, мм','Высота H, мм']:['Длина L, мм','Диаметр D, мм','L/D']
+  table.hidden=items.length<2
+  if(table.hidden)return
+  table.innerHTML='<strong>'+(different?'Разные коды по геометрии · проверьте общее обозначение':'Исполнения · '+items.length)+'</strong>'+
+   '<div class="embHead71"><span>Исполнение</span>'+head.map(h=>'<span>'+h+'</span>').join('')+'<span>Код ЕСКД</span></div>'+
+   items.map((x,i)=>{
+    const f=x.features
+    return '<button type="button" data-emb="'+i+'"><span>'+esc(x.mark||('№ '+(x.index+1)))+'</span>'+
+     (f&&is74(x)?'<span>'+mm(f.length)+'</span><span>'+mm(f.width)+'</span><span>'+mm(f.height)+'</span><b>'+esc(word(x))+'</b>':f?'<span>'+mm(f.length)+'</span><span>'+mm(f.diameter)+'</span><span>'+mm((f.length/f.diameter).toFixed(3))+'</span><b>'+esc(x.code)+'</b>':'<span class="embError71">'+esc(x.error)+'</span>')+'</button>'
+   }).join('')
+  table.onclick=e=>{
+   const b=e.target.closest('[data-emb]')
+   if(!b)return
+   reset();show(items[+b.dataset.emb],mode)
+  }
+ }
+ const row=()=>models[+el('model').value]
+ function reset(){
+  rev++;code='';out.textContent='—';el('copy').disabled=true;ratio.textContent=''
+ }
+ function select(){
+  reset()
+  current=null;table.hidden=true;table.replaceChildren();table.onclick=null
+  for(const name of fields){const e=el(name);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?'1':''}
+  flat.clear();panel(mode71==='auto'?'':mode71)
+  el('end').disabled=false
+  el('step').disabled=el('run').disabled=!row()
+  ref.textContent=row()?.mark?'В обозначении '+row().mark:''
+  msg.textContent=mode71==='auto'?'Нажмите «Определить по модели» или выберите ступень в дереве.':mode71==='74'?'Введите размеры и признаки плоской детали.':'Введите размеры и признаки цилиндрической детали.'
+  known=[];nav.show({own:own(),at:mode71==='71'?'71':mode71==='74'?'741':own().slice(0,5)})
+  if(box.open)drawing(row())
+ }
+ async function update(mode,wanted){
+  reset()
+  const seq=rev,params={}
+  try{
+   if(mode==='model'||mode==='step'){
+    params.emb=wanted??(Number(row().emb)||0)
+    params.method=mode==='step'?'step':'tree'
+    params.mode=mode==='step'?'71':mode71
+    params.file=row().file;params.project=project
+    msg.textContent='Проверяю все исполнения на копии в отдельном процессе КОМПАСа…'
+   }else if(mode==='txt'){
+    const file=el('txt').files[0]
+    if(!file||file.size>65536)throw Error('Нужен небольшой TXT с одним кодом')
+    const bytes=new Uint8Array(await file.arrayBuffer())
+    if(seq!==rev)return
+    const enc=bytes[0]===254?'utf-16be':bytes[0]===255||bytes[1]===0?'utf-16le':'utf-8'
+    params.code=parseExport71(new TextDecoder(enc).decode(bytes))
+   }else if(!box.querySelector('[data-panel="74"]').hidden){
+    const other=flat.purpose()
+    if(other){put(other[0]);msg.textContent=other[1]+'. Дальше выберите ступень в дереве.';return}
+    params.features=flat.read()
+    if(!params.features){msg.textContent='Для кода нужны размеры. Нажмите «Определить по модели», программа измерит деталь сама, или введите L, B и H. Ширина не больше длины.';return}
+   }else{
+    params.features={}
+    for(const n of fields){const e=el(n);params.features[n]=e.type==='checkbox'?e.checked:Number(e.value)}
+    if(!params.features.length||!params.features.diameter){msg.textContent='Укажите длину и диаметр';return}
+   }
+   const result=await request('/class71',params)
+   if(seq!==rev||!box.isConnected||snapshot.project!==project)return
+   if(result.embodiments)displayItems(result.embodiments,mode)
+   show(result,mode)
+  }catch(e){if(seq===rev)msg.textContent=e.message}
+ }
+ function show(result,mode){
+   if(result.index!==undefined){
+    current=result
+    for(const b of table.querySelectorAll('[data-emb]'))b.setAttribute('aria-pressed',String(+b.dataset.emb===current.index))
+    ref.textContent=current.mark?'В обозначении '+current.mark:''
+   }
+   if(result.error){
+    flat.clear();panel(mode71==='auto'?'':mode71)
+    for(const n of fields){const e=el(n);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?'1':''}
+    el('end').disabled=false
+    const bent=/подкласс 745/.test(result.error)
+    if(bent)put(PURPOSE74.bent[0]);else{known=[];nav.show({own:own(),at:own().slice(0,5)})}
+    msg.textContent=(bent?'Гнутая деталь из листа, подкласс 745. Дальше выберите ступень в дереве.':result.error+(/[.!?]$/.test(result.error)?'':'.')+' Код можно выбрать в дереве.')
+    return
+   }
+   if(result.features?.kind===74){show74(result);return}
+   if(result.features){
+    const f=result.features;panel(71)
+    for(const n of fields){const e=el(n);if(e.type==='checkbox')e.checked=f[n];else e.value=f[n]}
+    ratio.textContent='L/D = '+mm((f.length/f.diameter).toFixed(3))
+    el('end').disabled=f.length>2*f.diameter
+   }else{const kept=known;select();known=kept}
+   code=result.code;put(code,null,result.features)
+   el('copy').disabled=result.known===false
+   const f=result.features,info=mode==='model'&&f?.threads?
+    ['API7',...f.threads.map(t=>(t.internal?'Резьба внутри ':'Резьба снаружи ')+t.diameter+'×'+String(t.pitch).replace('.',',')),'Отверстий вне оси: '+f.offAxis].join(' · ')+'. ':mode==='step'?'STEP. ':''
+   msg.textContent=info+(mode==='txt'?'Код из TXT. Проверьте выбранную деталь. ': 'Вариант для проверки. Уточните резьбу, отверстия, пазы и уступы. ')+(result.known===false?'Код отсутствует в локальном справочнике.':result.known?'Код есть в базе АСКОН.':'Локальная база недоступна.')
+ }
+ function show74(result){
+  const f=result.features
+  panel(74);flat.show(f)
+  code=result.code;put(code||result.mask,code?null:result.variants.map(v=>v.code),f)
+  const doubts=Object.keys(f.doubt||{}).length
+  el('copy').disabled=!code||result.known===false
+  msg.textContent=(code?inBase(result)+'. ':doubts?'Возможны коды '+result.variants.map(v=>v.code).join(' и ')+'. Подтвердите признаки «уточнить» или щёлкните код в дереве. ':'')+(f.notes?.length?f.notes.join('. ')+'.':'')
+ }
+ box.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()}
+ if(active)el('model').value=String(models.indexOf(active))
+ el('model').onchange=select
+ for(const b of box.querySelectorAll('[data-mode]'))b.onclick=()=>{setMode(b.dataset.mode);select()}
+ for(const key of ['run','step'])el(key).onclick=async()=>{
+  const wanted=current?.index
+  select()
+  const controls=[...box.querySelectorAll('button,input,select')].filter(x=>!x.disabled&&!x.closest('figure,.nav74'))
+  controls.forEach(x=>x.disabled=true)
+  try{await update(key==='run'?'model':'step',wanted)}finally{controls.forEach(x=>x.disabled=false);el('end').disabled=+el('length').value>2*+el('diameter').value}
+ }
+ el('open').onclick=()=>{el('txt').value='';el('txt').click()}
+ el('txt').onchange=()=>update('txt')
+ for(const n of fields)el(n).oninput=()=>update('manual')
+ el('copy').onclick=async()=>{
+  const prefix=el('prefix').value.trim().toUpperCase()
+  if(!/^[А-ЯЁA-Z]{4}$/.test(prefix)){msg.textContent='Укажите четыре буквы организации';return}
+  if(!code||snapshot.project!==project)return
+  const name=current?.name||row()?.name
+  const text=prefix+'.'+code+(name?' — '+name:'')
+  msg.textContent=await copyText111(text)?'Скопировано · '+text:text
+ }
+ // The window with the classifier alone goes to the row chosen in the manager (99-class-window200.js).
+ box.pick71=r=>{const i=models.findIndex(m=>m.file===r?.file);if(i>=0&&i!==+el('model').value){el('model').value=String(i);select()}}
+ select()
+ // The window opens as it was left: with the classifier or with the list of numbers.
+ box.addEventListener('toggle',()=>{if(box.open===!!look.eskd74)return;look.eskd74=box.open;savePrefs()})
+ if(look.eskd74)box.open=true
+}

@@ -28,6 +28,7 @@
   const raEdit=!!rough&&!r.lock&&!!r.draft.ra
   const roughContent=raEdit?roughBlock93():rough?section('Шероховатость','Проверить',esc(rough)):
    drawingCheckOff133(r,'ra')?section('Шероховатость','Проверка отключена',''):''
+  const loose=looseDims200(r).map(x=>section('Лист '+(x.page+1)+' · '+esc(dimText200(x)),dimHalf200(x)?'Отвязан один конец':'Размер отвязан','')).join('')
   const pos130=posMiss130(r).map(x=>section('Выноска · поз. '+esc(x.pos130),'Нет на чертеже',row(esc(x.name)+' — виртуальная позиция сборки. На чертеже нет выноски с номером '+esc(x.pos130)+(r.leaders130.free.length?'. Вписаны вручную: '+esc(r.leaders130.free.join(', ')):'')+'. Исправьте номер на выноске в КОМПАСе и перечитайте чертёж.',''))).join('')
   const ra=roughContent?'<div data-rough-problem133>'+roughContent+'<small class="muted" data-rough-status133 role="status"></small></div>':''
   const store=()=>{
@@ -43,7 +44,7 @@
    updateLine(r,i);refresh()
    status.textContent='Исправлено полей · '+undo.length+' · нажмите «Применить и обновить»'
   }
-  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+pos130+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
+  modal('Замечания к чертежу','<div id="problems87"><p class="muted">'+esc(r.file)+(r.lock?'<br>'+esc(r.lock):'')+'</p>'+(link+keys.map(block).join('')+ra+loose+pos130+typoBlock130(r,i)||'<p>Замечаний нет.</p>')+'</div>',r.lock||!keys.length&&!raEdit?null:store,'Внести в таблицу')
   const roughPick=raEdit?bindRough93($('rough93'),r):null
   const draw=box=>{
    const k=box.dataset.fix87,v=fracRead200(box.querySelector('textarea').value,start[k]),target=drawTarget(r,k),note=box.querySelector('small')

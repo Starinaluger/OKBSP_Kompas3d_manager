@@ -47,12 +47,17 @@
   if(!ids.length)return
   let filled=ids.filter(i=>drawCompare(rows[i].draft.first)).length
   let options=[...new Set([...rows.map(r=>r.draft.first),...data.filter(r=>r.a).map(r=>r.mark)].filter(Boolean))].sort()
-  modal('Перв. примен. · '+ids.length+' черт.', '<p>Выбрано уникальных файлов · '+ids.length+'<br>Уже заполнено · '+filled+'</p><label>Новое значение<input class="edit" id="dwFirstValue" list="dwFirstValues" autocomplete="off" placeholder="Введите обозначение"></label><datalist id="dwFirstValues">'+options.map(v=>'<option value="'+esc(v)+'" label="'+esc(data.find(x=>x.a&&x.mark===v)?.name||v)+'"></option>').join('')+'</datalist><select id="firstPick34" class="edit"><option value="">Выбрать сборку по наименованию</option>'+options.map(v=>'<option value="'+esc(v)+'">'+esc([v,data.find(x=>x.a&&x.mark===v)?.name].filter(Boolean).join(' · '))+'</option>').join('')+'</select><label class="option"><input type="checkbox" id="dwEmptyOnly" > Заполнить только пустые</label><p class="muted">Общие чертежи обновятся во всех группах. Для записи на диск нажмите «Применить и обновить».</p>',()=>{
+  // The assembly each part stands in, by the structure.
+  let hosts200=new Map(ids.map(i=>[i,rows[i].model?.uid?firstHosts200(data.find(x=>x.uid===rows[i].model.uid)||rows[i].model):[]]).filter(([,m])=>m.length)),many200=[...hosts200.values()].filter(m=>m.length>1).length
+  modal('Перв. примен. · '+ids.length+' черт.', '<p>Выбрано уникальных файлов · '+ids.length+'<br>Уже заполнено · '+filled+'</p><label class="option"><input type="checkbox" id="dwFirstOwn200"'+(hosts200.size?' checked':' disabled')+'> Из структуры, каждому своя сборка · '+hosts200.size+(many200?'<small class="muted">В нескольких сборках · '+many200+', берётся первая</small>':'')+'</label><label>Новое значение<input class="edit" id="dwFirstValue" list="dwFirstValues" autocomplete="off" placeholder="Введите обозначение"></label><datalist id="dwFirstValues">'+options.map(v=>'<option value="'+esc(v)+'" label="'+esc(data.find(x=>x.a&&x.mark===v)?.name||v)+'"></option>').join('')+'</datalist><select id="firstPick34" class="edit"><option value="">Выбрать сборку по наименованию</option>'+options.map(v=>'<option value="'+esc(v)+'">'+esc([v,data.find(x=>x.a&&x.mark===v)?.name].filter(Boolean).join(' · '))+'</option>').join('')+'</select><label class="option"><input type="checkbox" id="dwEmptyOnly"'+(hosts200.size&&filled?' checked':'')+'> Заполнить только пустые</label><p class="muted">Общие чертежи обновятся во всех группах. Для записи на диск нажмите «Применить и обновить».</p>',()=>{
    let value=$('dwFirstValue').value.trim(),undo=[]
-   if(!value){$('error').textContent='Введите значение';return false}
+   const auto200=$('dwFirstOwn200').checked
+   if(!value&&!auto200){$('error').textContent='Введите значение';return false}
+   const typed200=value
    for(let i of ids){
     let before=rows[i].draft.first
-    if(before===value||($('dwEmptyOnly').checked&&drawCompare(before)))continue
+    value=auto200?hosts200.get(i)?.[0]||typed200:typed200
+    if(!value||before===value||($('dwEmptyOnly').checked&&drawCompare(before)))continue
     undo.push([i,'first',before])
     rows[i].draft.first=value;updateLine(rows[i],i)
    }
@@ -61,7 +66,9 @@
    status.textContent='Перв. примен. · изменено '+undo.length+' · Ctrl+Z для отмены'
    setTimeout(()=>$('dwGrouping').focus({preventScroll:true}),0)
   },'Внести в таблицу')
-  $('firstPick34').onchange=e=>{if(e.target.value)$('dwFirstValue').value=e.target.value}
+  // A value typed by hand is for all of them.
+  $('dwFirstValue').oninput=e=>{if(e.target.value.trim())$('dwFirstOwn200').checked=false}
+  $('firstPick34').onchange=e=>{if(e.target.value){$('dwFirstValue').value=e.target.value;$('dwFirstOwn200').checked=false}}
  }
 
  // One code for the drawings with a tick: in a project it is the same nearly everywhere.

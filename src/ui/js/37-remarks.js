@@ -14,20 +14,44 @@ function structureRemarks181(){
  }
  return out
 }
+// items77 strips the draft and model before caching. Use the original rows only
+// while this exact project snapshot is alive; no second pass matching every model.
+const remarkRows181=new WeakMap()
+let countTimer181
+function scheduleCount181(){
+ if(!countTimer181)countTimer181=setTimeout(()=>{countTimer181=null;count181();dotsPaint200()},220)
+}
 function drawingRemarks181(){
- const out=[]
- for(const item of drawings88().values()){
-  let text=[]
-  try{
-   if(item.error)text.push(item.error)
-   else text=badFields85(item).map(k=>drawFields[k]+' · '+drawFlag(item,k))
-  }catch{continue}
+ const out=[],seen=new Set()
+ for(const item of remarkRows181.get(snapshot)||[]){
+  if(item.pending||item.old200)continue
+  seen.add(item.key)
+  const text=[]
+  if(item.error)text.push(item.error)
+  else if(item.draft){
+   for(const k of Object.keys(drawFields)){
+    const flag=drawFlag(item,k)
+    if(flag)text.push(drawFields[k]+' · '+flag)
+   }
+   const rough=roughTip200(item)
+   if(rough)text.push('Шероховатость · '+rough)
+   const n=looseDims200(item).length
+   if(n)text.push('Отвязаны размеры · '+n)
+  }
   if(text.length)out.push({item,text})
+ }
+ if(dimsOn200()&&dims200.project===snapshot.project&&dims200.stamp===snapshot.stamp){
+  for(const [key,got] of new Map([...dims200.known,...[...dims200.got].filter(x=>x[1]?.free)])){
+   if(seen.has(key)||!snapshot.files[key])continue
+   const n=dimFree200(key,got).length
+   if(n)out.push({item:{key},text:['Отвязаны размеры · '+n]})
+  }
  }
  return out
 }
 function specList181(){
- if(specStamp181!==snapshot.stamp){specChecks181.clear();specStamp181=snapshot.stamp}
+ const stamp=snapshot.project+'|'+snapshot.stamp
+ if(specStamp181!==stamp){specChecks181.clear();specStamp181=stamp}
  const out=new Map()
  for(const r of data)for(const key of r.spw||[])if(snapshot.files[key]&&!out.has(key))out.set(key,r)
  return out
@@ -36,18 +60,26 @@ function specList181(){
 const specLevels181={error:'Ошибка',warn:'Проверить',unchecked:'Не проверено',info:'Справка'}
 // An issue switched off for its object (44-rules190.js, sbOff190) is shown grey and not counted.
 const specCount181=(x,owner)=>x?.issues?x.issues.filter(i=>(i.level==='error'||i.level==='warn')&&!sbOff190(owner,i)).length:0
+function remarksHere200(){
+ return snapshot.project&&!homeVisible56&&!blankTab&&!free111&&!$('workspace').hidden
+}
 function count181(){
- const b=$('remarks181')
- $('notices200').hidden=$('designationsButton121').hidden=!snapshot.project
- if(!snapshot.project||drawingsOpen&&!data.some(r=>r.parent==null)){b.hidden=!snapshot.project;return}
- let n=0
- try{n=structureRemarks181().length+drawingRemarks181().length}catch{return}
+ const b=$('remarks181'),here=remarksHere200()
+ $('notices200').hidden=$('designationsButton121').hidden=!here
+ if(!here||b.dataset.project!==snapshot.project){
+  b.hidden=true;b.classList.remove('hasRemarks181');b.textContent='Замечания'
+  b.title='';b.dataset.project=here?snapshot.project:''
+  if(!remarksWin200.hidden)closeRemarks200()
+  if(!here)return
+ }
+ if(drawingsOpen&&!data.some(r=>r.parent==null))return
+ let n=structureRemarks181().length+drawingRemarks181().length
  const specs=specList181()
  for(const [key,x] of specChecks181)n+=specCount181(x,specs.get(key))
  b.hidden=false
  // The names of the layers switch checks off (loadLayers71): until they are read the number is not the true one.
  const ready=!local||snapshot.settled200
- b.title=ready?'Все замечания проекта':'Проверяю проект. Число появится, когда всё прочитано'
+ b.title=(data[0]?.name||'Проект')+' · '+(ready?'Все замечания проекта':'Проверяю проект. Число появится, когда всё прочитано')
  b.textContent=!ready?'Замечания · …':n?'Замечания · '+n:'Замечаний нет'
  b.classList.toggle('hasRemarks181',ready&&n>0)
  // The open window follows the edits made beside it.
@@ -107,6 +139,7 @@ function closeRemarks200(){remarksWin200.hidden=true;$('remarks181').setAttribut
  addEventListener('resize',()=>{if(!el.hidden)placeRemarks200()})
 }
 function showRemarks181(again){
+ if(!remarksHere200())return
  if(again===true&&look.remarksWin200?.fold)return
  const rows=structureRemarks181(),draws=drawingRemarks181(),specs=specList181()
  const name=r=>esc([shortIndex(r),r.name].filter(Boolean).join(' · ')||r.filename||'—')

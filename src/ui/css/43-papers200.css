@@ -24,16 +24,18 @@
 /* «Структура»: the number and the name of a notice stand in one line. */
 body :is(#rows,#rows2):is(#rows,#rows2) tr.izvRow200 .indexText63{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;white-space:nowrap}
 body :is(#rows,#rows2):is(#rows,#rows2) tr.izvRow200 :is(.indexCode63,.indexName63){margin:0;white-space:nowrap}
-/* «Структура»: the word «спецификация» after the number in the row of a specification, in one line with it (17-export.js). */
+/* «Структура»: the word «Спецификация» before the number in the row of a specification, in one line with it (17-export.js). */
 body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42]:not(.onlySpec200) .indexText63{display:flex;flex-direction:row;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
 body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42]:not(.onlySpec200) .indexCode63{flex:none}
-body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42] .specWord200{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body :is(#rows,#rows2):is(#rows,#rows2) tr[data-spw42] .specWord200{display:inline-block;flex:0 1 auto;min-width:0;margin:0 4px 0 0;color:var(--ui-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* The preview of a notice and of a document of a specification (83-notice-look200.js). */
 #dwBody .paperLine200 [data-paper200=look]{padding:0 9px}
 .specDocPreview200 header span{flex:1}
 .specDocPaper200 img{cursor:zoom-in}
 .specDocPaper200.docPages200 img{cursor:pointer}
 .specDocPaper200.docZoom200{display:block;overflow:auto}
-.specDocPaper200.docZoom200 img{display:block;max-width:none;margin:0 auto;cursor:zoom-out}
-.specDocPaper200.docZoom200.docPages200 img{cursor:pointer}
+.specDocPaper200.docZoom200 img{display:block;max-width:none;margin:0 auto;cursor:grab}
+.specDocPaper200.docZoom200.docPages200 img{cursor:grab}
 .specDocPaper200.docText200{display:flex;flex-direction:column}
+#dwBody .paperLine200 .typeIcon200{display:flex}
+:is(#rows,#rows2) tr.izvRow200 .modelSlot64{margin-right:3px}

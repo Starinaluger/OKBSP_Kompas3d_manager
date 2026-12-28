@@ -20,6 +20,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Host')!=url[7:]:return self.reply(404,'')
         if self.path.startswith('/preview/'):return preview_request(self)
         if self.path.startswith('/file111/'):return file_thumb(self)
+        if self.path.startswith('/eskd74/'):return answer74(self)
         if self.path.startswith('/pdf/'):
             key=self.path.split('/')[2]
             p=Path(next((s['files'][key] for s in list(projects.values()) if key in s['files']),''))
@@ -37,7 +38,7 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(content)
             return
         if self.path=='/clipboard-window':return self.reply(200,(assets/'ui'/'clipboard.html').read_text('utf8'),'text/html')
-        if self.path!='/' and not self.path.startswith(('/?small=','/?viewer=')):return self.reply(404,'')
+        if self.path!='/' and not self.path.startswith(('/?small=','/?viewer=','/?class=')):return self.reply(404,'')
 
         prefs=json.dumps(prefs_load(),ensure_ascii=True).replace('<','\\u003c')
         page=ui_page()
@@ -160,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
         if sid and self.path not in ('/clipboard','/notify200','/materials','/templates200','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/class71','/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')

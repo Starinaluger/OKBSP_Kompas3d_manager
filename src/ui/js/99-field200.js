@@ -69,14 +69,14 @@ function fieldBuild200(s){
  const f=s.field200,pages=fieldPages200(s),sign=snapshot.stamp+'|'+pages.map(p=>p.key+'#'+p.page).join('|')
  if(sign===f.sign)return
  const first=!f.sign
- f.sign=sign;f.tiles=[]
+ f.sign=sign;f.project=snapshot.project;f.tiles=[]
  const g=FIELD_GAP200,groups=fieldGroups200(pages),drawn=drawings88(),view=f.view
  const [w,h]=groups.length?fieldPlace200(groups,view.clientWidth||900,view.clientHeight||600):[1,1]
  const bad=new Map(),text=r=>{if(!bad.has(r))bad.set(r,remarkText200(r,drawn));return bad.get(r)},box=(x,y,w,h)=>'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px'
  f.w=w;f.h=h
  f.world.innerHTML=groups.map(x=>'<section class="fieldGroup200" style="'+box(x.x,x.y,x.w,x.h)+'"><h3 title="'+esc(fieldName200(x.a))+'">'+esc(fieldName200(x.a))+'</h3>'+
   x.docs.map(d=>d.sheets.map(t=>{
-   const i=f.tiles.push({p:t.p,w:t.w,h:t.h,x:x.x+g.pad+d.x+t.dx,y:x.y+g.head+g.row+d.y,bad:text(t.p.r)})-1,name=fieldTitle200(t.p)
+   const i=f.tiles.push({p:t.p,dimKey:dimKey200(t.p),w:t.w,h:t.h,x:x.x+g.pad+d.x+t.dx,y:x.y+g.head+g.row+d.y,bad:text(t.p.r)})-1,name=fieldTitle200(t.p)
    return '<button type="button" class="fieldSheet200'+(f.tiles[i].bad?' bad200':'')+'" data-field-sheet200="'+i+'" style="'+box(g.pad+d.x+t.dx,g.head+g.row+d.y,t.w,t.h)+'" aria-label="'+esc(name)+'">'+
     (t.p.page?'':'<span class="fieldCap200"><i>'+esc(fieldCode200(t.p.r))+(t.p.r.name?' · ':'')+'</i>'+esc((t.p.r.name||'')+(t.p.spec?' · Спецификация':''))+'</span>')+(t.p.pdf||t.p.spec?'':'<span class="fieldNone200">Нет PDF</span>')+'</button>'
   }).join('')).join('')+'</section>').join('')||'<p class="muted fieldEmpty200">'+(find200.text.strip||find200.chips.strip.size?'По поиску этой половины':'В проекте')+' нет чертежей</p>'
@@ -113,12 +113,71 @@ function fieldPicture200(f,t,size){
  const q=(size?'&hq=1':'')+(size==='big'?'&big=1':'')+(t.p.page?'&page='+t.p.page:'')
  embedded36(previewUrl37(t.p.key)+q,()=>t.want===size&&t.el.isConnected,show)
 }
-function fieldSeen200(f,t,more=0){
+function fieldSeen200(f,t,more=0,w=f.view.clientWidth,h=f.view.clientHeight){
  const x=f.x+t.x*f.k,y=f.y+t.y*f.k
- return x+t.w*f.k>-more&&y+t.h*f.k>-more&&x<f.view.clientWidth+more&&y<f.view.clientHeight+more
+ return x+t.w*f.k>-more&&y+t.h*f.k>-more&&x<w+more&&y<h+more
 }
 // Sharp pictures for the sheets that are seen large; those that went out of sight give theirs back.
+// The overview has its own sheets, outside strip190.scroll. Read visible CDWs once,
+// in sequence, sharing the preview cache. Never project fresh geometry onto an old PDF.
+function fieldDims200(f){
+ clearTimeout(f.dimTimer)
+ const enabled=dimsOn200(),hint=f.el.querySelector('.fieldDims200')
+ const files=new Map(),marked=new Set(),w=f.view.clientWidth,h=f.view.clientHeight
+ let loose=0,missing=0,failed=0
+ for(const t of f.tiles){
+  const key=enabled&&t.dimKey
+  const got=key&&dimsGot200(key)
+  const free=key?dimFree200(key,got).filter(x=>x.page===t.p.page):[]
+  const stale=got?.oldPdf&&t.p.pdf
+  const sign=free.map(x=>x.sign).join('|')
+  if(t.dimData!==got||t.dimSign!==sign){
+   t.dimData=got;t.dimSign=sign
+   t.el.querySelector('.dims200')?.remove()
+   if(free.length&&t.p.pdf&&!stale)dimOverlay200(t.el,t.p,key,got,true)
+   t.el.classList.toggle('bad200',!!t.bad||!!free.length)
+   t.dimTip=free.length?'Отвязаны размеры · '+free.length+(stale?' · PDF старше чертежа':''):got?.error?'Размеры не проверены · '+got.error:''
+   t.el.title=[t.bad,t.dimTip].filter(Boolean).join('\n')
+  }
+  if(t.bad||free.length)marked.add(t.p.r)
+  loose+=free.length
+  if(key&&!files.has(key)&&fieldSeen200(f,t,0,w,h))files.set(key,t)
+ }
+ const legend=f.el.querySelector('.fieldBad200')
+ legend.hidden=!marked.size;legend.lastChild.textContent='С замечаниями · '+marked.size
+ let next
+ for(const [key,t] of files){
+  const got=dimsGot200(key)
+  if(!got){missing++;next??=t}
+  else if(got.error||got.missed)failed++
+ }
+ hint.hidden=!enabled||!files.size&&!loose
+ hint.textContent=[loose||(!missing&&!failed)?'Отвязаны · '+loose:'',missing?'Проверяю · '+missing:'',failed?'Не проверено полностью · '+failed:''].filter(Boolean).join('  ')
+ hint.classList.toggle('bad',loose>0)
+ if(!next||f.dimRunning||!f.el.isConnected||f.project!==snapshot.project)return
+ const stamp=snapshot.stamp,sign=f.sign,key=next.dimKey
+ f.dimTimer=setTimeout(async()=>{
+  const live=()=>f.el.isConnected&&f.project===snapshot.project&&stamp===snapshot.stamp&&f.sign===sign&&dimsOn200()
+  if(!live()||!f.view.offsetWidth||!remarksHere200())return
+  if(dims200.busy||document.body.classList.contains('busy')){
+   f.dimTimer=setTimeout(()=>fieldDims200(f),450);return
+  }
+  if(dimsGot200(key)||!fieldSeen200(f,next))return fieldDims200(f)
+  f.dimRunning=true;dims200.busy=key
+  let result
+  try{result=await request('/dims200',{key,pdf:next.p.pdf?next.p.key:'',quiet:true})}
+  catch(e){result={error:e.message}}
+  finally{dims200.busy='';f.dimRunning=false}
+  if(!live()){if(f.el.isConnected)fieldDims200(f);return}
+  dimsGot200(key);dims200.got.set(key,result);scheduleCount181()
+  fieldDims200(f)
+  if(drawShown200())$('dwBody').dimsChanged200?.(key)
+  for(const x of Object.values(strips200))if(x.box&&!x.box.hidden&&x.field200!==f)inStrip200(x.n,dimsPaint200)
+ },f.dimStarted?50:360)
+ f.dimStarted=true
+}
 function fieldSharp200(f){
+ fieldDims200(f)
  const dpr=devicePixelRatio||1
  for(const t of f.tiles){
   if(!t.p.pdf)continue
@@ -179,7 +238,7 @@ function fieldOpen200(s){
  // The sheets below take their place: a model shown instead of them goes away while the field is open.
  const el=document.createElement('div')
  el.className='field200'
- el.innerHTML='<div class="fieldHead200"><b>Поле чертежей</b><span class="muted fieldSum200"></span><span class="fieldBad200" hidden><i></i><span></span></span><span class="muted fieldSay200"></span>'+
+ el.innerHTML='<div class="fieldHead200"><b>Поле чертежей</b><span class="muted fieldSum200"></span><span class="fieldBad200" hidden><i></i><span></span></span><span class="fieldDims200" hidden></span><span class="muted fieldSay200"></span>'+
   '<button type="button" data-field200="fit">Всё поле</button><button type="button" data-field200="close">К листам</button></div><div class="fieldView200"><div class="fieldWorld200"></div></div>'
  s.scroll.after(el)
  const f=s.field200={el,view:el.querySelector('.fieldView200'),world:el.querySelector('.fieldWorld200'),tiles:[],sign:'',k:1,x:0,y:0,w:1,h:1}
@@ -209,7 +268,7 @@ function fieldClose200(s){
  if(!f)return
  s.fieldAt200={k:f.k,x:f.x,y:f.y,w:f.w,h:f.h}
  s.field200=null
- f.size.disconnect();clearTimeout(f.rest);f.el.remove()
+ f.size.disconnect();clearTimeout(f.dimTimer);clearTimeout(f.rest);f.el.remove()
  s.box.querySelector('[data-look200=field]').setAttribute('aria-pressed','false')
  if(s.zoom!==1)stripZoom190(1/s.zoom)
  if(s.current>=0)stripGo190(s.current)
@@ -219,8 +278,8 @@ function fieldClose200(s){
 // The line says how to move here; over a sheet it says which one it is.
 function fieldSay200(f,t){
  const say=f.el.querySelector('.fieldSay200')
- text130(say,t?fieldTitle200(t.p)+(t.bad?' · '+t.bad:''):'Колесо — масштаб · тащить — двигать · двойной щелчок — открыть лист')
- say.title=t?.bad||''
+ text130(say,t?[fieldTitle200(t.p),t.bad,t.dimTip].filter(Boolean).join(' · '):'Колесо — масштаб · тащить — двигать · двойной щелчок — открыть лист')
+ say.title=t?.el.title||''
 }
 function fieldMouse200(s,f){
  const tile=e=>f.tiles[e.target.closest?.('[data-field-sheet200]')?.dataset.fieldSheet200],view=f.view

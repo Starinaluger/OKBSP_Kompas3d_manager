@@ -50,11 +50,11 @@ function allFiles111(){
 // The files of the chosen kind (the chips under the tree, lookFilters111); the folders stay, so one can go through them.
 function sorted111(){
  const f=lookFilter111()
- return allFiles111().filter(x=>x.dir||!f[2]||f[2](x.ext))
+ return allFiles111().filter(x=>x.dir||!f[2]||f[2](x.ext,x))
 }
 // The chips under the tree: the same in the ordinary explorer and in «Просмотр».
 function chips111(){
- const all=allFiles111(),counts=Object.fromEntries(lookFilters111.map(([k,,test])=>[k,all.filter(x=>!x.dir&&(!test||test(x.ext))).length]))
+ const all=allFiles111(),counts=Object.fromEntries(lookFilters111.map(([k,,test])=>[k,all.filter(x=>!x.dir&&(!test||test(x.ext,x))).length]))
  $('fChips111').innerHTML=lookFilters111.map(([k,t])=>'<button type="button" data-filter111="'+k+'" aria-pressed="'+(lookFilter111()[0]===k)+'">'+t+' <b>'+counts[k]+'</b></button>').join('')
 }
 // Recently changed files, as in XYplorer: the last hour brighter, the rest of today softer. Folders are not marked.

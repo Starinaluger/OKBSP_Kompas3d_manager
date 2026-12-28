@@ -82,7 +82,7 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
   (r.live?'<p class="warn200">СП открыта в КОМПАСе с несохранёнными правками, показано то, что в ней сейчас.</p>':'')+
   (r.cells?'<div class="fields200">'+field(25,'Перв. примен.')+(r.parent&&r.parent!==r.cells[25]?'<span></span><button type="button" class="link200" data-web200="parent" title="Обозначение сборки, в которую входит эта">Подставить '+esc(r.parent)+'</button>':'')+field(1500,'Код проекта')+'</div>':'')+
   sums+parts+'</section>'
- box.innerHTML=trail200(back,x)+'<div class="webBox200"><div class="stage200"><svg aria-hidden="true"></svg>'+me+nodes.join('')+'</div></div><div class="webBar200"><p role="status"></p><button type="button" data-web200="undo">Отменить правки</button><button type="button" class="primary" data-web200="write">Записать в СП</button></div>'
+ box.innerHTML=trail200(back,x)+'<div class="webBox200"><div class="stage200"><svg aria-hidden="true"></svg>'+me+nodes.join('')+graphIzvs200([key]).map(n=>graphIzvHtml200(n,[key])).join('')+'</div></div><div class="webBar200"><p role="status"></p><button type="button" data-web200="undo">Отменить правки</button><button type="button" class="primary" data-web200="write">Записать в СП</button></div>'
  const pad=box.querySelector('.webBox200'),stage=box.querySelector('.stage200'),cells=[...box.querySelectorAll('[data-cell200]')]
  const grip=()=>pad.classList.toggle('grab200',pad.scrollWidth>pad.clientWidth+1||pad.scrollHeight>pad.clientHeight+1)
  pad.addEventListener('pointerenter',grip)
@@ -189,7 +189,7 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
   if(!cells.includes(c)||c.value.trim()===(r.cells[c.dataset.cell200]||''))return false
   c.value=r.cells[c.dataset.cell200]||'';w.error='';paint();return true
  }
- w.refresh=()=>{}
- paint();w.place()
+ w.refresh=()=>{};w.again=()=>again();w.izvGo=to=>show(to,undefined,[...back,x])
+ paint();w.place();graphIzvWatch200(w,[key])
  return w
 }

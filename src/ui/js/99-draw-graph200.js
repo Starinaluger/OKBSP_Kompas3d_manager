@@ -119,7 +119,7 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
  }
  // Only what has changed is drawn anew: the choice, the scroll and an open field stay.
  const draw=()=>{
-  const html=meHtml()+(owners.length?owners.map(modelHtml).join(''):ghost())+specs.map(specHtml).join('')+othersHtml()
+  const html=meHtml()+(owners.length?owners.map(modelHtml).join(''):ghost())+specs.map(specHtml).join('')+graphIzvs200([key]).map(n=>graphIzvHtml200(n,[key])).join('')+othersHtml()
   if(html!==w.html){
    const mark=stage.querySelector('.node200[aria-current]')?.dataset.go200
    w.html=html
@@ -188,9 +188,10 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
   // The PDF of this drawing has been made since: its age is asked again.
   const stale=zones200.stale.has(key)
   if(w.stale&&!stale)return again()
-  w.stale=stale;draw()
+  w.stale=stale;w.izvSign=graphIzvSign200([key]);draw()
  }
- draw()
+ w.izvGo=to=>show(to,undefined,[...back,x])
+ draw();graphIzvWatch200(w,[key])
  return w
 }
 // The sign of the graph in a row of «Чертежи».

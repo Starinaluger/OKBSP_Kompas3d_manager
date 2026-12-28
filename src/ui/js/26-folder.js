@@ -19,7 +19,8 @@ function files111Look(){
 }
 function shownCols111(){const hide=files111Look().hide;return fileCols111.filter(([k])=>k==='name'||!hide.includes(k))}
 function colWidth111(k){return Math.max(50,Math.min(800,Number(files111Look().widths[k])||fileCols111.find(c=>c[0]===k)[2]))}
-function fileKind111(x){return x.dir?['','','Папка с файлами']:fileKinds111[x.ext]||[x.ext.slice(1,5).toUpperCase()||'—','#66727d',x.ext?'Файл '+x.ext.slice(1).toUpperCase():'Файл']}
+const noticeFileKind200=x=>!x.dir&&['.cdw','.pdf'].includes(x.ext)&&(/извещени|^[А-ЯЁA-Z]{2,8}[. ]?\d+-20\d\d-\d+/i.test(x.name)||/[\\/]извещения[\\/]/i.test(x.path||''))
+function fileKind111(x){return noticeFileKind200(x)?['ИЗВ','#aa754a','Извещение · '+x.ext.slice(1).toUpperCase()]:x.dir?['','','Папка с файлами']:fileKinds111[x.ext]||[x.ext.slice(1,5).toUpperCase()||'—','#66727d',x.ext?'Файл '+x.ext.slice(1).toUpperCase():'Файл']}
 function fileIcon111(x){
  if(x.dir)return '<span class="fIcon111">'+folderIcon76+'</span>'
  const [text,color]=fileKind111(x)

@@ -1,36 +1,86 @@
-# «Структура» in a window of its own over КОМПАС (the user's request of 2026-12-24): the same page of the manager with ?small=<project>
-# in its address. What it hides and how the two windows tell each other about a writing: 98-small200.js.
+# «Структура», «Просмотр» (F) and «Классификатор ЕСКД» in windows of their own: the same page of the manager with ?small=, ?viewer= or
+# ?class=<project> in its address. What each hides and how the windows tell each other about a writing: 98-small200.js, 99-class-window200.js.
+# «Просмотр» and the classifier are not thrown away when they are closed: the page of 2,8 MB, its table and the browser of a new window took
+# seconds every time. The closed window is hidden and is given again at once, for any project.
 viewer_windows200={}
-def viewer_action200(params):
+spare200={}
+leaving200=False
+def ready_window200(kind,title,address,size,least,hidden=False,on_top=False):
+    """A new window that hides instead of closing. gone(): it leaves the screen."""
+    import webview
+    window=webview.create_window(title,address,width=size[0],height=size[1],min_size=least,background_color='#151B1A',hidden=hidden,on_top=on_top)
+    window.placed200=not hidden
+    # A window made in advance gets its place when it is shown: the place shows it.
+    window.events.shown+=lambda:(tint_window131(window),window.placed200 and place_window130(window,kind))
+    def closing():
+        if leaving200:return None
+        # A second spare one is not needed.
+        if spare200.get(kind) not in (None,window):save_place130(window,kind);return None
+        put_away200(kind,window)
+        return False
+    window.events.closing+=closing
+    def closed():
+        for sid in [k for k,w in viewer_windows200.items() if w is window]:viewer_windows200.pop(sid,None)
+        if spare200.get(kind) is window:spare200.pop(kind,None)
+        class_window200.get('window') is window and class_window200.clear()
+    window.events.closed+=closed
+    return window
+def put_away200(kind,window):
+    save_place130(window,kind)
+    for sid in [k for k,w in viewer_windows200.items() if w is window]:viewer_windows200.pop(sid,None)
+    spare200[kind]=window
+    window.hide()
+def take200(kind):
+    """The hidden window, still unseen: its page is changed first, then bring200 shows it."""
+    return spare200.pop(kind,None)
+def bring200(kind,window):
+    if not window.placed200:window.placed200=True;place_window130(window,kind)
+    window.show()
+    # A minimized window comes up as it was, a maximized one stays so. restore() of pywebview makes both ordinary.
+    import win32gui,win32con
+    handle=window.native.Handle.ToInt64()
+    if win32gui.IsIconic(handle):win32gui.ShowWindow(handle,win32con.SW_RESTORE)
+def page200(kind,params):
     from urllib.parse import urlencode
-    sid=params.get('sid')
-    existing=viewer_windows200.get(sid)
-    if params['action']=='closeViewer':
-        if existing:existing.destroy()
+    return url+'/?'+urlencode({kind:params['sid'],'row':int(params.get('row',0))})
+def tell200(window,name,params):
+    window.run_js('window.'+name+'?.('+json.dumps([params['sid'],int(params.get('row',0)),str(params.get('stamp',''))])[1:-1]+')')
+def viewer_action200(params):
+    sid=params.get('sid');act=params['action'];existing=viewer_windows200.get(sid)
+    if act=='closeViewer':
+        if existing:
+            if spare200.get('viewer') is None:put_away200('viewer',existing)
+            else:existing.destroy()
         return {}
     require(native is not None and sid in projects,'Откройте проект в программе')
-    row=int(params.get('row',0))
-    address=url+'/?'+urlencode({'viewer':sid,'row':row})
-    if existing:
-        existing.restore()
-        existing.show()
-        existing.run_js('window.seekViewer200?.('+str(row)+')')
+    make=lambda hidden:ready_window200('viewer','Просмотр · ОКБСП',page200('viewer',params),(1200,800),(800,500),hidden)
+    if act=='warm':
+        # Made in advance, unseen, so that the first F of the day does not wait either.
+        if not viewer_windows200 and not spare200.get('viewer'):spare200['viewer']=make(True)
         return {}
-    import webview
-    window=webview.create_window('Просмотр · ОКБСП',address,width=1200,height=800,
-                                 min_size=(800,500),background_color='#151B1A')
+    window=existing or take200('viewer')
+    if not window:viewer_windows200[sid]=make(False);return {}
     viewer_windows200[sid]=window
-    window.events.shown+=lambda:(tint_window131(window),place_window130(window,'viewer'))
-    window.events.closing+=lambda:save_place130(window,'viewer')
-    def closed():
-        if viewer_windows200.get(sid) is window:viewer_windows200.pop(sid,None)
-    window.events.closed+=closed
+    tell200(window,'seekViewer200',params);bring200('viewer',window)
+    return {}
+
+class_window200={}
+def class_action200(params):
+    sid=params.get('sid')
+    require(native is not None and sid in projects,'Откройте проект в программе')
+    window=class_window200.get('window')
+    if window:
+        spare200.pop('class',None)
+        tell200(window,'showClass200',params);bring200('class',window)
+        return {}
+    class_window200['window']=ready_window200('class','Классификатор ЕСКД · ОКБСП',page200('class',params),(1400,860),(760,480),on_top=params.get('top') is not False)
     return {}
 
 mini_window200=None
 def mini_action200(params):
     global mini_window200
-    if params.get("action") in ("viewer","closeViewer"):return viewer_action200(params)
+    if params.get("action") in ("viewer","closeViewer","warm"):return viewer_action200(params)
+    if params.get("action")=="class":return class_action200(params)
     require(params.get('action')=='show','Неизвестная команда окна структуры')
     sid=params.get('sid')
     require(sid in projects,'Откройте проект заново')
@@ -51,5 +101,7 @@ def mini_action200(params):
     window.events.closed+=closed
     return {}
 def close_mini200():
-    for window in list(viewer_windows200.values()):window.destroy()
+    global leaving200
+    leaving200=True
+    for window in {id(w):w for w in (*viewer_windows200.values(),*spare200.values(),*class_window200.values())}.values():window.destroy()
     if mini_window200:mini_window200.destroy()

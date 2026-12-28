@@ -3,14 +3,14 @@
 // Prototype: prototypes/explorer-viewer.html.
 files111.ticks=new Map()       // the marked files: path -> item, for «Печать отмеченных»
 files111.ticksView=''
-const lookFilters111=[['all','Все'],['pdf','PDF',e=>e==='.pdf'],['draw','Чертежи',e=>['.cdw','.spw','.frw'].includes(e)],['model','Модели',e=>['.m3d','.a3d','.step','.stp'].includes(e)],['other','Прочее',e=>!['.pdf','.cdw','.spw','.frw','.m3d','.a3d','.step','.stp'].includes(e)]]
+const lookFilters111=[['all','Все'],['pdf','PDF',e=>e==='.pdf'],['draw','Чертежи',e=>['.cdw','.spw','.frw'].includes(e)],['izv','ИЗВ',(ext,x)=>!!x&&noticeFileKind200(x)],['model','Модели',e=>['.m3d','.a3d','.step','.stp'].includes(e)],['other','Прочее',e=>!['.pdf','.cdw','.spw','.frw','.m3d','.a3d','.step','.stp'].includes(e)]]
 const look111={page:0,count:1,url:null,zoom:false,wide:false,key:'',turn:0,last:0,wait:0}
 function looking111(){return !!files111Look().look111&&inFolder111()}
 function lookFilter111(){return lookFilters111.find(f=>f[0]===(files111Look().lookFilter||'all'))||lookFilters111[0]}
 // The rows of the list in the mode: the folders only with «Все».
 function lookItems111(){
  const f=lookFilter111()
- return sorted111().filter(x=>x.dir?f[0]==='all':!f[2]||f[2](x.ext))
+ return sorted111().filter(x=>x.dir?f[0]==='all':!f[2]||f[2](x.ext,x))
 }
 function lookCurrent111(){
  const list=lookItems111()

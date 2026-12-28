@@ -1,7 +1,7 @@
 
 
 def pin_window(params):
-    window=mini_window200 if params.get('small') else native
+    window=class_window200.get('window') if params.get('window')=='class' else mini_window200 if params.get('small') else native
     if window is not None:
         if params.get('toggle'):window.on_top=not window.on_top
         return dict(pinned=window.on_top)

@@ -72,7 +72,8 @@ async function revealFile111(filename){
  }
  // The chip of another kind of files («Модели») would hide the drawing that is looked for.
  const only=lookFilter111()[2],name=baseName77(filename)
- if(only&&!only('.'+name.split('.').pop().toLowerCase())){files111Look().lookFilter=lookFilters111.find(f=>!f[2])[0];savePrefs()}
+ const ext='.'+name.split('.').pop().toLowerCase()
+ if(only&&!only(ext,{name,ext,path:filename})){files111Look().lookFilter=lookFilters111.find(f=>!f[2])[0];savePrefs()}
  await goPath111(filename)
  const at=relPath111(filename)
  if(at&&!files111.more&&!files111.items.some(x=>x.path.toLowerCase()===at.path.toLowerCase()))folderNote111('Файла нет в папке · '+name,true)

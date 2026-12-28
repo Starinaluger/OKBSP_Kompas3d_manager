@@ -16,6 +16,8 @@ function typeIcon200(k){
   bought:'<g '+line+'><path '+full+' d="M9 3.5l7 4-7 4-7-4z"/><path d="M4.3 9.4v3M6.7 10.8v3M11.3 10.8v3M13.7 9.4v3"/></g>',
   // A sheet with the lines of a table (the user, 2026-12-27); it was a pile of sheets.
   spec:'<g '+line+'><path d="M3.8 1.8h6.7l3.7 3.7v10.7H3.8z"/><path '+full+' d="M10.5 1.8v3.7h3.7z"/><path d="M6.3 8.6h5.4M6.3 11h5.4M6.3 13.4h3.4"/></g>',
+  // A sheet with the triangle of a change.
+  izv:'<g '+line+'><path d="M3.8 1.8h6.7l3.7 3.7v10.7H3.8z"/><path '+full+' d="M9 7.6l2.9 5.2H6.1z"/></g>',
   draw:'<g '+line+'><path d="M9 3.5 16.5 9 9 14.5 1.5 9z"/><path '+full+' d="M5.3 9 9 6.3 12.7 9 9 11.7z"/></g>'}
  return '<svg viewBox="0 0 18 18" aria-hidden="true">'+(all[k]||all.other)+'</svg>'
 }

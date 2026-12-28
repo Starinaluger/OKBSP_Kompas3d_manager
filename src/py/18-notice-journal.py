@@ -164,7 +164,8 @@ def notice_journal200():
             if (x['number'],x['change'])!=(body['number'],body['change']):say('warn','В '+folder(p)+' лежит другое: «'+x['number']+'», '+(', '.join(x['change']) or 'без обозначений'))
         file=main[0] if main else word or pdf
         sets.setdefault(group,dict(name=name,total=want,items=[]))['items'].append(dict(key=key,n=n,number=name+('-'+str(n) if n else ''),issues=issues,docs=docs,
-            file=notice_file200(file,base) if file else None,pdf=notice_file200(pdf,base) if pdf and pdf!=file else None,**{k:body[k] for k in ('date','reason','text','change','cancel','add')}))
+            file=notice_file200(file,base) if file else None,
+            izm=max((int(x['izm']) for data,_ in cited.get(key,{}).values() for x in data['changes'] if notice_key200(x['number'])==key and str(x['izm']).isdigit()),default=0),pdf=notice_file200(pdf,base) if pdf and pdf!=file else None,**{k:body[k] for k in ('date','reason','text','change','cancel','add')}))
     out=sorted(sets.items(),key=lambda x:x[1]['name'],reverse=True)
     for group,s in out:
         s['items'].sort(key=lambda x:x['n']);s['issues']=[];want=s['total'];numbers={x['n'] for x in s['items'] if x['n']}

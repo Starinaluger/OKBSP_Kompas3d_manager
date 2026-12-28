@@ -178,7 +178,7 @@ function specPaint200(el,p){
  if(rows&&p===strip190.pages[strip190.current])stateAges200(e.s)
 }
 function zonesPaint200(){
- drawGraphs200()
+ drawGraphs200();firstAll200()
  const s=strip190
  if(!s.scroll)return
  for(const el of s.scroll.querySelectorAll('[data-page190]'))if(el.painted190)zonePage200(el)

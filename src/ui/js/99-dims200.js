@@ -2,11 +2,51 @@
 // its sheet, a dot at each loose end. The sheet comes first, the marks later: КОМПАС reads the sizes (POST /dims200, 18-dims.py), once for each version of the file.
 // Off by default (look.dimCheck200). A size left free on purpose: right button → «Не проверять», the same list as the other remarks (67-skips200.js).
 paths.ok200='M5 12.5l4.5 4.5L19 7.5'
-const dims200={project:'',got:new Map(),busy:''}
+const dims200={project:'',got:new Map(),known:new Map(),busy:''}
 const dimsOn200=()=>local&&!!look.dimCheck200
 const dimKey200=p=>!p||p.spec||specPage200(p)?'':p.pdf?drawingOf200(p):/\.cdw$/i.test(snapshot.files[p.key]||'')?p.key:''
+function looseDims200(r){
+ if(!dimsOn200()||r.error||r.old200)return []
+ const live=[dimsGot200(r.key),dims200.known.get(r.key)].find(x=>x?.version&&x.version===r.version)
+ return dimFree200(r.key,live||(r.pending?null:r.dimensions200))
+}
+// The violet dot of a row of «Структура» (marks88 in 23-links.js): its drawings with loose sizes, [[key, sizes]].
+function dimRow200(r,drawn){
+ if(!dimsOn200()||!r.docs?.length||unchecked113(r))return []
+ return r.docs.map(key=>{
+  const got=dimsGot200(key),item=drawn?.get(key)
+  return [key,dimFree200(key,got?.free?got:dims200.known.get(key)||(item?.pending?null:item?.dimensions200))]
+ }).filter(x=>x[1].length)
+}
+function dimRowTip200(list){
+ return list.length?'Отвязаны размеры · '+list.reduce((n,x)=>n+x[1].length,0)+'\n'+list.map(([key,free])=>(list.length>1?baseName77(snapshot.files[key])+'\n':'')+free.slice(0,6).map(dimText200).join('\n')+(free.length>6?'\nи ещё '+(free.length-6):'')).join('\n')+'\nЩелчок — показать на чертеже':''
+}
+// The drawings read in the earlier sessions: asked once for a reading of the project, КОМПАС is not needed.
+async function dimsKnown200(){
+ if(!dimsOn200()||!snapshot.project||!snapshot.settled200)return
+ dimsGot200('')
+ const at=snapshot.project+'|'+snapshot.stamp
+ if(dims200.asked===at)return
+ dims200.asked=at
+ try{
+  const res=await request('/dims200',{known:true,quiet:true})
+  if(at!==snapshot.project+'|'+snapshot.stamp)return
+  dimsGot200('');dims200.known=new Map(Object.entries(res.known||{}))
+  scheduleCount181()
+  if(drawShown200())$('dwBody').dimsChanged200?.()
+ }catch{}
+}
+// A click on the dot: the drawing in the other half, the first loose size is chosen as soon as the marks are there.
+function dimsShow200(r){
+ const list=dimRow200(r,drawings88())
+ if(!list.length)return
+ dims200.wish={keys:list.map(x=>x[0]),till:Date.now()+20000}
+ showDoc200({...r,docs:dims200.wish.keys},'docs')
+}
 function dimsGot200(key){
- if(dims200.project!==snapshot.project){dims200.project=snapshot.project;dims200.got=new Map()}
+ if(dims200.project!==snapshot.project||dims200.stamp!==snapshot.stamp){
+  dims200.project=snapshot.project;dims200.stamp=snapshot.stamp;dims200.got=new Map();dims200.known=new Map()
+ }
  return dims200.got.get(key)
 }
 const dimFree200=(key,got)=>(got?.free||[]).filter(x=>!skipOn200(key,x.sign))
@@ -16,8 +56,12 @@ const dimHalf200=x=>x.ends?.length===1
 const dimFits200=(p,got)=>!(got.oldPdf&&p.pdf&&!look.stripCdw200)
 function dimsPage200(el){
  el.querySelector('.dims200')?.remove()
- const p=dimsOn200()&&strip190.pages[+el.dataset.page190],key=p&&dimKey200(p),got=key&&dimsGot200(key),size=got?.sheets?.[p.page]
- if(!size||!dimFits200(p,got))return
+ const p=dimsOn200()&&strip190.pages[+el.dataset.page190],key=p&&dimKey200(p)
+ if(key)dimOverlay200(el,p,key,dimsGot200(key))
+}
+function dimOverlay200(el,p,key,got,field=false){
+ const size=got?.sheets?.[p.page]
+ if(!size||(field?got.oldPdf&&p.pdf:!dimFits200(p,got)))return
  const list=dimFree200(key,got).filter(x=>x.page===p.page)
  if(!list.length)return
  const [w,h]=size,box=document.createElement('div')
@@ -30,6 +74,7 @@ function dimsPage200(el){
 }
 function dimsPaint200(){
  for(const el of strip190.scroll?.querySelectorAll('[data-page190]')||[])if(el.painted190)dimsPage200(el)
+ if(strip190.field200)fieldDims200(strip190.field200)
  dimsNote200()
 }
 // One place in the line under the sheet: what is found, and the way to the next one.
@@ -56,10 +101,12 @@ function dimsNote200(){
 function dimsRest200(){
  const s=strip190
  clearTimeout(s.dims200);dimsNote200()
+ if(s.field200){fieldDims200(s.field200);return}
  if(!dimsOn200()||!s.box||s.box.hidden)return
  const p=s.pages[s.current],key=dimKey200(p),project=snapshot.project
  if(!key)return
- const here=()=>dimsOn200()&&snapshot.project===project&&s.pages[s.current]===p&&!s.box.hidden
+ const stamp=snapshot.stamp
+ const here=()=>dimsOn200()&&!s.field200&&snapshot.stamp===stamp&&snapshot.project===project&&s.pages[s.current]===p&&!s.box.hidden
  const ask=async ready=>{
   if(!here())return
   if(document.body.classList.contains('busy')||dims200.busy)return void(s.dims200=setTimeout(()=>ask(ready),400))
@@ -67,17 +114,22 @@ function dimsRest200(){
   let got
   try{got=await request('/dims200',{key,pdf:p.pdf?p.key:'',ready,quiet:true})}catch(e){got={error:e.message}}
   finally{dims200.busy=''}
-  if(snapshot.project!==project)return
+  if(snapshot.project!==project||snapshot.stamp!==stamp)return
   if(got.state==='ask'){dimsGot200(key);dims200.got.delete(key);inStrip200(s.n,dimsPaint200);s.dims200=setTimeout(()=>ask(false),700);return}
-  dimsGot200(key);dims200.got.set(key,got)
-  for(const x of Object.values(window.strips200||{1:s}))if(x.box&&!x.box.hidden)inStrip200(x.n,dimsPaint200)
+  dimsGot200(key);dims200.got.set(key,got);scheduleCount181()
+  if(drawShown200())$('dwBody').dimsChanged200?.(key)
+  for(const x of Object.values(strips200))if(x.box&&!x.box.hidden)inStrip200(x.n,dimsPaint200)
+  const wish=dims200.wish
+  if(wish?.keys.includes(key)){dims200.wish=null;if(wish.till>Date.now()&&dimFits200(p,got))inStrip200(s.n,()=>{s.dimAt200='';dimsNext200()})}
  }
  s.dims200=setTimeout(()=>ask(true),200)
 }
 function dimsSwitch200(){
  if(look.dimCheck200)delete look.dimCheck200;else look.dimCheck200=true
- savePrefs();strip190.dimAt200=''
- for(const x of Object.values(window.strips200||{1:strip190}))if(x.box)inStrip200(x.n,()=>{dimsPaint200();dimsRest200()})
+ if(look.dimCheck200)for(const [key,got] of dims200.got)if(got?.error||got?.missed)dims200.got.delete(key)
+ savePrefs();strip190.dimAt200='';scheduleCount181()
+ if(drawShown200())$('dwBody').dimsChanged200?.()
+ for(const x of Object.values(strips200))if(x.box)inStrip200(x.n,()=>{dimsPaint200();dimsRest200()})
 }
 function dimsChoose200(sign){
  strip190.dimAt200=sign
@@ -108,6 +160,8 @@ function dimsNext200(){
  fileSwitch200=()=>{turn();dimsPaint200()}
  zonesPaint200=()=>{paint();dimsNote200()}
  zoneCurrent200=()=>{current();dimsRest200()}
+ const count=count181
+ count181=()=>{count();dimsKnown200()}
  // A click on a mark only chooses it: the sheet under it neither turns nor grows.
  const own=e=>e.target.closest?.('.strip190 [data-dim200]')
  window.addEventListener('click',e=>{const g=own(e);if(g){e.stopPropagation();e.preventDefault();dimsChoose200(g.dataset.dim200)}},true)

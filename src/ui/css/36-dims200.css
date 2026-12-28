@@ -1,5 +1,8 @@
 /* «Проверка размеров» (99-dims200.js): the sizes without a link over the sheet, as .zones200 lies on it, and the note under it. */
-.strip190{--dim200:#d6219c}
+.strip190,.field200{--dim200:#d6219c}
+.fieldSheet200>.dims200{width:100%;height:100%;overflow:hidden}
+.fieldSheet200>.dims200 .hit{pointer-events:none}
+.fieldDims200{font-variant-numeric:tabular-nums;white-space:nowrap}
 .dims200{position:absolute;inset:0;margin:auto;aspect-ratio:var(--ratio200);width:min(100%,calc(var(--h190,600px)*var(--z190)*var(--ratio200)));pointer-events:none;z-index:2}
 .dims200 svg{display:block;width:100%;height:100%;overflow:visible}
 .dims200 path{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}

@@ -3,7 +3,7 @@
 import threading,traceback
 LOG_DAYS200=14
 # Requests that write files or make documents. The others are logged only when they fail or take long.
-LOGGED200=('/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/projection','/cdw','/datasheet200','/remove','/trash','/restore','/excel','/export','/print','/update')
+LOGGED200=('/notices200','/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/projection','/cdw','/datasheet200','/remove','/trash','/restore','/excel','/export','/print','/update')
 log_lock200=threading.Lock()
 log_now200=threading.local()
 log_last200={}
@@ -85,9 +85,11 @@ def laps_log200(laps):
     for name,row in files.items():log200('  время '+format(sum(row.values()),'.1f')+' с · '+name+': '+say(row))
     log200('  время по шагам, всего '+format(whole,'.1f')+' с: '+say(kinds))
 def logged200(path,params,work):
-    on=path in LOGGED200;started=time.perf_counter()
+    notice=path=='/notices200'
+    on=path in LOGGED200 and (not notice or params.get('action') in ('draft-pdf','draft-save','group-new','group-save','attach','detach'))
+    started=time.perf_counter()
     if on:
-        log200('> '+path+' '+json.dumps(params,ensure_ascii=False)[:1500])
+        log200('> '+path+' '+json.dumps({'action':params.get('action')} if notice else params,ensure_ascii=False)[:1500])
         log_now200.on=True;log_now200.laps=[];log_now200.plan=None
         log_now200.feed=path!='/update' and not (isinstance(params,dict) and params.get('quiet'));log_now200.live=0
         lap200('подготовка')

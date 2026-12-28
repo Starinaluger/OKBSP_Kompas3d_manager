@@ -25,7 +25,7 @@ function skipSet200(key,x,on){
  noteStatus(on?'Не проверяется · '+x.t+'. Вернуть: «Замечания» → «Отключённые проверки»':'Проверка возвращена · '+x.t)
 }
 function skipsPaint200(){
- zones200.issues=null;zonesPaint200()
+ zones200.issues=null;zonesPaint200();dotsPaint200()
  if(session150&&$('spSheets150'))paintIssues200()
  if(drawShown200())rebuild33?.()
  count181()

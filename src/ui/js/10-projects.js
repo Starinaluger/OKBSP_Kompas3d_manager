@@ -3,6 +3,7 @@ let nativeClient=false,buy='',buySearch='',buySort='name',buyDir=1,visiblePurcha
 // «Проводник» without a project (26-files-free.js): free111 — it is shown, freeTab111 — its tab is open.
 let free111=false,freeTab111=false
 function paintTabs(){
+ if(remarksHere200()&&$('remarks181').dataset.project===snapshot.project)scheduleCount181();else count181()
 $('homeTab56').setAttribute('aria-pressed',String(homeVisible56))
 const items=[...tabs].map(([sid,s])=>'<div data-key111="'+esc(sid)+'" title="'+esc(s.rows[0].filename)+'" class="project '+(!homeVisible56&&!blankTab&&!free111&&snapshot.project===sid?'current':'')+'"><button data-proj="'+sid+'" title="'+esc(s.rows[0].filename)+'">'+icon('tree')+'<span class="tabText200">'+(views.get(sid)?.dirty?'• ':'')+esc(s.rows[0].name)+'</span></button>'+(tabs.size>1?'<button title="Закрыть вкладку" data-drop="'+sid+'">×</button>':'')+'</div>')
 // «Проводник» keeps its place among the projects: look.freeAt111 projects stand before it.
@@ -36,6 +37,8 @@ if(v){
 $('query').value=v.query
 $('buySearch').value=buySearch
 }
+// What the eye has put out comes folded every time the project is opened.
+eyeDone200=null
 setOutside(false);render()
 drawBadge();if(v)table.parentNode.scrollTop=v.scroll
 $('msg').textContent=''
@@ -275,14 +278,27 @@ if(detachedF200){
  activate(s)
  document.body.classList.add('detachedF200')
  view190Toggle(true)
- window.seekViewer200=id=>{
+ // The window is kept when it is closed: it can come back with another project or with a table read anew.
+ window.seekViewer200=async(sid,id,stamp)=>{
+  if(sid!==snapshot.project||stamp&&stamp!==snapshot.stamp){
+   const s=(await request('/tabs')).items.find(x=>x.project===sid)
+   if(!s)return
+   tabs.clear();views.clear();activate(s);view190Toggle(true)
+  }
   if(!data[id])return
   const row=$('rows').querySelector('tr[data-id="'+Number(id)+'"]')
   if(row)indicateRow40(row)
   showDock36($('rows'),row||{dataset:{id:String(id)}},true)
  }
- window.seekViewer200(new URLSearchParams(location.search).get('row'))
+ window.seekViewer200(detachedF200,+new URLSearchParams(location.search).get('row'))
  return
+ }
+if(class200){
+ const s=state.items.find(x=>x.project===class200)
+ projectReady=true
+ if(!s)return noteStatus('Проект закрыт')
+ activate(s)
+ return classWindow200(+new URLSearchParams(location.search).get('row'))
 }
 if(small200){
  const s=state.items.find(x=>x.project===small200)||state.items.find(x=>x.project===state.active)
@@ -292,6 +308,7 @@ if(small200){
 freeTab111=!!look.freeTab111
 let ord=look.tabOrder||[]
 state.items.slice().sort((a,b)=>(ord.indexOf(a.project)+1||1e6)-(ord.indexOf(b.project)+1||1e6)).forEach(s=>tabs.set(s.project,s))
+warmViewer200()
 if(tabs.size)activate(tabs.get(state.active)||state.items[0])
 else{blankTab=true;paintTabs();$('workspace').hidden=true;$('welcome').hidden=false}
 projectReady=true;savePrefs()

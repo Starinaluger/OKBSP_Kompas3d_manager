@@ -7,7 +7,7 @@ function templatesPanel200(){
  const row=([k,title,about])=>'<div class="template200"><label for="template200-'+k+'">'+title+(about?'<small>'+about+'</small>':'')+'<small class="err" data-lost200="'+k+'" hidden>Файл не найден</small></label>'+
   '<input type="text" id="template200-'+k+'" data-template200="'+k+'" spellcheck="false" placeholder="Не указан" value="'+esc(look.templates200?.[k]||'')+'"><button type="button" data-pick200="'+k+'">Выбрать…</button></div>'
  return '<section id="templates200" hidden><div class="card74"><h4>Папка с шаблонами</h4><p class="muted">Программа сама найдёт в ней файлы по названиям и заполнит пути.</p><button type="button" id="templatesFolder200">Выбрать папку…</button><p id="templatesFound200" hidden></p></div>'+
-  templates200.map(([title,rows])=>card74(title,rows.map(row).join(''))).join('')+'<p class="muted">Сейчас программа применяет бланк СП. Остальные пути пока только хранятся.</p></section>'
+  templates200.map(([title,rows])=>card74(title,rows.map(row).join(''))).join('')+'<p class="muted">Для выпуска извещения выберите однолистовой CDW с оформлением 72. Изменяется только копия.</p></section>'
 }
 const templateFields200=()=>[...document.querySelectorAll('[data-template200]')]
 async function checkTemplates200(){

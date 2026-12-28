@@ -280,6 +280,7 @@ if(detachedF200){
  view190Toggle(true)
  // The window is kept when it is closed: it can come back with another project or with a table read anew.
  window.seekViewer200=async(sid,id,stamp)=>{
+  lookTake200()
   if(sid!==snapshot.project||stamp&&stamp!==snapshot.stamp){
    const s=(await request('/tabs')).items.find(x=>x.project===sid)
    if(!s)return

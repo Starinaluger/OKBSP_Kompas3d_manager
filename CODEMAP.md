@@ -738,7 +738,7 @@ showDrawings — состояние панели и выбор строк
 ### 10-projects.js
 Вкладки, архив и домашняя страница
 
-`paintTabs`:5, `stash`:14, `activate`:20, `switchTab`:47, `addProject`:57, `close`:81, `bindTabMove111`:91, `place`:99, `move`:105, `up`:114, `orderTabs111`:130, `closeTab200`:141, `send`:170, `bytes79`:177, `archive79`:178, `watchArchive79`:191, `free`:193, `newTab`:213, `leaveBlank`:224, `hasFiles`:233, `dragOff`:234, `initTabs`:265, `openHome56`:321, `closeHome56`:334, `drawHome56`:338, `loadNext`:345, `pathField76`:368, `homePath76`:373, `bindPick76`:374, `saveHome76`:386, `addHome76`:393, `hint`:395, `editHome56`:403, `editTilePicture121`:422, `setFile`:430, `save`:443, `paste`:471, `bindTileMove56`:521, `clear`:531, `move`:532, `up`:547
+`paintTabs`:5, `stash`:14, `activate`:20, `switchTab`:47, `addProject`:57, `close`:81, `bindTabMove111`:91, `place`:99, `move`:105, `up`:114, `orderTabs111`:130, `closeTab200`:141, `send`:170, `bytes79`:177, `archive79`:178, `watchArchive79`:191, `free`:193, `newTab`:213, `leaveBlank`:224, `hasFiles`:233, `dragOff`:234, `initTabs`:265, `openHome56`:322, `closeHome56`:335, `drawHome56`:339, `loadNext`:346, `pathField76`:369, `homePath76`:374, `bindPick76`:375, `saveHome76`:387, `addHome76`:394, `hint`:396, `editHome56`:404, `editTilePicture121`:423, `setFile`:431, `save`:444, `paste`:472, `bindTileMove56`:522, `clear`:532, `move`:533, `up`:548
 
 ### 10-browse.js
 Встроенный проводник выбора сборки `pickAssembly113`: домашняя папка, диски, окно Windows как запасной вариант
@@ -1258,7 +1258,7 @@ mountBars72 — группы, кнопки, перенос старых наст
 ### 98-small200.js
 —
 
-`follow200`:20, `later`:24, `openSmall200`:40, `take`:67, `draw`:68, `keep`:73, `show`:74
+`lookTake200`:23, `pick`:25, `follow200`:39, `later`:43, `openSmall200`:59, `take`:86, `draw`:87, `keep`:92, `show`:93
 
 ### 99-half-export200.js
 —

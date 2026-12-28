@@ -29,6 +29,7 @@ if(class200){
  // A table read anew is taken when the window is asked for again, not under the hands.
  if(talk200.link)talk200.link.onmessage=null
  window.showClass200=async(sid,row,stamp)=>{
+  lookTake200()
   if(sid!==snapshot.project||stamp&&stamp!==snapshot.stamp){
    const s=(await request('/tabs')).items.find(x=>x.project===sid)
    if(!s)return

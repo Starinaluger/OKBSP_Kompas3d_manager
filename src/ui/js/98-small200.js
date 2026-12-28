@@ -17,6 +17,25 @@ const talk200={known:new Map(),link:window.BroadcastChannel?new BroadcastChannel
  }
  if(talk200.link)talk200.link.onmessage=e=>{talk200.wait=e.data;talk200.said='';follow200()}
 }
+// The other windows of the program («Просмотр», «Структура», the classifier) look as the main one: its theme and «Внешний вид» come from
+// localStorage, where savePrefs of the main window puts them. A hidden window takes them too, and once more when it is shown.
+const lookKeys200='align38 asmColors200 asmOpen111 asmRows200 badges200 bold brackets111 buttons200 colors darkSheet200 dwOpen111 fillSet76 font fontColumns38 format46 glyph200 italic mainH200 miniH200 noGrid200 noRails200 openH111 partH200 round200 rowH rows size skin200 step200 structureRow200 subH200 tc200 tcBefore200 typeColors64 typeLabels60'.split(' ')
+function lookTake200(){
+ if(!detachedF200&&!class200&&!small200)return
+ const pick=()=>JSON.stringify([dark,darkOwn200,schemes,lookKeys200.map(k=>look[k])]),was=pick()
+ try{
+  const own=JSON.parse(localStorage.okbsp3).dark,names=JSON.parse(localStorage.okbspThemes||'null'),p=JSON.parse(localStorage.okbspLook||'null')
+  darkOwn200=typeof own==='boolean';dark=darkOwn200?own:system200.matches
+  if(paletteDefs[names?.light]&&paletteDefs[names?.dark])schemes=names
+  if(p)for(const k of lookKeys200)if(k in p)look[k]=p[k];else delete look[k]
+ }catch{return}
+ if(pick()===was)return
+ theme();height33();formats46()
+ if(strip190.box)stripDark200()
+ if(snapshot?.project&&!document.activeElement?.closest('td'))render()
+}
+addEventListener('storage',e=>{if(['okbsp3','okbspThemes','okbspLook'].includes(e.key)){clearTimeout(talk200.look);talk200.look=setTimeout(lookTake200,30)}})
+addEventListener('focus',lookTake200)
 async function follow200(){
  const w=talk200.wait
  clearTimeout(talk200.timer)

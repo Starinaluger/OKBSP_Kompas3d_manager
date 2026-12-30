@@ -1,0 +1,196 @@
+/* The measured part in the classifier (05-class-view.js). */
+#class71,.solid200{--sign-base:#3d86e8;--sign-hole:#2fa566;--sign-groove:#e0862a;--sign-thread:#a066e0;--sign-skip:#8b9390;--sign-body:#dbe1e4;--sign-ink:#2c3538;--sign-line:#7b868a;--sign-over:#e06a00}
+body.dark :is(#class71,.solid200){--sign-body:#a9b3b7;--sign-ink:#101415;--sign-over:#ff9d2e}
+#class71 .view200[hidden],#class71 .view200 [hidden]{display:none!important}
+#class71 .part74>.view200{flex:1.2 1 220px;min-height:200px}
+/* The small picture kept in a dropped model says less than its geometry. */
+#class71 .part74:has(.view200:not([hidden],.said200))>figure[data-model]{display:none}
+@media(max-width:1180px){
+ /* One column: the page scrolls, the drawing and the part keep their height. */
+ .class200 #class71 .window74{height:auto}
+ #class71 .split74{flex:none}
+ #class71 .part74{overflow:visible}
+ #class71 .part74>.view200{flex:none;height:340px}
+}
+#class71 .part74>.view200.said200{flex:none;min-height:0;height:auto}
+/* «Деталь | Линии | Чертёж» stands in the place of the captions, only the chosen picture is shown. */
+#class71 .part74[data-look]{position:relative}
+#class71 .look200{position:absolute;top:0;left:0;z-index:1}
+#class71 .look200[hidden],#class71 .look200 [hidden]{display:none}
+#class71 [data-look] .drawHead74{min-height:32px}
+#class71 [data-look]>figure:not(.big74) .drawHead74 span{visibility:hidden}
+#class71 [data-look=part]>[data-drawing]:not(.big74),#class71 [data-look=sheet]>.view200{display:none}
+#class71 .stage200,.solid200 .stage200{flex:1;min-height:0;position:relative;overflow:hidden;cursor:grab;touch-action:none;border-radius:6px}
+#class71 .stage200:active,.solid200 .stage200:active{cursor:grabbing}
+#class71 .stage200:focus-visible{outline:1px solid var(--ui-accent);outline-offset:-1px}
+#class71 .stage200 canvas,.solid200 .stage200 canvas{position:absolute;inset:0;width:100%;height:100%}
+#class71 .legend200{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:12px;margin-top:4px}
+#class71 .legend200 span{display:flex;gap:6px;align-items:center;cursor:default}
+#class71 .legend200 i{width:12px;height:3px;border-radius:2px}
+#class71 .legend200 .base{background:var(--sign-base)}#class71 .legend200 .hole{background:var(--sign-hole)}#class71 .legend200 .groove{background:var(--sign-groove)}#class71 .legend200 .thread{background:var(--sign-thread)}#class71 .legend200 .skip{background:var(--sign-skip)}
+#class71 .why74 .seen200{cursor:default;border-radius:4px;outline-offset:2px}
+#class71 .why74 span.seen200:is(:hover,:focus-visible){color:var(--ui-accent)}
+/* The solid part in place of the picture of a model in «Просмотр» (99-solid-preview.js). The picture keeps its width: a hidden one is not loaded. */
+.solid200{position:relative;flex:none;height:0;order:1;width:100%;z-index:1}
+.dock36>.solid200[hidden],.dock36>.picture36[hidden]~.solid200{display:none!important}
+.solid200.on200{flex:1;height:auto;min-height:0;display:flex;flex-direction:column}
+.dock36 .picture36:has(~.solid200.on200){flex:none;height:0;min-height:0;visibility:hidden}
+.solid200>div,.solid200 .stage200{width:100%}
+.solid200>div{flex:1;min-height:0;display:flex;flex-direction:column}
+.solid200>div[hidden],.solid200 [data-home][hidden]{display:none}
+.solid200 [data-home]{position:absolute;left:8px;bottom:8px}
+.solid200>p{position:absolute;right:8px;bottom:8px;margin:0;display:flex;gap:8px;align-items:center;max-width:calc(100% - 16px)}
+.solid200 [role=status]{font-size:12px;color:var(--ui-muted);background:var(--ui-surface);padding:2px 6px;border-radius:5px}
+.solid200 [role=status]:empty{display:none}
+.solid200 [data-solid]{flex:none}
+.dock36.modelled200 .solid200 [data-solid]{display:none!important}
+.fileSwitch200 button[data-look200=solid]{width:auto;min-width:5em;padding:0 7px!important}
+.fileSwitch200 [data-look200=solid][aria-busy=true]{cursor:progress}
+.solid200 [data-solid][aria-pressed=true]{color:var(--ui-accent)}
+
+.solid200 .solidInfo200,.solid200 .thread200,.solid200 .measure200 output{position:absolute;pointer-events:none;background:var(--ui-surface);color:var(--ui-text);font-size:12px;padding:4px 7px;border-radius:5px;max-width:calc(100% - 16px);overflow-wrap:anywhere}
+.solid200:not(.on200) .solidInfo200,.solid200 .measure200 output:empty,.solid200 .measure200[hidden]{display:none}
+.solid200 .thread200{z-index:2;border-left:3px solid var(--sign-thread)}
+.solid200 .measure200 button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--ui-bg)!important}
+.solid200 .stage200.ruler200{cursor:crosshair}
+.solid200 .stage200 .points200{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:1;stroke:#df5825;stroke-width:2;fill:white}
+
+.solid200 .solidInfo200 span{display:block;color:var(--ui-muted);font-size:11px}
+.solid200 .measure200 output:empty{display:none}
+.solid200 .measure200 [hidden]{display:none!important}
+/* «?»: over the picture, the buttons stay in reach. */
+.solid200 .about200{position:absolute;inset:44px 8px 8px;z-index:5;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px 16px;border:1px solid var(--ui-edge);border-radius:8px;background:var(--ui-surface);color:var(--ui-text);font-size:12px;user-select:text}
+/* The columns stand inside: in a box of a fixed height they went on sideways. */
+.solid200 .about200>div{columns:280px;column-gap:28px}
+.solid200 .about200[hidden],.solid200:not(.on200) .about200{display:none}
+.solid200 .about200 section{break-inside:avoid;margin:0 0 14px}
+.solid200 .about200 h4{margin:0 0 4px;font-size:13px}
+.solid200 .about200 dl{margin:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:3px 10px;line-height:1.35}
+.solid200 .about200 dt{color:var(--ui-muted)}.solid200 .about200 dd{margin:0}
+.solid200 .measure200 [data-about]{min-width:28px;font-weight:600}
+.solid200 .outs200>b{display:flex;align-items:center}
+.solid200 .outs200 [data-all]{font-size:11px}
+.solid200 .outs200 [data-back]{width:26px;padding:0 4px;display:grid;place-items:center}
+.solid200 :is(.fades200 label,.outs200>div>div):not(:hover,:focus-within) input,.solid200 :is(.fades200 label,.outs200>div>div):not(:hover,:focus-within,.seen200) i{visibility:hidden}
+.solid200.stale200 [role=status]{color:var(--ui-text);border-left:3px solid #d9822b}
+.solid200.stale200 [data-again]{background:var(--ui-accent)!important;color:var(--ui-bg)!important}
+.solid200 .clash200 input{width:62px;font:inherit}
+.solid200 .clash200>div{overflow:auto;overscroll-behavior:contain;min-height:0;display:flex;flex-direction:column;gap:2px}
+.solid200 .clash200 label{display:flex;align-items:center;gap:5px}
+.solid200 .clash200 [data-set]{margin-left:auto;font:inherit;min-height:26px;padding:3px 8px}
+.solid200 .clash200 .head200 i{font-style:normal;font-weight:400;color:var(--ui-muted)}
+.solid200 .clash200>div button:not([data-eye]){font:inherit;text-align:left;display:grid;grid-template-columns:1fr auto;gap:0 8px;height:auto;min-height:26px;padding:4px 6px;white-space:normal;flex:none}
+.solid200 .clash200>div button[aria-pressed=true]{outline:1px solid var(--ui-accent)}
+.solid200 .clash200 b{color:#e0343a;white-space:nowrap}
+.solid200 .clash200 small{grid-column:1/-1;color:var(--ui-muted)}
+.solid200.loading200{flex:1;height:auto;min-height:0;display:flex;flex-direction:column}
+.dock36 .picture36:has(~.solid200.loading200){flex:none;height:0;min-height:0;visibility:hidden}
+.solid200 .load200{position:absolute;inset:0;margin:auto;z-index:4;width:min(360px,calc(100% - 24px));height:max-content;display:grid;justify-items:center;gap:6px;padding:16px;border-radius:8px;background:var(--ui-surface);color:var(--ui-text);font-size:13px;text-align:center;pointer-events:none}
+.solid200 .load200[hidden]{display:none}
+.solid200 .load200 i{width:32px;height:32px;margin-bottom:4px;border:3px solid var(--ui-accent);border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
+.solid200 .load200 b{font-weight:600;overflow-wrap:anywhere}
+.solid200 .load200 span,.solid200 .load200 small{color:var(--ui-muted);font-size:12px;min-height:16px;font-variant-numeric:tabular-nums}
+.solid200 .load200 progress{width:100%;height:4px;accent-color:var(--ui-accent)}
+.solid200.loading200 .clash200{display:none}
+.solid200 .clash200>div>div{display:flex;flex:none;align-items:center}
+.solid200 .clash200>div>div>button:first-child{flex:1;min-width:0}
+.solid200 .clash200 [data-eye]{flex:none;width:26px;min-height:26px;padding:4px;opacity:0}
+.solid200 .clash200>div>div:hover [data-eye],.solid200 .clash200 [data-eye]:focus-visible,.solid200 .clash200 .off200 [data-eye]{opacity:1}
+.solid200 .clash200 [data-eye] svg{width:16px;height:16px;display:block;color:var(--ui-muted)}
+.solid200 .clash200 .off200>button:first-child{opacity:.55}
+.solid200 .clash200>p{display:flex;gap:6px;margin:0}.solid200 .clash200>p[hidden]{display:none}
+.solid200 .clash200>p>button{font:inherit;min-height:26px;padding:3px 8px}.solid200 .clash200>p>button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--ui-bg)!important}
+/* The settings of «Пересечения». */
+.clashSet200{width:min(560px,94vw);box-sizing:border-box;background:var(--ui-surface);color:var(--ui-text);font-size:13px;overflow:hidden}
+.clashSet200[open]{display:flex;flex-direction:column}
+.clashSet200 h3{margin:0 0 8px;font-size:16px}
+.clashSet200 .body200{overflow:auto;min-height:0;padding-right:8px}
+.clashSet200 section{padding:10px 0;border-top:1px solid var(--ui-edge)}
+.clashSet200 h4{display:flex;align-items:center;justify-content:space-between;margin:0;font-size:13px}
+.clashSet200 h4 button{font-weight:400;font-size:12px;min-height:26px;padding:2px 8px}
+.clashSet200 section>p{margin:2px 0 6px;color:var(--ui-muted);font-size:12px;line-height:1.35}
+.clashSet200 textarea,.clashSet200 [data-list]{width:100%;box-sizing:border-box;font:inherit}
+.clashSet200 textarea{resize:vertical;font-family:Consolas,monospace}
+.clashSet200 label{display:flex;align-items:center;gap:6px;margin:6px 0 0}
+.clashSet200 [data-num]{width:64px}.clashSet200 [data-try]{flex:1;min-width:0}
+.clashSet200 output{display:block;min-height:18px;margin-top:4px;color:#c2571a}.clashSet200 output.ok200{color:var(--ui-accent)}
+.clashSet200 .sizes200{max-height:210px;overflow:auto;margin-bottom:6px}
+.clashSet200 table{border-collapse:collapse;width:100%}
+.clashSet200 th{position:sticky;top:0;z-index:1;background:var(--ui-surface);text-align:left;font-weight:400;font-size:12px;color:var(--ui-muted);padding:2px 4px}
+.clashSet200 td{padding:1px 4px;border:0}.clashSet200 td input{width:100%;box-sizing:border-box}.clashSet200 td:last-child{width:30px}
+.clashSet200 .bad200{min-height:18px;margin:8px 0 0;color:#e0343a}
+.clashSet200 footer{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+.solid200 .outs200 svg{width:16px;height:16px;color:var(--ui-muted)}
+@media (prefers-reduced-motion:reduce){.solid200 .load200 i{animation-duration:4s}}
+/* «Объём»: the actions stand over the picture at the left, at the right the sections and under them the tabs «Скрыто» and «Пересечения». */
+.solid200{--panel200:300px}
+.solid200 .left200{position:absolute;inset:8px 8px auto;z-index:3;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.solid200 .measure200{display:flex;gap:4px;align-items:center;flex-wrap:wrap;width:100%}
+.solid200 .measure200 button{pointer-events:auto;font:inherit;font-size:12px;min-height:28px;padding:3px 8px}
+.solid200 .solidBar200{width:100%;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.solid200 .solidBar200>div,.solid200 .solidBar200 .tabs200{display:flex;align-items:center;gap:1px;padding:2px;background:var(--ui-surface);border:1px solid var(--ui-edge);border-radius:6px;max-width:100%;box-sizing:border-box}
+.solid200 .solidBar200 button{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border:0;background:transparent;color:var(--ui-text);border-radius:4px}
+.solid200 .solidBar200 button:hover{background:color-mix(in srgb,var(--ui-accent) 14%,var(--ui-surface))}
+.solid200 .solidBar200 svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.55;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.solid200 .solidBar200 .tabs200{margin-left:auto}
+.solid200 .solidBar200 .tabs200 button[aria-selected=true]{background:color-mix(in srgb,var(--ui-accent) 17%,var(--ui-surface));color:var(--ui-accent)}
+.solid200 .tabs200 i{font-style:normal;color:var(--ui-muted);font-variant-numeric:tabular-nums}.solid200 .tabs200 i:empty{display:none}
+.solid200 .measure200 output{position:static;margin:0;max-width:100%;width:max-content;white-space:normal;font-variant-numeric:tabular-nums}
+.solid200 .left200>.solidInfo200{position:static;max-width:min(100%,360px)}
+.solid200 .side200{position:absolute;right:8px;top:calc(14px + var(--bar200,34px));bottom:8px;z-index:3;width:min(var(--panel200),calc(100% - 16px));display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;font-size:12px;color:var(--ui-text)}
+.solid200 .about200{top:calc(14px + var(--bar200,34px))}
+.solid200:not(.on200) :is(.side200,.left200){display:none}
+.solid200 .side200>*{pointer-events:auto;flex:none;box-sizing:border-box;max-width:100%}
+.solid200:has(.side200.open200,.side200 .cuts200:not([hidden])) :is(.solidInfo200,.measure200 output,.measure200>button){max-width:calc(100% - var(--panel200) - 10px)}
+.solid200:not(.roomy200):has(.side200.open200,.side200 .cuts200:not([hidden])) .solidInfo200{display:none}
+.solid200:not(.roomy200) .side200{bottom:48px}
+.solid200.roomy200:has(.side200.open200,.side200 .cuts200:not([hidden]))>p{right:calc(var(--panel200) + 20px)}
+.solid200 .side200 button{font:inherit;flex:none;height:24px;min-height:24px;padding:0 6px}
+.solid200 .side200 button.plain{width:26px;padding:0 4px;display:grid;place-items:center}
+.solid200 .side200 svg{width:16px;height:16px;display:block;color:var(--ui-muted)}
+.solid200 .side200 span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.solid200 .low200{width:100%;max-height:55%;overflow:auto;overscroll-behavior:contain;background:var(--ui-surface);border-radius:6px}
+.solid200 .low200:not(:has(>:not([hidden]))){display:none}
+.solid200 .cuts200{padding:4px 6px}
+.solid200 .cuts200 :is(h4,header,p){display:flex;align-items:center;gap:4px;margin:0;min-height:26px;font-size:12px;white-space:nowrap}
+.solid200 .cuts200 header{padding:0;border:0;background:none;box-shadow:none}
+.solid200 .cuts200 h4{color:var(--ui-muted);font-weight:400}
+.solid200 .cuts200 :is(h4,header)>span{flex:1}.solid200 .cuts200 header>span{font-weight:600}
+.solid200 .cuts200 .own200+:is(.own200,h4),.solid200 .cuts200 h4+.own200{border-top:1px solid var(--ui-edge)}
+.solid200 .cut200{display:flex;align-items:center;gap:4px;height:28px}
+.solid200 .cut200 input{flex:1;min-width:40px;margin:0 2px;accent-color:var(--ui-accent)}
+.solid200 .axes200{flex:none;display:flex;gap:1px;overflow:visible!important}
+.solid200 .side200 .axes200 button{width:24px;padding:0;text-align:center}
+.solid200 .cuts200 :is(.axes200,p) button[aria-pressed=true]{background:var(--ui-accent)!important;color:var(--ui-bg)!important}
+.solid200 .cuts200 .off200>:is(.axes200,input,[data-do=flip]),.solid200 .cuts200 .own200.off200 .cut200>:is(.axes200,input,[data-do=flip]){opacity:.45}
+.solid200 .cuts200.wait200>:not(.trial200){opacity:.45}
+.solid200 .trial200 header>span{color:#e0343a}
+.solid200 .side200>[role=tabpanel]{width:100%;flex:0 1 auto;min-height:0;padding:6px;background:var(--ui-surface);border-radius:6px}
+.solid200 .side200>[hidden]{display:none}
+.solid200 .hide200{overflow:auto;overscroll-behavior:contain}
+.solid200 .hide200>p{margin:4px;white-space:normal;line-height:1.35}
+.solid200 .hide200 :is(.fades200,.outs200,.outs200>div){display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
+.solid200 .hide200>:is(.fades200,.outs200)[hidden]{display:none}
+.solid200 .hide200 b{font-weight:400;font-size:11px;color:var(--ui-muted);padding:0 4px}
+.solid200 .outs200>b>span{flex:1}
+.solid200 .hide200 :is(.fades200 label,.outs200>div>div){display:flex;align-items:center;gap:4px;height:26px;padding:0 4px;border-radius:4px;white-space:nowrap}
+.solid200 .hide200 :is(.fades200 label,.outs200>div>div):is(:hover,:focus-within){background:var(--ui-sel)}
+.solid200 .hide200 :is(label,.outs200>div>div)>span{flex:1}
+.solid200 .hide200 input{flex:none;width:80px;margin:0;accent-color:var(--ui-accent)}
+.solid200 .hide200 i{min-width:36px;text-align:right;font-style:normal;color:var(--ui-muted);font-variant-numeric:tabular-nums}
+.solid200 .clash200{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.solid200 .clash200>:is(nav,label,output,p,button){flex:none}
+.solid200 .clash200 nav{display:flex;align-items:center;gap:6px}.solid200 .clash200 nav[hidden]{display:none}
+.solid200 .clash200>div>.head200{margin-top:4px;position:sticky;top:0;z-index:1;background:var(--ui-surface)}
+.solid200 .clash200 .head200>button:first-child{font-weight:600!important}
+.solid200 .clash200 .head200 small{font-weight:400}
+.solid200 .clash200>div>[data-i]{padding-left:12px}
+/* «Измерить»: what it takes, and the depth of an intersection on its section. */
+.solid200 .points200 .ring200{fill:none;stroke-width:3}
+.solid200 .points200 .aim200{fill:none}
+.solid200 .points200 text{fill:#fff;stroke:#a5161c;stroke-width:5;paint-order:stroke;font-size:15px;font-weight:600}
+.solid200 .points200 .note200{stroke:#fff}.solid200 .points200 .note200 circle{fill:#e0343a}
+/* A tab whose project is being read in the background, and one that is ready (99-background200.js). */
+#projects .reading200 .tabText200::before{content:"";display:inline-block;width:.65em;height:.65em;margin-right:.5em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
+#projects .ready200 .tabText200::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.5em;border-radius:50%;background:var(--ui-accent)}
+@media (prefers-reduced-motion:reduce){#projects .reading200 .tabText200::before{animation-duration:4s}}

@@ -139,7 +139,7 @@ chipPop200.addEventListener('contextmenu',e=>{
  e.preventDefault();e.stopPropagation()
  const chip=e.target.closest('[data-chip200]')?.dataset.chip200,view=halfView200(chipPop200.half200)
  if(!chip||chip==='Вне сборки')return
- if(view==='sp'||view==='sb')return noteStatus('Здесь чипсы только подсвечивают найденное')
+ if(view==='sp'||view==='sb'&&!(strips200[2].volume200&&solidTypes200.includes(chip)))return noteStatus('Здесь чипсы только подсвечивают найденное')
  pickChip200(view,chip,true)
 })
 function showChips200(which){
@@ -218,7 +218,7 @@ function stripAgain200(){
 // «СП» and «СБ»: what is found stays lit, whatever row is chosen.
 const findDock200=view=>[halves190.main,halves190.dock2].find(d=>!d.hidden&&d.view190===halfModes190[view])
 function foundEls200(view){
- const q=findText200(view).trim().toLowerCase(),set=findChips200(view),dock=findDock200(view)
+ const q=findText200(view).trim().toLowerCase(),set=view==='sb'?new Set(chipsOn200(findChips200(view))):findChips200(view),dock=findDock200(view)
  if(!dock||!q&&!set.size)return []
  if(view==='sp'){
   const s=session150
@@ -308,6 +308,7 @@ function syncFinds200(){
  spButton200()
  drawChipPop200()
  window.syncTools200?.()
+ window.dispatchEvent(new Event('kinds200'))
 }
 // «СП» opens the sheet in this half, a second press closes it. «СБ» in the bar of «Просмотр» is a filter of that very half
 // (sbFilter200, 79-two-strips200.js); in the bar of the sheet «СП» it opens «Просмотр» with the filter on.
@@ -324,7 +325,7 @@ function spButton200(){
  for(const b of document.querySelectorAll('.openSp200[data-doc200]')){
   if(b.dataset.doc200==='sb'&&sbHalf200(b)){
    const on=halfView200(sbHalf200(b))==='sb'
-   b.setAttribute('aria-pressed',String(on));b.title=on?'Снова листать все чертежи':'Листать только сборочные чертежи'
+   b.setAttribute('aria-pressed',String(on));b.title=strips200[on?2:stripNo200(halfView200(sbHalf200(b)))||1].volume200?(on?'Показывать модель каждой строки отдельно':'Показать всю сборку, выбранная строка подсвечена'):on?'Снова листать все чертежи':'Листать только сборочные чертежи'
    continue
   }
   const view=b.dataset.doc200,which=docHalf200(view),near=which&&!halfDock190(which)?.contains(b)

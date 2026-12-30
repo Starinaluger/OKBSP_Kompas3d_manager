@@ -18,8 +18,8 @@ const menuSigns200=[
  [/^Цвет сборки|^Заливка/,'mColor200'],[/слой/,'mLayers200'],[/[Вв]одян/,'mColor200'],[/^Печать|Напечатать/,'mPrint200'],[/^Экспорт|^Папки экспорта|этот документ|весь список/,'mOut200'],
  [/ZIP|[Аа]рхив|Распаковать|Комплектовщик/,'mZip200'],[/^Остановить/,'mStop200'],[/^Новая папка/,'mPlus200'],
  [/^(Открыть|Показать) (папку|в папке|в [«]?Проводник|в проводник)|Папка проекта|^Выбрать в окне|домашн/i,'folder'],[/спецификаци|^Открыть (чертёж|PDF)|^Штамп|^Перв/i,'doc'],
- [/^Добавить пункт ТТ|^Заменить текст|наименования из/,'mText200'],[/связи/i,'link'],[/^(Показать в структуре|Перейти к модели|Меню строки)|^Дерево|ветку$/,'tree'],
- [/^(Папка и путь|Связанные файлы)/,'folder'],[/^Открыть/,'mOpen200'],[/^Просмотр чертежа|Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·|^Подсвечивать/,'mEye200'],[/^(Скрыть|Погасить)/,'mHide200'],[/^Вернуть (сборку|внешние)/,'mEye200'],
+ [/^Добавить пункт ТТ|^Заменить текст|наименования из/,'mText200'],[/связи/i,'link'],[/^(Показать в (структуре|дереве)|Перейти к модели|Меню строки)|^Дерево|ветку$/,'tree'],
+ [/^(Папка и путь|Связанные файлы)/,'folder'],[/^Открыть/,'mOpen200'],[/^Просмотр чертежа|Предпросмотр…|проекци|^(Первая|Вторая) ·|боковую панель|^Для (всех|этой)|наведении|^Показать ·|^Подсвечивать/,'mEye200'],[/^(Скрыть|Погасить)/,'mHide200'],[/^Изолировать/,'mCube200'],[/сечение|^Сечение/,'mCut200'],[/^Вернуть (сборку|внешние)/,'mEye200'],
  [/^Переименовать|^Дать |^Взять|^Изменить|^Исправить/,'edit'],[/^Развернуть|^Свернуть|^Сжать/,'fold'],[/^Фильтр|^Отобрать|^Исключить|^Искать/,'mFilter200'],[/^По (возрастанию|убыванию)/,'mSort200'],
  [/толбц|^Настройки|^Снимки|^Высота|^Указать/,'sliders'],[/^Не прокручивать/,'mPin200'],[/длина|разделитель|ряд$/,'mWidth200'],[/^Преобразовать|^Забрать/,'mCube200'],[/^Заменить/,'mSwap200'],
  [/^Убрать пустую/,'mTrash200'],[/^(Поднять|Опустить)/,'mSort200'],[/^Перенести/,'mSwap200'],[/^Записать/,'edit'],[/^(Добавить|Создать)/,'mPlus200'],[/^Обновить/,'refresh'],[/^(Выделить|Выбрать|Отметить)/,'mCheck200'],[/\.(cdw|pdf|spw)$/i,'doc'],[/\.[am]3d$/i,'mCube200']]
@@ -147,7 +147,7 @@ if(!single&&rows.some(x=>compareNames(x)?.fields.includes('name')))actions=[
  ['Взять наименования из имён файлов…',()=>batchNames(rows,'name')],
  ['Переименовать файлы по наименованиям…',()=>batchNames(rows,'idx')],null]
 // Several rows: one layer for all of them (the same window as «Цвет и слой»), written by «Записать».
-if(!single&&!drawingsOpen&&!specMode)actions.push(['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
+if(!single&&!drawingsOpen&&!specMode)actions.push(...solidMenu200(rows),['Перенести на слой… · '+rows.length,()=>edit(rows.map(x=>x.id),['layer'])],null)
 if(single){
 // By need: repair · the object · its documents · the file · the view of the table · export · the look.
 actions.push(...fixMenu200(r),null,['Карточка объекта…',()=>card105(r)],...graphAct200(r),['Открыть в КОМПАСе',()=>openFile(r.file),!r.file])
@@ -165,6 +165,8 @@ if(inProject83(r))actions.push(['Переименовать файл…',()=>edi
 else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])
 actions.push(...dupActions33(r),null,[isCompact80(r)?'Развернуть строку':'Сжать строку',()=>toggleRow77(r)])
 if(!drawingsOpen&&!specMode&&!flat)actions.push([foldSet.structure&&foldSet.size?'Развернуть всё':'Свернуть всё',()=>$('fold').click()])
+if(!drawingsOpen&&!specMode)actions.push(...solidMenu200([r]))
+if(!r.a&&!drawingsOpen&&!specMode)actions.push(...eyeMenu200(r))
 if(r.a)actions.push(...eyeMenu200(r),['Выбрать видимую ветку',()=>{clearSelection();selectBranch(r)}],['Залить ячейки ветки…',()=>fillDialog76([...branchIds60(r.id)].flatMap(id=>visibleCols().map(k=>id+'-'+k)))])
 if(!drawingsOpen&&!specMode&&!flat)actions.push(['Отобрать по сборке…',()=>$('owner44').click()])
 if(!drawingsOpen&&!specMode)actions.push([(look.freshOff200?'':'✓ ')+'Подсвечивать изменённые за сутки',()=>{look.freshOff200=!look.freshOff200;savePrefs();render()}])

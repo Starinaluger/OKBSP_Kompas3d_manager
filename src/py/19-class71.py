@@ -114,7 +114,7 @@ def tree_geometry71(tree):
         refs[face['ref']]=key,out
     return dict(enumerate(tree['pts'])),cyl,radial,dot,refs
 
-def all_embodiments71(doc,measure):
+def all_embodiments71(doc,measure,view=None):
     """Only for a temporary copy. Never reuse geometry across a switch."""
     from win32com.client import CastTo
     d=CastTo(doc,'IKompasDocument3D')
@@ -131,18 +131,21 @@ def all_embodiments71(doc,measure):
     items=[]
     try:
         for i in range(count):
-            item=dict(index=i,mark='',name='')
+            item=dict(index=i,mark='',name='');features=None;read=False
             items.append(item)
             try:
                 switch(i)
                 top=d.TopPart
                 item.update(mark=top.Marking or '',name=top.Name or '')
-                features=measure(i)
+                read=True;features=measure(i)
                 if manager().CurrentEmbodimentIndex!=i:
+                    read=False
                     raise ValueError('Во время измерения изменилось исполнение')
                 item.update(eskd_item71(features))
             except Exception as exc:
                 item['error']=str(exc) if isinstance(exc,ValueError) else 'Ошибка чтения исполнения: '+str(exc)[:150]
+            # A refused part is shown too: its geometry tells why sooner than words.
+            if view and read:item['view']=view(features)
     finally:
         switch(original)
     return items
@@ -247,13 +250,17 @@ def why71(f,code):
     if code[2] not in '56' and not (code[2] in '24' and code[3] in '12'):last.append('кольцевые пазы на торцах есть' if f['end'] else 'кольцевых пазов на торцах нет')
     return [['71','тело вращения'],[code[:3],'L/D = '+comma71(ratio,3)+' — '+limit],[code[:4],'снаружи '+shape],[code[:5],bore],[code,', '.join(last)]]
 
-def measure_direct71(doc,mode):
+def measure_direct71(doc,mode,seen=None):
+    """seen takes the read data for the picture (19-class-view.py)."""
+    seen={} if seen is None else seen
+    def whole():
+        seen['shape']=read_shape74(doc);return seen['shape']
     tree=None;first=None
     shape=None
     try:
-        tree=read_tree71(doc)
+        tree=seen['tree']=read_tree71(doc)
         # The faces are read whole only when a cone or a curve may matter.
-        if tree.get('cones'):shape=read_shape74(doc)
+        if tree.get('cones'):shape=whole()
     except Exception:
         if mode=='71':raise
     ops=(tree or {}).get('ops',());box=(tree or {}).get('box')
@@ -263,14 +270,14 @@ def measure_direct71(doc,mode):
             try:return call()
             except ValueError:pass
     if mode not in ('71','74') and tree is not None and (rows721(tree['faces']) or any(str(x).startswith(('Пружина','Шестерня')) for x in ops)):
-        shape=shape or read_shape74(doc);found=special()
+        shape=shape or whole();found=special()
         if found:return found
     if mode!='74' and tree is not None:
         try:return suggest71(tree=tree,shape=shape)
         except ValueError as e:
             if mode=='71':raise
             first=e
-    shape=shape or read_shape74(doc)
+    shape=shape or whole()
     try:
         flat=suggest74(shape,(tree or {}).get('threads',()))
         if flat.get('kind')==74:
@@ -299,16 +306,27 @@ def import_step71(app,path):
     except Exception:
         doc.Close(0);raise
 
-def export71(path,direct=False,mode='71'):
+def isolated_app71(direct):
     import win32process,win32com.client as wc
     before=set(win32process.EnumProcesses())
-    try:own=wc.DispatchEx('Kompas.Application.5')
+    import time
+    try:own=wc.DispatchEx('Kompas.Application.7' if direct else 'Kompas.Application.5')
     except Exception:raise ValueError('КОМПАС-3D не запустился. Без него модель не измерить, код можно выбрать в дереве')
-    h=own.ksGetHWindow
-    pid=win32process.GetWindowThreadProcessId(h() if callable(h) else h)[1]
+    if direct:app=wc.gencache.EnsureDispatch(own)
+    for attempt in range(40):
+        h=app.MainWindowHandle if direct else own.ksGetHWindow
+        hwnd=h() if callable(h) else h
+        pid=win32process.GetWindowThreadProcessId(hwnd)[1] if hwnd else 0
+        if pid:break
+        time.sleep(.1)
     if not pid or pid in before:raise ValueError('Нет отдельного процесса КОМПАСа')
-    app=wc.gencache.EnsureDispatch(own.ksGetApplication7)
+    if not direct:app=wc.gencache.EnsureDispatch(own.ksGetApplication7)
     if app.Documents.Count or app.Visible:raise ValueError('Новый процесс занят')
+    return app,own
+
+def export71(path,direct=False,mode='71',only=None):
+    import win32com.client as wc
+    app,own=isolated_app71(direct)
     try:
         app.HideMessage=1
         if not direct:
@@ -317,8 +335,11 @@ def export71(path,direct=False,mode='71'):
         doc=import_step71(app,path) if path.suffix.lower() in STEP71 else app.Documents.Open(str(path),False,True)
         if not doc:raise ValueError('КОМПАС не прочитал копию')
         try:
+            if only:return only(doc)   # 19-solid.py: the same careful opening for another reading
+            seen={}
             def measure(index):
-                if direct:return measure_direct71(doc,mode)
+                seen.clear()
+                if direct:return measure_direct71(doc,mode,seen)
                 step=path.with_name(f'part-{index}.step')
                 obj=k.TransferInterface(doc,1,0)
                 par=obj.AdditionFormatParam()
@@ -329,7 +350,7 @@ def export71(path,direct=False,mode='71'):
                 try:part=suggest71(tree=read_tree71(doc))
                 except Exception:part={}
                 return part if part.get('kind')==72 else suggest71(step,box=box71(doc))
-            return all_embodiments71(doc,measure)
+            return all_embodiments71(doc,measure,viewer200(seen,lambda:read_shape74(doc,600)) if direct else None)
         finally:doc.Close(0)
     finally:
         if not app.Documents.Count and not app.Visible:app.Quit()
@@ -398,6 +419,10 @@ def axis71(shape):
     k=max(v,key=abs);v=tuple(round((1 if k>0 else -1)*x/m,8) for x in v)
     return v,tuple(round(x-dot(best['c'],v)*y,5) for x,y in zip(best['c'],v))
 
+def counted71(t,L,R):
+    """Own thresholds: what is short along the axis, or a small bevel, is a chamfer or a rounding and is not counted."""
+    return t['b']-t['a']>.12*L and not (abs(t['ra']-t['rb'])<=.12*R and t['b']-t['a']<=.3*R)
+
 def suggest71(step=None,tree=None,box=None,shape=None):
     import math
     pts,cyl,radial,dot,refs=tree_geometry71(tree) if tree is not None else geometry71(step)
@@ -417,8 +442,7 @@ def suggest71(step=None,tree=None,box=None,shape=None):
         raise ValueError('Контур выступает за цилиндр')
     part=tree and round_>=R-.01 and sector71(tree,key,R,L)
     if part:return part
-    # Own thresholds: what is short along the axis, or a small bevel, is a chamfer or a rounding and is not counted.
-    big=[t for t in turned if t['b']-t['a']>.12*L and not (abs(t['ra']-t['rb'])<=.12*R and t['b']-t['a']<=.3*R)]
+    big=[t for t in turned if counted71(t,L,R)]
     # A ring groove on an end: a surface that looks outward stands inside a larger one, with a wall between them.
     walls=[(a,b,r) for r,a,b,out,n in cyl.get(key,()) if not out]
     over=lambda s,t:min(s[1],t[1])-max(s[0],t[0])>.001
@@ -503,7 +527,7 @@ def eskd_wide71(f):
     return dict(features=dict(f,kind=72,say='L '+comma71(f['length'])+', D '+comma71(f['diameter'])),code=code if len(codes)==1 else '',mask=same.ljust(6,'_'),
                 why=why,variants=[dict(code=c) for c in codes])
 
-def measure_copy71(src,direct,mode='71'):
+def measure_copy71(src,direct,mode='71',only=None):
     import shutil,tempfile,time
     folder=Path(tempfile.mkdtemp(prefix='okbsp71-'))
     try:
@@ -511,7 +535,7 @@ def measure_copy71(src,direct,mode='71'):
             path=folder/'part.step';shutil.copyfile(src,path)
         else:
             path=folder/'part.m3d';copy71(src,path)
-        return export71(path,direct,mode)
+        return export71(path,direct,mode,only) if only else export71(path,direct,mode)
     finally:
         # Windows can still hold the working directory briefly after Quit.
         for attempt in range(31):
@@ -643,7 +667,8 @@ def measured71(params,src):
     items=measure_copy71(src,params.get('method')=='tree',mode)
     wanted=params.get('emb',0)
     first=next((x for x in items if x['index']==wanted),items[0])
-    return dict(first,embodiments=items)
+    # The geometry goes once, with its execution.
+    return dict({k:v for k,v in first.items() if k!='view'},embodiments=items)
 
 def model_class71(params,path,name=''):
     """A model dropped on the window: from any folder, the project is not needed. same: the key of the very same file of the project."""
@@ -686,7 +711,7 @@ def upload71(handler):
 
 def class_action71(params):
     if 'keep' in params:return keep74(str(params['keep']))
-    if ('give' in params or 'take' in params) and globals().get('solo200'):return given_action71(params)
+    if 'take' in params or 'give' in params and globals().get('solo200'):return given_action71(params)
     if 'features' in params:
         f=params['features']
         if f.get('kind')==74 and f.get('purposes'):f['purposes']['754']=gasket73(f)
@@ -694,7 +719,8 @@ def class_action71(params):
     elif 'code' in params:
         code=str(params['code'])
         if not re.fullmatch(r'7[1-6][1-9][0-9]{3}',code):raise ValueError('Нужен шестизначный код детали классов 71–76')
-    elif 'given' in params and globals().get('solo200'):
+    elif 'given' in params:
+        # Only by the number in the list: the paths come from «Классификатор.exe», never from a page.
         return model_class71(params,given71[int(params['given'])])
     else:
         key=params.get('file')

@@ -17,7 +17,7 @@ const USES74={
  731:{name:'Корпус без разъёма',say:'цельный корпус, блок',pic:'7311',short:'корпус',word:/корпус|блок/i},
  732:{name:'Корпус с разъёмом',say:'есть плоскость разъёма',pic:'7321',short:'корпус с разъёмом',word:/картер/i},
  735:{name:'Крышка, короб',say:'кожух, футляр, поддон',pic:'7352',short:'крышка',word:/крышк|короб|кожух|футляр|поддон|чехол/i},
- press:{num:'75351',short:'сжатия',word:/сжат/i},pull:{num:'75355',short:'растяжения',word:/растяж/i},turn:{num:'75357',short:'кручения',word:/круч/i},
+ press:{num:'75351',name:'Пружина сжатия',short:'сжатия',word:/сжат/i},pull:{num:'75355',name:'Пружина растяжения',short:'растяжения',word:/растяж/i},turn:{num:'75357',name:'Пружина кручения',short:'кручения',word:/круч/i},
  743:{short:'рычаг',word:/рычаг|тяг|коромысл|шатун/i},754:{short:'прокладка',word:/прокладк|уплотнит/i},741:{short:'плоская',word:/^$/}}
 const PURPOSE74={bent:['745___']}
 // A measured sign is the usual case and has no word beside it.
@@ -63,7 +63,6 @@ function panel74(host,changed){
   show(next){f={...blank(),...next};draw()},
   clear(){f=blank();draw()},
   value(){return f},
-  use(k){f.use=k;own('use');draw()},
   read(){return f.length>0&&f.width>0&&f.height>0&&+f.width<=+f.length?f:null}
  }
 }

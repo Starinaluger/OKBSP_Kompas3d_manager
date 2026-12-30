@@ -143,10 +143,13 @@ function wheelRows200(steps){
  requestAnimationFrame(go);setTimeout(go,60)
 }
 window.addEventListener('wheel',e=>{
- const pic=e.target.closest('.picture36')
+ // The list of «Пересечения» scrolls by itself.
+ if(e.target.closest('.clash200,.solid200 .low200'))return
+ const pic=e.target.closest('.picture36,.solid200')
  if(!pic||!pic.closest('.dock2190')&&![...docks36.values()].some(d=>d.contains(pic))||e.altKey||!(e.deltaY||e.deltaX))return
  e.preventDefault()
- if(mouseAct200('model',mouseKey200(e))!=='rows')return
+ // Over the solid part the wheel is the scale (05-class-view.js), with Shift it goes over the rows.
+ if(pic.matches('.solid200')?!e.shiftKey:mouseAct200('model',mouseKey200(e))!=='rows')return
  const w=dockWheel130,turn=e.deltaY||e.deltaX,dy=e.deltaMode===1?turn*33:e.deltaMode===2?turn*800:turn
  if(e.timeStamp-w.time>400||Math.sign(dy)!==Math.sign(w.sum))w.sum=0
  w.time=e.timeStamp

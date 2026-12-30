@@ -102,9 +102,18 @@
   $('dwHead').querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',!!filters[b.dataset.filter]||b.dataset.filter==='file'&&!!filters.mark))
   paintChecks()
   let n=pending().length
-  if(n)drawingDrafts.set(sid,{rows,dirty:n})
+  // For «Изменения» (99-project-center.js): one field back, or the writing of the chosen drawings only.
+  if(n)drawingDrafts.set(sid,{rows,dirty:n,save:keys=>dwAsk200(keys),restoreField(r,k){
+   const i=rows.indexOf(r)
+   if(i<0)return
+   drawUndo.push([[i,k,r.draft[k]]])
+   r.draft[k]=r.original[k]
+   if(drawShown200()&&remarkRows181.get(snapshot)===rows){updateLine(r,i);refresh()}
+   else if(!pending().length)drawingDrafts.delete(sid)
+   else drawingDrafts.get(sid).dirty=pending().length
+  }})
   else drawingDrafts.delete(sid)
-  drawBadge()
+  drawBadge();centerBadge200()
   info.textContent='Чертежей '+visible.size+' из '+rows.length+' · Проверить '+[...visible].filter(i=>flags(rows[i])).length+' · Изменено '+n+(docs200.specs?' · СП '+docs200.specs:'')+(docs200.notes?' · Извещений '+docs200.notes:'')
   $('dwRevert72').disabled=!n
   $('dwSave').disabled=!n

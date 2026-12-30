@@ -343,6 +343,7 @@ function stampDrafts200(){
  return out
 }
 function reviewCount200(){
+ centerBadge200()
  const edits=tableEdits200(),sheets=stampDrafts200(),n=edits.length+sheets.reduce((sum,x)=>sum+Object.keys(x.patch).length,0)
  $('review').textContent=n?'Записать · '+writeText200(n,writeFiles200(edits.map(x=>({uid:x.r.uid,k:x.k})),sheets.map(x=>snapshot.files[x.spw]),reviewCount200)):'Записать';$('review').disabled=!n
 }

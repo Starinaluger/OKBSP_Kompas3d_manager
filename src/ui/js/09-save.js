@@ -41,18 +41,21 @@
   if(pending().length&&!confirm('Перечитать чертежи и заменить несохранённые правки?'))return
   openDrawings(true)
  }
- $('dwSave').onclick=()=>{
-  const own=new Map(pending().map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
-  if(!own.size)return dwWrite200(own)
-  modal('В штампах новые имена','<div class="review">'+pending().filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними. Если записать только штампы, их связь с моделью порвётся.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own),0)},'Изменить и модели')
-  $('only200').onclick=()=>{$('dlg').close();setTimeout(()=>dwWrite200(new Map()),0)}
+ $('dwSave').onclick=()=>dwAsk200()
+ // only: the keys of the drawings to write, null — all that are changed.
+ const dwAsk200=(only=null)=>{
+  if(saving)return
+  const asked=pending().filter(r=>!only||only.has(r.key)),own=new Map(asked.map(r=>[r.key,stampOwn200(r)]).filter(([,x])=>Object.keys(x).length))
+  if(!own.size)return dwWrite200(own,false,'',only)
+  modal('В штампах новые имена','<div class="review">'+asked.filter(r=>own.has(r.key)).map(r=>'<p><b>'+esc(r.file)+'</b>'+stampOwnHtml200(r,own.get(r.key))+'</p>').join('')+'</div><p>Изменить и сами модели? Сборки, СП и штампы других их документов обновятся вместе с ними. Если записать только штампы, их связь с моделью порвётся.</p><button type="button" id="only200">Только эти штампы</button>',()=>{setTimeout(()=>dwWrite200(own,false,'',only),0)},'Изменить и модели')
+  $('only200').onclick=()=>{$('dlg').close();setTimeout(()=>dwWrite200(new Map(),false,'',only),0)}
  }
  const dwWrite200=async(own,partial=false,form='',only=null)=>{
   const mine=r=>own.get(r.key)||{},other=r=>Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r))))
   const mine200=()=>pending().filter(r=>!only||only.has(r.key)),spare=look.templates200?.drawForm
   let closeClean=mine200().some(r=>r.opened&&!r.lock)
   let edits=mine200().map(r=>({key:r.key,version:r.version,patch:other(r),closeClean:!!r.opened&&!r.lock,...form?{form}:spare?{spare}:{}})).filter(x=>Object.keys(x.patch).length)
-  if(!edits.length&&!own.size||edits.length&&!form&&!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? Будут сохранены правки всех строк, включая скрытые фильтром. При изменении числа пунктов ТТ может измениться форматирование текста.'))return
+  if(!edits.length&&!own.size||edits.length&&!form&&!confirm((closeClean?'Открытые изменяемые чертежи без несохранённых правок в КОМПАСе будут закрыты. ':'')+'Записать чертежей · '+edits.length+'? '+(only?'Остальные правки останутся отложенными.':'Будут сохранены правки всех строк, включая скрытые фильтром.')+' При изменении числа пунктов ТТ может измениться форматирование текста.'))return
   saving=true;busy('Сохраняю чертежи…');status.textContent='Сохраняю и проверяю файлы…'
   try{
    let result=edits.length?await request('/cdw',{edits}):{items:[]}
@@ -88,13 +91,21 @@
    if(own.size){
     // The table of the drawings is read again: the models and the stamps of their other documents are new.
     busy('Записываю модели и их документы…')
+    // The rows are made anew: the edits that were not chosen go over to them.
+    const left=only?pending().filter(r=>!only.has(r.key)).map(r=>[r.key,drawPatch(r)]):[]
     $('dwBody').keepView77()
     // The other half selects its object anew and would take the table to it: the table stays where it was.
     const at=[dwGrid.scrollLeft,dwGrid.scrollTop],stay=()=>setTimeout(()=>dwGrid.scrollTo(...at),60)
     try{
      const models=await stampModels200(rows.filter(r=>own.has(r.key)),own,partial)
      drawingDrafts.delete(snapshot.project);drawingMode(false)
-     await showDrawings(await readDrawings77());stay()
+     await showDrawings(await readDrawings77())
+     if(left.length){
+      const now=remarkRows181.get(snapshot)||[]
+      for(const [key,patch] of left){const r=now.find(y=>y.key===key);if(r&&!r.error)Object.assign(r.draft,patch)}
+      $('dwBody').dimsChanged200?.()
+     }
+     stay()
      if(models.step)zones200.step=models.step
      const notes=models.noteWarning?models.noteWarning.split(' · '):[]
      busy('Делаю PDF…')
@@ -106,7 +117,7 @@
      if(notes.length)modal('Записано, проверьте документы','<ul>'+notes.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>')
     }catch(e){
      redraw()
-     if(!paperStop200(e,again=>dwWrite200(own,again)))modal('Модели не изменены','<p class="bad">'+esc(e.message)+'</p>')
+     if(!paperStop200(e,again=>dwWrite200(own,again,'',only)))modal('Модели не изменены','<p class="bad">'+esc(e.message)+'</p>')
     }
    }
   }catch(e){status.textContent=e.message}

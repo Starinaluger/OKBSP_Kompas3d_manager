@@ -60,13 +60,14 @@ function guideImg74(code){
 const steps74=new Map(),names74=new Map(OTHER74)
 /** The classifier to walk through: the tree on the left, the pictures of the chosen step on the right. onpick(code) gets every chosen step. */
 function guideNav74(host,onpick){
- host.innerHTML='<div class="tree74"><div class="treeHead74"><b>Классификатор</b><span role="group" aria-label="Открытые ступени"><button type="button" class="plain" data-way="-1" title="Назад · Alt+←" aria-label="Назад" disabled>'+icon('back111')+'</button><button type="button" class="plain" data-way="1" title="Вперёд · Alt+→" aria-label="Вперёд" disabled>'+icon('ahead111')+'</button></span><input class="edit" inputmode="numeric" maxlength="6" placeholder="Перейти к коду" aria-label="Перейти к коду"></div><ul role="tree" tabindex="0" aria-label="Ступени классификатора"></ul></div>'+
-  '<div class="steps74"><div class="stepsHead74"></div><div class="cards74"></div><div class="facts74"></div><div class="keep74"><small class="muted" role="status"></small><button type="button" hidden></button></div></div>'
+ host.innerHTML='<div class="tree74"><div class="treeHead74"><b>Классификатор</b><input class="edit" inputmode="numeric" maxlength="6" placeholder="Перейти к коду" aria-label="Перейти к коду"></div><ul role="tree" tabindex="0" aria-label="Ступени классификатора"></ul></div>'+
+  '<div class="steps74"><div class="use74" hidden></div><div class="stepsHead74"></div><div class="cards74"></div><div class="facts74"></div><div class="keep74"><small class="muted" role="status"></small><button type="button" hidden></button></div></div>'
  const list=host.querySelector('ul'),cards=host.querySelector('.cards74'),head=host.querySelector('.stepsHead74'),jump=host.querySelector('input'),keep=host.querySelector('.keep74')
  let s={at:'',found:[],own:''},open=new Set(),lost=new Set(),turn=0,shownAt=null
  // «Назад» and «Вперёд» over the opened steps. The steps passed on the run (the arrows, the typed digits, what the program opened itself) leave one place, the last.
  let past=[],at=-1,run=false
- const ways=host.querySelectorAll('[data-way]')
+ // The buttons stand beside the code, above the tree.
+ const home=host.closest('#class71')||host,ways=home.querySelectorAll('[data-way]')
  function mark(code,quick){
   if(code&&code!==past[at]){
    if(quick&&run&&at>=0)past.length=at--
@@ -169,7 +170,6 @@ function guideNav74(host,onpick){
  })
  jump.oninput=()=>{const c=jump.value.replace(/\D/g,'').slice(0,6);if(jump.value!==c)jump.value=c;if(c.length>1&&class74(c))go(c,true,true)}
  for(const b of ways)b.onclick=()=>step(+b.dataset.way)
- const home=host.closest('#class71')||host
  home.addEventListener('keydown',e=>{
   if(!e.altKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
   e.preventDefault();e.stopPropagation();step(e.key==='ArrowLeft'?-1:1)
@@ -193,13 +193,15 @@ function guideNav74(host,onpick){
  // The names of the classes stand on the pages of the classes.
  async function names(){for(const c of CLASSES74){if(!host.isConnected)return;if(!named(c)){await load(c);paint()}}}
  return {
-  /** A step chosen before: the same as a click on it. */
-  pick(code){go(code,true,true)},
+  /** A step chosen before: the same as a click on it. quick: it takes the place of the last step in «Назад». */
+  pick(code,quick=true){go(code,true,quick)},
+  /** Other codes are offered for the same part: the tree keeps its step and opens the ways to them. */
+  found(list){s.found=list;open=new Set([...parts(s.at),...list.flatMap(parts)].filter(p=>p.length<6&&!list.includes(p)));fill([...open],true)},
   /** Another part has its own way. */
   fresh(){past=[];at=-1;run=false;mark('')},
   /** The window is open: the names of the classes and the state of the copy are asked for. */
   wake(){if(asked)return;asked=true;kept();names()},
-  /** found: codes or known digits by the model; the tree opens where they still agree. */
+  /** found: codes or known digits by the model; the tree opens where they still agree. Returns that step. */
   show({found=[],own='',at}){
    let same=found[0]||''
    for(const c of found)while(!c.startsWith(same))same=same.slice(0,-1)
@@ -210,6 +212,7 @@ function guideNav74(host,onpick){
    s.at=start;mark(start,true)
    for(const p of [...parts(start),...ways])if(p.length<6)open.add(p)
    list.scrollTop=0;fill([...open],true)
+   return start
   }
  }
 }

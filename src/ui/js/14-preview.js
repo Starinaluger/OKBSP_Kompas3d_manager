@@ -295,7 +295,7 @@ function dockPlan134(mode,docs){
  return {pdf,source}
 }
 function paintDock134(pane,b,r,mode,docs,{pdf,source},empty){
- pages42(pane,b,pdf)
+ pages42(pane,b,pdf);solidDock200(pane,b,r,mode,pdf||source)
  b.textContent=r?.file||pdf||source?'…':empty
  b.title='ПКМ для настройки'
  if(mode==='thumbnail')display36(b,docs.thumbnail,+r?.emb,null,1,false,null,true)
@@ -336,6 +336,8 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  let b=dock.querySelector('.picture36'),r=model36(tr)
  // While the drawings are compared with their files the preview keeps its picture: reading130 in 10-tabs-home.js.
  if(body.id==='dwBody'&&read130?.on)return
+ // The search has found nothing: «Объём» keeps the assembly it shows.
+ if(!tr&&dock.solid200?.groups&&dock.solid200.host.isConnected&&findText200(side200===2?'tree2':'tree').trim())return
  const docs=dockDocuments134(r,body.id==='rows'||body.id==='rows2',dock.view190==='sheet')
  let mode=dockMode134(dock,r,docs)
  // A badge of «Документы» asked for this drawing or PDF (showDoc200, 47-panels200.js): until another row is chosen.
@@ -351,7 +353,7 @@ function showDock36(body,tr,force=false,dock=docks36.get(body)){
  // The SPW sheet of the assembly takes the place of the picture (33-spec-editor.js).
  if(body.id==='rows'&&dockSheet150(dock,tr,r,mode,force))return
  const plan=dockPlan134(mode,docs)
- let id=JSON.stringify([dock.position134,viewKey35(r?.file),mode,plan.pdf,plan.source,r?.drawVersion])
+ let id=JSON.stringify([dock.position134,viewKey35(r?.file),r?.emb||0,mode,plan.pdf,plan.source,r?.drawVersion])
  if(!force&&dock.current36===id)return
  dock.current36=id;b.token36=null;b.onclick=null
  let label=b.label36=r?.name||'Предпросмотр'
@@ -565,6 +567,8 @@ let hover33=document.createElement('img'),timer33,hoverCell33,away36
 hover33.id='hover33';hover33.hidden=true;document.body.append(hover33)
 function cancel33(){clearTimeout(timer33);clearTimeout(away36);hoverCell33=null;hover33.token36=null;hover33.hidden=true}
 document.addEventListener('contextmenu',e=>{
+ // «Объём» and its lists have menus of their own (99-solid-preview.js), the empty place sends the click on here.
+ if(e.target.closest?.('.solid200 :is(.stage200,.clash200)'))return
  let target=e.target.closest('.modelThumb,#bigThumb,.dock36,#sbScroll180,#hover33,#specHeaders th[data-spec-col="5"],th[data-col=preview],:is(#rows,#rows2) td[data-key$="-preview"]')
  if(!target)target=e.target.closest('#specRows td[data-font-col38=preview]')
  if(!target&&e.target.closest('#dwBody td')&&$('dwHead').cells[e.target.closest('td').cellIndex]?.dataset.col==='preview')target=e.target.closest('td')

@@ -30,6 +30,27 @@ class DrawTie(unittest.TestCase):
     def tearDownClass(cls):
         cls.temp.cleanup()
 
+    def test_mass_target_requires_one_unchanged_closed_part(self):
+        target = self.app['mass_target200']
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp).resolve()
+            part = folder / 'arm.m3d'
+            part.write_bytes(b'copy')
+            row = dict(docs=['d'], file='a', filename=str(part), a=False, emb=0,
+                       version=self.app['pathstat'](part), mass=100)
+            rows = [row, dict(row)]
+            opened = {}
+            with patch.dict(target.__globals__, snapshot={'rows': rows}, opened=lambda: opened):
+                self.assertEqual(target('d', folder)['file'], 'a')
+                rows[-1]['emb'] = 1
+                self.assertIsNone(target('d', folder))
+                rows.pop()
+                opened[part] = object()
+                self.assertIsNone(target('d', folder))
+                opened.clear()
+                part.write_bytes(b'new version')
+                self.assertIsNone(target('d', folder))
+
     def test_only_the_drawing_itself(self):
         new, done = self.app['tie_xml200'](XML, {'marking', 'name', 'mass'})
         self.assertEqual(done, ['marking', 'mass', 'name'])

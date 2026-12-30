@@ -108,7 +108,7 @@ function stripMount190(dock){
  if(s.box){hideStrip190(s.dock,strips200[3-s.n]);dock.querySelector('.picture36').after(s.box);s.dock=dock;return true}
  const box=document.createElement('div')
  box.className='strip190';box.hidden=true
- box.innerHTML='<div class="sbBar180"><span class="docSide200"><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="false">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><button type="button" class="openSp200 spSide200" data-side200="sp" aria-pressed="false">СП<svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button><button type="button" class="openSp200 spSide200 sbSide200" data-side200="sb" aria-pressed="false" aria-label="Чертёж"><span>Чертёж</span><i>Черт.</i><svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button></span><span class="lookChips200"><button type="button" data-look200="izv" title="Извещения проекта">ИЗВ</button><span class="fileSwitch200" role="group" aria-label="Откуда лист"><button type="button" data-look200="pdf" title="Выпущенный PDF как есть, без ваших незаписанных правок.&#10;Щелчок по любой половине переключает туда и обратно">PDF</button><button type="button" data-look200="cdw" title="Лист из самого файла, сверху ваши незаписанные правки. Нужен запущенный КОМПАС.&#10;Щелчок по любой половине переключает туда и обратно.&#10;Удерживать — большое окно с тем, что лежит за листом, пока кнопка зажата">CDW</button><button type="button" data-renew200 disabled>'+icon('refresh')+'</button></span><button type="button" data-look200="marks" title="Зелёные точки, рамки граф и подпись поверх листа. Ваши незаписанные тексты остаются на листе">Разметка</button></span><button type="button" class="viewMenu200" popovertarget="viewPop200-'+s.n+'" title="Как показывать лист">Вид<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg></button><div class="viewPop200" id="viewPop200-'+s.n+'" popover role="group" aria-label="Вид"><button type="button" data-look200="dark">Чёрный лист</button><button type="button" data-look200="dims" aria-pressed="false">Проверка размеров</button><button type="button" data-look200="rows" title="Пометки на листе">Пометки на листе</button><button type="button" data-look200="all" title="Листать все чертежи сборки подряд. Выключено — только чертёж выбранной строки, колесо ведёт к следующей строке">Листы подряд</button><button type="button" data-look200="row" title="Листы многостраничного документа стоят рядом: ряд двигается мышкой, полосой снизу, Shift + колесо. Документы идут друг под другом">Листы слева направо</button><button type="button" data-look200="field" aria-pressed="false" title="Все чертежи проекта на одном большом поле, группами по сборкам. Сюда же приводит колесо, если отдалять листы дальше">Поле чертежей</button><button type="button" data-look200="model" title="Модель вместо чертежа">Модель вместо чертежа</button><button type="button" class="more200" data-viewmore200>Настройки предпросмотра…</button></div><span class="zoomSide200"><span class="muted count190"></span><span class="seg200" role="group" aria-label="Масштаб"><button type="button" data-zoom190="out" title="Мельче · Ctrl+колесо" aria-label="Мельче"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8"/></svg></button><button type="button" data-zoom190="fit" title="Лист целиком" aria-label="Лист целиком"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9"/></svg></button><button type="button" data-zoom190="in" title="Крупнее · Ctrl+колесо" aria-label="Крупнее"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button></span></span><span class="grow"></span></div><div class="scroll190"></div><span class="muted sbSummary180"></span>'+counter200
+ box.innerHTML='<div class="sbBar180"><span class="docSide200"><span class="docSwitch200" role="group" aria-label="Документы сборки"><button type="button" class="openSp200" data-doc200="sb" aria-pressed="false">СБ</button><button type="button" class="openSp200" data-doc200="sp" aria-pressed="false">СП</button></span><button type="button" class="openSp200 spSide200" data-side200="sp" aria-pressed="false">СП<svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button><button type="button" class="openSp200 spSide200 sbSide200" data-side200="sb" aria-pressed="false" aria-label="Чертёж"><span>Чертёж</span><i>Черт.</i><svg viewBox="0 0 14 12" width="14" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6h11M8.5 2l4 4-4 4"/></svg></button></span><span class="lookChips200"><button type="button" data-look200="izv" title="Извещения проекта">ИЗВ</button><span class="fileSwitch200" role="group" aria-label="Откуда лист"><button type="button" data-look200="pdf" title="Выпущенный PDF как есть, без ваших незаписанных правок.&#10;Щелчок по любой половине переключает туда и обратно">PDF</button><button type="button" data-look200="cdw" title="Лист из самого файла, сверху ваши незаписанные правки. Нужен запущенный КОМПАС.&#10;Щелчок по любой половине переключает туда и обратно.&#10;Удерживать — большое окно с тем, что лежит за листом, пока кнопка зажата">CDW</button><button type="button" data-look200="solid" aria-pressed="false" disabled title="Объёмная модель детали">Объём</button><button type="button" data-renew200 disabled>'+icon('refresh')+'</button></span><button type="button" data-look200="marks" title="Зелёные точки, рамки граф и подпись поверх листа. Ваши незаписанные тексты остаются на листе">Разметка</button></span><button type="button" class="viewMenu200" popovertarget="viewPop200-'+s.n+'" title="Как показывать лист">Вид<svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5 7 9l3.5-3.5"/></svg></button><div class="viewPop200" id="viewPop200-'+s.n+'" popover role="group" aria-label="Вид"><button type="button" data-look200="dark">Чёрный лист</button><button type="button" data-look200="dims" aria-pressed="false">Проверка размеров</button><button type="button" data-look200="rows" title="Пометки на листе">Пометки на листе</button><button type="button" data-look200="all" title="Листать все чертежи сборки подряд. Выключено — только чертёж выбранной строки, колесо ведёт к следующей строке">Листы подряд</button><button type="button" data-look200="row" title="Листы многостраничного документа стоят рядом: ряд двигается мышкой, полосой снизу, Shift + колесо. Документы идут друг под другом">Листы слева направо</button><button type="button" data-look200="field" aria-pressed="false" title="Все чертежи проекта на одном большом поле, группами по сборкам. Сюда же приводит колесо, если отдалять листы дальше">Поле чертежей</button><button type="button" data-look200="model" title="Модель вместо чертежа">Модель вместо чертежа</button><button type="button" class="more200" data-viewmore200>Настройки предпросмотра…</button></div><span class="zoomSide200"><span class="muted count190"></span><span class="seg200" role="group" aria-label="Масштаб"><button type="button" data-zoom190="out" title="Мельче · Ctrl+колесо" aria-label="Мельче"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8"/></svg></button><button type="button" data-zoom190="fit" title="Лист целиком" aria-label="Лист целиком"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5V2h3M9 2h3v3M12 9v3H9M5 12H2V9"/></svg></button><button type="button" data-zoom190="in" title="Крупнее · Ctrl+колесо" aria-label="Крупнее"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h8M7 3v8"/></svg></button></span></span><span class="grow"></span></div><div class="scroll190"></div><span class="muted sbSummary180"></span>'+counter200
  dock.querySelector('.picture36').after(box)
  Object.assign(s,{dock,box,scroll:box.querySelector('.scroll190')})
  sbChips200(s)
@@ -465,6 +465,7 @@ function stripTree190(p){
  if(!p)return
  const s=strip190
  clearTimeout(s.later200)
+ if(!s.model){s.solidRow=p.r;solidSwitch200(s)}
  if(window.apart200?.()){if(s.dock)s.dock.own200={uid:p.r.uid,spw:''};return}
  const findRow=()=>specRow200(p)
  if(p.spec&&anchor===p.r.id){
@@ -532,6 +533,7 @@ function stripZoom190(factor,e){
 function hideStrip190(dock,but){
  for(const s of Object.values(strips200)){
   if(s===but||!s.box||s.dock!==dock||s.box.hidden)continue
+  if(s.model)dock.solid200?.show(null)
   s.box.hidden=true;s.model=false;s.box.classList.remove('model200');dock.classList.remove('modelled200')
   const other=strips200[3-s.n],taken=other.dock===dock&&other.box&&!other.box.hidden&&!other.model
   dock.querySelector('.picture36').hidden=!!taken;dock.querySelector('small').hidden=!!taken
@@ -539,21 +541,36 @@ function hideStrip190(dock,but){
  }
 }
 // The model takes the place of the sheets: the chip «Модель», or a row that has no drawing. The bar over them stays.
-function stripModel200(r){return !strip190.field200&&!!r&&data[r.id]===r&&!document.body.dataset.view190&&(strip190.force200?.uid===r.uid?strip190.force200.model:!!look.stripModel200||!hasSheet200(r))}
+function stripModel200(r){
+ const s=strip190
+ if(s.field200||!r||data[r.id]!==r||document.body.dataset.view190)return false
+ if(s.volume200&&(solidPart200(r)||solidRoot200(s,r)))return true
+ if(s.sb)return false
+ if(s.force200?.uid===r.uid)return s.force200.model
+ return (!!look.stripModel200&&s.volume200!==false)||!hasSheet200(r)
+}
 function stripView200(r){
+ strip190.solidRow=r
+ const row=r,assembly=solidRoot200(strip190,r)
+ if(assembly)r=assembly
  const s=strip190,dock=s.dock,b=dock.querySelector('.picture36'),on=stripModel200(r),was=s.model
  s.model=on;s.bare200=on&&!hasSheet200(r)
  s.box.classList.toggle('model200',on);dock.classList.toggle('modelled200',on);b.hidden=!on
  for(const chip of s.box.querySelectorAll('[data-look200=all],[data-look200=model]'))chip.setAttribute('aria-pressed',String(chip.dataset.look200==='all'?!look.stripOne200:s.force200&&s.force200.uid===r?.uid?s.force200.model:!!look.stripModel200))
  fileSwitch200();rowTick200()
  if(on){
-  const id=viewKey35(r.file)+'|'+(r.emb||0)
+  dock.whole200=!!s.sb;dock.volume200=s.volume200;dock.instant200=s.instant200
+  const id=viewKey35(r.file)+'|'+(r.emb||0)+'|'+s.volume200
   if(!was||s.model200!==id||!b.querySelector('img')){
    s.model200=id;b.dataset.model35=r.file||'';b.dataset.emb35=r.emb||0;b.label36=r.name;b.token36=null;b.onclick=null
    paintDock134(dock,b,r,'thumbnail',dockDocuments134(r),{pdf:null,source:null},'Нет миниатюры')
   }
+  if(assembly){
+   const ids=selected.size>1&&selected.has(row.id)?[...selected]:[row.id]
+   dock.solid200?.focus(ids.includes(r.id)?[]:ids)
+  }
   text130(dock.querySelector('b'),r.name||shortIndex(r)||'')
- }else if(was){b.token36=null;b.replaceChildren();stripGo190(s.current)}
+ }else if(was){dock.solid200?.show(null);b.token36=null;b.replaceChildren();stripGo190(s.current)}
  if(on||was){specLive200();window.zoneBar200?.()}
 }
 // «Чёрный лист»: a dark sheet with light lines. «PDF» and «CDW» have a switch each, the button shows the one in place (99-dark200.js).
@@ -591,13 +608,22 @@ function lookChip200(k){
  if(k==='rows')return marksSwitch200(!marksOn200())
  if(k==='row')return rowSet200(!rowOn200())
  if(k==='field')return s.field200?fieldClose200(s):fieldOpen200(s)
+ if(k==='solid')return solidClick200(s)
  if(k==='cdw'||k==='pdf'){
+  if(s.volume200){s.volume200=false;s.volumeRoot=null}
+  if(s.model&&s.solidRow&&s.pages.some(p=>p.r===s.solidRow)){
+   const same=!!look.stripCdw200===(k==='cdw')
+   s.force200={uid:s.solidRow.uid,model:false}
+   stripView200(s.solidRow)
+   if(same)return
+  }
   fadeArm200()
   if(look.stripCdw200)delete look.stripCdw200;else look.stripCdw200=true
   savePrefs()
   fileSwitch200();swapSheets200();liveSwitch200()
   return stripFresh200(s.current)
  }
+ if(k==='model')delete s.volume200
  if(k==='all'){if(look.stripOne200)delete look.stripOne200;else look.stripOne200=true}
  else if(s.force200?s.force200.model:look.stripModel200)delete look.stripModel200;else look.stripModel200=true
  s.force200=null

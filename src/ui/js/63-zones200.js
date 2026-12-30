@@ -178,6 +178,7 @@ function specPaint200(el,p){
  if(rows&&p===strip190.pages[strip190.current])stateAges200(e.s)
 }
 function zonesPaint200(){
+ centerBadge200()
  drawGraphs200();firstAll200()
  const s=strip190
  if(!s.scroll)return
@@ -361,11 +362,16 @@ async function zoneNow200(rows){
   return now
  })}
 }
-async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
+async function zoneWrite200(rows,form,fresh200=new Map(),partial=false,retry=null){
+ const project=snapshot.project,retries=[]
  const z=zones200,mine=r=>fresh200.get(r.key)||{},now200=await zoneNow200(rows),spare=look.templates200?.drawForm
  rows=now200.rows
  // A new name of a model goes to all its files at once (89-record200.js), the rest is of this drawing alone.
  const edits=rows.map(r=>({key:r.key,version:r.version,patch:Object.fromEntries(Object.entries(drawPatch(r)).filter(([k])=>!(k in mine(r)))),closeClean:!!r.opened,...form?{form}:spare?{spare}:{},...r.tie200?.length?{tie200:r.tie200}:{}})).filter(x=>x.tie200||Object.keys(x.patch).length)
+ if(retry&&rows.length){
+  if(rows.length!==1||rows[0].key!==retry.key||rows[0].version!==retry.version||snapshot.project!==project)throw Error('Чертёж изменился. Обновите проект.')
+  edits.splice(0,edits.length,retry)
+ }
  for(const r of rows)r.tie200=false
  const result=edits.length?await request('/cdw',{edits,quiet:true}):{items:[]}
  if(result.step)z.step=result.step
@@ -373,6 +379,8 @@ async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
  const bad=now200.lost,noCell=[],fresh=[],late=new Set(),notes=[],view=drawingViews77.get(snapshot.project)
  for(const x of result.items){
   const r=rows.find(y=>y.key===x.key)
+  if(x.massRetry&&!fresh200.has(x.key))retries.push({r,edit:{...edits.find(y=>y.key===x.key),recalc200:x.massRetry}})
+  if(x.recalculated)for(const list of [initial,data])for(const row of list)if(row.file===x.recalculated.file)row.version=x.recalculated.version
   if(x.error){if(x.form&&x.form!==form||!form&&/нет графы «Код проекта»/.test(x.error)){noCell.push(r);own=x.form||own}else bad.push(r.file+' · '+x.error);r.failed=x.error;continue}
   const stale=z.stale.get(r.key)||new Set()
   for(const k of Object.keys(drawPatch(r)))stale.add(k)
@@ -413,7 +421,18 @@ async function zoneWrite200(rows,form,fresh200=new Map(),partial=false){
  // The form has put the code on the sheet: the next drawings get it at once.
  if(form&&fresh.length&&look.templates200?.drawForm!==form){look.templates200={...look.templates200,drawForm:form};savePrefs()}
  if(notes.length&&!bad.length)modal('Записано, проверьте документы','<div class="review">'+notes.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
- else if(bad.length)modal('Сделано не всё','<div class="review">'+[...bad,...notes].map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+(rows.some(r=>r.failed)?'<p>Ваши правки остались на листе. Исправьте причину и нажмите «Записать» ещё раз, лишнюю правку уберёт «Вернуть» в окне графы.</p>':''))
+ else if(bad.length){
+  modal('Сделано не всё','<div class="review">'+[...bad,...notes].map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+(rows.some(r=>r.failed)?'<p>Ваши правки остались на листе. Исправьте причину и нажмите «Записать» ещё раз, лишнюю правку уберёт «Вернуть» в окне графы.</p>':''))
+  for(const {r,edit} of retries){
+   const b=document.createElement('button')
+   b.type='button';b.textContent='Пересчитать и записать · '+edit.recalc200.name
+   b.onclick=()=>modal('Пересчитать массу детали?', '<p>'+esc(edit.recalc200.name)+' → '+esc(r.file)+'</p><p>Сохранится модель, повторятся правки чертежа и обновится PDF. Перед записью создаётся резервная копия. Отмена через «Историю».</p>',()=>{
+    if(snapshot.project!==project||zones200.rows.get(r.key)!==r){$('error').textContent='Данные изменились. Повторите проверку.';return false}
+    task('Записываю массу детали и чертёж…',()=>zoneWrite200([r],form,new Map(),false,edit))
+   },'Пересчитать и записать')
+   $('body').querySelector('.review').append(b)
+  }
+ }
  else if(noCell.length&&own)zoneSave200(own,noCell)
  else if(noCell.length)modal('Код проекта не вписан','<div class="review">'+noCell.map(r=>'<p>'+esc(r.file)+'</p>').join('')+'</div><p>В бланке этих чертежей нет графы для кода проекта. Бланк с такой графой на листе рядом с бланком из настроек не найден. Укажите его в «Настройки → Шаблоны → Бланк чертежа» и нажмите «Записать» ещё раз.</p>')
 }

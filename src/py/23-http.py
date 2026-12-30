@@ -169,16 +169,42 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,json.dumps(graph200(json.loads(self.rfile.read(size) or '{}'),projects[sid]),ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
+        if self.path=='/solid200' and threading.current_thread() in getattr(self.server,'solid200',()):
+            # Beside everything else, for the project named in the request; the common variables are not touched.
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=65536,'Слишком большой запрос')
+                params=json.loads(self.rfile.read(size) or '{}')
+                require(params.get('project') in projects,'Откройте проект заново')
+                result=logged200(self.path,params,lambda:solid200(params))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
+        if self.path=='/select' and threading.current_thread() is getattr(self.server,'quick200',None):
+            # Another tab while a project is being read: its table is only given. The next request of that tab chooses it as usual.
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                require(0<=size<=4096,'Слишком большой запрос')
+                state=projects.get(json.loads(self.rfile.read(size) or '{}').get('sid'))
+                require(state,'Вкладка закрыта. Перезагрузите менеджер.')
+                require(state.get('_ready43'),'Эта вкладка после запуска ещё не открывалась. Она откроется, когда закончится чтение.')
+                self.reply(200,json.dumps(state,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if sid and self.path not in ('/clipboard','/notify200','/materials','/templates200','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/class71','/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/class71','/solid200','/showParts200','/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
                 params=json.loads(self.rfile.read(size) or '{}')
                 self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/datasheet200','/change46','/repair45','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
-                try:result=logged200(self.path,params,lambda:operation(self.path,params))
+                try:
+                    # The hidden КОМПАС may have the same files open: a writing waits for the end of its reading, as it did in one line.
+                    if self.server.writing and self.path not in ('/notes','/prefs','/savePalette','/history'):
+                        with solid_wait200:result=logged200(self.path,params,lambda:operation(self.path,params))
+                    else:result=logged200(self.path,params,lambda:operation(self.path,params))
                 finally:self.server.writing=False
                 self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))

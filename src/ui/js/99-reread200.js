@@ -23,8 +23,8 @@ function rowsMatch200(old,now){
 }
 // Reads the project again and puts the edits back. Returns {map, kept, lost: edits whose row is gone, clash: edits of a text that was
 // changed in КОМПАС too}.
-async function readAgain200(){
- const sid=snapshot.project,s=await request('/update')
+async function readAgain200(got){
+ const sid=snapshot.project,s=got||await request('/update')
  if(snapshot.project!==sid||s.project!==sid)throw Error('Открыт другой проект')
  // The edits are taken after the reading: nothing typed meanwhile is missed.
  const map=rowsMatch200(initial,s.rows),edits=diffs().map(({r,k,old})=>({uid:r.uid,k,old,value:r[k],name:initial[r.id].name||baseName77(r.filename)}))

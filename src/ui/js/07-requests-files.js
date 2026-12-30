@@ -6,7 +6,8 @@ function paintProgress122(){
  const time=seconds>0?' · '+seconds+' с':''
  // The step of the writing (step200, 03-debug-log.py) has the name of a file at its end: the time stands before it.
  const label=watchOn200?busyLabel122.replace(/^Проверяю связи и записываю.*|^Записываю.*/,'Записываю…'):busyLabel122,cut=watchOn200&&/^(Пишу|Проверяю записанное)/.test(label)?label.indexOf(' · '):-1
- progress.textContent=cut<0?label+time:label.slice(0,cut)+time+label.slice(cut)
+ progress.textContent=cut<0?(seconds&&!watchOn200?seconds+' с · '+label:label+time):label.slice(0,cut)+time+label.slice(cut)
+ for(const node of document.querySelectorAll('.solid200 [data-project-progress]'))node.textContent=seconds+' с · '+label
  progress.title=busyLabel122+time+(watchOn200?'\nСерые файлы записываются. Остальное можно смотреть и править, правки уйдут со следующей записью':'')+(watchOn200?'\nЩелчок — показать или скрыть, что делается':'')
 }
 window.showScanProgress122=label=>{
@@ -25,6 +26,16 @@ function busy(text){
  else if(!busyClock122)watchOn200=local&&WATCH_WORK200.test(text)
  clearInterval(busyClock122)
  busyClock122=0
+ if(!text||text.startsWith('Обновляю данные сборки')){
+  for(const host of document.querySelectorAll('.solid200:not([hidden])')){
+   const node=host.querySelector('[data-project-progress]')
+   if(!text){node?.remove();continue}
+   if(!node){
+    const progress=document.createElement('span');progress.dataset.projectProgress='';progress.setAttribute('role','status')
+    host.querySelector('p').prepend(progress)
+   }
+  }
+ }
  busyLabel122=text
  busySince122=performance.now()
  if(text){
@@ -34,7 +45,7 @@ function busy(text){
   $('progress').textContent=''
   $('progress').title=''
  }
-document.querySelector('main').inert=!!text&&!watchOn200;$('tabs').inert=!!text;$('welcome').inert=!!text
+document.querySelector('main').inert=!!text&&!watchOn200;$('tabs').inert=!!text&&window.update200?.sid!==snapshot.project;$('welcome').inert=!!text
 // The window of the graph stays in reach, its contents wait (90-graph200.js).
 const graph=document.querySelector('.graphBody200');if(graph)graph.inert=!!text&&!watchOn200
 document.body.classList.toggle('busy',!!text)
@@ -49,7 +60,7 @@ let res
 // The browser lets no more than 64 KB of keepalive bodies on the way at once: two quick saves of the settings did not fit, so such a
 // request goes again as a plain one.
 const keep=path==='/prefs'||(path==='/notes'&&!!obj.key)
-const send=keepalive=>fetch(path,{method:'POST',keepalive,headers:{'X-Project':snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
+const send=keepalive=>fetch(path,{method:'POST',keepalive,headers:{'X-Project':(path==='/update'&&obj.project)||snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
 try{res=await send(keep).catch(e=>{if(keep)return send(false);throw e})}
 catch(e){throw Object.assign(Error('Программа не отвечает. Закройте это окно и запустите менеджер снова.'),{detail200:path+' · '+e.message})}
 if(!res.ok)throw Error(await res.text())

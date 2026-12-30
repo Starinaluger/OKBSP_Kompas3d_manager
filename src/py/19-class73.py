@@ -112,7 +112,7 @@ def unflat73(shape,error,first='',ops=()):
     if not shape or not shape['faces'] or any(first.startswith(x) for x in ('Прерывистый',)) or any(error.startswith(x) for x in ('Зубчатый','Контур вписан','Похоже на гнутую')):return None
     if any(str(x).startswith(('Пружина','Шестерня')) for x in ops):return None
     b,codes=purposes73(shape);L,B,H=b['size']
-    return dict(kind=73,length=L,width=B,height=H,reason=error[:1].lower()+error[1:].replace('.',','),purposes=codes)
+    return dict(kind=73,length=L,width=B,height=H,bases=[dict(d=round(2*h['r'],2),blind=h['blind']) for h in b['main']],reason=error[:1].lower()+error[1:].replace('.',','),purposes=codes)
 
 def eskd_item73(f):
     return dict(features=f,code='',mask='73____',variants=[],why=[['73','не тело вращения; '+f['reason']],['?','назначение по форме не видно: его выбираете вы']])

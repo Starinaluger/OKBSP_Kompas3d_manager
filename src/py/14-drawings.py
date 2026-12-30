@@ -117,6 +117,24 @@ def cached_drawings130(known,folder):
         item.update(key=key,file=p.name,pending=True)
         out.append(item)
     return dict(items=out,order=list(known),cached=sum(1 for x in out if 'fields' in x))
+def mass_target200(key,folder):
+    """Only one project part and one embodiment can be recalculated safely."""
+    rows=[r for r in snapshot['rows'] if key in r['docs'] and r['file']]
+    if len({(r['file'],r.get('emb'),r.get('version'),r.get('mass')) for r in rows})!=1:return
+    r=rows[0];p=Path(r['filename'])
+    if r['a'] or not r.get('mass') or p.suffix.lower()!='.m3d' or not p.is_relative_to(folder):return
+    if not p.is_file() or p.resolve()!=p or pathstat(p)!=r.get('version') or p in opened():return
+    return dict(file=r['file'],name=p.name,version=r['version'],emb=r.get('emb',0),grams=r['mass'])
+
+def mass_recalc200(model,target):
+    with writing(model) as d:
+        top=CastTo(d,'IKompasDocument3D').TopPart
+        require(CastTo(top,'IEmbodimentsManager').CurrentEmbodimentIndex==target['emb'],'Активно другое исполнение')
+        mp=CastTo(top,'IMassInertiaParam7')
+        require(mp.MassSettingMode==0 and mp.MassUnits==0,'Нужны автоматическая масса и единицы в граммах')
+        mp.Calculate()
+        require(abs(top.Mass-target['grams'])<=target['grams']*.01,'Изменилась масса. Обновите сборку')
+
 def cdw_action(params):
     if params.get('cached'):
         known={key:Path(snapshot['files'][key]) for r in snapshot['rows'] for key in r['docs']}
@@ -160,7 +178,9 @@ def cdw_action(params):
         plans=edit.get('replacePlan')
         spec=plans is not None and key in specifications and key not in known
         p=(specifications if spec else known).get(key)
-        started=form=False
+        started=form=massFailed=False
+        model=None
+        retry=edit.get('recalc200')
         try:
             require(p and p.is_relative_to(folder) and p.resolve()==p and p.suffix.lower()==('.spw' if spec else '.cdw'),'Внешний или недоступный файл')
             if plans is not None:require(key not in docs,'Закройте документ в КОМПАСе')
@@ -181,6 +201,17 @@ def cdw_action(params):
             dest=backup/p.relative_to(folder)
             dest.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(p,dest)
+            if retry is not None:
+                require(len(params['edits'])==1 and 'mass' in ties and retry and retry==mass_target200(key,folder),'Обновите сборку и закройте файл детали')
+                part=next(Path(r['filename']) for r in snapshot['rows'] if r['file']==retry['file'] and key in r['docs'])
+                with document(p,{}) as d:
+                    require({v for v in links(d) if v.suffix.lower() in ('.m3d','.a3d')}=={part},'У чертежа другая или неоднозначная связь с моделью')
+                spare=backup/part.relative_to(folder)
+                spare.parent.mkdir(parents=True,exist_ok=True)
+                require(part not in opened() and pathstat(part)==retry['version'],'Деталь открыта или изменена')
+                shutil.copy2(part,spare)
+                model=part
+                mass_recalc200(model,retry)
             with writing(p) as d:
                 old=spw_read(d) if spec else cdw_read(d)
                 if 'ra' in patch:old_marks35=local_marks35(d)
@@ -213,7 +244,9 @@ def cdw_action(params):
                 stampMass='' if spec else stamp_mass(d)
                 props_=props_by_id200(d);ticks={} if spec else ticks200(d,props_)
                 values={k:get_prop200(CastTo(d,'IPropertyKeeper'),props_[TICKS200[k]])[1] for k in inside if TICKS200[k] in props_}
-            wrong=tie_wrong200(values,ticks,actual,masses,inside);require(not wrong,wrong)
+            wrong=tie_wrong200(values,ticks,actual,masses,inside)
+            massFailed='mass' in ties and ('· масса' in wrong or (not wrong and mass_late200(stampMass,values.get('mass'))))
+            require(not wrong,wrong)
             require('mass' not in ties or not mass_late200(stampMass,values.get('mass')),'В штампе осталась прежняя масса · '+stampMass)
             # The same for the name and the designation: the tick comes back by itself where the model gives this very text.
             again=[k for k in ('name','mark') if k in patch and k not in ties and ticks.get(k) is False] if plans is None and not spec else []
@@ -225,16 +258,28 @@ def cdw_action(params):
             require(same_fields200(actual,wanted_,form),'КОМПАС не подтвердил запись штампа, шероховатости или ТТ')
             if plans is None and any(k.endswith(':'+str(CODE_CELL200)) and v for k,v in patch.items()):code_place200(p,dest)
             if views and not ('mass' in ties and not asm):views_keep200(p,views)
+            renewed={}
+            if model:
+                version=pathstat(model)
+                renewed=dict(recalculated=dict(file=retry['file'],version=version))
+                for r in snapshot['rows']:
+                    if r['file']==retry['file']:r['version']=version
+                saved[model]={'mass':['Пересчёт',str(retry['grams'])+' г']}
             saved[p]={k:[old.get(k,''),v] for k,v in patch.items()} or {'mat':[old.get('mat',''),old.get('mat','')]}
-            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass,src200=ticks))
+            result.append(dict(key=key,version=pathstat(p),fields=actual,continued=continued,stampMass=stampMass,src200=ticks,**renewed))
         except Exception as e:
             reason=str(e)
-            if started:
+            for path in ([p] if started else [])+([model] if model else []):
                 try:
-                    require(p not in opened(),'Файл открыт')
-                    shutil.copy2(dest,p)
-                except Exception as er:reason+=' · Проверьте восстановление: '+str(er)+' · '+str(backup)
+                    require(path not in opened(),'Файл открыт')
+                    shutil.copy2(backup/path.relative_to(folder),path)
+                except Exception as er:
+                    massFailed=False
+                    reason+=' · Проверьте восстановление: '+str(er)+' · '+str(backup)
             result.append(dict(key=key,error=reason))
+            if massFailed and retry is None:
+                try:result[-1]['massRetry']=mass_target200(key,folder)
+                except Exception:pass
             if '«Код проекта»' in reason and plans is None:result[-1]['form']=code_form200(dest,patch)
     if saved:
         try:record_step('Чертежи',folder,backup,saved,{}, {p.name:v for p,v in saved.items()})

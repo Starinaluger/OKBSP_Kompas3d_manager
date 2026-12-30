@@ -81,7 +81,19 @@ body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200 .head>span{flex
 body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort]{padding-inline:1px}
 body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort] .head{gap:0}
 body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th.filtered200[data-col=type][aria-sort] .head>span{font-size:13px!important;word-spacing:-2px}
-body.tc200 :is(#heads,#heads2) .pin190{right:47px;top:6px;bottom:auto}
+/* A pin beside the arrow of the filter; the title fades out under the buttons and is not covered by them (the user's request of 2026-12-30). */
+body.tc200 :is(#heads,#heads2) .pin190{appearance:none;right:26px;top:2px;bottom:auto;width:18px;height:20px;border:0;border-radius:0;background:none;color:var(--ui-muted)}
+body.tc200 :is(#heads,#heads2)>th[data-col]:has(.sort60):not([aria-sort]) .pin190{right:45px}
+body.tc200 :is(#heads,#heads2)>th[data-col]:not(:has(.filter)) .pin190{right:26px}
+body.tc200 :is(#heads,#heads2) .pin190::before{content:"";position:absolute;inset:3px 2px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l-1 6 4 4H6l4-4zM12 14v6'/%3E%3C/svg%3E") center/14px no-repeat}
+body.tc200 :is(#heads,#heads2) .pin190:is(:hover,:checked){color:var(--ui-accent)}
+body.tc200 :is(#heads,#heads2)>th.slim200 .pin190{display:none}
+body.tc200 :is(#heads,#heads2)>th[data-col] :is(.sort60,.filter):not(:focus-visible){background:none}
+body.tc200 :is(#heads,#heads2)>th[data-col]:hover{--under200:44px}
+body.tc200 :is(#heads,#heads2)>th[data-col]:hover:has(.sort60):not([aria-sort]){--under200:63px}
+body.tc200 :is(#heads,#heads2)>th.slim200:hover,body.tc200 :is(#heads,#heads2)>th.filtered200:hover{--under200:25px}
+body.tc200 :is(#heads,#heads2)>th.slim200:hover:has(.sort60):not([aria-sort]):has(.filter){--under200:44px}
+body.tc200 :is(#heads,#heads2):is(#heads,#heads2)>th[data-col]:hover .head>span{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:clip;mask:linear-gradient(90deg,#000 calc(100% - var(--under200) - 10px),transparent calc(100% - var(--under200) + 4px))}
 body.tc200 :is(#heads,#heads2)>th:not(:hover) .pin190:not(:focus-visible){opacity:0}
 body.tc200 :is(#heads,#heads2) .resize{width:9px;z-index:2;touch-action:none}
 body.tc200 :is(#heads,#heads2) .resize:is(:hover,:active){background:linear-gradient(var(--ui-accent),var(--ui-accent)) right/2px 100% no-repeat}

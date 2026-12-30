@@ -171,10 +171,12 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .treeHead74{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;margin-bottom:6px}
 #class71 .treeHead74 input{width:130px;margin-left:auto}
 #class71 .treeHead74 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#class71 .treeHead74 span{display:flex;flex:none;gap:2px}
-#class71 .treeHead74 button{display:grid;place-items:center;width:28px;height:28px;min-height:0;padding:0}
-#class71 .treeHead74 button svg{width:16px;height:16px;margin:0}
-#class71 .treeHead74 button:disabled{opacity:.35}
+/* «Назад» over the opened steps stands beside the code. */
+#class71 .ways74{display:inline-flex;gap:2px;flex:none}
+#class71 .ways74 button{display:inline-flex;align-items:center;gap:5px}
+#class71 .ways74 .plain{width:32px;padding:0;justify-content:center}
+#class71 .ways74 svg{width:16px;height:16px;margin:0}
+#class71 .ways74 button:disabled{opacity:.4}
 #class71 .stepsHead74{min-height:32px;margin-bottom:6px;line-height:1.35;overflow-wrap:anywhere}
 #class71 .stepsHead74 b{font-size:16px;margin-right:4px;font-variant-numeric:tabular-nums}
 /* The tree: a row for a step, the text to the full, thin lines down from the open steps. */
@@ -183,7 +185,7 @@ main.drawMode #toolbar #dwColumns{width:76px}
 #class71 .tree74 li{position:relative;display:grid;grid-template-columns:20px max-content minmax(0,1fr);align-items:start;gap:0 7px;padding:4px 8px 4px calc(4px + var(--at)*var(--step74));line-height:20px;cursor:pointer;user-select:none}
 #class71 .tree74 li:before{content:'';position:absolute;top:0;bottom:0;left:13px;width:calc(var(--at)*var(--step74));pointer-events:none;background:repeating-linear-gradient(90deg,var(--ui-edge) 0 1px,transparent 1px var(--step74))}
 /* The way from the class to the chosen step. */
-#class71 .tree74 .way74{background:color-mix(in srgb,var(--ui-accent) 9%,transparent)}
+#class71 .tree74 .way74{background:color-mix(in srgb,var(--ui-accent) 9%,transparent);box-shadow:inset 3px 0 color-mix(in srgb,var(--ui-accent) 45%,transparent)}
 #class71 .tree74 .way74 b{color:var(--ui-accent)}
 #class71 .tree74 li:hover{background:var(--ui-shade)}
 #class71 .tree74 li[aria-selected=true]{background:var(--ui-sel);box-shadow:inset 3px 0 var(--ui-accent)}
@@ -219,12 +221,17 @@ body.dark #class71 svg.draw74{--f1:color-mix(in srgb,var(--bg) 84%,var(--ink));-
 #class71 .pics74+.facts74{max-height:60%}
 #class71 .ask74 :is(.cards74,.stepsHead74){display:none}
 #class71 .ask74 .facts74{flex:1;max-height:none;margin-top:0}
-#class71 .use74{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
-#class71 .use74[hidden]{display:none}
-#class71 .uses74{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px;margin:8px 0}
-#class71 .uses74 .step74{flex-direction:row;align-items:center;gap:10px;padding:3px 8px 3px 3px}#class71 .uses74 :is(svg.draw74,.pic74){flex:none;width:84px;height:56px}#class71 .uses74 .draw74 text{display:none}#class71 .uses74 .step74 span{margin:0;font-size:inherit}#class71 .uses74 .step74 b{margin:0}#class71 .uses74 small{display:block;font-size:12px}#class71 .uses74 em{margin:0 0 0 7px}
-#class71 .use74 [aria-pressed=true]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent);background:var(--ui-sel);color:var(--ui-text)}
-#class71 .use74 .line{flex-wrap:wrap}
+/* «Программа предлагает»: the code and the words, a click goes on. */
+#class71 .use74{flex:0 1 auto;min-height:0;max-height:55%;overflow:hidden auto;scrollbar-width:thin;margin-bottom:10px}
+#class71 :is(.use74,.else74)[hidden]{display:none}
+#class71 .use74>b{display:block;min-height:26px;font-size:15px}
+#class71 .uses74{display:grid;gap:6px}
+#class71 .uses74 button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:baseline;width:100%;height:auto;min-height:0;padding:8px 10px;text-align:left;white-space:normal;font-weight:400;line-height:1.35}
+#class71 .uses74 button>b{font-variant-numeric:tabular-nums}
+#class71 .uses74 small{display:block;font-size:12px}
+#class71 :is(.uses74,.else74) button:hover{border-color:var(--ui-accent)}
+#class71 :is(.use74,.else74) [aria-pressed=true]{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent);background:var(--ui-sel);color:var(--ui-text)}
+#class71 .else74{flex-wrap:wrap;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
 #class71 .why74{margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--ui-edge)}
 #class71 .why74>div{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin-top:5px;line-height:1.35}
 #class71 .why74 div b{font-variant-numeric:tabular-nums}

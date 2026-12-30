@@ -16,6 +16,10 @@ class Server(HTTPServer):
         beside=[threading.Thread(target=self.accept200,args=(poll_interval,),daemon=True),self.quick200]
         # The classifier may have to ask its site: nobody else waits for that. Three pictures come at a time.
         beside+=[threading.Thread(target=self.look200,args=(poll_interval,self.net200),daemon=True) for _ in range(3)]
+        # «Объём» has a КОМПАС of its own (19-solid.py). One reads, the others give what is kept meanwhile.
+        self.volume200=queue.Queue()
+        self.solid200=[threading.Thread(target=self.look200,args=(poll_interval,self.volume200),daemon=True) for _ in range(4)]
+        beside+=self.solid200
         for t in beside:t.start()
         try:
             while not self.stopping200.is_set():
@@ -27,7 +31,7 @@ class Server(HTTPServer):
         finally:
             self.stopping200.set()
             for t in beside:t.join(5)
-            for line in (self.slow200,self.fast200,self.net200):
+            for line in (self.slow200,self.fast200,self.net200,self.volume200):
                 while not line.empty():self.shutdown_request(line.get()[0])
             self.stopped200.set()
     def answer200(self,conn,address):
@@ -46,7 +50,8 @@ class Server(HTTPServer):
         start=conn.recv(64,socket.MSG_PEEK)
         if start.startswith((b'GET /preview/',b'GET /file111/',b'GET /pdf/')):return self.fast200
         if start.startswith(b'GET /eskd74/'):return self.net200
-        if start.startswith((b'POST /graph200 ',b'POST /ping ',b'POST /mini200 ',b'GET /?')) and (filesHold200.is_set() or not self.slow200.empty()):return self.fast200
+        if start.startswith(b'POST /solid200 '):return self.volume200
+        if start.startswith((b'POST /select ',b'POST /graph200 ',b'POST /ping ',b'POST /mini200 ',b'GET /?')) and (filesHold200.is_set() or not self.slow200.empty()):return self.fast200
         return self.slow200
     def accept200(self,poll_interval):
         """WebView2 opens connections in advance and says nothing on them: such a one is kept aside until its request comes.
@@ -205,6 +210,7 @@ def run():
             native.events.closing+=closing
             native.events.closed+=close_clipboard131
             native.events.closed+=close_mini200
+            native.events.closed+=stop_solid200
             webview.start(gui='edgechromium',private_mode=False,storage_path=str(storage/'WebView'))
         else:
             subprocess.Popen([r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe','--app='+url])

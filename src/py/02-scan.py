@@ -158,6 +158,11 @@ def scan(active,expected=None,later=False,show_progress=False):
         if (file,emb) not in finishes:finishes[file,emb]=optical(x) if file and not a else ''
         row=dict(finish=finishes[file,emb],purchaseAssembly=bool(depth and a and prop(x,'Standard',False)),idx=p.stem if p else '',file=file,filename=str(p or raw or 'Локальный компонент'),name=name,mark=mark,a=a,qty=1,mat=mat,mass=mass,type=kind,excluded=excluded,emb=emb,docs=related(p,mark,'.cdw'),pdf=related(p,mark,'.pdf'),color=color,layer=layer,comment='',version=versions.get(p,''),rho=prop(x,'Density',0) or 0)
         children={}
+        if depth and not excluded:
+            try:
+                pose=list(x.Placement.GetMatrix3D())
+                if len(pose)==16:row['poses200']=[pose]
+            except Exception:pass
         if depth:
             section=property130(x,20.0)
             if section:row['section130']=section
@@ -190,6 +195,7 @@ def scan(active,expected=None,later=False,show_progress=False):
                 sig,child,desc=walk(sub,p.parent if p else owner,depth+1)
                 if sig in children:
                     children[sig][0]['qty']+=1
+                    if child.get('poses200'):children[sig][0].setdefault('poses200',[]).extend(child['poses200'])
                     # One instance with a text of its own is enough to say so.
                     for k,v in (child.get('src200') or {}).items():
                         if not v:children[sig][0].setdefault('src200',{})[k]=False

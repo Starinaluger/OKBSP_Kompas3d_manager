@@ -285,6 +285,8 @@ function dockSb200(dock,tr,a,r){
   if(i>=0&&(i!==s.current||moved||back))stripGo190(i);else sbCurrent200()
   const d=dock.sbDrawing180
   if(d?.data&&!window.apart200?.())atLeader200(d)
+  if(s.volume200||s.model)stripView200(r)
+  else{s.solidRow=r;solidSwitch200(s)}
   return true
  })
 }

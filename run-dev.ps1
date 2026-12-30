@@ -1,12 +1,15 @@
 ﻿# Запуск «Менеджера проекта» из исходников для проверки правок.
 # Сам закрывает уже открытый менеджер (exe или исходники), затем открывает свежий код.
 # Двойной щелчок: run-dev.cmd рядом. Параметр -Check только показывает, что будет сделано.
-param([switch]$Check)
+# -Classifier (run-dev-class.cmd) делает то же с отдельным классификатором, открытый менеджер остаётся.
+param([switch]$Check, [switch]$Classifier, [Parameter(ValueFromRemainingArguments)][string[]]$Models)
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $source = Join-Path $here 'src\Менеджер проекта.pyw'
 $viewlib = Join-Path $HOME 'Documents\Codex\2026-12-16\5\work\viewlib'
-$port = 49288
+$port = if ($Classifier) { 49289 } else { 49288 }
+$what = if ($Classifier) { 'классификатор' } else { 'менеджер' }
+$names = if ($Classifier) { '^(Классификатор.*|python.*|pyw?)$' } else { '^(Менеджер проекта.*|python.*|pyw?)$' }
 
 function Get-ManagerProcess {
     # Только тот, кто слушает порт менеджера, и только сам менеджер или Python.
@@ -20,20 +23,20 @@ function Get-ManagerProcess {
 
 $running = @(Get-ManagerProcess)
 foreach ($p in $running) {
-    if ($p.ProcessName -notmatch '^(Менеджер проекта.*|python.*|pyw?)$') {
+    if ($p.ProcessName -notmatch $names) {
         Write-Host "Порт $port занят другой программой: $($p.ProcessName) ($($p.Id)). Ничего не закрываю." -ForegroundColor Yellow
         exit 1
     }
 }
 if ($Check) {
     if ($running) { $running | ForEach-Object { Write-Host "Будет закрыт: $($_.ProcessName) ($($_.Id))" } }
-    else { Write-Host 'Менеджер не запущен.' }
+    else { Write-Host "Сейчас не запущен: $what." }
     Write-Host "Будет запущен: $source"
     exit 0
 }
 
 foreach ($p in $running) {
-    Write-Host "Закрываю менеджер: $($p.ProcessName) ($($p.Id))…"
+    Write-Host "Закрываю ${what}: $($p.ProcessName) ($($p.Id))…"
     # Как кнопка «Закрыть» окна: если идёт запись документов, менеджер откажется закрываться сам.
     $closed = $p.CloseMainWindow()
     # Запуск из исходников без окна (через Edge) закрыть кнопкой нельзя: такой Python завершается сразу.
@@ -43,7 +46,7 @@ $deadline = (Get-Date).AddSeconds(20)
 while (@(Get-ManagerProcess).Count -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 300 }
 $left = @(Get-ManagerProcess)
 if ($left.Count) {
-    $text = 'На экране осталась СТАРАЯ версия: менеджер не закрылся. Возможно, он ждёт ответа в окне КОМПАСа. Ответьте там, закройте окно менеджера и запустите run-dev снова.'
+    $text = "На экране осталась СТАРАЯ версия: $what не закрылся. Возможно, он ждёт ответа в окне КОМПАСа. Ответьте там, закройте его окно и запустите снова."
     Write-Host $text -ForegroundColor Yellow
     # The console may be behind the old window, which looks like a fresh one: say it over all windows.
     Add-Type -AssemblyName System.Windows.Forms
@@ -52,5 +55,7 @@ if ($left.Count) {
 }
 
 $env:PYTHONPATH = $viewlib
+# --own: своё окно, даже когда открыт менеджер.
+$arguments = @('-3.9', "`"$source`"") + $(if ($Classifier) { '--class', '--own' } else { '--desktop' }) + @($Models | Where-Object { $_ } | ForEach-Object { "`"$_`"" })
 Write-Host 'Запускаю свежую версию из исходников…'
-Start-Process -FilePath 'pyw' -ArgumentList '-3.9', "`"$source`"", '--desktop' -WorkingDirectory (Split-Path $source)
+Start-Process -FilePath 'pyw' -ArgumentList $arguments -WorkingDirectory (Split-Path $source)

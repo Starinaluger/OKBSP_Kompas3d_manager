@@ -46,6 +46,12 @@ def read_shape74(doc,limit=4000):
                     e['pts']=q;edges[ref]=e
                 ids.append(ref)
             face['loops'].append(dict(outer=bool(l.IsOuter),edges=ids))
+        # The triangles of the face for the picture (19-class-view.py). The rules of the codes do not look at them.
+        try:
+            t=f.Tessellation;t.FacetAngle=.1;t.RebuildTessellation()
+            good,points,order,normals=t.GetFacetPoints()
+            if good and len(points)==len(normals):face['mesh']=(points,order,normals)
+        except Exception:pass
         faces.append(face)
     return dict(bodies=len(bodies),faces=faces,edges=edges)
 
@@ -385,7 +391,8 @@ def round74(shape,flat):
             v=tuple(x/m for x in v);w=[x-y for x,y in zip(c,f['p'])]
             k=dot74(w,v);inner=dot74([x-k*y for x,y in zip(w,v)],f['n'])>0
             z=[dot74(p,v) for p in pts];h=max(z)-min(z);share=1
-        if max(v,key=abs)<0:v=tuple(-x for x in v)
+        # The heights turn over together with the axis.
+        if max(v,key=abs)<0:v=tuple(-x for x in v);z=[-t for t in z]
         k=dot74(c,v)
         res.append(dict(ref=f['ref'],kind=f['kind'],v=v,o=tuple(a-k*b for a,b in zip(c,v)),r=r,inner=inner,share=share,h=h,z=(min(z),max(z))))
     groups=[]

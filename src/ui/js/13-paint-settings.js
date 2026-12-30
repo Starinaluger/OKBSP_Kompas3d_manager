@@ -272,7 +272,9 @@ function paletteMatch(r,p){
  let by=id=>p.rules.find(a=>a.id===id)
  if(kind(r)==='Крепёж')return by('fast')
  let hits=p.rules.flatMap(a=>a.aliases.filter(x=>word(x)&&(' '+word(material)+' ').includes(' '+word(norm(x))+' ')).map(x=>[a,x.length])).sort((a,b)=>b[1]-a[1])
- if(hits.length&&hits[0][0].id!=='unknownGlass'&&hits[0][0].profile==='glass')return hits[0][0]
+ // «Стекло К8», «Кристалл Nd:YAG»: the mark tells more than the longer general word.
+ const glass=hits[0]?.[0].profile==='glass'&&hits.find(([a])=>a.profile==='glass'&&a.id!=='unknownGlass')
+ if(glass)return glass[0]
  if(kind(r)==='ПКИ')return by('catalog')
  return hits[0]?.[0]
 }

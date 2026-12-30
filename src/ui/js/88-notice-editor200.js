@@ -208,7 +208,7 @@ function inlineNoticeMount200(pane,panel,save){
 }
 
 // The editor stages a copy. Only Save writes the manager's project journal.
-async function izvEdit200(id='',number='',doc='',pane=null){
+async function izvEdit200(id='',number='',doc='',pane=null,proposal=null){
  const project=snapshot.project,s=izv200
  if(!project)return
  await s.job
@@ -232,6 +232,7 @@ async function izvEdit200(id='',number='',doc='',pane=null){
   const other=found&&JSON.stringify(found)===pane.original
   if(!other){x.id='';pane.copy=true}
  }
+ if(proposal&&!found&&!pane)x.details.content=proposal.text
  const revision=s.rev,details=x.details||{},selectedDocs=new Set(x.docs.map(d=>d.path))
  let result
  try{result=await request('/notices200',{action:'draft-files'})}
@@ -266,7 +267,7 @@ async function izvEdit200(id='',number='',doc='',pane=null){
  const byPath=new Map(x.docs.map(d=>[d.path,d]))
  for(const d of result.files){
   byPath.set(d.path,d)
-  if(!found&&doc&&d.key===doc)selectedDocs.add(d.path)
+  if(!found&&((doc&&d.key===doc)||proposal?.keys.has(d.key)))selectedDocs.add(d.path)
  }
  let saving=false
  const files=[...byPath.values()].sort((a,b)=>Number(selectedDocs.has(b.path))-Number(selectedDocs.has(a.path))||a.name.localeCompare(b.name,'ru',{numeric:true}))

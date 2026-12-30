@@ -18,6 +18,10 @@
 .strip190 .sheetWait200{padding:12px;color:var(--ui-muted);font-size:13px}
 /* An assembly put out by the eye (99-eye200.js): a low grey row. */
 .iso200.eye200{margin-left:0}
+/* The eye of a part is seen under the pointer only; the crossed one always. It lies over the end of the name and moves nothing. */
+:is(#rows,#rows2) .branch>.eyePart200{position:absolute;right:0;top:0;bottom:0;margin:auto 0;opacity:0;background:var(--ui-surface)}
+:is(#rows,#rows2) tr:hover .branch>.eyePart200,:is(#rows,#rows2) .branch>.eyePart200:is(:focus-visible,[aria-pressed=true]){opacity:1}
+:is(#rows,#rows2) tr.eyeLone200 :is(.structureIdentity200,.modelSlot64){opacity:.5}
 .iso200.eye200 svg{width:17px;height:17px;margin:0}
 body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77{--row33:var(--mini200,25px)}
 body .sections200 :is(#rows,#rows2) tr.asm.eyeOff200.compact77>td{height:var(--mini200,25px)!important;border-top-width:1px}

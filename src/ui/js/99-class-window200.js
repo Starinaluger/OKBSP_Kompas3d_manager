@@ -37,6 +37,6 @@ if(class200){
    tabs.clear();views.clear();activate(s)
    return classWindow200(row)
   }
-  if(row)$('class71').pick71?.(data[row])
+  if(row!=null)$('class71').pick71?.(data[row])
  }
 }

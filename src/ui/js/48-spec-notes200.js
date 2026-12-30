@@ -121,7 +121,7 @@ function isolateHead200(){
 }
 $('rows').addEventListener('click',e=>{
  const eye=e.target.closest('[data-eye200]')
- if(eye){e.stopPropagation();return eyeTurn200([data[+eye.dataset.eye200]])}
+ if(eye){e.stopPropagation();const r=data[+eye.dataset.eye200];return eyeTurn200(r.a?[r]:eyeParts200(r))}
  const b=e.target.closest('[data-iso200]')
  if(!b)return
  e.stopPropagation()

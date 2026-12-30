@@ -63,3 +63,8 @@ function watchPins190(){
 }
 for(const id of ['heads','heads2'])new MutationObserver(watchPins190).observe(document.getElementById(id),{childList:true})
 watchPins190()
+// In a narrow column the pin would lie on the title: there it is only in the menu of the right button («Не прокручивать»).
+document.addEventListener('pointerover',e=>{
+ const th=e.target.closest?.('#heads>th[data-col],#heads2>th[data-col]')
+ if(th)th.classList.toggle('slim200',th.offsetWidth<130)
+})

@@ -26,23 +26,34 @@ function bindClass71(box,rows,project){
  <button type="button" class="primary" name="run" title="Измерить копию модели в отдельном КОМПАСе и подобрать код">Определить по модели</button>
  <button type="button" name="step" title="Только тела вращения: сравнить через временный STEP, без условной резьбы">Через STEP</button>
  <button type="button" name="open" title="Код из TXT программы Classifier: Сохранять код в текстовый файл">Из TXT…</button><input type="file" accept=".txt" hidden name="txt"></div>
- <div class="line result74"><input class="edit" name="prefix" aria-label="Код организации" value="АШСД" maxlength="4"><b data-code>—</b><button type="button" name="copy" disabled>Копировать для бюро</button><span class="muted" data-ref></span><small role="status"></small></div></div>
- <div class="split74"><section class="part74" aria-label="Чертёж">
+ <div class="line result74"><span class="ways74" role="group" aria-label="Открытые ступени"><button type="button" data-way="-1" title="Назад · Alt+←" disabled>${icon('back111')}Назад</button><button type="button" class="plain" data-way="1" title="Вперёд · Alt+→" aria-label="Вперёд" disabled>${icon('ahead111')}</button></span><input class="edit" name="prefix" aria-label="Код организации" value="АШСД" maxlength="4"><b data-code>—</b><button type="button" name="copy" disabled>Копировать для бюро</button><span class="muted" data-ref></span><small role="status"></small></div></div>
+ <div class="split74"><section class="part74" aria-label="Деталь и чертёж">
+ <div class="modes74 look200" role="group" aria-label="Что показать" hidden><button type="button" data-show="part" title="Деталь с поверхностями">Деталь</button><button type="button" data-show="lines" title="Только линии, скрытые бледнее">Линии</button><button type="button" data-show="sheet">Чертёж</button></div>
  <figure data-drawing></figure>
+ <figure class="view200" hidden></figure>
  </section><section class="nav74" aria-label="Классификатор"></section></div></div></div>`)
  // The signs stand under the picture of the group: they are small, and the drawing takes the whole height.
  const nav=guideNav74(box.querySelector('.nav74'),picked=>{
-  sayWhy(picked);wide(false)
   rev++
-  code=picked.length===6?picked:'';out.textContent=picked.length>1?picked.padEnd(6,'_'):'—';el('copy').disabled=!code
-  const other=known.length&&!known.some(c=>c.startsWith(picked)||picked.startsWith(c))?' По модели — '+known.join(' или ')+'.':''
-  msg.textContent=(code?'Код выбран вами.':picked.length>1?'Выберите следующую ступень в дереве.':'')+other
-  keep({at:picked,picked:true})
+  // The step itself says which purpose is chosen: the cards, the tree and «Назад» never part.
+  if(base){const k=useOf(picked);if(k!==use)setUse(k)}
+  at=picked
+  if(origin&&at===origin.at&&!use){
+   code=origin.code;out.textContent=origin.text;msg.textContent=origin.msg
+   keep({at:code,picked:false})
+  }else{
+   code=at.length===6?at:'';out.textContent=at.length>1?at.padEnd(6,'_'):'—'
+   const other=known.length&&!known.some(c=>c.startsWith(at)||at.startsWith(c))?' По модели — '+known.join(' или ')+'.':''
+   msg.textContent=(code?(base&&known.includes(code)?'Код готов.':'Код выбран вами.'):at.length>1&&!offers().list.some(x=>x.to.startsWith(at))?'Выберите следующую ступень в дереве.':'')+other
+   keep({at,picked:true})
+  }
+  el('copy').disabled=!code;paintUse();sayWhy()
  })
  box.querySelector('.facts74').innerHTML=` <div data-executions hidden></div>
- <div class="use74" hidden></div>
+ <div class="line else74" hidden></div>
  <div class="why74" hidden></div>
  <div class="line" data-signs><b>Признаки</b><span class="modes74" role="group" aria-label="Признаки"><button type="button" data-mode="auto" aria-pressed="true" title="Программа сама отличит тело вращения от плоской детали">По модели</button><button type="button" data-mode="71" aria-pressed="false" title="Ввести размеры и признаки тела вращения">Ввести: вращение</button><button type="button" data-mode="74" aria-pressed="false" title="Ввести размеры и признаки плоской детали">плоская</button></span></div>
+  <div data-panel="73" class="signs74" hidden></div>
   <div data-panel="71" hidden>
  <div class="line sizes74"><label title="Длина, мм">L <input class="edit" type="number" step="any" name="length"></label><label title="Наружный диаметр, мм">D <input class="edit" type="number" step="any" name="diameter"></label><span class="muted" data-ratio></span></div>
  <div class="signs74"><label for="shape71">Наружная поверхность</label>${choices('shape',['Гладкая, без резьбы','Гладкая, с резьбой','Ступенчатая односторонняя, без резьбы','Ступенчатая двухсторонняя, без резьбы','Ступенчатая, с резьбой','С закрытыми уступами, без резьбы','С закрытыми уступами, с резьбой'])}
@@ -54,7 +65,7 @@ function bindClass71(box,rows,project){
  const fields=['length','diameter','shape','bore','holes','slots','end']
  let rev=0,code='',current=null,mode71='auto'
  const flat=panel74(box.querySelector('[data-panel="74"]'),()=>update('manual'))
- const drawing=classDrawing(box.querySelector('[data-drawing]'))
+ const drawing=classDrawing(box.querySelector('[data-drawing]')),look=classLook200(box.querySelector('.part74'),on=>solid.lines(on)),solid=classView200(box.querySelector('.view200'),on=>look(on,!row()?.outside))
  box.addEventListener('toggle',()=>{if(box.open){drawing(row());nav.wake()}})
  const ref=box.querySelector('[data-ref]'),mark=()=>current?.mark||row()?.mark||'',own=()=>{const c=/(?:^|\.)(\d{6})(?:\.|$)/.exec(mark())?.[1]||'';return class74(c)?c:''}
  let known=[]
@@ -95,27 +106,69 @@ function bindClass71(box,rows,project){
   if(i<0)return
   el('model').value=String(i);nav.fresh();select()
   const was=measured.get(f),t={...tab()}
-  if(was){setMode(was.mode);select();if(was.result.embodiments)displayItems(was.result.embodiments,was.by);show(was.shown||was.result,was.by);if(was.use==='741'&&base?.features.kind===74){if(!t.picked)plain()}else if(was.use&&base)applyUse(was.use)}
-  if(t.at&&(t.picked||!was))nav.pick(t.at)
+  if(was){setMode(was.mode);select();if(was.result.embodiments)displayItems(was.result.embodiments,was.by);show(was.shown||was.result,was.by)}
+  // With the measurement at hand «Назад» returns to what the program offered.
+  if(t.at&&(t.picked||!was))nav.pick(t.at,!was)
  }
  // Why this code: the server says it beside the rules (why71, why74). A step chosen by hand has no reasons of the program.
+ // What a card already tells is not told again.
  const whyBox=box.querySelector('.why74');let why=[]
- function sayWhy(at=''){
-  whyBox.hidden=!why.length||!!at&&!known.some(c=>c.startsWith(at))
-  whyBox.innerHTML=why.length?'<b>Почему '+esc(known.length>1?known.join(' или '):known[0]||'')+'</b><div>'+why.map(([c,t])=>'<b>'+esc(c)+'</b><span>'+esc(t)+'</span>').join('')+'</div>':''
+ function sayWhy(){
+  const cards=offers().list.map(x=>x.to),rows=why.map((r,i)=>[...r,i]).filter(([c,t])=>c!=='?'&&!(use&&t.startsWith('назначение выбрано вами'))&&!cards.includes(c)&&!(known.length>1&&c.length===6))
+  whyBox.hidden=!rows.length||!!at&&!known.some(c=>c.startsWith(at)||at.startsWith(c))
+  whyBox.innerHTML=rows.length?'<b>Почему '+esc(known.includes(at)?at:known.length>1?known.join(' или '):known[0]||'')+'</b><div>'+rows.map(([c,t,i])=>{const on=solid.tags(t).length?' class="seen200" data-why="'+i+'"':'';return '<b'+on+'>'+esc(c)+'</b><span'+on+(on?' tabindex="0"':'')+'>'+esc(t)+'</span>'}).join('')+'</div>':''
+  solid.light([])
  }
- // «Что это за деталь?»: cards for a part of class 73, one line «Другое» for a flat one. A click chooses, the second click takes it back.
- const useBox=box.querySelector('.use74');let use='',base=null
- const wide=on=>box.querySelector('.nav74').classList.toggle('ask74',!!on)
+ // «Программа предлагает»: the purposes of a part whose shape does not tell them, then the codes left to choose from, then the chosen one.
+ // Everything here follows from what is measured (base), the purpose (use) and the open step (at).
+ const useBox=box.querySelector('.use74'),elseBox=box.querySelector('.else74');let use='',base=null,origin=null,at=''
+ // A reason under the pointer or in the focus lights its surfaces on the part.
+ const lightWhy=e=>{const i=e.target.closest('[data-why]')?.dataset.why;solid.light(i===undefined?[]:solid.tags(why[i][1]))}
+ for(const b of [whyBox,useBox]){
+  b.onpointerover=lightWhy;b.addEventListener('focusin',lightWhy)
+  b.onpointerleave=()=>solid.light([]);b.addEventListener('focusout',()=>solid.light([]))
+ }
+ const codesOf=x=>x.code?[x.code]:(x.variants||[]).map(v=>v.code)
+ /** What the purpose gives: codes, or only the known digits. */
+ function purpose(k){
+  const f=base.features,u=k==='741'&&f.kind===74?base:f.purposes?.[k]||{mask:k,why:[]}
+  return {codes:codesOf(u),mask:(u.mask||k).replace(/_+$/,''),why:u.why||[]}
+ }
+ /** Purposes: main are asked for, other stand in the line «Другое». The one the name of the part speaks for is first. */
+ function purposes(){
+  const f=base?.features,title=current?.name||row()?.name||'',first=l=>[...l].sort((a,b)=>hintUse(b,title)-hintUse(a,title))
+  if(f?.kind===73)return {main:first(['733','731','732','735']),other:['743','754','741']}
+  if(f?.kind===74)return f.doubt?.use?{main:first(['741','743','754','733']),other:[]}:{main:[],other:first(['743','754','733'])}
+  if(f?.kind===753)return {main:first(['press','pull','turn'].filter(k=>purpose(k).codes.length)),other:[]}
+  return {main:[],other:[]}
+ }
+ const hintUse=(k,title)=>USES74[k].word.test(title)
+ const stem=k=>base.features.kind===753?purpose(k).codes[0].slice(0,5):k
+ const useOf=c=>{const {main,other}=purposes();return [...main,...other].find(k=>c.startsWith(stem(k)))||''}
+ const same=l=>l.reduce((a,b)=>{while(!b.startsWith(a))a=a.slice(0,-1);return a})
+ const big=t=>t.charAt(0).toUpperCase()+t.slice(1)
+ /** {title, list:[{to, name, say, why, use}]}: the cards for the open step. */
+ function offers(){
+  const {main}=purposes(),codes=known.filter(c=>c.length===6),title=current?.name||row()?.name||''
+  if(main.length&&!use)return {title:'Программа предлагает',list:main.map(k=>{
+   const p=purpose(k),u=USES74[k],n=p.codes.length
+   return {to:n===1?p.codes[0]:stem(k),use:k,name:u.name||big(u.short),hint:hintUse(k,title),
+    say:[u.say,n===1?'сразу готовый код':n===2?'дальше '+p.codes.join(' или '):n?'дальше на выбор кодов: '+n:'дальше по дереву'].filter(Boolean).join(' · ')}
+  })}
+  if(!codes.length||codes.length<2&&!use)return {title:'',list:[]}
+  const card=c=>{
+   const i=why.findIndex(r=>r[0]===c),t=(why[i]?.[1]||'').replace(/^если /,''),cut=/^(.{3,45}?): (.+)$/.exec(t)
+   return {to:c,name:big(cut?cut[1]:t||'Подходит по признакам модели'),say:cut?cut[2]:'',why:i}
+  }
+  return codes.includes(at)?{title:'Выбран код',list:[card(at)],done:true}:{title:codes.length>1&&use?'Уточните':'Программа предлагает',list:codes.map(card)}
+ }
  function paintUse(){
-  const f=base?.features,whole=f?.kind===73,coil=f?.kind===753
-  useBox.hidden=!f||![73,74,753].includes(f.kind)
-  if(useBox.hidden)return
-  const title=current?.name||row()?.name||'',hint=c=>USES74[c].word.test(title),first=l=>[...l].sort((a,b)=>hint(b)-hint(a)),on=c=>' data-use="'+c+'" aria-pressed="'+(use===c)+'"'
-  // A flat part may be thick or long: then «плоская» has to be confirmed too.
-  const cards=whole?first(['733','731','732','735']):[],line=coil?first(['press','pull','turn']):whole?['743','754','741']:[...(f.doubt?.use?['741']:[]),...first(['743','754','733'])]
-  useBox.innerHTML=(whole?'<b>Что это за деталь?</b><div class="uses74">'+cards.map(c=>{const u=USES74[c];return '<button type="button" class="step74"'+on(c)+'>'+guideImg74(u.pic)+'<span><b>'+c+'</b> '+u.name+(hint(c)?'<em class="model74">по названию</em>':'')+'<small class="muted">'+u.say+'</small></span></button>'}).join('')+'</div>':'')+
-   '<div class="line"><span class="muted">'+(coil?'Пружина:':f.doubt?.use?'Назначение:':'Другое:')+'</span>'+line.map(c=>'<button type="button"'+on(c)+(hint(c)?' title="Подходит по названию"':'')+'>'+USES74[c].short+' '+(USES74[c].num||c)+(hint(c)?'<em class="model74">по названию</em>':'')+'</button>').join('')+'</div>'
+  const o=offers(),{other}=purposes()
+  useBox.hidden=!o.list.length;elseBox.hidden=!other.length
+  // While the purpose is asked for, the pictures of the next steps would only repeat the cards.
+  box.querySelector('.nav74').classList.toggle('ask74',!!o.list.length&&at.length<4&&o.list.some(x=>x.to.startsWith(at)))
+  useBox.innerHTML='<b>'+o.title+'</b><div class="uses74">'+o.list.map(x=>'<button type="button"'+(x.use?' data-use="'+x.use+'"':' data-to="'+x.to+'"')+(x.why>=0?' data-why="'+x.why+'"':'')+(o.done?' aria-pressed="true"':'')+'><b>'+esc(x.to)+'</b><span>'+esc(x.name)+(x.hint?'<em class="model74">по названию</em>':'')+(x.say?'<small class="muted">'+esc(x.say)+'</small>':'')+'</span></button>').join('')+'</div>'
+  elseBox.innerHTML='<span class="muted">Другое:</span>'+other.map(k=>'<button type="button" data-use="'+k+'" aria-pressed="'+(use===k)+'">'+USES74[k].short+' '+k+(hintUse(k,current?.name||row()?.name||'')?'<em class="model74">по названию</em>':'')+'</button>').join('')
  }
  // The table of the executions tells the codes of the chosen purpose.
  function useTable(){
@@ -125,31 +178,34 @@ function bindClass71(box,rows,project){
    if(cell&&x)cell.textContent=(u||x).code||((u||x).variants||[]).map(v=>v.code).join(' / ')||(u||x).mask||''
   }
  }
- function applyUse(c){
-  use=c;useTable()
-  const f=base.features,u=c&&(f.purposes?.[c]||{code:'',mask:c+'___',variants:[],why:[[c,'назначение выбрано вами: '+USES74[c].short]]})
-  if(!c){show(base,'use');return}
-  panel('');code=u.code;put(code||u.mask,code||!u.variants.length?null:u.variants.map(v=>v.code),u.why)
-  el('copy').disabled=!code;wide(f.kind===73);paintUse()
-  msg.textContent=code?'':u.variants.length?'Возможны коды '+u.variants.map(v=>v.code).join(' и ')+'. Щёлкните нужный в дереве.':'Дальше выберите ступень в дереве.'
+ function setUse(k){
+  use=k;useTable()
+  if(k){const p=purpose(k);known=p.codes.length?p.codes:[p.mask];why=p.why}else{known=origin.known;why=origin.why}
+  nav.found(known)
  }
- // «плоская» is said by the user: the code of 741 stands without a question.
- function plain(){use='';flat.use('plain');panel(74);useTable();update('manual')}
+ /** The purpose is a step too: «Назад» returns from it. */
+ function choose(k){
+  const {main,other}=purposes()
+  if(![...main,...other].includes(k))return
+  const p=purpose(k);nav.pick(p.codes.length?same(p.codes):p.mask,false)
+ }
  useBox.onclick=e=>{
-  const c=e.target.closest('[data-use]')?.dataset.use
-  if(!c)return
-  rev++
-  const was=measured.get(row()?.file)
-  if(c==='741'&&base.features.kind===74){if(was)was.use=c;plain()}
-  else{applyUse(use===c?'':c);if(was)was.use=use;keep({at:code||(use?out.textContent.replace(/_+$/,''):''),picked:false})}
-  useBox.querySelector('[data-use="'+c+'"]')?.focus()
+  const b=e.target.closest('[data-use],[data-to]')
+  if(!b)return
+  if(b.dataset.use)choose(b.dataset.use);else if(b.dataset.to!==at)nav.pick(b.dataset.to,false)
+  useBox.querySelector('button')?.focus()
+ }
+ elseBox.onclick=e=>{
+  const k=e.target.closest('[data-use]')?.dataset.use
+  if(!k)return
+  if(k===use)nav.pick(origin.at,false);else choose(k)
+  elseBox.querySelector('[data-use="'+k+'"]')?.focus()
  }
  // The number and the way to it change together.
  function put(text,list,reasons){
   out.textContent=text
   known=(list||[text]).map(c=>c.replace(/_+$/,'')).filter(c=>/^7\d+$/.test(c))
-  why=reasons||[];sayWhy()
-  nav.show({found:known,own:own()})
+  why=reasons||[];at=nav.show({found:known,own:own()})
  }
  function panel(kind){for(const p of box.querySelectorAll('[data-panel]'))p.hidden=p.dataset.panel!==String(kind)}
  function setMode(m){
@@ -177,9 +233,9 @@ function bindClass71(box,rows,project){
    const b=e.target.closest('[data-emb]')
    if(!b)return
    const chosen=use
-   reset();show(items[+b.dataset.emb],mode)
+   reset();nav.fresh();show(items[+b.dataset.emb],mode)
    if(measured.has(row().file))measured.get(row().file).shown=items[+b.dataset.emb]
-   if(chosen&&base)applyUse(chosen);else useTable()
+   if(chosen&&base)choose(chosen);else useTable()
   }
  }
  const row=()=>el('model').value===''?undefined:models[+el('model').value]
@@ -188,7 +244,7 @@ function bindClass71(box,rows,project){
  }
  function select(){
   reset()
-  current=null;base=null;use='';paintUse();wide(false);table.hidden=true;table.replaceChildren();table.onclick=null
+  current=null;base=null;use='';origin=null;known=[];why=[];table.hidden=true;table.replaceChildren();table.onclick=null
   for(const name of fields){const e=el(name);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?'1':''}
   const whole=asm(row())
   box.querySelector('[data-signs]').hidden=whole
@@ -197,13 +253,14 @@ function bindClass71(box,rows,project){
   el('step').disabled=el('run').disabled=el('open').disabled=!row()||whole
   ref.textContent=row()?.mark?'В обозначении '+row().mark:''
   msg.textContent=!row()?'':whole?'Код сборки выберите в дереве.':mode71==='auto'?'Нажмите «Определить по модели» или выберите ступень в дереве.':mode71==='74'?'Введите размеры и признаки плоской детали.':'Введите размеры и признаки цилиндрической детали.'
-  known=[];why=[];sayWhy();nav.show({own:own(),at:whole||mode71==='auto'?own().slice(0,5):mode71==='71'?'71':'741'})
+  solid.show(null)
+  at=nav.show({own:own(),at:whole||mode71==='auto'?own().slice(0,5):mode71==='71'?'71':'741'});paintUse();sayWhy()
   if(box.open)drawing(row())
   if(row())keep({})
  }
  async function update(mode,wanted){
   reset()
-  const seq=rev,params={}
+  const seq=rev,params={},chosen=use
   try{
    if(mode==='model'||mode==='step'){
     params.emb=wanted??(Number(row().emb)||0)
@@ -229,17 +286,27 @@ function bindClass71(box,rows,project){
    const from=row(),result=from?.outside&&(mode==='model'||mode==='step')?await measureOutside71(from,params):await request('/class71',params)
    if(seq!==rev||!box.isConnected||snapshot.project!==project)return
    if(from?.outside&&result.embodiments&&adopted(from,result,mode))return
-   if(result.embodiments)displayItems(result.embodiments,mode)
+   if(result.embodiments){classKeep200(from,result.embodiments);displayItems(result.embodiments,mode)}
+   if(mode==='manual')nav.fresh()
    show(result,mode)
-   if(from?.outside&&!/[.]m3d$/i.test(from.filename)&&!result.error)msg.textContent+=' В STEP нет резьбы, отметьте её сами.'
+   if(from?.outside&&!/[.]m3d$/i.test(from.filename)&&!result.error)origin.msg=msg.textContent+=' В STEP нет резьбы, отметьте её сами.'
    if(mode!=='manual')measured.set(row().file,{result,by:mode,mode:mode71})
    keep({at:code||'',picked:false})
+   // A sign is corrected: the purpose stays as it was chosen.
+   if(mode==='manual'&&chosen&&base)choose(chosen)
   }catch(e){if(seq===rev){why=[];sayWhy();msg.textContent=e.message}}
  }
  function show(result,mode){
-   base=result.features?result:null;use='';paintUse();wide(result.features?.kind===73)
+  base=result.features?result:null;use=''
+  lay(result,mode)
+  origin={at,known,why,code,text:out.textContent,msg:msg.textContent}
+  paintUse();sayWhy()
+ }
+ function lay(result,mode){
    if(result.index!==undefined){
     current=result
+    // The geometry comes with its execution, a sign changed by hand keeps it.
+    solid.show(result.view||result.embodiments?.find(x=>x.index===result.index)?.view)
     for(const b of table.querySelectorAll('[data-emb]'))b.setAttribute('aria-pressed',String(+b.dataset.emb===current.index))
     ref.textContent=current.mark?'В обозначении '+current.mark:''
    }
@@ -248,21 +315,24 @@ function bindClass71(box,rows,project){
     for(const n of fields){const e=el(n);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?'1':''}
     el('end').disabled=false
     const bent=/подкласс 745/.test(result.error)
-    if(bent)put(PURPOSE74.bent[0],null,[['745','изогнута из листа']]);else{known=[];why=[];sayWhy();nav.show({own:own(),at:own().slice(0,5)})}
+    if(bent)put(PURPOSE74.bent[0],null,[['745','изогнута из листа']]);else{known=[];why=[];at=nav.show({own:own(),at:own().slice(0,5)})}
     msg.textContent=(bent?'Гнутая деталь из листа, подкласс 745. Дальше выберите ступень в дереве.':result.error+(/[.!?]$/.test(result.error)?'':'.')+' Код можно выбрать в дереве.')
     return
    }
    if(result.features?.kind===74){show74(result);return}
    if([73,753].includes(result.features?.kind)){
-    panel('');code='';put(result.mask,null,result.why);el('copy').disabled=true
-    msg.textContent=result.features.kind===753?'Выберите, как работает пружина.':'Выберите назначение, остальное программа подберёт сама.'
+   const f=result.features,fact=(t,v)=>'<span>'+t+'</span><span class="found74">'+esc(v)+'</span>',mm2=n=>mm(n)+' мм'
+   box.querySelector('[data-panel="73"]').innerHTML=f.kind===753?fact('Длина',mm2(f.length))+fact('Наружный диаметр',mm2(f.diameter))+fact('Проволока','Ø'+mm(f.wire))+(f.turns?fact('Витков',mm(f.turns)):''):
+    fact('Длина',mm2(f.length))+fact('Ширина',mm2(f.width))+fact('Высота',mm2(f.height))+(f.bases?.length?fact(f.bases.length>1?'Базовые отверстия':'Базовое отверстие',f.bases.map(b=>'Ø'+mm(b.d)+(b.blind?' глухое':' сквозное')).join(', ')):'')
+   panel(73);code='';put(result.mask,null,result.why);el('copy').disabled=true
+   msg.textContent=!purposes().main.length?'Форма витков не определена, выберите ступень в дереве.':f.kind===753?'Выберите, как работает пружина.':'Выберите назначение, остальное программа подберёт сама.'
     return
    }
   if([72,721,745].includes(result.features?.kind)){
    const f=result.features,many=result.variants.length>1
    panel('');code=result.code;put(code||result.mask,code?null:result.variants.map(v=>v.code),result.why)
    el('copy').disabled=!code
-   msg.textContent=(many?'Возможны коды '+result.variants.map(v=>v.code).join(' и ')+'. Щёлкните нужный в дереве. ':code?'':result.features.kind===721?'Дальше выберите ступень в дереве. ':'Последнюю цифру выберите в дереве. ')+f.say+'.'
+   msg.textContent=(many?'Возможны коды '+result.variants.map(v=>v.code).join(' и ')+'. ':code?'':result.features.kind===721?'Дальше выберите ступень в дереве. ':'Последнюю цифру выберите в дереве. ')+f.say+'.'
    return
   }
    if(result.features){
@@ -280,11 +350,13 @@ function bindClass71(box,rows,project){
  function show74(result){
   const f=result.features
   panel(74);flat.show(f)
-  code=result.code;put(code||result.mask,code?null:result.variants.map(v=>v.code),result.why)
+  code=result.code
+  // The purpose is asked first: the code of the flat part is one of the answers.
+  if(f.doubt?.use)put('74____',null,[]);else put(code||result.mask,code?null:result.variants.map(v=>v.code),result.why)
   // What is not counted at the corners stands among the signs.
   const doubts=Object.keys(f.doubt||{}).filter(k=>k!=='use').length,notes=(f.notes||[]).filter(n=>!n.startsWith('На углах не учтены'))
   el('copy').disabled=!code
-  msg.textContent=(code?'':doubts?'Возможны коды '+result.variants.map(v=>v.code).join(' и ')+'. Подтвердите признаки «уточнить» или щёлкните код в дереве. ':f.doubt?.use?'Выберите назначение: по форме оно не видно. ':'')+notes.map(n=>n+'. ').join('')
+  msg.textContent=(code?'':f.doubt?.use?'Выберите назначение: по форме оно не видно. ':doubts?'Возможны коды '+result.variants.map(v=>v.code).join(' и ')+'. Подтвердите признаки «уточнить» или выберите код. ':'')+notes.map(n=>n+'. ').join('')
  }
  box.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.preventDefault()}
  if(active)el('model').value=String(models.indexOf(active))
@@ -295,7 +367,7 @@ function bindClass71(box,rows,project){
  async function measure(key){
   const wanted=current?.index
   select()
-  const controls=[...box.querySelectorAll('button,input,select')].filter(x=>!x.disabled&&(!x.closest('figure,.nav74')||x.closest('.facts74')))
+  const controls=[...box.querySelectorAll('button,input,select')].filter(x=>!x.disabled&&(!x.closest('figure,.nav74,.ways74')||x.closest('.facts74')))
   controls.forEach(x=>x.disabled=true)
   try{await update(key==='run'?'model':'step',wanted)}finally{controls.forEach(x=>x.disabled=false);el('end').disabled=+el('length').value>2*+el('diameter').value}
  }
@@ -306,7 +378,7 @@ function bindClass71(box,rows,project){
    // The very same file is in the project: its own row has the drawing too.
    const old=tabs71.findIndex(t=>t.f===r.file)
    if(old>=0)tabs71.splice(old,1)
-   measured.set(result.same,{result,by:mode,mode:mode71})
+   measured.set(result.same,{result,by:mode,mode:mode71});classKeep200(byFile.get(result.same),result.embodiments)
    let t=tabs71.find(t=>t.f===result.same)
    if(!t){t={f:result.same};tabs71.push(t)}
    t.picked=false;t.at=result.code||''
@@ -345,7 +417,18 @@ function bindClass71(box,rows,project){
   msg.textContent=await copyText111(text)?'Скопировано · '+text:text
  }
  // The window with the classifier alone goes to the row chosen in the manager (99-class-window200.js).
- box.pick71=r=>{const i=models.findIndex(m=>m.file===r?.file);if(i>=0&&i!==+el('model').value)turnTo(r.file)}
+ box.pick71=r=>{
+  const i=models.findIndex(m=>m.file===r?.file)
+  if(i<0)return
+  const other=i!==+el('model').value||models[i].emb!==r.emb
+  models[i]=r;byFile.set(r.file,r)
+  if(other)turnTo(r.file)
+  const index=+r.emb||0
+  if(current&&current.index!==index&&!table.hidden){
+   // Use the same handler as a click in the table of executions.
+   table.querySelector('[data-emb="'+index+'"]')?.click()
+  }
+ }
  const first=active?.file||tabs71[tabs71.length-1]?.f
  if(first)turnTo(first);else select()
  // The window opens as it was left: with the classifier or with the list of numbers.

@@ -415,8 +415,10 @@ function pairDock190(dock,tr,r,force){
  if(tr?.dataset.owner42!==undefined)r=data[+tr.dataset.owner42]
  if(!r||data[r.id]!==r)return false
  if(view==='strip')return dockStrip190(dock,tr,r,'strip')
- let a=r.a?r:data[r.parent]
+ const near=r.a?r:data[r.parent];let a=near
  while(a&&!(a.a&&(view==='sheet'||dockDocuments134(a).interactive)))a=data[a.parent]
+ // «Объём» needs no drawing; without one the bar stays, so «СБ» can be switched off again.
+ if(view==='interactive'&&(!a||strips200[2].volume200))a=near
  if(!a)return false
  if(view==='sheet'){
   hideStrip190(dock);dock.row45=tr

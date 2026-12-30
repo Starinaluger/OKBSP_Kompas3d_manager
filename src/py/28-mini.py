@@ -66,15 +66,21 @@ def viewer_action200(params):
 
 class_window200={}
 def class_action200(params):
+    # give: «Классификатор.exe» was started with the manager open (28-class-solo.py). Without a project the window is the same, only the list is empty.
+    outside='give' in params
+    if outside:params=dict(params,sid=current if current in projects else 'solo',row=0)
     sid=params.get('sid')
-    require(native is not None and sid in projects,'Откройте проект в программе')
+    require(native is not None and (outside or sid in projects),'Откройте проект в программе')
+    if outside:given71.extend(models71(params['give']))
     window=class_window200.get('window')
     if window:
         spare200.pop('class',None)
-        tell200(window,'showClass200',params);bring200('class',window)
-        return {}
-    class_window200['window']=ready_window200('class','Классификатор ЕСКД · ОКБСП',page200('class',params),(1400,860),(760,480),on_top=params.get('top') is not False)
-    return {}
+        if outside:window.run_js('window.takeGiven71?.()')
+        else:tell200(window,'showClass200',params)
+        bring200('class',window)
+        return dict(window=True)
+    class_window200['window']=ready_window200('class','Классификатор ЕСКД · ОКБСП',page200('class',params),(1400,860),(760,480),on_top=not outside and params.get('top') is not False)
+    return dict(window=True)
 
 mini_window200=None
 def mini_action200(params):

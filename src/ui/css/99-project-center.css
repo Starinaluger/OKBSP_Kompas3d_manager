@@ -1,0 +1,47 @@
+/* «Изменения / К сдаче» (99-project-center.js, 99-project-ready.js). */
+#projectCenter200.pendingCenter,#projectPlan200 :is(.okCenter,strong){color:var(--ui-accent)}
+/* The head gets short: 42-head-tabs200.css. */
+@media(max-width:1180px){
+ body>header>#projectCenter200{font-size:0;gap:0}
+ body>header>#projectCenter200::after{content:attr(data-short);font-size:14px}
+ body>header>#classButton200{font-size:0;gap:0}
+ body>header>#classButton200::after{content:'Код ЕСКД';font-size:14px}
+ body>header>:is(#remarks181,#notices200,#designationsButton121,#classButton200,#clipboard131,#library130,#projectCenter200){padding-inline:6px}
+}
+/* As «Замечания» beside it: not over the sheets of «Просмотр». */
+body[data-view190] #projectCenter200{display:none!important}
+#projectPlan200{width:min(980px,94vw);height:min(760px,88vh);max-height:88vh;padding:0;color:var(--ui-text);background:var(--ui-panel);border:1px solid var(--ui-edge);border-radius:8px}
+#projectPlan200[open]{display:flex;flex-direction:column}
+#projectPlan200 .barCenter{display:flex;gap:6px;align-items:center;padding:10px 16px;background:var(--ui-surface);flex:none;min-height:52px}
+#projectPlan200 .tabsCenter{display:flex;gap:6px}
+#projectPlan200 .barCenter>b,#projectPlan200 [role=status]{flex:1;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#projectPlan200 .barCenter>b{text-align:right;font-weight:600}
+#projectPlan200 [role=status]{color:var(--ui-muted)}
+#projectPlan200 .bodyCenter{padding:4px 16px 16px;overflow:auto;flex:1}
+#projectPlan200 h3{font-size:14px;margin:18px 0 6px}
+#projectPlan200 h4{font-size:12px;margin:8px 0 2px;color:var(--ui-muted);font-weight:600}
+#projectPlan200 .headCenter{display:flex;gap:10px;align-items:center;padding:14px 0 6px}
+#projectPlan200 .headCenter label{display:flex;gap:10px;align-items:center}
+#projectPlan200 .headCenter button{margin-left:auto}
+#projectPlan200 :is(.editCenter,.problemCenter){display:grid;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--ui-edge);overflow-wrap:anywhere;grid-template-columns:18px 1.5fr .9fr 1fr 1fr 32px}
+#projectPlan200 .problemCenter{grid-template-columns:1fr 2fr}
+#projectPlan200 input[type=checkbox]{margin:0}
+#projectPlan200 .wasCenter{color:var(--ui-muted)}
+#projectPlan200 .plain{white-space:normal;text-align:left;justify-content:flex-start;min-width:0;padding:2px 0;color:var(--ui-accent)}
+#projectPlan200 .editCenter>button:last-child{padding:0;min-width:30px;justify-content:center}
+#projectPlan200 .groupCenter .muted{font-size:inherit}
+#projectPlan200 .warn{color:var(--state-warn)}
+#projectPlan200 .groupCenter{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--ui-edge)}
+#projectPlan200 .groupCenter>:first-child{flex:1;min-width:0}
+#projectPlan200 .groupCenter>button{margin:5px 0;flex:none}
+#projectPlan200 :is(summary,.calmCenter){display:flex;gap:14px;align-items:center;min-height:40px}
+#projectPlan200 summary{cursor:pointer}
+#projectPlan200 summary::before{content:'›';width:10px;color:var(--ui-muted);transition:transform 120ms ease-out}
+#projectPlan200 details[open]>summary::before{transform:rotate(90deg)}
+#projectPlan200 .calmCenter{padding-left:24px}
+#projectPlan200 :is(summary,.calmCenter)>b{flex:0 0 250px;font-weight:600}
+#projectPlan200 details{padding-bottom:0}
+#projectPlan200 details[open]{padding-bottom:10px}
+#projectPlan200 details>:not(summary){margin-left:24px}
+#projectPlan200 [aria-pressed=true]{background:var(--ui-sel)}
+@media(max-width:760px){#projectPlan200 .editCenter{grid-template-columns:18px 1fr 1fr 32px}#projectPlan200 .editCenter>:nth-child(4){grid-column:2}#projectPlan200 .editCenter>:nth-child(5){grid-column:3}#projectPlan200 .editCenter>button:last-child{grid-row:1;grid-column:4}#projectPlan200 :is(summary,.calmCenter)>b{flex-basis:150px}}

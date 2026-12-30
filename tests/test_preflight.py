@@ -38,8 +38,8 @@ class Preflight(unittest.TestCase):
         self.assertIn('нельзя', self.ask('Кольцо?')['errors']['u:idx'])
 
     def test_the_page_reads_the_answer_in_known_places(self):
-        """stops200 и окно «Записать»; остальные зовут stops200."""
-        found = sorted(p.name for p in (SRC / 'ui' / 'js').glob('*.js') for _ in re.findall(r"request\('/preflight'", p.read_text('utf8')))
+        """stops200 и окно «Записать»; остальные зовут stops200. Вопрос stale:true сверяет только даты, его ответ другой."""
+        found = sorted(p.name for p in (SRC / 'ui' / 'js').glob('*.js') for _ in re.findall(r"request\('/preflight'(?!,\{stale:true)", p.read_text('utf8')))
         self.assertEqual(found, ['10-apply.js', '89-record200.js'])
 
 

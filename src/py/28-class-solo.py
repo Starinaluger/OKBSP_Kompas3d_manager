@@ -22,9 +22,22 @@ def give_running71(paths):
     call=urllib.request.Request(url+'/class71',data=data,headers={'Origin':url,'X-Manager':'1','Content-Type':'application/json'})
     urllib.request.build_opener(urllib.request.ProxyHandler({})).open(call,timeout=60).close()
 
+def manager_window71(paths):
+    """One classifier for both programs: with the manager open its window comes up and takes the models. False — no manager, or one that
+    does not know it yet. Only an answer means that it is done."""
+    import urllib.request
+    home='http://127.0.0.1:49288'
+    data=json.dumps(dict(action='class',give=[str(p.resolve()) for p in paths])).encode()
+    call=urllib.request.Request(home+'/mini200',data=data,headers={'Origin':home,'X-Manager':'1','Content-Type':'application/json'})
+    ctypes.windll.user32.AllowSetForegroundWindow(-1)   # the manager may bring its window to the front
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(call,timeout=8) as answer:return bool(json.loads(answer.read()).get('window'))
+    except (OSError,ValueError,AttributeError):return False
+
 def run_solo200():
     global native,current
     current='';paths=models71(sys.argv[1:])
+    if '--own' not in sys.argv and manager_window71(paths):return
     try:server=Server((host,port),Handler)
     except OSError:
         text=other_copy()

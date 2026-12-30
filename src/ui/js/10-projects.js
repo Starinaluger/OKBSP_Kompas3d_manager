@@ -300,9 +300,9 @@ if(class200==='solo'){projectReady=true;classWindow200(-1);return takeGiven71()}
 if(class200){
  const s=state.items.find(x=>x.project===class200)
  projectReady=true
- if(!s)return noteStatus('Проект закрыт')
- activate(s)
- return classWindow200(+new URLSearchParams(location.search).get('row'))
+ if(s){activate(s);classWindow200(+new URLSearchParams(location.search).get('row'))}else classWindow200(-1)
+ // Models given to «Классификатор.exe» while the manager is open.
+ return takeGiven71()
 }
 if(small200){
  const s=state.items.find(x=>x.project===small200)||state.items.find(x=>x.project===state.active)

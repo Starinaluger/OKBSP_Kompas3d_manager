@@ -84,6 +84,7 @@ function setLink200(off){
   dock.ownShown200=dock.view190+'|'+snapshot?.stamp
  }
  paintLink200()
+ syncFinds200()
  if(linkOff200)noteStatus('Половины не связаны: соседняя стоит на месте')
  else{
   noteStatus('Половины связаны')

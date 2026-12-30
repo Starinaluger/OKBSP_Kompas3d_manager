@@ -17,6 +17,7 @@
 .group33:hover{background:var(--ui-shade)}
 .group33[hidden]{display:none}
 #hover33{position:fixed;pointer-events:none;z-index:5000;width:min(330px,44vw);height:min(330px,65vh);background:white;object-fit:contain;box-shadow:0 6px 32px #0006;border-radius:6px}
+#hover33.isoThumb200{background:var(--ui-surface);box-sizing:border-box;padding:8px}
 #hover33.paper33{width:min(580px,45vw);height:min(650px,77vh)}
 body[data-thumb=edge] :is(#hover33:not(.paper33),.modelThumb img,#bigThumb canvas){filter:contrast(1.45) saturate(1.15) url(#line33)}
 #rows tr td,#specRows tr td,#buyRows tr td,#drawingPanel #dwBody tr[data-copy] td{height:var(--row33)!important}

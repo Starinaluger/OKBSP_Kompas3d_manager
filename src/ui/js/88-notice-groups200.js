@@ -85,7 +85,7 @@ function noticeRows200(){
    el.className='izvRow200';el.dataset.izv200=x.id;el.title='Извещение · '+x.name
    if(!look.rowsOpen80)el.classList.add('compactSpec130')
    const vals={idx:'<div class="branch branchText200'+(flat?'':' branchSlot200')+'">'+(flat?'':railMarkup64([...rails42.get(r.id)||[],!inside&&i===list.length-1])+'<i class="treeSlot64" aria-hidden="true"></i>')+'<span class="modelSlot64" data-type200="izv" aria-hidden="true">'+typeIcon200('izv')+'</span><span class="izvTag200">Изм.'+x.izm+'</span><span class="indexText63"><span class="indexCode63">'+esc(x.number||x.name)+'</span>'+(x.number?'<span class="indexName63">'+esc(x.name)+'</span>':'')+'</span></div>',type:badge64('izv'),izm200:'<button type="button" class="izmPill200" data-izm200="'+x.id+'" title="Открыть извещение">'+x.izm+'</button>'}
-   el.innerHTML='<td class="center"></td>'+visibleCols().map(k=>'<td'+(k==='izm200'?' class="center"':'')+'>'+(vals[k]||'')+'</td>').join('')
+   el.innerHTML='<td class="center"></td>'+visibleCols().map(k=>'<td'+(k==='izm200'?' class="center"':k==='parentName'?' data-owner200':'')+'>'+(vals[k]||'')+'</td>').join('')
    el.onclick=e=>{if(e.target.closest('[data-izm200]'))return;e.stopPropagation();if(e.detail<2)noticeDraftView200(x.id,el)}
    el.ondblclick=e=>{e.stopPropagation();izvEdit200(x.id)}
    el.oncontextmenu=e=>{e.stopPropagation();openMenu(e,x.name,[['Просмотр',()=>noticeDraftView200(x.id,el)],['Выпустить CDW и PDF…',()=>issueNotice200(x.id)],['Открыть извещение…',()=>izvEdit200(x.id)],['Скрыть извещения в структуре',()=>setLayer200(side200===2?'tree2':'tree','notices200',false)]])}

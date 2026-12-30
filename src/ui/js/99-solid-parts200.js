@@ -12,7 +12,7 @@ function solidColumns200(){
 function columnPass200(r,k,s){
  return k==='mass'?massPass34(r,s):k==='owner44'?ownerMatch44(r,s):k==='parentName'?matchOwner33(r,s):s.has(filterValue(r,k))||k==='type'&&s.has('ИЗВ')&&chipHit182(r,'ИЗВ')
 }
-function solidKinds200(){
+function solidKinds200(views){
  const list=[],add=(set,quick,columns=[],side=1)=>{
   const on=solidTypes200.filter((c,i)=>set?.has(c)||i<2&&quick?.has(i)),off=solidTypes200.filter(c=>set?.has('не:'+c))
   if(on.length||off.length||columns.length)list.push({on,off,columns:columns.map(([k,s])=>[k,[...s]]),
@@ -23,8 +23,8 @@ function solidKinds200(){
     return own.includes(true)?own:paths.map(rows=>rows.some(r=>columnPass200(r,k,s)))
    }))})
  }
- for(const v of new Set(['main','other'].map(halfView200))){
-  if(v==='sb')add(find200.chips.sb)
+ for(const v of views){
+  if(v==='sb'||stripOf200(v))add(findChips200(v))
   else if(v==='tree'||v==='tree2'){const n=v==='tree2'?2:1;inSide200(n,()=>add(filters.chips182,filters.quick,solidColumns200(),n))}
  }
  return list
@@ -207,30 +207,36 @@ function solidTabs200(side){
    button.type='button';button.title=tip;button.setAttribute('role','tab');button.setAttribute('aria-selected','false');button.innerHTML='<span>'+title+'</span><i></i>'
    panel.hidden=true;panel.setAttribute('role','tabpanel');bar.append(button);side.append(panel)
    button.onclick=e=>{e.stopPropagation();open(now===t?null:t)}
-   return {get on(){return now===t},count(n){button.lastChild.textContent=n||''},show(on){button.hidden=!on;if(!on&&now===t)open(null)}}
+   return {get on(){return now===t},count(n){button.lastChild.textContent=n||''},show(on){button.hidden=!on;if(!on&&now===t)open(null)},close(){if(now===t)open(null)}}
   },
   show(on){bar.hidden=!on;if(!on)open(null)}
  }
 }
-/** What the search of «Структура» (and of «Просмотр» with «СБ») finds, by the numbers of the components; null: nothing is looked for or found.
+/** What the search of «Структура» (and of «Просмотр» with «СБ») finds, by the numbers of the components; null: no query, []: no visible matches.
  * What lies in a found assembly is found too. */
-function solidFound200(groups,root){
- const ids=new Set();let asked=false
- const look=(text,side)=>{
-  const q=text.trim().toLowerCase()
-  if(q.length<2)return
-  asked=true
-  inSide200(side,()=>{const drawn=drawings88();for(const r of data)if(r.id!==root?.id&&findIn200(r,q,drawn))ids.add(r.id)})
+function solidFound200(groups,root,views,hidden){
+ // Match each row once per query, even when a screw occurs hundreds of times.
+ let matches=null,drawn
+ for(const v of views){
+  const q=findText200(v).trim().toLowerCase(),position=!v.startsWith('tree')&&/^[0-9]{1,3}$/.test(q)
+  if(!position&&q.length<2)continue
+  const hits=new Map()
+  matches??=new Set()
+  inSide200(v==='tree2'?2:1,()=>{
+   const test=id=>{
+    if(id===root?.id||!data[id])return false
+    if(!hits.has(id))hits.set(id,position?String(data[id].pos130)===q:!!findIn200(data[id],q,drawn??=drawings88()))
+    return hits.get(id)
+   }
+   groups.forEach(([,path],i)=>{if(!hidden.has(i)&&path.some(test))matches.add(i)})
+  })
  }
- for(const v of new Set(['main','other'].map(halfView200)))if(v==='sb')look(find200.text.sb,1);else if(v==='tree'||v==='tree2')look(findText200(v),v==='tree2'?2:1)
- if(!asked||!ids.size)return null
- // The path begins with the assembly on the screen or below it: only what is inside of it counts.
- const list=(groups||[]).flatMap(([,path],i)=>path.some(id=>id!==root?.id&&ids.has(id))?[i]:[])
- return list.length&&list.length<groups.length?list:null
+ return matches&&[...matches].sort((a,b)=>a-b)
 }
 /** The rows of the components chosen in the picture are chosen in «Структура» too: its branches open, the filters stay. The row the picture
  * itself follows (anchor) is left alone, so the picture does not change. */
 function solidTree200(ids){
+ if(window.apart200?.()||twoStrips200())return
  const quiet=Object.values(strips200).map(s=>[s,s.quiet])
  for(const [s] of quiet)s.quiet=true
  try{

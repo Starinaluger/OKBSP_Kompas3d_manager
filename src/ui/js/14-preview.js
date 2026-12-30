@@ -22,6 +22,10 @@ function preview35(b,img,title){
  let copy=img.cloneNode()
  copy.style.cssText='max-width:100%;max-height:73vh;display:block;margin:auto'
  box.append(copy)
+ if(img.classList.contains('isoThumb200')){
+  const key=box.dataset.model35
+  isoThumb200(key,+box.dataset.emb35,previewOptions41(key).style,true,()=>copy.isConnected,src=>copy.src=src,()=>{})
+ }
 }
 let working36=false
 async function pump36(){
@@ -81,7 +85,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
  let view=!embeddedOnly&&!pdf&&!emb&&cfg.lines&&cfg.view
  let valid=()=>b.token36===token&&b.isConnected&&ref===viewKey35(key)&&(b===hover33||b.offsetWidth>0)
  let id=JSON.stringify([ref,view,night,cfg.pair,cfg.second,look.side36])
- function paint(src,projection=false){
+ function paint(src,projection=false,iso=false){
   if(ready)return
   if(!src){
    if(fallback&&b.dataset.model35){fallback();return}
@@ -91,17 +95,26 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
   if(pdf)b.title='Предпросмотр PDF'
   ready=projection
   let img=b===hover33?b:new Image()
-  img.className=pdf?'paper33':projection?'projection35':''
+  img.className=pdf?'paper33':projection?'projection35'+(iso?' isoThumb200':''):''
   img.dataset.pdf39=pdf?key:'';img.style.transform='';img.dataset.zoom39=1
   img.style.filter=embeddedOnly||pdf||projection||cfg.style!=='edge'?'none':'contrast(1.45) saturate(1.15) url(#line33)'
+  // The embedded bitmap is only a fallback. Never blow it up to the width of the dock.
+  if(!projection&&!pdf&&ISO200[cfg.style]&&priority>0){
+   img.style.objectFit='scale-down'
+   b.title='Миниатюра из файла. Для изометрии откройте «Объём»'
+  }else img.style.objectFit=''
   img.alt='Предпросмотр';img.decoding='async';img.src=src
-  if(projection)b.title=viewTitle39(view)+' · ПКМ для настройки'
+  if(projection)b.title=(iso?ISO200[cfg.style]:viewTitle39(view))+' · ПКМ для настройки'
   if(b===hover33){b.hidden=!look.hover3;return}
   b.replaceChildren(img);b.classList.add('loaded')
   b.onclick=e=>{e.stopPropagation();if(pdf)openPdf39(img);else if(snapshot.files[key]?.toLowerCase().endsWith('.spw'))openFile(key);else preview35(b,img,b.label36||viewTitle39(view||'Модель'))}
  }
  if(view&&cache36.has(id)){paint(cache36.get(id),true);return}
- embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
+ const embedded=()=>embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
+ // «Объём» is already fetching this mesh. It generates the thumbnail itself in isoFrom200.
+ const loadingSolid=embeddedOnly&&b.closest('.dock36')?.volume200
+ if(!pdf&&!view&&!loadingSolid&&isoThumb200(key,emb,cfg.style,priority>0,()=>!ready&&valid(),src=>paint(src,true,true),embedded))return
+ embedded()
  if(!embeddedOnly&&priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
  if(!view)return
  setTimeout(()=>{
@@ -531,8 +544,9 @@ function previewMenu41(event,key,emb,header,back){
   function mark(text,checked){return (checked?'✓  ':'')+text}
   function show(names){
    const actions=[['‹  Назад',root],null,
-    [mark('Миниатюра',!cfg.lines&&cfg.style!=='edge'),()=>apply({lines:false,style:'normal'})],
+    [mark('Миниатюра',!cfg.lines&&(!cfg.style||cfg.style==='normal')),()=>apply({lines:false,style:'normal'})],
     [mark('Контрастная миниатюра',!cfg.lines&&cfg.style==='edge'),()=>apply({lines:false,style:'edge'})],
+     ...Object.entries(ISO200).map(([style,name])=>[mark(name,!cfg.lines&&cfg.style===style),()=>apply({lines:false,style})]),
     [mark('Линии · эксперимент',cfg.lines),()=>apply({lines:true}),single&&!!emb],
     [mark('Вторая проекция',cfg.pair),()=>apply({lines:true,pair:!cfg.pair}),single&&!!emb]
    ]

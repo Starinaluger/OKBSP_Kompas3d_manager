@@ -209,7 +209,7 @@ let schemes={light:'paper',dark:'graphite'}
 try{let p=JSON.parse(localStorage.okbspThemes);if(p&&paletteDefs[p.light]?.[1]===0&&paletteDefs[p.dark]?.[1]===1)schemes=p}catch{}
 const faces=['Segoe UI','Arial','Calibri','Verdana','Tahoma','Consolas','Times New Roman','GOST type A','GOST type B']
 const tones={bg:'Фон окна',surface:'Фон таблицы',shade:'Шапка и кнопки',edge:'Сетка',text:'Текст',muted:'Подписи',accent:'Акцент и ветви',root:'Главная сборка',sub:'Подсборка',deep:'Вложенная сборка',sel:'Выделение'}
-const defaultLook55={"colors": {"graphite": {"bg": "#191919", "surface": "#222222", "shade": "#2d2d2d", "edge": "#3b3b3b", "text": "#ececec", "muted": "#bababa", "accent": "#79cbbd", "root": "#195e55", "sub": "#2b4946", "deep": "#303f49", "sel": "#2e4541"}}, "dwKeys": ["file", "pdf", "preview", "name", "mat", "stampMass", "ra", "first", "tt"], "dwWidths": {}, "hoverPdf": true, "bold": false, "italic": false, "font": "", "size": 0, "fontColumns38": null, "rows": {}, "rowSpeed43": 6, "pan": {"right": {"mode": "auto", "invert": true, "speed": 100}, "middle": {"mode": "drag", "invert": false, "speed": 100}}, "format46": {}, "pdfSheets": true, "diffRa": false, "hover3": false, "hidePki38": false, "hideOther38": false, "pair41": true, "thumbStyle": "normal", "ra": "3,2", "rowH": 38, "islands48": ["tree", "otherTab", "specTab", "quick42", "query", "owner44", "allRows43", "fold", "clear", "layout", "open", "fill", "batch", "paintModels", "more"], "dwRow38": 116, "panelSide42": "left", "align38": "left", "dock36": true}
+const defaultLook55={"colors": {"graphite": {"bg": "#191919", "surface": "#222222", "shade": "#2d2d2d", "edge": "#3b3b3b", "text": "#ececec", "muted": "#bababa", "accent": "#79cbbd", "root": "#195e55", "sub": "#2b4946", "deep": "#303f49", "sel": "#2e4541"}}, "dwKeys": ["file", "pdf", "preview", "name", "mat", "stampMass", "ra", "first", "tt"], "dwWidths": {}, "hoverPdf": true, "bold": false, "italic": false, "font": "", "size": 0, "fontColumns38": null, "rows": {}, "rowSpeed43": 6, "pan": {"right": {"mode": "auto", "invert": true, "speed": 100}, "middle": {"mode": "drag", "invert": false, "speed": 100}}, "format46": {}, "pdfSheets": true, "diffRa": false, "hover3": false, "hidePki38": false, "hideOther38": false, "pair41": true, "thumbStyle": "wire", "ra": "3,2", "rowH": 38, "islands48": ["tree", "otherTab", "specTab", "quick42", "query", "owner44", "allRows43", "fold", "clear", "layout", "open", "fill", "batch", "paintModels", "more"], "dwRow38": 116, "panelSide42": "left", "align38": "left", "dock36": true}
 let look=structuredClone(defaultLook55)
 try{
  const stored=JSON.parse(localStorage.okbspLook)
@@ -218,6 +218,11 @@ try{
   Object.assign(look,stored)
  }
 }catch{}
+// Upgrade the old default once. A later explicit choice of the embedded thumbnail stays.
+if(!look.isoDefault200){
+ if(!look.thumbStyle||look.thumbStyle==='normal')look.thumbStyle='wire'
+ look.isoDefault200=true
+}
 if(small200){look.dock36=false;look.halfViews190={main:'strip',other:'tree'};delete look.viewWin200;if(smallCols200?.folded)look.foldedCols38={...look.foldedCols38,main:smallCols200.folded}}
 // "Вне сборки" took the place of "Прочие"; the setting brings the latter back.
 if(!look.outside75){look.hideOther38=true;look.outside75=true}

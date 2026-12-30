@@ -147,7 +147,7 @@ function showPage111(done){
  pic.classList.toggle('zoom111',look111.zoom)
  stage.querySelectorAll('[data-page111]').forEach(b=>b.classList.toggle('on111',+b.dataset.page111===n))
  stage.querySelector('[data-page111="'+n+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})
- showPicture111(pic,look111.url(n,true),done)
+ showPicture111(pic,look111.url(n,true),done,lookCurrent111())
 }
 function turnLook111(d,wrap=false){
  const count=look111.count
@@ -163,7 +163,7 @@ async function folderTiles111(pic,x,turn){
  const coll=new Intl.Collator('ru',{numeric:true}).compare
  items.sort((a,b)=>b.dir-a.dir||coll(a.name,b.name))
  pic.innerHTML=items.length?'<div class="sTiles111">'+items.slice(0,300).map(v=>'<div class="sTile111" data-tile111="'+esc(v.path)+'"'+(v.dir?' data-dir111':'')+' title="'+esc(v.name)+'"><div class="pic111">'+fileIcon111(v)+'</div><span>'+esc(v.name)+'</span></div>').join('')+'</div>':'<div class="sEmpty111">'+folderIcon76+'<p>Папка пуста</p></div>'
- pic.querySelectorAll('[data-tile111]').forEach((el,i)=>{const v=items[i];if(!v.dir&&pictured111.has(v.ext))showPicture111(el.firstChild,fileUrl111(v))})
+ pic.querySelectorAll('[data-tile111]').forEach((el,i)=>{const v=items[i];if(!v.dir&&pictured111.has(v.ext))showPicture111(el.firstChild,fileUrl111(v),null,v)})
 }
 function stepLook111(d){
  const list=lookItems111()

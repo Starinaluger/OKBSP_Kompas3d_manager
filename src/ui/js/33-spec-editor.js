@@ -816,6 +816,7 @@ onSheet150('click',e=>{
  if(!s.dock)return
  const row=componentOf200({assembly:s.assembly},[...(s.links.byRow.get(id)||[])])
  if(row&&(apart200()||anchor!==row.id))sheetPick200(row)
+ if(!apart200()){const own=new Set(s.links.byRow.get(id)||[]);window.dispatchEvent(new CustomEvent('sheetLit200',{detail:data.filter(r=>r.parent===s.assembly.id&&own.has(r.uid)).map(r=>r.id)}))}
 })
 // A double click on a line opens the card of its component. A cell with unfinished typing keeps the double click for its text.
 onSheet150('dblclick',e=>{

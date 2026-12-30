@@ -1,7 +1,8 @@
 // The settings of «Пересечения» (99-clash200.js, the user's request of 2026-12-30): how the name of a screw is written, the words of fasteners, the plain
 // holes that are right for a thread, the inserts, the tolerances. Common to all the projects: look.clashSet200 keeps only the sections that differ from
 // clashFirst200, the depth is look.clash200. After «Сохранить» the open panels count again (the event clashSet200).
-function clashSettings200(){
+/** first: 'grip' opens it at the norm of the screws. */
+function clashSettings200(first=''){
  const box=document.createElement('dialog'),num=s=>+String(s).trim().replace(',','.'),text=n=>String(n).replace('.',','),copy=x=>JSON.parse(JSON.stringify(x))
  const now=copy(clashSet200());let tol=clashTol200()
  box.className='clashSet200';box.setAttribute('aria-label','Настройки пересечений')
@@ -13,6 +14,7 @@ function clashSettings200(){
   +'<section>'+head('sizes','Отверстия под резьбу')+'<p>Гладкое отверстие в этих пределах считается резьбовым, винт в нём не краснеет. Если у размера несколько шагов, без шага в названии берётся верхний.</p><div class="sizes200"><table><thead><tr><th>Размер</th><th>Шаг</th><th>Отверстие от</th><th>до, мм</th><th></th></tr></thead><tbody></tbody></table></div><button type="button" data-more>Добавить строку</button></section>'
   +'<section>'+head('inserts','Резьбовые втулки')+'<p>Втулка запрессована с натягом. Слова через запятую.</p><input data-list="inserts" spellcheck="false" aria-label="Слова втулок"><label>Натяг на сторону, до <input data-num="press" inputmode="decimal"> мм</label></section>'
   +'<section>'+head('limits','Допуски')+'<label>Глубина пересечения, от <input data-num="tol" inputmode="decimal"> мм</label><label>Винт сдвинут от оси отверстия, до <input data-num="axis" inputmode="decimal"> мм</label><p>Сдвиг не бывает меньше глубины: берётся большее из двух.</p></section>'
+  +'<section>'+head('grip','Зацепление винтов')+'<p>Сколько диаметров винта должно держаться в резьбе. Меньше — замечание во вкладке «Винты».</p>'+[['Сталь, титан, латунь',0],['Алюминий и прочее',1],['Пластик',2]].map(([t,i])=>'<label>'+t+', от <input data-grip="'+i+'" inputmode="decimal"> d</label>').join('')+'</section>'
   +'</div><p class="bad200" role="alert"></p><footer><button type="button" data-close>Отмена</button><button type="button" class="primary" data-save>Сохранить</button></footer>'
  document.body.append(box)
  const $$=s=>box.querySelector(s),rows=$$('tbody'),said=$$('[data-said]'),bad=$$('.bad200')
@@ -22,7 +24,8 @@ function clashSettings200(){
   words(){$$('[data-list=words]').value=now.words.join(', ')},
   sizes(){rows.innerHTML=now.sizes.map(row).join('')},
   inserts(){$$('[data-list=inserts]').value=now.inserts.join(', ');$$('[data-num=press]').value=text(now.press)},
-  limits(){$$('[data-num=tol]').value=text(tol);$$('[data-num=axis]').value=text(now.axis)}
+  limits(){$$('[data-num=tol]').value=text(tol);$$('[data-num=axis]').value=text(now.axis)},
+  grip(){now.grip.forEach((n,i)=>{$$('[data-grip="'+i+'"]').value=text(n)})}
  }
  /** The form as it stands: {set, tol, errors}. */
  function read(){
@@ -40,6 +43,7 @@ function clashSettings200(){
   if(!set.sizes.length)errors.push('Пусто: таблица отверстий')
   const own=(k,title,min,max)=>{const n=num($$('[data-num='+k+']').value);if(!(n>=min&&n<=max))errors.push(title+': от '+text(min)+' до '+max+' мм');return n}
   set.press=own('press','Натяг',0,5);set.axis=own('axis','Сдвиг от оси',0,5)
+  set.grip=[0,1,2].map(i=>{const n=num($$('[data-grip="'+i+'"]').value);if(!(n>0&&n<=5))errors.push('Зацепление: больше 0 и до 5 диаметров');return n})
   return {set,tol:own('tol','Глубина',.01,5),errors}
  }
  function check(){
@@ -75,5 +79,5 @@ function clashSettings200(){
  // The keys of the table and of «Объём» are not for this window.
  box.addEventListener('keydown',e=>e.stopPropagation())
  box.addEventListener('close',()=>box.remove())
- box.showModal();$$('[data-try]').focus()
+ box.showModal();if(first){$$('[data-reset='+first+']').closest('section').scrollIntoView({block:'center'});$$('[data-grip="0"]').focus()}else $$('[data-try]').focus()
 }

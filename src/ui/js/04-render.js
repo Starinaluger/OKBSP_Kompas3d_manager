@@ -1,27 +1,43 @@
 // render(): 51-two200.js, for one or two tables.
 // Use the final order including inserted SPW and notice rows.
 function groupOwners200(rows){
- let previous=null,owner=null
+ let previous=null,owner=null,notices=[]
+ // The notices under a row stay in its block and do not cut it (the user, 2026-12-30). The ones after the last row close it.
+ const close=()=>{
+  if(notices.length&&previous?.classList.contains('ownerPrev200')){
+   previous.classList.add('ownerNext200')
+   notices.forEach((td,i)=>td.classList.add('ownerPrev200',...(i<notices.length-1?['ownerNext200']:[])))
+  }
+  notices=[]
+ }
  for(const tr of rows.rows){
+  if(tr.classList.contains('izvRow200')){
+   const td=tr.querySelector('[data-owner200]')
+   if(td&&previous&&!tr.hidden)notices.push(td)
+   continue
+  }
   const row=data[tr.dataset.id]
   const cell=tr.querySelector('td[data-key$="-parentName"]')
   const label=cell?.querySelector('.ownerText:not(.outer200)')
   if(!label||row?.parent==null||tr.hidden){
-   previous=null
+   close();previous=null
    continue
   }
   // An assembly stands by itself: the block of the rows before it ends at its row (the user, 2026-12-27).
   if(row.a){
-   previous=null
+   close();previous=null
    continue
   }
   if(previous&&owner===row.parent){
    previous.classList.add('ownerNext200')
    cell.classList.add('ownerPrev200')
-  }
+   for(const td of notices)td.classList.add('ownerPrev200','ownerNext200')
+   notices=[]
+  }else close()
   previous=cell
   owner=row.parent
  }
+ close()
 }
 // Replace just the toggled branch if surrounding rows still match. The rows of the specifications inside the branch go with it, mainSpecs42
 // puts them back. Gives the numbers of the branch, or null when the whole table has to be drawn.

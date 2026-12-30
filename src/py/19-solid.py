@@ -27,6 +27,25 @@ def solid_teller200(params,every=.2):
         solid_progress200(params,stage,part,face)
     return report
 
+def picture_save200(params):
+    """A PNG from the page, {name, image: base64}, goes where the user says. An existing file is replaced only by the answer of the window of Windows."""
+    blob=base64.b64decode(str(params.get('image') or ''),validate=True)
+    require(blob[:8]==b'\x89PNG\r\n\x1a\n','Картинка не получилась')
+    require(native is not None,'Сохранить картинку можно в окне программы')
+    import webview
+    name=re.sub(r'[\\/:*?"<>|\s\x00-\x1f]+',' ',str(params.get('name') or 'Взрыв-схема')).strip(' .')[:120] or 'Взрыв-схема'
+    picked=native.create_file_dialog(webview.SAVE_DIALOG,save_filename=name+'.png',file_types=('Картинка (*.png)',))
+    if not picked:return dict(cancel=True)
+    path=Path(picked if isinstance(picked,str) else picked[0])
+    if path.suffix.lower()!='.png':
+        path=path.with_name(path.name+'.png')
+        require(not path.exists(),'Такой файл уже есть. Выберите новое имя.')
+    path.write_bytes(blob)
+    return dict(file=str(path))
+
+SMALL200=4*1024**2   # «small» of /solid200: a larger kept picture is not sent for a thumbnail, the page would stand still over it
+def solid_big200(params,kept):return bool(params.get('small')) and kept.exists() and kept.stat().st_size>SMALL200
+
 def solid_folder200():return storage/'Детали 3D'
 
 def solid_kept200(src,index):return solid_folder200()/(ident(str(src).casefold()+'|'+str(index))+'.json.gz')
@@ -43,8 +62,26 @@ def solid_trim200(limit=600*1024**2):
             if total>limit:p.unlink()
     except OSError:pass
 
-def thread_labels200(top,cast,counts=None):
+def border_place200(border,cast):
+    """Where a thread begins: a point of the edge or the reference of the face, None: there is no such or КОМПАС does not tell."""
+    if border is None:return None
+    try:
+        if border.ModelObjectType==7:
+            good,x,y,z=cast(border,'IEdge').GetPoint(True)
+            return (x,y,z) if good else None
+        return border.Reference
+    except Exception:return None
+
+def thread_run200(surface,length,place):
+    """[from, to] of a thread along the axis of its cylinder from the middle of it. None: the whole cylinder or nobody knows which end is threaded."""
+    if not surface or 'axis' not in surface or not place or not 0<length<surface['length']-.02:return None
+    half=surface['length']/2
+    side=sum((p-c)*a for p,c,a in zip(place,surface['center'],surface['axis']))
+    return [-half,length-half] if side<0 else [half-length,half]
+
+def thread_labels200(top,cast,counts=None,runs=None):
     # References are local to this document and the active embodiment.
+    # runs: {reference of the face: (length, where it begins, left-handed)}.
     labels={}
     try:
         ts=cast(top,'ISymbols3DContainer').Threads
@@ -59,7 +96,11 @@ def thread_labels200(top,cast,counts=None):
             size=f'Ø{p.Diameter:g} мм · шаг {p.Pitch:g} мм'.replace('.',',')
             label=f'{kind} резьба · {size}'
             if counts is not None:counts[label]=counts.get(label,0)+1
-            labels.setdefault(t.BaseObject.Reference,[]).append(label)
+            ref=t.BaseObject.Reference
+            labels.setdefault(ref,[]).append(label)
+            if runs is not None:
+                try:runs[ref]=(0 if t.AutoLenght else t.Lenght,border_place200(None if t.AutoLenght else t.InitialBorder,cast),bool(t.LeftThread))
+                except Exception:pass
         except Exception:continue
     return {ref:' / '.join(dict.fromkeys(items)) for ref,items in labels.items()}
 
@@ -100,6 +141,12 @@ def solid_surface200(points,normals,radius):
         return dict(center=[c+a*(lo+hi)/2 for c,a in zip(center,axis)],axis=axis,d=r*2,length=hi-lo,external=sign<0)
     except Exception:return None
 
+def flat_end200(hole,side,flat):
+    """Is this plane square to the cylinder and at its end? side: -1 or 1 along the axis."""
+    n=flat['plane'];dot=lambda a,b:sum(x*y for x,y in zip(a,b))
+    if abs(abs(dot(n,hole['axis']))-1)>1e-6:return False
+    return abs(dot([c+a*side*hole['length']/2-p for c,a,p in zip(hole['center'],hole['axis'],flat['point'])],n))<.02
+
 def lost_threads200(out,counts):
     """Threads whose own hole КОМПАС does not name: every copy of an array names the face of the first one, and some name a face that is no longer in
     the body. Their holes are the cylinders with the inner diameter КОМПАС gives a thread of this diameter and pitch (a shaft: the nominal one). When
@@ -114,7 +161,14 @@ def lost_threads200(out,counts):
         fit=[i for i,x in enumerate(out) if not x[3] and x[4] and 'axis' in x[4] and x[4]['external']!=inside and abs(x[4]['d']-size)<.004]
         if len(fit)>left:fit=[i for i in fit if any(x[4] and abs(x[4].get('length',-1)-out[i][4]['length'])<.02 for x in known)]
         if len(fit)<=left:
-            for i in fit:out[i]=out[i][:3]+(text,)+out[i][4:]
+            for i in fit:
+                like=next((x[4] for x in known if x[4] and abs(x[4].get('length',-1)-out[i][4]['length'])<.02),{});own=dict(out[i][4])
+                if like.get('left'):own['left']=True
+                if 'run' in like:
+                    # The axis of a copy may look the other way along the hole: its thread begins at the end where a flat face of the part is.
+                    ends=[side for side in (-1,1) if any(x[4] and 'plane' in x[4] and flat_end200(own,side,x[4]) for x in out)]
+                    if len(ends)==1:own['run']=thread_run200(own,like['run'][1]-like['run'][0],[c+ends[0]*a for c,a in zip(own['center'],own['axis'])])
+                out[i]=out[i][:3]+(text,own)+out[i][5:]
     return out
 
 def faces_mesh200(top,limit=None,tell=lambda done,total:None):
@@ -125,14 +179,14 @@ def faces_mesh200(top,limit=None,tell=lambda done,total:None):
     from win32com.client import CastTo
     IFACE=pythoncom.MakeIID('{299A549E-3F82-4F60-98A3-258D632AA635}');MESH=pythoncom.MakeIID('{CA597AE6-2ECE-4483-A997-1AFD5ABF9D3A}')
     MISS=pythoncom.Missing
-    counts={};labels=thread_labels200(top,CastTo,counts)
+    counts={};runs={};labels=thread_labels200(top,CastTo,counts,runs)
     objs=CastTo(top,'IFeature7')._oleobj_.InvokeTypes(2006,0,2,(12,0),((12,1),),6)   # ModelObjects(6): faces
     objs=() if objs is None else objs if isinstance(objs,(tuple,list)) else (objs,)
     if limit and len(objs)>limit:raise ValueError('Деталь слишком сложная для показа')
     def native_is(x,iid):
         try:return x.GetTypeInfo().GetTypeAttr().iid==iid
         except Exception:return False
-    out=[];face_ok=mesh_ok=None
+    out=[];face_ok=mesh_ok=None;places={};threaded=[]
     for number,face in enumerate(objs):
         tell(number,len(objs))
         if face_ok is None:face_ok=native_is(face,IFACE)
@@ -145,9 +199,16 @@ def faces_mesh200(top,limit=None,tell=lambda done,total:None):
         good,points,order,normals=mesh.InvokeTypes(2006,0,1,(11,0),((16396,2),(16396,2),(16396,2)),MISS,MISS,MISS)   # GetFacetPoints
         if not(good and points and len(points)==len(normals)):continue
         radius=lambda:face.InvokeTypes(9,0,2,(5,0),()) if face.InvokeTypes(17,0,2,(11,0),()) else None   # Radius, IsCylinder
-        thread=labels.get(face.InvokeTypes(1003,0,2,(3,0),()),'') if labels else ''  # Reference
-        out.append((points,order,normals,thread,solid_surface200(points,normals,radius)))
+        ref=face.InvokeTypes(1003,0,2,(3,0),()) if labels else None                  # Reference
+        thread=labels.get(ref,'');surface=solid_surface200(points,normals,radius)
+        if labels:places[ref]=points[:3]
+        if thread and ref in runs and surface and 'axis' in surface:threaded.append((surface,runs[ref]))
+        out.append((points,order,normals,thread,surface))
     tell(len(objs),len(objs))
+    for surface,(length,place,left) in threaded:
+        run=thread_run200(surface,length,places.get(place) if isinstance(place,int) else place)
+        if run:surface['run']=run
+        if left:surface['left']=True
     return lost_threads200(out,counts)
 
 def read_mesh200(doc,limit=6000,tell=lambda done,total:None):
@@ -187,6 +248,7 @@ def mesh_view200(meshes):
     seen=set()
     view=pack200(['','tin'],[(int(bool(t)),three(p),three(n),o) for p,o,n,t,h in meshes],
                  [(0,0,c) for p,o,n,t,h in meshes for c in borders200(p,o,seen)])
+    view['runs']=1   # The lengths of the threads were asked for: pictures kept before have none.
     view['threads']={str(i):m[3] for i,m in enumerate(meshes) if m[3]}
     view['holes']={str(i):m[4] for i,m in enumerate(meshes) if m[4] and 'axis' in m[4]}
     view['planes']={str(i):m[4] for i,m in enumerate(meshes) if m[4] and 'plane' in m[4]}
@@ -320,7 +382,7 @@ def assembly_mesh200(items,load):
         a=array(code);a.frombytes(base64.b64decode(b));return a
     # Keep contiguous buffers rather than a Python list and three floats per vertex.
     import math
-    faces=[];edges=[];holes={};threads={};planes={};groups=[];missing=0
+    faces=[];edges=[];holes={};threads={};planes={};groups=[];missing=0;runs=1
     xyz=array('d');wire=array('d');normals=array('b');indices=array('I')
     def transform(points,out,m,origin,unit):
         a,b,c,_,d,e,f,_,g,h,i,_,tx,ty,tz,_=m
@@ -342,6 +404,7 @@ def assembly_mesh200(items,load):
         v=load(row)
         if not v:
             missing+=1;continue
+        if v['threads'] and not v.get('runs'):runs=0
         def rotate(p):return [sum(p[i]*m[4*i+j] for i in range(3)) for j in range(3)]
         def move(p):return [x+t for x,t in zip(rotate(p),m[12:15])]
         pos=unpack('h',v['pos']);nor=unpack('b',v['nor']);line=unpack('h',v['line'])
@@ -375,7 +438,7 @@ def assembly_mesh200(items,load):
     def coords(values):
         return pack(array('h',(round((x-mid[i%3])*scale) for i,x in enumerate(values))))
     if len(xyz)//3<65536:indices=array('H',indices)
-    return dict(tags=['','tin'],used=['tin'] if threads else [],origin=mid,mmPerUnit=1/scale,
+    return dict(tags=['','tin'],used=['tin'] if threads else [],runs=runs,origin=mid,mmPerUnit=1/scale,
                 pos=coords(xyz),nor=pack(normals),order=pack(indices),line=coords(wire),
                 faces=faces,edges=edges,bounds=bounds,groups=groups,missing=missing,
                 holes=holes,threads=threads,planes=planes)
@@ -512,6 +575,7 @@ def assembly_solid200(params,root,rows):
     layout=ident(('assembly2',[(r['file'],r.get('filename'),r.get('emb'),m,g) for r,m,g in items]))
     stamp=files_now()
     kept=solid_folder200()/(ident(('assembly',str(src),root.get('emb')))+'.json.gz')
+    if solid_big200(params,kept):return dict(wait=True,big=True)
     def result(v,cached,newer=(),old=False):
         info=dict(cached=cached,saved=kept.stat().st_mtime if kept.exists() else None,modified=src.stat().st_mtime)
         if newer:info.update(stale=True,newer=[Path(p).name for p in newer],project=any(p.lower().endswith('.a3d') for p in newer))
@@ -605,7 +669,8 @@ def assembly_solid200(params,root,rows):
 
 def solid200(params):
     """{file, emb, project, read, fresh, check}: the picture. Without read only what is kept: {wait:true} when there is nothing, cacheInfo.stale when
-    the file is newer. fresh: read again. check: only cacheInfo, no geometry."""
+    the file is newer. fresh: read again. check: only cacheInfo, no geometry.
+    small: nothing when the kept picture is larger than SMALL200."""
     import gzip
     key=params.get('file');index=int(params.get('emb') or 0)
     if not key or params.get('project')!=solid_state200(params).get('project') or not any(r.get('file')==key for r in solid_state200(params).get('rows',[])):raise ValueError('Обновите выбор детали')
@@ -626,6 +691,7 @@ def solid200(params):
     def version():return solid_stamp200(src),src.stat().st_mtime
     stamp,modified=version()
     kept=solid_kept200(src,index)
+    if solid_big200(params,kept):return dict(wait=True,big=True)
     def result(v,cached):
         if not params.get('meta') or not kept.exists():return v
         return dict(v,cacheInfo=dict(saved=kept.stat().st_mtime,modified=modified,cached=cached))

@@ -162,6 +162,7 @@ function drawChipPop200(){
 }
 addEventListener('resize',()=>{if(!chipPop200.hidden)showChips200(chipPop200.half200)})
 function setFind200(view,text){
+ if(stripOf200(view)&&stripOf200(view)!==strip190.n)return inStrip200(stripOf200(view),()=>setFind200(view,text))
  if(view==='tree2')return inSide200(2,()=>setFind200('tree',text))
  if(findSource200[view]){
   const el=$(findSource200[view])
@@ -169,7 +170,13 @@ function setFind200(view,text){
  }else if(baseView200(view) in find200.text)find200.text[baseView200(view)]=text
  applyFind200(view)
 }
+function solidSearch200(view){
+ const st=strips200[stripNo200(view)],solid=st?.dock?.solid200
+ return st?.model&&st.volume200&&st.box&&!st.box.hidden&&solid?.groups?.length?solid:null
+}
 function applyFind200(view){
+ if(stripOf200(view)&&stripOf200(view)!==strip190.n)return inStrip200(stripOf200(view),()=>applyFind200(view))
+ if(solidSearch200(view))return syncFinds200()
  if(stripOf200(view)){stripAgain200();syncFinds200()}
  else if(view==='sp'||view==='sb'){find200.at[view]=-1;paintFind200(view);if(findText200(view)||findChips200(view).size)nextFind200(view,1)}
  else{
@@ -180,6 +187,7 @@ function applyFind200(view){
 }
 // off: the chip takes its kind out; the same button once more puts it back.
 function pickChip200(view,c,off=false){
+ if(stripOf200(view)&&stripOf200(view)!==strip190.n)return inStrip200(stripOf200(view),()=>pickChip200(view,c,off))
  if(view==='tree2')return inSide200(2,()=>pickChip200('tree',c,off))
  if(view==='tree'){
   if(c==='Вне сборки')return toggleOut182()
@@ -200,6 +208,7 @@ function pickChip200(view,c,off=false){
  applyFind200(view)
 }
 function clearFind200(view){
+ if(stripOf200(view)&&stripOf200(view)!==strip190.n)return inStrip200(stripOf200(view),()=>clearFind200(view))
  if(view==='tree2')return inSide200(2,()=>clearFind200('tree'))
  find200.chips[baseView200(view)]?.clear()
  if(view==='tree'){if(out182)toggleOut182(false);$('clear').click()}
@@ -256,6 +265,9 @@ function paintFind200(view){
  syncFinds200()
 }
 function nextFind200(view,step){
+ if(stripOf200(view)&&stripOf200(view)!==strip190.n)return inStrip200(stripOf200(view),()=>nextFind200(view,step))
+ const solid=solidSearch200(view)
+ if(solid){solid.nextHit(step);return syncFinds200()}
  if(view==='tree2')return inSide200(2,()=>nextFind200('tree',step))
  if(view==='graph'){
   const q=findText200(view).trim().toLowerCase(),list=q?data.filter(r=>!r.excluded&&ownText200(r).includes(q)):[],at=list.findIndex(r=>r.id===anchor)
@@ -286,14 +298,16 @@ function syncFinds200(){
  const h=halves190
  if(!h?.find||!snapshot)return
  if(side200!==1)return inSide200(1,syncFinds200)
+ window.dispatchEvent(new Event('kinds200'))
  for(const el of h.find.querySelectorAll('[data-half190]')){
   const view=halfView200(el.dataset.half190),input=el.querySelector('input'),text=findText200(view),on=findChips200(view)
   if(input.value!==text)input.value=text
-  input.placeholder=findHint200[view];input.title=findHint200[view]
+  const solid=solidSearch200(view)
+  input.placeholder=input.title=solid?'Поиск в сборке · Enter — дальше':findHint200[view]
   const more=view==='tree2'?inSide200(2,()=>Object.keys(filters).length):view==='tree'?Object.keys(filters).length||out182:view==='dw'?!$('dwClear').hidden:on.size
   el.querySelector('.findClear200').disabled=!text&&!more
-  const n=!text&&!more?null:stripOf200(view)?new Set(strips200[stripOf200(view)].pages.map(p=>p.key)).size:view==='sp'||view==='sb'?find200['n_'+view]||0:view==='tree'&&!out182?shown.length:view==='tree2'?inSide200(2,()=>shown.length):null
-  const label=n==null?'':(view==='sp'||view==='sb')&&n&&find200.at[view]>=0?find200.at[view]+1+' / '+n:String(n)
+  const n=!text&&!more?null:solid?solid.found?.length??solid.visibleCount:stripOf200(view)?new Set(strips200[stripOf200(view)].pages.map(p=>p.key)).size:view==='sp'||view==='sb'?find200['n_'+view]||0:view==='tree'&&!out182?shown.length:view==='tree2'?inSide200(2,()=>shown.length):null
+  const label=n==null?'':solid?solid.found&&solid.hit>=0?(solid.hit+1)+' / '+n:String(n):(view==='sp'||view==='sb')&&n&&find200.at[view]>=0?find200.at[view]+1+' / '+n:String(n)
   text130(el.querySelector('.findCount200'),label)
   el.querySelector('.findCount200').title=n==null?'':'Найдено: '+n
   // The chips that are on stay seen in the field: a press takes one off.
@@ -308,7 +322,6 @@ function syncFinds200(){
  spButton200()
  drawChipPop200()
  window.syncTools200?.()
- window.dispatchEvent(new Event('kinds200'))
 }
 // «СП» opens the sheet in this half, a second press closes it. «СБ» in the bar of «Просмотр» is a filter of that very half
 // (sbFilter200, 79-two-strips200.js); in the bar of the sheet «СП» it opens «Просмотр» with the filter on.

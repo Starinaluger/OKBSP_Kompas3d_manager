@@ -98,7 +98,7 @@ function drawFiles111(){
   for(const {isIntersecting,target} of entries)if(isIntersecting){
    seenFiles111.unobserve(target)
    const x=files111.items.find(x=>x.path===target.parentNode?.dataset.file)
-   if(x)showPicture111(target,fileUrl111(x))
+   if(x)showPicture111(target,fileUrl111(x),null,x)
   }
  },{root:box,rootMargin:'200px'})
  box.querySelectorAll('[data-pic111]').forEach(el=>seenFiles111.observe(el))
@@ -106,12 +106,26 @@ function drawFiles111(){
 }
 // box.want111: the last page asked for, so a late answer for another page is dropped.
 // done: called once the picture is there (or could not be made), e.g. to ask for the next ones.
-function showPicture111(box,url,done){
+function showPicture111(box,url,done,file){
  box.want111=url
- embedded36(url,()=>box.isConnected&&box.want111===url,src=>{
-  if(src){const img=new Image();img.alt='';img.draggable=false;img.src=src;box.replaceChildren(img)}
+ const valid=()=>box.isConnected&&box.want111===url
+ const model=file&&!file.dir&&/^[.](m3d|a3d)$/i.test(file.ext)
+ const paint=(src,iso=false)=>{
+  if(src){
+   const img=new Image();img.alt='';img.draggable=false;img.src=src
+   if(iso){img.className='isoThumb200';img.style.background='var(--ui-surface)';img.style.objectFit='contain'}
+   else if(model)img.style.objectFit='scale-down'
+   box.replaceChildren(img)
+  }
   done?.()
- })
+ }
+ const embedded=()=>embedded36(url,valid,paint)
+ if(model&&!free111&&snapshot?.files){
+  const path=file.path.toLowerCase()
+  const row=data.find(r=>!+r.emb&&snapshot.files[r.file]?.toLowerCase()===path)
+  if(row&&isoThumb200(row.file,0,previewOptions41(row.file).style,url.includes('&hq=1'),valid,src=>paint(src,true),embedded))return
+ }
+ embedded()
 }
 function markFiles111(){
  if(looking111())return markLook111()
@@ -149,7 +163,7 @@ function drawInfo111(chosen){
  pane.querySelector('[data-do111=open]').onclick=()=>openFile111(x)
  pane.querySelector('[data-do111=star]').onclick=()=>star111(x.path)
  const pic=pane.querySelector('.pic111')
- if(!x.dir&&pictured111.has(x.ext))showPicture111(pic,fileUrl111(x,true))
+ if(!x.dir&&pictured111.has(x.ext))showPicture111(pic,fileUrl111(x,true),null,x)
  else if(!x.dir&&peeked111.has(x.ext))showPeek111(pic,x,()=>infoKey111===key&&pic.isConnected)
  if(paper)pager111(pane,pic,x,key)
 }

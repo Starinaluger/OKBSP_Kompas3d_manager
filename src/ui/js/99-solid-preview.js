@@ -76,7 +76,11 @@ function solidClick200(s){
  if(!r)return solidSwitch200(s)
  s.force200={uid:r.uid,model:s.volume200||!hasSheet200(r)}
  s.instant200=true
- try{stripView200(r)}finally{s.instant200=false}
+ try{
+  if(!s.volume200&&s.root)stripBuild190(s.root)
+  stripView200(r)
+  if(!s.model){stripRow190(r);syncFinds200()}
+ }finally{s.instant200=false}
 }
 const solidJobs200=new Map()
 window.solidProgress200=(key,label,step)=>solidJobs200.get(key)?.(label,step)
@@ -135,25 +139,31 @@ function solidHost200(dock,picture){
  new ResizeObserver(()=>host.classList.toggle('roomy200',host.clientWidth>=720)).observe(host)
  const hid=document.createElement('section'),hidTab=tabs.add('Скрыто','Что скрыто глазом и меню и что погашено чипсами и фильтрами «Структуры»',hid)
  hid.className='hide200';hid.innerHTML='<p class="muted">Ничего не скрыто. Скрыть деталь: правая кнопка по ней или глаз в «Структуре»</p>';hid.addEventListener('click',e=>e.stopPropagation())
- const clash=clashPanel200(host,tabs,{mesh:view.mesh,marks:view.marks,row:()=>s.row,focus:places=>{aim(places);eye()},hidden:()=>eyed,red:view.red,inspect:view.inspect})
+ const clash=clashPanel200(host,tabs,{mesh:view.mesh,marks:view.marks,row:()=>s.row,focus:places=>{aim(places);eye()},hidden:()=>eyed,red:view.red,inspect:f=>{if(f)assemble();view.inspect(f)}})
+ const screws=solidScrews200(tabs,{mesh:view.mesh,row:()=>s.row,focus:places=>{aim(places);eye()},hidden:()=>eyed,inspect:f=>{if(f)assemble();view.inspect(f)}})
+ const gaps=solidGaps200(tabs,{mesh:view.mesh,row:()=>s.row,focus:places=>{aim(places);eye()},hidden:()=>eyed,inspect:f=>{if(f)assemble();view.inspect(f)}})
+ const leave=()=>{clash.leave();screws.leave();gaps.leave()},recount=()=>{clash.eye();screws.eye();gaps.eye()}
  let cutting=false,saving
  view.sliced(on=>{
   clash.cut(on)
   if(cutting||!s.row)return
   if(solidCutsKeep200(view.sections(),s.groups,s.row)){clearTimeout(saving);saving=setTimeout(savePrefs,600)}
  })
- view.inspected(kept=>{if(!kept)clash.leave()})
- view.picked(list=>{const ids=[...new Set(list.map(i=>s.groups[i][1].at(-1)))];if(!ids.length&&!s.mine.length)return;s.mine=ids;solidTree200(ids)})
- const parts=solidParts200(host,hid,{fade:()=>fade(),groups:()=>s.groups,root:()=>s.row,out:()=>out,outline:view.outline,picks:view.picks,unpick:view.unpick,section:view.section,uncut:view.uncut,cut:view.cut,isolate:list=>isolate(list),reread:r=>ask(true,++s.turn,true,false,r)})
+ view.named(i=>{const r=data[s.groups?.[i]?.[1].at(-1)],pos=r&&solidPosOn200()?solidPos200(r,s.row):'';return [...new Set([r?.mark,solidName200(r)])].filter(Boolean).join('  ').replace(/\s*@\/\s*/g,' ')+(pos?'\n'+pos:'')})
+ view.inspected(kept=>{if(!kept)leave()})
+ view.picked(list=>{const ids=[...new Set(list.map(i=>s.groups[i][1].at(-1)))];if(!ids.length&&!s.mine.length)return;s.mine=ids;if(s.bySign||ids.length){s.bySign=s.byFind=false;s.hit=-1;s.focusIds=[];view.focus([]);describe()}else aim();solidTree200(ids);solidSheet200(ids);mass.paint()})
+ const parts=solidParts200(host,hid,{fade:()=>fade(),groups:()=>s.groups,root:()=>s.row,out:()=>out,outline:view.outline,picks:view.picks,unpick:view.unpick,section:(...args)=>view.section(...args),uncut:view.uncut,cut:view.cut,isolate:list=>isolate(list),reread:r=>ask(true,++s.turn,true,false,r)})
  const fades=solidFades200(hid,{fade:()=>fade()})
  solidHelp200(host,tools)
  const paints=solidPaint200(tools,{groups:()=>s.groups,row:()=>host.classList.contains('on200')?s.row:null,tint:view.tint})
+ const threads=solidThreads200(tools,{mesh:view.mesh,show:view.threads,rows:v=>v.groups?.length?v.groups.map(([,path])=>data[path.at(-1)]):[s.row]})
  const s=dock.solid200={host,row:null,turn:0,mine:[],found:null,byFind:false,
   focus(ids){
    // Chosen in the picture itself: they are outlined there already, nothing goes pale.
    if(ids.length&&s.mine.length&&ids.every(id=>s.mine.includes(id)))return
-   if(String(ids)===String(s.focusIds))return
-   s.focusIds=ids;s.byFind=false;aim();eye();describe()
+   if(String(ids)===String(s.focusIds)&&!s.mine.length)return
+   if(s.mine.length){s.mine=[];view.unpick()}
+   s.focusIds=ids;s.byFind=s.bySign=false;s.hit=-1;eye();seek();aim();describe();mass.paint()
   },
   show(r,auto=null,instant=false){
    const id=r?JSON.stringify([snapshot.project,snapshot.stamp,r.file,+r.emb||0,r.version,r.a?r.uid:null,auto]):''
@@ -187,51 +197,116 @@ function solidHost200(dock,picture){
  const glyph=path=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path d="'+path+'"/></svg>'
  measure.insertAdjacentHTML('afterbegin',glyph('M2 13 13 2l5 5L7 18z M6 9l2 2m1-5 2 2m1-5 2 2'))
  section.insertAdjacentHTML('afterbegin',glyph('M4 8V4h12v4M4 12v4h12v-4M1 10h18M6 16l4-4m1 4 4-4'))
+ threads.button.insertAdjacentHTML('afterbegin',glyph('M6 2h8v16H6z M6 7l8-3M6 11l8-3M6 15l8-3'))
  paint.insertAdjacentHTML('afterbegin',glyph('M10 2 18 6v8l-8 4-8-4V6zM2 6l8 4 8-4m-8 4v8'))
- analysis.append(measure,section);display.append(paint,help)
+ const explode=document.createElement('button'),slider=document.createElement('div')
+ explode.type='button';explode.hidden=true;explode.setAttribute('aria-pressed','false')
+ explode.innerHTML=glyph('M10 2v6m-3-3 3-3 3 3M8 12l-6 5m0-4v4h4m6-5 6 5m0-4v4h-4')+'Взрыв-схема'
+ explode.title='Разнести детали сборки. Повторный щелчок соберёт их обратно'
+ slider.className='explode200';slider.hidden=true
+ slider.innerHTML='Разнесение <input type="range" min="0" max="250" value="55" aria-label="Разнесение деталей" title="До 250 %. Колесо мыши меняет понемногу"><b></b><button type="button" title="Линии от места детали в сборке до разнесённого. Без кнопки они видны у выделенных деталей и у той, на которую навели">Траектории</button>'
+ const amount=slider.querySelector('input'),ways=slider.querySelector('button'),percent=slider.querySelector('b')
+ let trails=false;try{trails=localStorage.okbspSolidTrails==='1'}catch{}
+ const trace=()=>{ways.setAttribute('aria-pressed',String(trails));view.trails(trails)}
+ ways.onclick=()=>{trails=!trails;try{localStorage.okbspSolidTrails=trails?'1':'0'}catch{};trace()};trace()
+ function shift(){
+  const value=slider.hidden?0:+amount.value
+  percent.textContent=value+' %';amount.setAttribute('aria-valuetext',value+' %')
+  host.classList.toggle('exploded200',value>0);view.explode(value/100)
+ }
+ function assemble(){
+  if(slider.hidden)return
+  slider.hidden=true;explode.setAttribute('aria-pressed','false');steps.leave();burst.leave();shift()
+ }
+ const apart=()=>{
+  leave()
+  if(!+amount.value)amount.value=55
+  slider.hidden=false;explode.setAttribute('aria-pressed','true');shift()
+ }
+ const steps=solidSteps200(host,slider,tabs,{groups:()=>s.groups,row:()=>s.row,view,hidden:()=>eyed,start(){if(slider.hidden)apart()},stop:()=>assemble(),eye:()=>eye(),pick:id=>{view.unpick();s.mine=[id];s.bySign=true;s.focusIds=[id];s.byFind=false;solidTree200([id]);solidSheet200([id]);aim();eye();describe();mass.paint()}})
+ // Chosen in the picture, else by its row or its number.
+ const chosen=()=>{const picks=view.picks();return picks.length||!s.groups?picks:s.focusIds?.length?s.groups.flatMap(([,path],i)=>path.some(id=>s.focusIds.includes(id))?[i]:[]):[]}
+ const burst=solidBurst200(slider,{groups:()=>s.groups,row:()=>s.row,view,chosen:()=>{const list=chosen();return list.length===s.groups?.length?[]:list}})
+ const views=solidViews200(tabs,{groups:()=>s.groups,row:()=>s.row,camera:view.camera,sections:view.sections,resection:view.resection,hidden:()=>eyed,
+  /** Only these are not seen, whatever the eyes say. */
+  hide(list){isolate(null);if(String(eyed)!==String(list)){const off=new Set(list);isolate(s.groups.flatMap((g,i)=>off.has(i)?[]:[i]))}},
+  burst(n){if(n==null)return slider.hidden?0:+amount.value;if(!n)return assemble();amount.value=n;apart()}})
+ const mass=solidMassTab200(host,tabs,{view,groups:()=>s.groups,row:()=>s.row,start:()=>assemble(),missing:()=>s.missing||0,
+  chosen})
+ explode.onclick=()=>{
+  if(!slider.hidden)return assemble()
+  apart()
+ }
+ amount.oninput=shift
+ slider.addEventListener('wheel',e=>{if(e.target!==amount)return;e.preventDefault();e.stopPropagation();amount.value=+amount.value+((e.deltaY||e.deltaX)<0?5:-5);shift()},{passive:false})
+ slider.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();assemble();explode.focus()}}
+ for(const b of [measure,section])b.addEventListener('click',assemble,true)
+ analysis.append(measure,section,explode);display.append(paint,threads.button,steps.signs,help)
  panels.setAttribute('aria-label','Проверка сборки')
- bar.append(analysis,display,panels);tools.prepend(bar,back,lone)
+ bar.append(analysis,display,panels);tools.prepend(bar,slider,back,lone)
  new ResizeObserver(()=>host.style.setProperty('--bar200',bar.offsetHeight+'px')).observe(bar)
  back.onclick=()=>isolate(null);lone.onclick=()=>isolate(s.found)
  function isolate(list){
   only=list?.length?new Set(list):null
   back.hidden=!only;back.textContent=only?'Показать всё · изолировано '+only.size:''
-  view.unpick();aim();eye();describe();clash.eye();seek()
+  view.unpick();eye();seek();aim();describe();recount();mass.paint();syncFinds200()
  }
  // The search lights what it finds until a row is chosen; without a choice it is lit again.
- function seek(){
-  const now=s.groups&&withSb()?solidFound200(s.groups,s.row):null,text=JSON.stringify(now)
-  lone.hidden=!now||!!only;lone.textContent=now?'Изолировать найденное · '+now.length:''
-  if(text===JSON.stringify(s.found))return false
-  s.found=now;s.byFind=!!now;return true
+ function sources(){
+  const strip=Object.values(strips200).find(x=>x.dock===dock&&x.box&&!x.box.hidden)
+  if(!strip?.volume200||!s.groups?.length)return []
+  if(!strip.sb)return [strip.n===2?'strip2':'strip']
+  return window.apart200?.()?['sb']:['sb',...new Set(['main','other'].map(halfView200).filter(v=>v.startsWith('tree')))]
  }
- // Among the isolated the chosen row is lit only while it is one of them and not all of them: nothing is left to tell it from.
+ function seek(){
+  const views=sources(),query=JSON.stringify(views.map(v=>findText200(v).trim().toLowerCase()))
+  const changed=s.lastQuery!==query
+  s.lastQuery=query
+  const now=s.groups?.length?solidFound200(s.groups,s.row,views,hidden):null
+  lone.hidden=!now?.length||!!only;lone.textContent=now?'Изолировать найденное · '+now.length:''
+  if(!changed&&JSON.stringify(now)===JSON.stringify(s.found))return false
+  s.found=now;s.byFind=now!==null;s.hit=-1;return true
+ }
+ s.nextHit=step=>{
+  const n=s.found?.length
+  if(!n)return
+  s.hit=s.hit<0?(step<0?n-1:0):(s.hit+step+n)%n
+  s.byFind=true;aim([s.found[s.hit]])
+ }
  function aim(places){
   let ids=s.focusIds||[]
+  if(!places&&s.byFind&&s.hit>=0&&s.found?.[s.hit]!=null)places=[s.found[s.hit]]
   if(!places&&s.found&&(s.byFind||!ids.length)){
-   places=s.found.filter(i=>!only||only.has(i))
-   if(!places.length||places.length===only?.size)places=null;else ids=[]
+   ids=[];places=s.found.length&&s.found.length<s.visibleCount?s.found:null
   }
-  if(only&&ids.length){const n=[...only].filter(i=>s.groups[i][1].some(id=>ids.includes(id))).length;if(!n||n===only.size)ids=[]}
+  if(ids.length&&hidden.size){
+   const chosen=new Set(ids)
+   const count=s.groups.reduce((n,[,path],i)=>n+(!hidden.has(i)&&path.some(id=>chosen.has(id))),0)
+   if(!count||count===s.visibleCount)ids=[]
+  }
   view.focus(ids,places)
  }
  // The assemblies and parts put out by the eye (99-eye200.js) are not drawn. A row chosen inside of one is shown all the same.
  let eyed=[],out=[]
- const withSb=()=>!!Object.values(strips200).find(x=>x.dock===dock&&!x.box?.hidden)?.sb
- const kinds=()=>withSb()?solidKinds200():[]
+ let hidden=new Set()
+ const kinds=()=>solidKinds200(sources())
  const fade=()=>view.fade(out.map(x=>x&&!only?1-solidFade200(solidFadeKey200(x))/100:0))
- function eye(){
-  const now=kinds()
+ function eye(now=kinds()){
   s.kinds=JSON.stringify(now);out=solidOut200(s.groups,s.row,now)
   eyed=only?s.groups.flatMap((g,i)=>only.has(i)?[]:[i]):out.flatMap((x,i)=>x?[i]:[])
-  view.hide(only?eyed:eyed.filter(i=>!s.groups[i][1].slice(out[i].k+1).some(id=>s.focusIds?.includes(id))))
+  hidden=new Set([...(only?eyed:eyed.filter(i=>!s.groups[i][1].slice(out[i].k+1).some(id=>s.focusIds?.includes(id)))),...steps.hidden()])
+  s.visibleCount=(s.groups?.length||0)-hidden.size;view.hide([...hidden])
   fade();const n=fades.paint(out)+parts.paint();hidTab.count(n);hid.firstChild.hidden=n>0
  }
- window.addEventListener('eye200',()=>{if(!s.groups)return;eye();describe();clash.eye()})
+ // A line of the specification in the other half: every part it stands for is lit, what was chosen in the picture is let go.
+ window.addEventListener('sheetLit200',e=>{if(window.apart200?.())return;const ids=e.detail.filter(id=>s.groups?.some(([,path])=>path.includes(id)));if(ids.length&&host.classList.contains('on200')&&host.offsetParent){s.mine=[];view.unpick();s.focus(ids)}})
+ window.addEventListener('eye200',()=>{if(!s.groups)return;eye();seek();aim();describe();recount();syncFinds200()})
  window.addEventListener('kinds200',()=>{
-  if(!s.groups||!host.isConnected)return
-  if(seek()){aim();describe()}
-  if(s.kinds!==JSON.stringify(kinds())){eye();describe();clash.eye()}
+  if(!s.groups||!host.isConnected||!host.classList.contains('on200'))return
+  if(!window.apart200?.()&&sources().includes('tree')&&!selected.size&&anchor==null&&s.focusIds?.length&&!s.mine.length)s.focus([])
+  const now=kinds(),changed=s.kinds!==JSON.stringify(now)
+  if(changed){eye(now);recount()}
+  if(seek()||changed){aim();describe();mass.paint()}
  })
  function describe(){
   const r=s.row
@@ -246,18 +321,23 @@ function solidHost200(dock,picture){
   }
  }
  function put(v){
+  const wasAssembly=!!s.groups?.length
+  assemble();explode.hidden=!(v?.groups?.length>1)
   only=null;back.hidden=lone.hidden=true;s.mine=[];s.found=null
   s.stale=v?.cacheInfo?.stale?v.cacheInfo:null;s.groups=v?.groups;s.missing=v?.missing; s.cache=v?.cacheInfo; s.bounds=v?.bounds
   const error=view.show(v)
-  tabs.show(v?.groups?.length>1);seek()
+  if(v&&!error&&s.row)isoFrom200(s.row,v,view.stage)
+  tabs.show(v?.groups?.length>1);eye();seek()
   if(v?.groups)aim()
-  eye();describe()
-  clash.set(error?null:v);warn()
+  describe()
+  clash.set(error?null:v);for(const t of [screws,gaps,steps,views,mass,burst])t.set(error?null:v)
+  warn()
   if(v&&!error){cutting=true;try{view.resection(solidCutsKept200(v.groups,s.row))}finally{cutting=false}}
   if(error){say.textContent=error;v=null}
-  host.classList.toggle('on200',!!v);again.hidden=!v
+  host.classList.toggle('on200',!!v);dock.classList.toggle('solidNow200',!!v);again.hidden=!v
   chip.setAttribute('aria-pressed',String(!!v));chip.textContent='Объём'
-  sync();paints.set()
+  sync();paints.set();threads.set(error?null:v)
+  if(v?.groups?.length||wasAssembly)syncFinds200()
   // Asked for in «Структура» before the picture was here.
   const want=solidWant200
   if(v&&want&&(want.project!==snapshot.project||performance.now()>want.till))solidWant200=null

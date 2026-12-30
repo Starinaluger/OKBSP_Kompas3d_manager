@@ -23,7 +23,7 @@ function solidGap200(a,b,fmt){
    return {text:mm(Math.hypot(...minus(a.at,foot)))+' · до оси',ends:[a.at,foot]}
   }
   const gap=axisGap200({axis:a.axis,center:a.at},{axis:b.axis,center:b.at})
-  return {text:(gap.parallel?'Между осями':'Кратчайшее между осями')+' · '+fmt(gap.distance)+' мм'+(gap.parallel?'':' · угол '+fmt(degrees(dot(a.axis,b.axis)))+'°'),ends:[gap.start,gap.end]}
+  return {text:(gap.parallel?'Между осями':'Кратчайшее между осями')+' · '+mm(gap.distance)+(gap.parallel?'':' · угол '+fmt(degrees(dot(a.axis,b.axis)))+'°'),ends:[gap.start,gap.end]}
  }
  const drop=p=>along(p,b.n,-dot(minus(p,b.at),b.n))
  if(a.kind==='point')return {text:mm(dot(minus(a.at,b.at),b.n))+' · по перпендикуляру',ends:[a.at,drop(a.at)]}
@@ -43,16 +43,90 @@ function solidRound200(p){
  for(let i=0;i<n;i++){const d=minus(at(i),c);if(Math.abs(Math.hypot(...d)-r)>near||Math.abs(dot(d,normal))>near)return null}
  return {c,n:normal,r,whole}
 }
+/** The circle through places of a plane, by the least squares: {a, b: the centre, r, worst: how far from it a place lies, noise: how much the rounding of
+ * the mesh can change r}, null: a line. */
+function solidCircle200(flat){
+ const n=flat.length,mx=flat.reduce((s,p)=>s+p[0],0)/n,my=flat.reduce((s,p)=>s+p[1],0)/n
+ let xx=0,xy=0,yy=0,xz=0,yz=0,z=0
+ for(const p of flat){const x=p[0]-mx,y=p[1]-my,q=x*x+y*y;xx+=x*x;xy+=x*y;yy+=y*y;xz+=x*q;yz+=y*q;z+=q}
+ const D=xx*yy-xy*xy
+ if(D<1e-6*xx*yy||!D)return null
+ const a=(xz*yy-yz*xy)/(2*D),b=(yz*xx-xz*xy)/(2*D),r=Math.sqrt(z/n+a*a+b*b)
+ const far=p=>flat.reduce((m,q)=>{const d=Math.hypot(q[0]-p[0],q[1]-p[1]);return d>m.d?{d,q}:m},{d:0,q:p}),chord=far(far(flat[0]).q).d
+ return {a:a+mx,b:b+my,r,worst:flat.reduce((m,p)=>Math.max(m,Math.abs(Math.hypot(p[0]-mx-a,p[1]-my-b)-r)),0),noise:.5/(1-Math.sqrt(Math.max(0,1-Math.min(1,chord/2/r)**2)))}
+}
+/** A fillet along a round edge, a ball or a cone by the corners of its face: {kind: 'torus', 'ball' or 'cone', axis, at, r, noise} in the units of the mesh,
+ * of a cone {half: degrees, low, high: the radii, height}. null: another surface. N: the normals, rings: its round edges (solidRound200), one of
+ * them goes about the axis. The places are seen in the half-plane of the axis: how far from it and how high. */
+function solidLathe200(P,N,I,from,to,rings){
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],corners=[...new Set(I.subarray(from,to))]
+ for(const {c,n:axis} of rings){
+  const places=[]
+  for(const i of corners){
+   const v=[0,1,2].map(j=>P[i*3+j]-c[j]),z=dot(v,axis),side=v.map((x,j)=>x-z*axis[j]),r=Math.hypot(...side),m=[N[i*3],N[i*3+1],N[i*3+2]],u=r>2?dot(m,side)/r:0,w=dot(m,axis)
+   places.push({r,z,tilt:Math.atan2(w,u),l:Math.hypot(u,w)/(Math.hypot(...m)||1),pole:r<=2})
+  }
+  // On a surface turned about the axis every normal lies in the half-plane.
+  if(places.some(p=>!p.pole&&p.l<.98))continue
+  const own=places.filter(p=>!p.pole),rows=[]
+  for(const p of places)if(!rows.some(q=>Math.hypot(q.r-p.r,q.z-p.z)<2.5))rows.push(p)
+  if(rows.length<2||!own.length)continue
+  const apart=(a,b)=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b))),bend=Math.max(...own.map(p=>apart(p.tilt,own[0].tilt)))
+  if(bend<.045){
+   const low=rows.reduce((m,p)=>p.z<m.z?p:m),high=rows.reduce((m,p)=>p.z>m.z?p:m),dr=high.r-low.r,dz=high.z-low.z,l=Math.hypot(dr,dz)
+   if(dz<3||Math.abs(dr)<3||rows.some(p=>Math.abs((p.r-low.r)*dz-(p.z-low.z)*dr)/l>3))continue
+   const [a,b]=[low.r,high.r].sort((x,y)=>x-y),half=Math.atan(Math.abs(dr)/dz)*180/Math.PI,slack=Math.atan(1.5/l)*180/Math.PI,round=Math.round(half)
+   return {kind:'cone',axis,at:c,low:a,high:b,height:dz,half:Math.abs(half-round)<slack?round:half,noise:.5}
+  }
+  if(rows.length<3){
+   // One strip of triangles: the normals tell how far it bends.
+   if(bend>.17)return {kind:'torus',axis,at:c,r:Math.hypot(rows[0].r-rows[1].r,rows[0].z-rows[1].z)/2/Math.sin(bend/2),noise:Infinity}
+   continue
+  }
+  const o=solidCircle200(rows.map(p=>[p.r,p.z]))
+  if(!o||o.worst>Math.max(3,o.r*.006))continue
+  if(own.some(p=>{const a=Math.atan2(p.z-o.b,p.r-o.a);return Math.min(apart(a,p.tilt),apart(a+Math.PI,p.tilt))>.12}))continue
+  return {kind:Math.abs(o.a)<Math.max(3,o.r*.004)?'ball':'torus',axis,at:o.a<Math.max(3,o.r*.004)?c.map((v,j)=>v+o.b*axis[j]):c,r:o.r,noise:o.noise}
+ }
+ return null
+}
+/** The axis of a part of a cylinder (a fillet, a side with a cut in it) by the triangles of its face: {axis, at, r} in the units of the mesh, null:
+ * another surface. The server knows only the full ones (19-solid.py). P: the corners, I: the numbers from…to of the face. */
+function solidRod200(P,I,from,to){
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)}
+ const normals=[],corners=new Set(),at=i=>[P[i*3],P[i*3+1],P[i*3+2]]
+ for(let k=from;k<to;k+=3){
+  const [a,b,c]=[at(I[k]),at(I[k+1]),at(I[k+2])],u=b.map((v,i)=>v-a[i]),v=c.map((x,i)=>x-a[i]),n=cross(u,v),l=Math.hypot(...n)
+  for(let j=0;j<3;j++)corners.add(I[k+j])
+  // How far the rounding of the corners can lean a thin triangle.
+  const lean=1.5*Math.max(Math.hypot(...u),Math.hypot(...v))/(l||1)
+  if(lean<.05)normals.push({n:n.map(x=>x/l),lean})
+ }
+ if(normals.length<2)return null
+ normals.sort((a,b)=>a.lean-b.lean)
+ const first=normals[0].n;let axis=[0,0,0]
+ for(const {n} of normals){const c=cross(first,n),s=dot(c,axis)<0?-1:1;axis=axis.map((v,i)=>v+s*c[i])}
+ if(!normals.some(({n})=>Math.hypot(...cross(first,n))>.2))return null
+ axis=unit(axis)
+ const main=axis.findIndex(v=>Math.abs(v)>.9998);if(main>=0)axis=[0,1,2].map(i=>+(i===main))
+ if(normals.some(({n,lean})=>Math.abs(dot(n,axis))>.01+lean))return null
+ // The circle through the corners seen along the axis, by the least squares about their middle.
+ const e=unit(cross(axis,Math.abs(axis[0])>.5?[0,1,0]:[1,0,0])),f=cross(axis,e),all=[...corners].map(at),n=all.length,mid=[0,1,2].map(i=>all.reduce((s,p)=>s+p[i],0)/n)
+ const o=solidCircle200(all.map(p=>{const d=p.map((v,i)=>v-mid[i]);return [dot(d,e),dot(d,f)]}))
+ if(!o||o.worst>Math.max(4,o.r*.006))return null
+ return {axis,at:mid.map((v,i)=>v+o.a*e[i]+o.b*f[i]),r:o.r,noise:o.noise}
+}
 // Orthographic projection shared with the vertex shader. Pick the frontmost triangle, including unmarked faces which can hide a thread behind them.
 function ruler200(host,box,repaint){
  const tools=document.createElement('aside'),tip=document.createElement('span'),marks=document.createElementNS('http://www.w3.org/2000/svg','svg')
  tools.className='measure200';tip.className='thread200';marks.classList.add('points200')
- tools.innerHTML='<button type="button" aria-pressed="false" title="Расстояния и углы. Цепляется к центрам отверстий, вершинам, краям и плоскостям, с Alt — к любой точке">Измерить</button><button type="button" data-section aria-pressed="false" title="Добавить сечение всей модели">Сечение</button><output></output>'
+ tools.innerHTML='<button type="button" aria-pressed="false" title="Расстояния, углы, радиусы и диаметры. Цепляется к центрам отверстий, вершинам, краям и плоскостям, с Alt — к любой точке">Измерить</button><button type="button" data-section aria-pressed="false" title="Добавить сечение всей модели">Сечение</button><output></output>'
  const left=document.createElement('div'),side=document.createElement('div'),low=document.createElement('div')
  left.className='left200';left.append(tools);side.className='side200';low.className='low200';side.append(low);host.append(left,side);box.append(tip,marks)
  const button=tools.firstChild,out=tools.lastChild,section=tools.querySelector('[data-section]')
  const fmt=n=>n.toLocaleString('ru',{maximumFractionDigits:2})
- let mesh,model,projected,room,points=[],enabled=false,down=null,timer,first=null,aim=null,edges=null
+ let displaced=null,loosened=false,shift=(i,set)=>set
+  let mesh,model,projected,room,points=[],enabled=false,facing=false,down=null,timer,first=null,aim=null,edges=null
  let selected=[],visible=null,gone=null,ranges=[],pose=null,over=null,aimed=0,picks=[],project,flatten
  const select=(...faces)=>{const next=faces.filter(f=>f!=null);if(String(next)===String(selected))return;selected=next;repaint()}
  const local=p=>p.map((v,i)=>(v-model.origin[i])/model.mmPerUnit),world=p=>p.map((v,i)=>model.origin[i]+v*model.mmPerUnit)
@@ -61,8 +135,13 @@ function ruler200(host,box,repaint){
   size:list=>[0,1,2].map(j=>{const p=mesh.vertices;let a=Infinity,b=-Infinity;for(const i of list)for(let k=ranges[i].v*3+j;k<ranges[i].v1*3;k+=3){if(p[k]<a)a=p[k];if(p[k]>b)b=p[k]}return [a,b]}),
   look:()=>{const m=pose?.m||[0,0,0,0,0,0,0,0,1];return [m[2],m[5],m[8]]},
   outline,
-  changed(){clear();section.setAttribute('aria-pressed',String(!!sections.whole&&!sections.note));repaint();if(model)api.sliced?.(sections.open)}
+  pickMode(on){
+   if(on&&(enabled||first))reset(false)
+   facing=on;box.classList.toggle('facePick200',on);clear();select();outline(null)
+  },
+  changed(){clear();press();repaint(true);if(model)api.sliced?.(sections.open)}
  })
+ function press(){section.setAttribute('aria-pressed',String(!loosened&&!!sections.whole&&!sections.note))}
  section.onclick=e=>{e.stopPropagation();sections.add()}
  low.addEventListener('click',e=>e.stopPropagation());tools.addEventListener('click',e=>e.stopPropagation())
  function reset(on){
@@ -71,8 +150,8 @@ function ruler200(host,box,repaint){
   button.setAttribute('aria-pressed',String(on));box.classList.toggle('ruler200',on)
   out.textContent=on?'Укажите первое место · Alt — без привязки':''
  }
- button.onclick=e=>{e.stopPropagation();reset(!enabled);repaint()}
- const shut=i=>!!gone?.[i]||!!visible&&!visible[i],cutOf=i=>sections.cuts.get(i)||sections.whole
+ button.onclick=e=>{e.stopPropagation();sections.cancel();reset(!enabled);repaint()}
+ const shut=i=>!!gone?.[i]||!!visible&&!visible[i],cutOf=i=>loosened?shift(i,sections.cuts.get(i)||null):sections.cuts.get(i)||sections.whole
  /** loose: the cut face hides nothing, for the turning only the place matters. */
  function pick(e,loose=false){
   if(!project||!model)return
@@ -92,7 +171,7 @@ function ruler200(host,box,repaint){
     const z=P[a+2]*(1-s-t)+P[b+2]*s+P[c+2]*t
     if(cut)depths.push(z)
     if(z<=near)continue
-    const p=mesh.vertices,xyz=[0,1,2].map(j=>p[a+j]*(1-s-t)+p[b+j]*s+p[c+j]*t)
+    const p=displaced||mesh.vertices,xyz=[0,1,2].map(j=>p[a+j]*(1-s-t)+p[b+j]*s+p[c+j]*t)
     if(cut&&cutGone200(cut,...xyz))continue
     near=z;mine={face,xyz,group}
    }
@@ -158,18 +237,50 @@ function ruler200(host,box,repaint){
    return {...point(round.c,round.whole?'центр Ø'+fmt(d):'центр R'+fmt(d/2)),ring:e}
   }
   const A=take(0),B=take(n-1),l=Math.hypot(...B.map((v,i)=>v-A[i]))
-  let straight=l>0
+  let straight=l>0,long=0
+  for(let i=0;i<n-1;i++)long+=Math.hypot(...take(i).map((v,j)=>v-take(i+1)[j]))
   for(let i=1;i<n-1&&straight;i++){const p=take(i),t=p.reduce((s,v,j)=>s+(v-A[j])*(B[j]-A[j]),0)/(l*l);if(Math.hypot(...p.map((v,j)=>v-A[j]-t*(B[j]-A[j])))>3)straight=false}
+  const size=(straight?'':'≈ ')+fmt(long*model.mmPerUnit)+' мм'
   if(straight){
    const mid=A.map((v,i)=>(v+B[i])/2),s=project(mid)
-   if(Math.hypot(s[0]-x,s[1]-y)<=NEAR)return {...point(mid,'середина края'),ring:e}
+   if(Math.hypot(s[0]-x,s[1]-y)<=NEAR)return {...point(mid,'середина края '+size),ring:e}
   }
-  return {...point(at,'край',!straight),ring:e}
+  return {...point(at,'край '+size,!straight),ring:e}
+ }
+ /** The size of a round face the server gives none for: a fillet, a cone, a ball. A place for take(), null: another surface. */
+ const bends=new Map()
+ function bendOf(face,group){
+  if(bends.has(face))return bends.get(face)
+  let got=null
+  if(!model.holes?.[face]&&!model.planes?.[face]){
+   let from=0;for(let i=0;i<face;i++)from+=model.faces[i][2]
+   const to=from+model.faces[face][2],mm=model.mmPerUnit,rod=rodOf(face),about=n=>n*mm>=.005?'≈ ':'',size=(v,n)=>n*mm>=.005?v.toLocaleString('ru',{maximumFractionDigits:1}):fmt(v)   // no more digits than the mesh knows
+   if(rod)got={kind:'axis',at:world(rod.at),axis:rod.axis,label:about(rod.noise)+'R'+size(rod.r*mm,rod.noise),size:about(rod.noise)+'R'+size(rod.r*mm,rod.noise)+' мм · Ø'+size(2*rod.r*mm,rod.noise)+' мм',rough:rod.noise*mm>=.005}
+   else if(mesh.normals){
+    const P=mesh.vertices,key=(a,i)=>((a[i]+32768)*65536+a[i+1]+32768)*65536+a[i+2]+32768,own=new Set()
+    for(let k=from;k<to;k++)own.add(key(P,mesh.indices[k]*3))
+    const rings=[]
+    for(const one of lines()){
+     if(one.group!==group)continue
+     let all=true;for(let i=0;i<one.p.length&&all;i+=3)all=own.has(key(one.p,i))
+     const round=all&&(one.round===undefined?one.round=solidRound200(one.p):one.round);if(round)rings.push(round)
+    }
+    const l=solidLathe200(P,mesh.normals,mesh.indices,from,to,rings)
+    if(l){
+     const sign=about(l.noise),place={kind:l.kind==='ball'?'point':'axis',at:world(l.at),axis:l.axis,rough:!!sign}
+     if(l.kind==='cone'){const text='Конус '+fmt(2*l.half)+'° · Ø'+fmt(2*l.low*mm)+'…'+fmt(2*l.high*mm);got={...place,label:text,size:text+' · высота '+fmt(l.height*mm)+' мм'}}
+     else{const text=(l.kind==='ball'?'Сфера ':'')+sign+'R'+size(l.r*mm,l.noise);got={...place,label:text,size:text+' мм'}}
+    }
+   }
+  }
+  bends.set(face,got);return got
  }
  /** The place under the pointer that «Измерить» would take. */
  function snap(e){
   const hit=find(e),b=box.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top
   if(!e.altKey){
+   // A fillet is a narrow strip: its own edges must not hide it.
+   const bend=hit&&!hit.cap?bendOf(hit.face,hit.group):null,NEAR=bend?4:9
    const near=[]
    for(const one of lines()){
     if(shut(one.group)||x<one.box[0]-NEAR||x>one.box[1]+NEAR||y<one.box[2]-NEAR||y>one.box[3]+NEAR)continue
@@ -190,9 +301,10 @@ function ruler200(host,box,repaint){
    }
    if(hit&&!hit.cap){
     const h=model.holes?.[hit.face],flat=model.planes?.[hit.face]
-    if(h){const p=world(hit.xyz),t=p.reduce((s,v,i)=>s+(v-h.center[i])*h.axis[i],0);return {kind:'axis',at:h.center.map((v,i)=>v+t*h.axis[i]),axis:h.axis,d:h.d,label:'ось Ø'+fmt(h.d),face:hit.face}}
+    if(h){const p=world(hit.xyz),t=p.reduce((s,v,i)=>s+(v-h.center[i])*h.axis[i],0);return {kind:'axis',at:h.center.map((v,i)=>v+t*h.axis[i]),axis:h.axis,d:h.d,label:'ось Ø'+fmt(h.d),size:'Ø'+fmt(h.d)+' мм'+(h.length?' · длина '+fmt(h.length)+' мм':''),face:hit.face}}
     // The place itself is put exactly on the plane.
     if(flat){const p=world(hit.xyz),t=p.reduce((s,v,i)=>s+(v-flat.point[i])*flat.plane[i],0);return {kind:'plane',at:p.map((v,i)=>v-t*flat.plane[i]),n:flat.plane,label:'плоскость',face:hit.face}}
+    if(bend)return {...bend,face:hit.face}
    }
   }
   return hit?point(hit.xyz,hit.cap?'точка на разрезе':'точка',true):null
@@ -211,42 +323,68 @@ function ruler200(host,box,repaint){
  /** Takes the place as the first or the second one. */
  function take(t){
   out.hidden=false
-  if(!first){first=t;points=[local(t.at)];select(t.face);out.textContent=t.label+' · '+(enabled?'укажите второе место':'выберите второй цилиндр');drawMarks();return}
+  if(!first){first=t;points=[local(t.at)];select(t.face);out.textContent=(t.size||t.label)+' · '+(enabled?'укажите второе место':'выберите второй цилиндр');drawMarks();return}
   const got=solidGap200(first,t,fmt)
   points=got.ends?got.ends.map(local):[first.at,t.at].map(local);points.apart=!got.ends
   select(first.face,t.face);out.textContent=got.text;out.title=first.label+' — '+t.label;first=null;drawMarks()
  }
+ /** «По грани» of a section: what the face under the pointer gives. */
+ const rods=new Map()
+ function rodOf(face){
+  if(!rods.has(face)){let from=0;for(let i=0;i<face;i++)from+=model.faces[i][2];rods.set(face,solidRod200(mesh.vertices,mesh.indices,from,from+model.faces[face][2]))}
+  return rods.get(face)
+ }
+ function faceAt(e){
+  const hit=pick(e),h=hit&&model.holes?.[hit.face],flat=hit&&model.planes?.[hit.face]
+  if(h)return {face:hit.face,kind:'axis',way:h.axis,at:local(h.center),label:'Сечение через ось Ø'+fmt(h.d)}
+  if(flat)return {face:hit.face,kind:'plane',way:flat.plane,at:local(flat.point),label:'Сечение по этой грани'}
+  const rod=hit&&rodOf(hit.face)
+  if(rod)return {face:hit.face,kind:'axis',way:rod.axis,at:rod.at,label:'Сечение через ось Ø'+fmt(2*rod.r*model.mmPerUnit)}
+  return find(e)?{label:'Нужен цилиндр или плоская грань'}:null
+ }
+ function showFace(e){
+  const f=faceAt(e)
+  select(f?.face);if(f)place(e,f.label);else tip.hidden=true
+ }
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!facing||!box.offsetParent||document.querySelector('dialog[open]'))return
+  e.preventDefault();e.stopImmediatePropagation();sections.cancel()
+ },true)
  let spot=null
  const leave=()=>{spot=null;outline(null)}
- box.addEventListener('pointerleave',()=>{clear();leave();if(aim){aim=null;select(first?.face);drawMarks()}})
+ box.addEventListener('pointerleave',()=>{clear();leave();if(facing)select();if(aim){aim=null;select(first?.face);drawMarks()}})
  box.addEventListener('pointerdown',leave)
  box.addEventListener('pointermove',e=>{
-  if(e.buttons||!model||!enabled&&!(model.groups?.length>1))return leave()
+  if(e.buttons||!model||!enabled&&!facing&&!(model.groups?.length>1))return leave()
   spot={clientX:e.clientX,clientY:e.clientY,altKey:e.altKey}
-  aimed||=requestAnimationFrame(()=>{aimed=0;if(!spot||!model)return;if(enabled)return show(spot);const i=component(spot);outline(i==null?null:[i])})
+  aimed||=requestAnimationFrame(()=>{aimed=0;if(!spot||!model)return;if(facing)return showFace(spot);if(enabled)return show(spot);const i=component(spot);outline(i==null?null:[i])})
  })
  box.addEventListener('pointermove',e=>{
-  if(enabled)return
+  if(enabled||facing)return
   clear()
   if(e.buttons||!model)return
   timer=setTimeout(()=>{
    const face=pick(e)?.face,h=model?.holes?.[face],thread=model?.threads?.[face]
-   const label=[h?(h.external?'Наружный Ø':'Отверстие Ø')+fmt(h.d)+' мм':'',thread].filter(Boolean).join(' · ')
-   if(label)place(e,label)
+   // In an assembly the name of the part goes first (the user's request of 2026-12-30), under it the size and the thread of the cylinder.
+   const i=component(e),name=i==null?'':api.named?.(i)||''
+   const bend=h||face==null?null:bendOf(face,pick(e)?.group||0),label=[bend?.size,h?(h.external?'Наружный Ø':'Отверстие Ø')+fmt(h.d)+' мм':'',thread&&h?.run?thread+' · длина '+fmt(h.run[1]-h.run[0])+' мм':thread].filter(Boolean).join(' · ')
+   if(name||label)place(e,[name,label].filter(Boolean).join('\n'))
   },90)
  })
  box.addEventListener('pointerdown',e=>{clear();down=e})
  box.addEventListener('pointerup',e=>{
   if(!model||e.button||!down||Math.hypot(e.clientX-down.clientX,e.clientY-down.clientY)>4)return
+  if(facing){const f=faceAt(e);if(f?.kind)sections.choose(f.kind,f.way,f.at);else showFace(e);return}
   if(enabled){const t=snap(e);if(t)take(t);return}
   // A click chooses the part under the mouse and lets the others go, with Ctrl it adds or takes away one; beside the model it lets all of them go.
   if(model.groups?.length>1){
    const i=component(e),was=String(picks)
    if(e.ctrlKey){if(i!=null)picks=picks.includes(i)?picks.filter(x=>x!==i):[...picks,i]}
    else picks=i==null?[]:[i]
-   if(String(picks)!==was){repaint();api.picked?.(picks)}
+   if(String(picks)!==was){repaint();api.picked?.(picks)}else if(!picks.length)api.picked?.(picks)
    if(e.ctrlKey)return
   }
+  if(displaced)return
   const hit=pick(e),h=hit&&model.holes?.[hit.face]
   if(!hit)return
   if(!h||first?.face===hit.face)return reset(false)
@@ -277,7 +415,7 @@ function ruler200(host,box,repaint){
   marks.innerHTML=s
  }
  const api={
-  sliced:null,picked:null,sections,left,side,
+  sliced:null,picked:null,named:null,sections,left,side,
   /** The place of the model under the pointer: of the lit component first, then of any. */
   point:e=>find(e)?.xyz,
   component,outline,
@@ -285,11 +423,18 @@ function ruler200(host,box,repaint){
   get picks(){return picks},
   unpick(){if(picks.length){picks=[];repaint();api.picked?.(picks)}},
   get over(){return over},
+  /** The parts are moved apart or on the way: the sections of the whole model wait, those of single parts go with them. */
+  loosen(on){if(on&&!loosened){sections.cancel();reset(false)}loosened=on;press()},
+  /** vertices: the corners where they are now, to(i, set): the planes of the component i there. */
+  explode(vertices,to){
+   clear();displaced=vertices;shift=to;pose=projected=project=spot=null
+  },
   get cuts(){return sections.cuts},
   focus(ids,places){
-   visible=model?.groups&&(places||ids.length)?model.groups.map(([,path],i)=>places?places.includes(i):path.some(x=>ids.includes(x))):null
+   const hit=new Set(places||ids)
+   visible=model?.groups&&hit.size?model.groups.map(([,path],i)=>places?hit.has(i):path.some(x=>hit.has(x))):null
   },
-  hide(list){gone=list.length&&model?.groups?model.groups.map((g,i)=>list.includes(i)):null;picks=picks.filter(i=>!list.includes(i));outline(null)},
+  hide(list){const hidden=new Set(list);gone=list.length&&model?.groups?model.groups.map((g,i)=>hidden.has(i)):null;picks=picks.filter(i=>!hidden.has(i));outline(null)},
   get selected(){
    const ranges=[0,0,0,0]
    selected.slice(0,2).forEach((id,k)=>{
@@ -299,8 +444,8 @@ function ruler200(host,box,repaint){
    })
    return ranges
   },
-  get cut(){return sections.whole},
-  set(view,geometry){clear();model=null;visible=gone=over=spot=null;picks=[];selected=[];sections.clear();section.setAttribute('aria-pressed','false');reset(false);model=view;mesh=geometry;edges=projected=project=pose=null;ranges=view&&geometry?spread():[];left.hidden=!view?.mmPerUnit},
+  get cut(){return loosened?null:sections.whole},
+  set(view,geometry){clear();displaced=null;loosened=false;model=null;visible=gone=over=spot=null;picks=[];selected=[];sections.clear();rods.clear();bends.clear();section.setAttribute('aria-pressed','false');reset(false);model=view;mesh=geometry;edges=projected=project=pose=null;ranges=view&&geometry?spread():[];left.hidden=!view?.mmPerUnit},
   paint(m,eye){
    if(!model||!mesh)return
    const w=box.clientWidth,h=box.clientHeight,f=Math.min(w,h)/2/eye[2],x0=w/2-eye[0]*f,y0=h/2+eye[1]*f,k=f/30000
@@ -310,7 +455,7 @@ function ruler200(host,box,repaint){
     // Every corner on the screen is needed only by a click: in a big assembly this work held back every frame of a turn.
     projected=null;pose={m,x0,y0,k}
     flatten=()=>{
-     const p=mesh.vertices,q=projected=room?.length===p.length?room:room=new Float32Array(p.length)
+     const p=displaced||mesh.vertices,q=projected=room?.length===p.length?room:room=new Float32Array(p.length)
      for(let i=0;i<p.length;i+=3){
       const x=p[i],y=p[i+1],z=p[i+2]
       q[i]=x0+k*(m[0]*x+m[3]*y+m[6]*z);q[i+1]=y0-k*(m[1]*x+m[4]*y+m[7]*z);q[i+2]=m[2]*x+m[5]*y+m[8]*z

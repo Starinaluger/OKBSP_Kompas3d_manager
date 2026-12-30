@@ -560,7 +560,7 @@ function stripView200(r){
  fileSwitch200();rowTick200()
  if(on){
   dock.whole200=!!s.sb;dock.volume200=s.volume200;dock.instant200=s.instant200
-  const id=viewKey35(r.file)+'|'+(r.emb||0)+'|'+s.volume200
+  const id=viewKey35(r.file)+'|'+(r.emb||0)+'|'+s.volume200+'|'+previewOptions41(r.file).style+'|'+dark
   if(!was||s.model200!==id||!b.querySelector('img')){
    s.model200=id;b.dataset.model35=r.file||'';b.dataset.emb35=r.emb||0;b.label36=r.name;b.token36=null;b.onclick=null
    paintDock134(dock,b,r,'thumbnail',dockDocuments134(r),{pdf:null,source:null},'Нет миниатюры')
@@ -610,15 +610,22 @@ function lookChip200(k){
  if(k==='field')return s.field200?fieldClose200(s):fieldOpen200(s)
  if(k==='solid')return solidClick200(s)
  if(k==='cdw'||k==='pdf'){
-  if(s.volume200){s.volume200=false;s.volumeRoot=null}
-  if(s.model&&s.solidRow&&s.pages.some(p=>p.r===s.solidRow)){
-   const same=!!look.stripCdw200===(k==='cdw')
-   s.force200={uid:s.solidRow.uid,model:false}
-   stripView200(s.solidRow)
-   if(same)return
+  const wasVolume=s.volume200
+  if(wasVolume){s.volume200=false;s.volumeRoot=null}
+  if(s.model&&s.solidRow){
+   // The pinned assembly can be on screen while a child row is selected.
+   const row=s.sb&&wasVolume?s.dock.solid200?.row||s.solidRow:s.solidRow
+   s.force200={uid:row.uid,model:false}
+   if(wasVolume&&s.root)stripBuild190(s.root)
+   if(s.sb||s.pages.some(p=>p.r===row)){
+    stripView200(s.solidRow)
+    stripRow190(row)
+   }else if(wasVolume)stripView200(row)
+   syncFinds200()
   }
+  if(!!look.stripCdw200===(k==='cdw'))return fileSwitch200()
   fadeArm200()
-  if(look.stripCdw200)delete look.stripCdw200;else look.stripCdw200=true
+  if(k==='pdf')delete look.stripCdw200;else look.stripCdw200=true
   savePrefs()
   fileSwitch200();swapSheets200();liveSwitch200()
   return stripFresh200(s.current)
@@ -693,13 +700,21 @@ async function stripLeaders190(el,p){
  const s=strip190,key=JSON.stringify([snapshot.project,snapshot.stamp,p.r.uid,''])
  let result=drawings180.get(key)
  if(!result){
-  try{result=await request('/sbDrawing180',{uid:p.r.uid,cdw:''})}
-  catch(error){el.querySelector('.label190').title='Номера выносок недоступны · '+error.message;el.sbError200=error.message;stripBack200(el,p);stripSbLabel200(+el.dataset.page190);return}
+  try{
+   result=await request('/sbDrawing180',{uid:p.r.uid,cdw:''})
+   if(!result?.sheets?.length)throw Error('Нет данных о листах СБ')
+  }catch(error){
+   if(!el.isConnected||s.pages[+el.dataset.page190]!==p)return
+   el.querySelector('.label190').title='Номера выносок недоступны · '+error.message
+   el.sbError200=error.message;stripBack200(el,p)
+   inStrip200(s.n,()=>stripSbLabel200(+el.dataset.page190))
+   return
+  }
   drawings180.set(key,result)
   if(drawings180.size>16)drawings180.delete(drawings180.keys().next().value)
  }
  if(!el.isConnected||s.pages[+el.dataset.page190]!==p)return
- if(!result.sheets[p.page])return stripBack200(el,p)
+ if(!result.sheets?.[p.page])return stripBack200(el,p)
  const b=el.querySelector('.sheet190'),paper=b.querySelector('img')
  b.token36=null
  b.innerHTML=sheetHtml200(result,p.page,' leaf190')

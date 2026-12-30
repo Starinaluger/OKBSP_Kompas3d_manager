@@ -14,7 +14,9 @@ const clashPitch200={1:.25,1.2:.25,1.4:.3,1.6:.35,2:.4,2.5:.45,3:.5,3.5:.6,4:.7,
 // sizes: the thread, its pitch, the plain hole for it from and to. The first row of a size gives the pitch when the name does not.
 const clashFirst200={names:['М{d}x{P}x{L}','М{d}x{L}','М{d}_{L}','М{d}-{L}','М{d}'],words:['винт','болт','шпильк','screw','bolt'],
  sizes:Object.entries(clashPitch200).map(([d,p])=>[+d,p,+(d-1.082532*p-.02).toFixed(2),+(d-p+.06).toFixed(2)]).sort((x,y)=>x[0]-y[0]),
- inserts:['втулк','вставк','закладн','insert'],press:.3,axis:.1}
+ inserts:['втулк','вставк','закладн','insert'],press:.3,axis:.1,
+ // How many diameters a screw must hold in hard metal, light metal, plastic (99-solid-screws200.js).
+ grip:[1,1.5,2]}
 /** A form of a name as an expression: {d} the size, {P} the pitch, {L} the length. М and x are found in both alphabets. null: there is no {d}. */
 function clashForm200(form){
  const keys=[],text=form.trim(),letter=c=>/[A-Za-zА-Яа-яЁё]/.test(c)

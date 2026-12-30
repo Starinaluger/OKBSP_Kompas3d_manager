@@ -90,7 +90,7 @@ function advanced33(){
   switch74('dock36','Панель предпросмотра',look.dock36)+
   setting74('Источник',select('geo36',opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')))+
   setting74('Вид по умолчанию',select('side36',opt(Object.fromEntries(['auto',sideChoice39(),...views36].map(v=>[v,viewTitle39(v)])),sideChoice39())),'Авто берёт первый пользовательский вид модели')+
-  setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии'},look.thumbStyle||'normal')))+
+  setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии',...ISO200},look.thumbStyle||'normal')),'Изометрия рисуется из кэша «Объёма». Если модель ещё не читали, остаётся картинка из файла')+
   switch74('pair41','Вторая проекция в режиме линий',look.pair41!==false)+
   switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
   switch74('sharpSpw111','Чёткие листы спецификаций',look.sharpSpw111!==false,'Нужен запущенный КОМПАС')+

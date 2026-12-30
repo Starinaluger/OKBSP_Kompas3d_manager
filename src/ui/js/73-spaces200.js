@@ -94,7 +94,7 @@ function putSpace200(kept){
   const seen=!!strip190.box&&look.dock36&&Object.values(halfViews190()).includes('strip')
   for(const [chip,key,on] of [['cdw','stripCdw200',kept.strip.cdw],['all','stripOne200',kept.strip.one],['model','stripModel200',kept.strip.model]]){
    if(!!look[key]===on)continue
-   if(strip190.box&&(seen||chip==='cdw'))lookChip200(chip)
+   if(strip190.box&&(seen||chip==='cdw'))lookChip200(chip==='cdw'&&!on?'pdf':chip)
    else if(on)look[key]=true;else delete look[key]
   }
  })

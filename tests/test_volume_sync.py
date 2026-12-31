@@ -24,11 +24,11 @@ class LinkedVolume(unittest.TestCase):
     def test_visible_occurrences_and_position(self):
         search = part('99-solid-parts200.js', 'function solidFound200', '/** The rows of the components')
         result = run_js(search + """
-const data=['root','cap','screw','arm','extra'].map((name,id)=>({name,id,pos130:id+1}))
+const data=['root','cap','screw','arm','extra'].map((name,id)=>({name,id,parent:id?0:null,pos130:id+1}))
 const groups=[[0,[0,1,2]],[0,[0,1,2]],[0,[0,1,3]]]
 const text={strip:'screw',strip2:'arm',tree:'cap',sb:'3'}
 let calls=0
-const findText200=v=>text[v],inSide200=(n,f)=>f(),drawings88=()=>({})
+const solidTypes200=['Крепёж'],findChips200=()=>new Set(),findText200=v=>text[v],inSide200=(n,f)=>f(),drawings88=()=>({})
 const findIn200=(r,q)=>{calls++;return r.name===q}
 const hits=(v,hidden=[])=>solidFound200(groups,data[0],[v],new Set(hidden))
 const list=[hits('strip'),calls,hits('strip',[1]),hits('strip2'),hits('sb'),hits('tree',[1])]
@@ -37,7 +37,7 @@ console.log(JSON.stringify(list))
 """)
         self.assertEqual(result, [[0, 1], 3, [0], [2], [0, 1], [0, 2], [], None])
 
-    def test_only_linked_sb_follows_tree(self):
+    def test_linked_volume_follows_tree_with_or_without_sb(self):
         source = part('99-solid-preview.js', ' function sources(){', ' function seek(){')
         result = run_js(source + """
 const dock={},s={groups:[1]},a={box:{},n:1,dock,volume200:true},b={box:{},n:2,dock:{},volume200:true}
@@ -47,7 +47,60 @@ const list=[sources()];a.sb=true;list.push(sources());off=true;list.push(sources
 a.box.hidden=true;list.push(sources());b.dock=dock;list.push(sources())
 console.log(JSON.stringify(list))
 """)
-        self.assertEqual(result, [['strip'], ['sb', 'tree2'], ['sb'], [], ['strip2']])
+        self.assertEqual(result, [['strip', 'tree2'], ['sb', 'tree2'], ['sb'], [], ['strip2']])
+
+    def test_position_numbers_stop_at_the_visible_assembly(self):
+        pos = part('99-solid-steps200.js', 'function solidPos200', '/** «Слои»')
+        search = part('99-solid-parts200.js', 'function solidFound200', '/** The rows of the components')
+        result = run_js(pos + search + """
+const data=[{id:0,parent:null},{id:1,parent:0,pos130:7,name:'Unit'},
+ {id:2,parent:1,pos130:3},{id:3,parent:0,pos130:3}]
+const groups=[[0,[0,1,2]],[0,[0,3]]],solidName200=r=>r.name
+const findText200=()=>'3',inSide200=(n,f)=>f()
+console.log(JSON.stringify([solidPos200(data[2],data[0]),solidPos200(data[2],data[1]),
+ solidFound200(groups,data[0],['sb'],new Set()),solidFound200(groups,data[1],['sb'],new Set())]))
+""")
+        self.assertEqual(result, ['Поз. 7 · Unit', 'Поз. 3', [1], [0]])
+
+    def test_tree_chip_selects_all_visible_occurrences(self):
+        search = part('99-solid-parts200.js', 'function solidFound200', '/** The rows of the components')
+        result = run_js(search + """
+const data=[{id:0},{id:1},{id:2},{id:3}],groups=[[0,[0,1,2]],[0,[0,1,2]],[0,[0,3]]]
+const findText200=()=>'',solidTypes200=['Крепёж'],findChips200=v=>new Set(v==='tree'?solidTypes200:[])
+const chipHit182=r=>r.id===2,inSide200=(n,f)=>f()
+const hits=(views,h=[])=>solidFound200(groups,data[0],views,new Set(h))
+console.log(JSON.stringify([hits(['strip','tree']),hits(['strip','tree'],[0]),hits(['strip'])]))
+""")
+        self.assertEqual(result, [[0, 1], [1], None])
+
+    def test_graph_parent_then_exact_occurrence(self):
+        fn = part('92-graph-pick200.js', 'function graphAim200', 'function graphDetail200')
+        result = run_js(fn + """
+const data=[{id:0,a:true},{id:1,a:true,parent:0},{id:2,parent:1,file:'p'},
+ {id:3,a:true,parent:0},{id:4,parent:3,file:'p'}]
+data.forEach(r=>r.uid='u'+r.id)
+const solidAssembly200=r=>r.a,s={dock:{solid200:{row:data[0]}}}
+const aim=(i,x)=>graphAim200(s,data[i],x)
+console.log(JSON.stringify([aim(4,false),aim(4,true),aim(2,true),aim(3,false)]))
+""")
+        self.assertEqual(result, [dict(frame=0, focus=i) for i in [3, 4, 2, 3]])
+
+    def test_queue_and_dependency_versions(self):
+        queue = part('99-iso-queue200.js', 'function isoQueue200', '// This function runs')
+        version = part('99-solid-thumb200.js', 'let isoStamp200', 'const isoKey200')
+        result = run_js(queue + version + """
+const snapshot={project:'p',stamp:1},isoNone200=new Map()
+const data=[{id:0,a:true,file:'a'},{id:1,a:true,parent:0,file:'b'},
+ {id:2,parent:1,file:'x'},{id:3,parent:1,file:'x'},{id:4,parent:0,file:'y'},
+ {id:5,parent:1},{id:6,parent:1,file:'x',emb:1}]
+const versions={a:'1',b:'2',x:'3',y:'4'}
+isoDisk200={snapshot,versions}
+const ids=isoQueue200(data,versions).map(r=>r.id)
+const before=data.map(isoVersion200)
+versions.x='5';isoVersions200.clear()
+console.log(JSON.stringify([ids,data.map((r,i)=>before[i]!==isoVersion200(r))]))
+""")
+        self.assertEqual(result, [[2, 4, 6, 1, 0], [True, True, True, True, False, False, True]])
 
     def test_preview_sizes_and_late_answer(self):
         code = (JS / '99-solid-thumb200.js').read_text('utf8')

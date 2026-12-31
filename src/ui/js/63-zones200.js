@@ -380,6 +380,10 @@ async function zoneWrite200(rows,form,fresh200=new Map(),partial=false,retry=nul
  for(const x of result.items){
   const r=rows.find(y=>y.key===x.key)
   if(x.massRetry&&!fresh200.has(x.key))retries.push({r,edit:{...edits.find(y=>y.key===x.key),recalc200:x.massRetry}})
+  if(x.freshMass&&snapshot.project===project){
+   const {file,emb,grams}=x.freshMass
+   for(const list of [initial,data])for(const row of list)if(row.file===file&&(row.emb||0)===emb)row.mass=grams
+  }
   if(x.recalculated)for(const list of [initial,data])for(const row of list)if(row.file===x.recalculated.file)row.version=x.recalculated.version
   if(x.error){if(x.form&&x.form!==form||!form&&/нет графы «Код проекта»/.test(x.error)){noCell.push(r);own=x.form||own}else bad.push(r.file+' · '+x.error);r.failed=x.error;continue}
   const stale=z.stale.get(r.key)||new Set()
@@ -419,6 +423,10 @@ async function zoneWrite200(rows,form,fresh200=new Map(),partial=false,retry=nul
  }
  if(drawShown200())refreshDrawings77()
  // The form has put the code on the sheet: the next drawings get it at once.
+ if(result.items.some(x=>x.freshMass)&&snapshot.project===project){
+  render()
+  isoSchedule200(snapshot)
+ }
  if(form&&fresh.length&&look.templates200?.drawForm!==form){look.templates200={...look.templates200,drawForm:form};savePrefs()}
  if(notes.length&&!bad.length)modal('Записано, проверьте документы','<div class="review">'+notes.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>')
  else if(bad.length){

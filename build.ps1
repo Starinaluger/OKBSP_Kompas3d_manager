@@ -22,7 +22,7 @@ try {
     & $Python -m PyInstaller --noconfirm --clean --windowed --onefile `
         --name $Name --version-file $Version --icon "$PSScriptRoot/src/Cat.ico" `
         --collect-all webview --collect-all pythonnet --collect-all clr_loader `
-        --hidden-import win32timezone --hidden-import win32com.client.makepy `
+        --exclude-module numpy --hidden-import win32timezone --hidden-import win32com.client.makepy `
         --hidden-import win32com.client.genpy --hidden-import win32com.shell.shell `
         --add-data "$PSScriptRoot/src/Палитра.json;." --add-data "$PSScriptRoot/src/ui;ui" --add-data "$PSScriptRoot/src/Cat.png;." `
         --add-data "$PSScriptRoot/build/Настройки.json;." `

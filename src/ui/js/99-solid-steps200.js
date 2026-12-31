@@ -1,10 +1,12 @@
 // The exploded view of «Объём» (the user's requests of 2026-12-30): the numbers of the specification on leaders, a picture of it for an instruction and the
 // assembly step by step in the user's own order. The moving apart itself is in 05-class-view.js: explode, weights, place.
-/** «Поз. 5» of a component by the specification of its own assembly; root: the assembly on the screen, of another one the name is told. */
+// Position numbers belong to the assembly in the frame. A nested part points to its direct unit here.
 function solidPos200(r,root){
- const pos=String(r?.pos130||'').trim();if(!pos)return ''
- const up=data[r.parent]
- return 'Поз. '+pos+(up&&root&&up.id!==root.id?' в СП «'+solidName200(up)+'»':'')
+ if(!r||!root)return ''
+ let owner=r
+ while(owner&&owner.parent!==root.id)owner=data[owner.parent]
+ const pos=String(owner?.pos130||'').trim()
+ return pos?'Поз. '+pos+(owner===r?'':' · '+solidName200(owner)):''
 }
 /** «Слои» → «Номер позиции» of the «Структура» on the screen, else of the first one. */
 function solidPosOn200(){
@@ -76,7 +78,7 @@ function solidSteps200(host,slider,tabs,view){
   const all=[...by.values()].sort((a,b)=>a.deep-b.deep);return {all,list:calloutPlace200(all,w,h,options)}
  }
  /** How much of the picture an open panel at the right covers. */
- const shut=()=>{const p=[...host.querySelectorAll('.side200>[role=tabpanel]')].find(p=>!p.hidden);return p?Math.min(p.offsetWidth+8,stage.clientWidth/2):0}
+ const shut=()=>{const p=[...host.querySelectorAll('.side200 [role=tabpanel]')].find(p=>!p.hidden&&p.offsetWidth);return p?Math.min(p.offsetWidth+8,stage.clientWidth/2):0}
  function paint(){
   const shown=show[key()],live=shown&&view.groups()?.length>1&&!!view.row()?.a&&!!stage.offsetParent;signs.hidden=!(view.groups()?.length>1&&view.row()?.a);signs.setAttribute('aria-pressed',String(shown))
   sheet.toggleAttribute('hidden',!live)
@@ -86,7 +88,7 @@ function solidSteps200(host,slider,tabs,view){
   sheet.setAttribute('viewBox','0 0 '+w+' '+h)
   sheet.innerHTML=list.map(c=>'<path'+(c.deep?' class="deep200"':'')+' d="M'+(c.tx+(c.side?-12:12)).toFixed(1)+' '+c.ty.toFixed(1)+'L'+c.x.toFixed(1)+' '+c.y.toFixed(1)+'"/><circle cx="'+c.x.toFixed(1)+'" cy="'+c.y.toFixed(1)+'" r="2.2"/>').join('')
    +list.map(c=>'<g'+(c.deep?' class="deep200"':'')+' data-sign="'+c.id+'" transform="translate('+c.tx.toFixed(1)+' '+c.ty.toFixed(1)+')"><title>'+esc(plainName200(data[c.id]))+(c.deep?' · закрыта другими деталями':'')+'</title><rect x="-13" y="-10" width="26" height="20" rx="4"/><text y="4.5">'+esc(c.text)+'</text></g>').join('')
-  signs.title=(all.length?'Номера позиций из спецификации этой сборки. Щелчок по номеру выделяет деталь, двойной открывает карточку. Пунктир: деталь закрыта другими':'У деталей этой сборки нет номеров позиций в КОМПАСе')+(all.length>list.length?'. Не поместилось: '+(all.length-list.length):'')
+  signs.title=(all.length?'Позиции «'+solidName200(view.row())+'» из структуры КОМПАСа. Щелчок по номеру выделяет деталь, двойной открывает карточку. Пунктир: деталь закрыта другими':'У деталей этой сборки нет номеров позиций в КОМПАСе')+(all.length>list.length?'. Не поместилось: '+(all.length-list.length):'')
  }
  signs.onclick=()=>{const k=key();show[k]=!show[k];try{localStorage[names[k]]=show[k]?'1':'0'}catch{};paint()}
  // The double click is told by its count: the press on a number must not turn the model.
@@ -119,8 +121,8 @@ function solidSteps200(host,slider,tabs,view){
 
  // Step by step. n: how many of the items are in place, the last of them comes in; 0: the tab is closed. The order is kept in look.solidSteps200 = {project: {the assembly: [uid, …]}}.
  const panel=document.createElement('section');panel.className='clash200 steps200'
- panel.innerHTML='<output></output><nav><button type="button" data-step="-1" title="Предыдущий шаг" aria-label="Предыдущий шаг">‹</button><button type="button" data-play></button><button type="button" data-step="1" title="Следующий шаг" aria-label="Следующий шаг">›</button><button type="button" data-first title="Крупные детали сначала, крепёж в конце">Порядок заново</button></nav><div></div>'
- const tab=tabs.add('Сборка','Показать сборку по шагам в вашем порядке',panel,open=>open?start():stop())
+ panel.innerHTML='<small class="stepOwner200"></small><output></output><nav><button type="button" data-step="-1" title="Предыдущий шаг" aria-label="Предыдущий шаг">‹</button><button type="button" data-play></button><button type="button" data-step="1" title="Следующий шаг" aria-label="Следующий шаг">›</button><button type="button" data-first title="Крупные детали сначала, крепёж в конце">Порядок заново</button></nav><div></div>'
+ const tab=tabs.add('Шаги сборки','Показать порядок установки компонентов. Номера шагов не меняют позиции в СП.',panel,open=>open?start():stop())
  const out=panel.querySelector('output'),list=panel.querySelector('div'),play=panel.querySelector('[data-play]')
  const hidden=()=>on?items.slice(n).flatMap(t=>t.parts):[]
  function first(){
@@ -140,10 +142,12 @@ function solidSteps200(host,slider,tabs,view){
  }
  function draw(){
   const name=t=>plainName200(data[t.id]),now=items[n-1]
+  const row=view.row()
+  panel.querySelector('.stepOwner200').textContent='Позиции · '+[row.mark,solidName200(row)].filter(Boolean).join(' ')
   out.textContent=now?'Шаг '+n+' из '+items.length+': '+name(now)+(now.parts.length>1&&!data[now.id].a?' × '+now.parts.length:''):'В сборке нет деталей для показа'
   play.textContent=timer?'Пауза':'Показать';play.title=timer?'Остановить':'Собрать по порядку от этого шага'
   const at=list.scrollTop
-  list.innerHTML=items.map((t,i)=>'<div draggable="true" data-i="'+i+'"'+(i>=n?' class="off200"':'')+'><button type="button" data-go aria-pressed="'+(i===n-1)+'" title="Показать этот шаг. Порядок меняется перетаскиванием или стрелками"><span>'+(i+1)+'. '+esc(name(t))+'</span><i>'+(t.parts.length>1&&!data[t.id].a?'× '+t.parts.length:'')+'</i>'+(label(t)?'<small>поз. '+esc(label(t))+'</small>':'')+'</button><button type="button" class="plain" data-up title="Раньше" aria-label="Раньше"'+(i?'':' disabled')+'>↑</button><button type="button" class="plain" data-down title="Позже" aria-label="Позже"'+(i<items.length-1?'':' disabled')+'>↓</button></div>').join('')
+  list.innerHTML=items.map((t,i)=>'<div draggable="true" data-i="'+i+'"'+(i>=n?' class="off200"':'')+'><button type="button" data-go aria-pressed="'+(i===n-1)+'" title="Показать этот шаг. Порядок меняется перетаскиванием или стрелками"><span>Шаг '+(i+1)+' · '+esc(name(t))+'</span><i>'+(t.parts.length>1&&!data[t.id].a?'× '+t.parts.length:'')+'</i>'+(label(t)?'<small>поз. '+esc(label(t))+'</small>':'')+'</button><button type="button" class="plain" data-up title="Раньше" aria-label="Раньше"'+(i?'':' disabled')+'>↑</button><button type="button" class="plain" data-down title="Позже" aria-label="Позже"'+(i<items.length-1?'':' disabled')+'>↓</button></div>').join('')
   list.scrollTop=at
  }
  function pause(){clearTimeout(timer);timer=0}

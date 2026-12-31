@@ -131,7 +131,7 @@ def tie_wrong200(values,ticks,fields,masses,keys):
         if k!='mass':
             if flat(v)!=flat(fields.get(k)):return 'Галочка «Источник» не поставлена · '+title+': модель даёт «'+(flat(v) or 'пусто')+'», а в штампе «'+flat(fields.get(k))+'»'
         elif not isinstance(v,(int,float)) or not any(abs(v*1000-m)<=m*.01 for m in masses if m):
-            return 'Галочка «Источник» не поставлена · масса: чертёж получает '+(('%.4g'%(v*1000)).replace('.',',')+' г' if isinstance(v,(int,float)) else 'пустое значение')+', а в модели '+' / '.join(('%.4g'%m).replace('.',',')+' г' for m in masses)+'. Откройте модель в КОМПАСе, пересчитайте массу и сохраните'
+            return 'Запись отменена · масса: чертёж получает '+(('%.4g'%(v*1000)).replace('.',',')+' г' if isinstance(v,(int,float)) else 'пустое значение')+', а в модели по данным структуры '+' / '.join(('%.4g'%m).replace('.',',')+' г' for m in masses)+'. Сначала перечитайте сборку и проверьте исполнение детали'
     return ''
 def grams200(text):
     """(grams, one unit of the last figure) of a mass typed in a stamp, or None. The same as grams200 of 23-links.js."""

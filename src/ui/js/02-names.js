@@ -26,9 +26,10 @@ noteStatus('Сохраняю общий комментарий…')
 }
 function loadSnapshot(s){
  if(side200!==1)return inSide200(1,()=>loadSnapshot(s))
- queueMicrotask(()=>{if(s===snapshot)settle112(s)})
+ queueMicrotask(()=>{if(s===snapshot){settle112(s);modelAsk200()}})
 tabs.set(s.project,s)
 specClosed.clear();specClosed.structure=false;snapshot=s;initial=s.rows;root=initial[0];data=structuredClone(initial)
+isoSchedule200(s)
 mats=[...new Set([...data.map(r=>r.mat).filter(Boolean),...s.materials])]
 historyList=[];closed.clear();closed.structure=false;clearSelection();filters={};$('query').value='';restore();applyView180();render();startNotes()
 $('stamp').textContent='Снимок · '+s.stamp

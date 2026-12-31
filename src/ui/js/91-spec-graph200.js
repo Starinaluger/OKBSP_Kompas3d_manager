@@ -142,9 +142,9 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
   paint()
  }
  box.addEventListener('dblclick',e=>{
-  const b=e.target.closest('.head200 [data-web200=go]'),node=e.target.closest('.node200'),path=!b&&!e.target.closest('button:not(.head200 *),summary,input')&&node?.dataset.path200?.toLowerCase()
+  const b=e.target.closest('.head200 [data-web200=go],.row200[data-web200=go]'),node=e.target.closest('.node200'),path=!b&&!e.target.closest('button:not(.head200 *),summary,input')&&node?.dataset.path200?.toLowerCase()
   const cdw=path&&Object.keys(snapshot.files).find(k=>/\.cdw$/i.test(snapshot.files[k])&&snapshot.files[k].toLowerCase()===path),name=!e.target.closest('button:not(.head200 *),.open200,summary,input,label')&&node?.querySelector('.head200 [data-web200=go]'),to=b?data[+b.dataset.go200]:cdw?drawObject200(cdw):name&&data[+name.dataset.go200]
-  if(to&&!w.busy)show(to,undefined,[...back,x])
+  if(to&&!w.busy){if(!to.paper200)graphDetail200(to);show(to,undefined,[...back,x])}
  })
  box.addEventListener('click',e=>{
   const b=e.target.closest('button'),node=e.target.closest('.node200')
@@ -168,7 +168,7 @@ function specMount200(box,x,r,{back,error,open,id,show,hold,alive}){
   if(b.dataset.attach200)return link('attach',b.dataset.attach200)
   if(b.dataset.detach200)return link('detach',b.dataset.detach200)
   const act=b.dataset.web200
-  if(act==='go'){const to=data[+b.dataset.go200];if(to&&b.matches('.row200'))show(to,undefined,[...back,x]);else see(b.closest('.node200'),to,'',true)}
+  if(act==='go'){const to=data[+b.dataset.go200];if(to&&b.matches('.row200')&&!graphVolume200())show(to,undefined,[...back,x]);else see(b.closest('.node200'),to,'',true)}
   else if(act==='back'){const to=webBack200(back);if(to)show(to,undefined,back.slice(0,-1))}
   else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(to,way)=>show(to,undefined,way))
   else if(act==='open')openFile(key)

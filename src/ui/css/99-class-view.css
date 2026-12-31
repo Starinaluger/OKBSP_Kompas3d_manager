@@ -186,8 +186,8 @@ body.dark :is(#class71,.solid200){--sign-body:#a9b3b7;--sign-ink:#101415;--sign-
 .solid200 .cuts200 .off200>:is(.axes200,input,[data-do=flip]),.solid200 .cuts200 .own200.off200 .cut200>:is(.axes200,input,[data-do=flip]){opacity:.45}
 .solid200 .cuts200.wait200>:not(.trial200){opacity:.45}
 .solid200 .trial200 header>span{color:#e0343a}
-.solid200 .side200>[role=tabpanel]{width:100%;flex:0 1 auto;min-height:0;padding:6px;background:var(--ui-surface);border-radius:6px}
-.solid200 .side200>[hidden]{display:none}
+.solid200 .side200 [role=tabpanel]{width:100%;flex:0 1 auto;min-height:0;padding:6px;background:var(--ui-surface);border-radius:6px}
+.solid200 .side200 [role=tabpanel][hidden]{display:none}
 .solid200 .hide200{overflow:auto;overscroll-behavior:contain}
 .solid200 .hide200>p{margin:4px;white-space:normal;line-height:1.35}
 .solid200 .hide200 :is(.fades200,.outs200,.outs200>div){display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
@@ -198,6 +198,16 @@ body.dark :is(#class71,.solid200){--sign-body:#a9b3b7;--sign-ink:#101415;--sign-
 .solid200 .hide200 :is(.fades200 label,.outs200>div>div):is(:hover,:focus-within){background:var(--ui-sel)}
 .solid200 .hide200 :is(label,.outs200>div>div)>span{flex:1}
 .solid200 .hide200 input{flex:none;width:80px;margin:0;accent-color:var(--ui-accent)}
+/* The drawings of the models, 94-model-docs200.js. */
+#dlg:has(#modelBind200){width:760px;max-width:95vw}
+#modelBind200 table{width:100%;table-layout:fixed}
+#modelBind200 select{width:100%;min-width:0}
+#modelBind200 td .option{margin:0}
+.solid200 .hide200 .pale200{display:flex;align-items:center;gap:4px;height:28px;margin-top:3px;padding:0 4px;border-top:1px solid var(--ui-edge);white-space:nowrap}
+.solid200 .hide200 .pale200[hidden]{display:none}
+.solid200 .hide200 .pale200 label{display:flex;flex:1;align-items:center;gap:6px;cursor:pointer}
+.solid200 .hide200 .pale200 input[type=checkbox]{width:14px;height:14px}
+.solid200 .hide200 .pale200.off200 :is(input[type=range],i){opacity:.45}
 .solid200 .hide200 i{min-width:36px;text-align:right;font-style:normal;color:var(--ui-muted);font-variant-numeric:tabular-nums}
 .solid200 .clash200{display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .solid200 .clash200>:is(nav,label,output,p,button){flex:none}
@@ -225,6 +235,7 @@ body.dark :is(#class71,.solid200){--sign-body:#a9b3b7;--sign-ink:#101415;--sign-
 .solid200 .side200 .wave200 svg{color:inherit;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}
 .solid200.exploded200 .cuts200 .own200.whole200{opacity:.45}
 .solid200 .callouts200 text{fill:var(--ui-text);font-size:13px;font-weight:600;text-anchor:middle}
+.solid200 .stepOwner200{flex:none;color:var(--ui-muted);overflow-wrap:anywhere}
 .solid200 .steps200>div>[data-i]{cursor:grab}.solid200 .steps200>div button i{font-style:normal;color:var(--ui-muted);white-space:nowrap}
 .solid200 .steps200>div>div>.plain{opacity:0;width:24px!important;padding:0!important;display:block!important;text-align:center!important}.solid200 .steps200>div>div:is(:hover,:focus-within)>.plain{opacity:1}.solid200 .steps200>div>div>.plain:disabled{visibility:hidden}
 .solid200 .steps200 .before200{box-shadow:inset 0 2px var(--ui-accent)}.solid200 .steps200 .after200{box-shadow:inset 0 -2px var(--ui-accent)}
@@ -240,3 +251,25 @@ body.dark :is(#class71,.solid200){--sign-body:#a9b3b7;--sign-ink:#101415;--sign-
 #projects .reading200 .tabText200::before{content:"";display:inline-block;width:.65em;height:.65em;margin-right:.5em;border:1.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
 #projects .ready200 .tabText200::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.5em;border-radius:50%;background:var(--ui-accent)}
 @media (prefers-reduced-motion:reduce){#projects .reading200 .tabText200::before{animation-duration:4s}}
+
+/* Tool panels stay inside their own 3D viewport. Collapsing keeps the active operation. */
+.solid200 .float3d200{display:flex;flex-direction:column;position:relative;min-width:0;min-height:0;max-width:100%;box-sizing:border-box;pointer-events:auto;overflow:hidden;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-edge);border-radius:7px;box-shadow:0 3px 12px #0002;font-size:12px}
+.solid200 .float3d200:has(>[hidden],>output:empty),.solid200 .cutBox200:not(:has(.cuts200:not([hidden]))),.solid200 .fold3d200>:last-child{display:none}
+.solid200 .grip3d200{display:flex;flex:none;align-items:center;gap:7px;height:26px;padding:0 3px 0 9px;user-select:none;touch-action:none;cursor:grab;background:color-mix(in srgb,var(--ui-accent) 7%,var(--ui-surface))}
+.solid200 .grip3d200:active{cursor:grabbing}
+.solid200 .grip3d200::before{content:'';width:8px;height:13px;flex:none;opacity:.7;background:radial-gradient(circle,var(--ui-muted) 1px,transparent 1.3px) 0 0/4px 4px}
+.solid200 .grip3d200>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.solid200 .grip3d200>button{flex:none;display:grid;place-items:center;line-height:1;font-size:16px;min-height:21px;width:24px;height:21px;padding:0;border:none;border-radius:4px;background:transparent;color:var(--ui-muted)}
+.solid200 .grip3d200>button:hover{color:var(--ui-text);background:var(--ui-sel)}
+.solid200 .float3d200.front3d200{z-index:4}
+.solid200 .side200>.cutBox200{max-height:65%;width:100%}
+.solid200 .cutBox200>.low200{max-height:none;min-height:0}
+.solid200 .side200>.tabBox200{width:100%;flex:0 1 auto}
+.solid200 .measure200 .readBox200{max-width:min(100%,400px);width:max-content}
+.solid200 .readBox200>.explode200{border:none}
+.solid200 .float3d200.helpBox200{position:absolute;top:calc(14px + var(--bar200,34px));right:8px;bottom:8px;width:min(690px,calc(100% - 16px));z-index:6}
+.solid200 .helpBox200 .about200{position:static;border:none;min-height:0}
+.solid200:not(.on200) .helpBox200{display:none}
+.solid200 .float3d200.fold3d200{width:max-content;flex:none;bottom:auto}
+.solid200 .float3d200.fold3d200 .grip3d200{color:var(--ui-accent)}
+.solid200 .left200:has(.front3d200){z-index:4}

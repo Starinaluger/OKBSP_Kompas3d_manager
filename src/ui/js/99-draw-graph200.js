@@ -151,7 +151,7 @@ function drawMount200(box,x,net,{back,error,open,show,hold,alive}){
  box.addEventListener('dblclick',e=>{
   if(w.busy||e.target.closest('summary,input,button:not([data-web200=see])'))return
   const n=e.target.closest('.node200'),to=n&&!n.matches('.me200')&&goOf(n)
-  if(to)show(to,undefined,[...back,x])
+  if(to){if(!to.paper200)graphDetail200(to);show(to,undefined,[...back,x])}
  })
  box.addEventListener('contextmenu',e=>{
   const n=e.target.closest('.node200')

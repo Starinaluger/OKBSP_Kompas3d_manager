@@ -142,7 +142,7 @@ function whyOf200(r){
 // All that is wrong with the object, the same list as in its card.
 function remarks200(r){
  const issue=compareNames(r)
- return [...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lostDocs88(r).length?'Виды чертежа построены не из этой модели':''].filter(Boolean).map(x=>plain150(x))
+ return [...(issue?issue.tip.split('\n⚠ '):[]),notes88.get(r.id),lostDocs88(r).length?'Виды чертежа построены не из этой модели':'',...modelSay200(r)].filter(Boolean).map(x=>plain150(x))
 }
 // A specification and a drawing have graphs of their own; any other file is shown on the graph of its object.
 function graphAct200(r,key){
@@ -495,7 +495,7 @@ function webMount200(box,r,net,host){
   }
  }
  // ---- the picture
- const rowOf=n=>data.find(x=>x.file&&x.filename===n.file),open=n=>n.key?'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(n.name)+'">'+icon('box')+'</button>':''
+ const rowOf=n=>n===me?r:data.find(x=>x.parent===r.id&&x.file&&x.filename===n.file)||data.find(x=>x.file&&x.filename===n.file),open=n=>n.key?'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(n.name)+'">'+icon('box')+'</button>':''
  // A library or a local component has no model of the project behind it: a tick would say nothing.
  const ticked=up&&own&&!r.excluded&&!baseName77(r.filename).toLowerCase().startsWith('plib_'),tick=k=>!ticked?'':r.src200?.[k]===false&&(r[k]||r.own200?.[k])&&['name','mark'].includes(k)&&canSection130(r)?'<button type="button" class="tick200" data-web200="tie" data-tie200="'+k+'"></button>':tickHtml200(r[k]==null||r[k]===''?null:r.src200?.[k],'в сборке',k==='mass'||k==='mat'?'. Вернуть связь можно в КОМПАСе: свойства компонента, галочка «Источник»':'')||'<span class="tick200 none"></span>'
  // «Код проекта» of the object's own drawing and specification is typed right here (the user's request of 2026-12-25). It waits with
@@ -570,7 +570,7 @@ function webMount200(box,r,net,host){
   return '<section class="node200 me200'+(!key||me.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+me.id+'"><div class="head200">'+graphBadge200('',r)+'<b>'+esc(own?baseName77(r.filename):plain150(r.name||'Без имени'))+'</b>'+(own&&outer200(r)?outerHtml200:'')+open(me)+'</div>'+(own?'<div class="top200">'+thumbCell(r)+'<div>':'')+'<span class="say200">'+esc(say)+'<span data-sum200></span></span>'+(own?'<span class="path200">'+esc(r.filename)+'</span></div></div>':'')+
    '<details class="remarks200" data-fold200="remarks"'+(w.remarks?' open':'')+' hidden><summary></summary><ul></ul><button type="button" class="link200" data-web200="names">Исправить…</button></details>'+
    '<div class="fields200">'+propsHtml(count)+'</div>'+(first=>first?'<div class="firstGraph200"><span>Перв. примен.</span>'+first+'</div>':'')(firstBox200(r))+'<div class="firstGraph200 archGraph200"><span>Архив</span><span data-archcard200="'+esc(r.uid)+'" hidden></span></div>'+(ticked&&!r.src200?'<p class="muted">Галочки появятся после «Обновить»</p>':'')+(own&&!r.a&&writable?'<datalist id="'+ID+'mats">'+mats.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>':'')+
-   (inside.length?'<details data-fold200="parts"'+(w.parts?' open':'')+'><summary>Состав · '+inside.length+(signed.size?' · расходятся '+signed.size:'')+'</summary>'+graphLegend200(inside)+'<div class="kids200">'+branchOrder(inside).map(x=>'<button type="button" data-kid200="'+x.id+'" title="'+esc((signed.get(x.id)?.why||'Расхождений нет')+'\n\nЩелчок — граф этого объекта')+'">'+graphBadge200('',x)+'<span>'+esc(webName200(x))+'</span><i>'+x.qty+' шт.</i>'+signSvg200(signed.get(x.id)?.state||'ok')+'</button>').join('')+'</div></details>':'')+
+   (inside.length?'<details data-fold200="parts"'+(w.parts?' open':'')+'><summary>Состав · '+inside.length+(signed.size?' · расходятся '+signed.size:'')+'</summary>'+graphLegend200(inside)+'<div class="kids200">'+branchOrder(inside).map(x=>'<button type="button" data-kid200="'+x.id+'" title="'+esc((signed.get(x.id)?.why||'Расхождений нет')+'\n\n'+(graphVolume200()?'Щелчок — сборка, двойной — деталь и её граф':'Щелчок — граф этого объекта'))+'">'+graphBadge200('',x)+'<span>'+esc(webName200(x))+'</span><i>'+x.qty+' шт.</i>'+signSvg200(signed.get(x.id)?.state||'ok')+'</button>').join('')+'</div></details>':'')+
    '<details data-fold200="more"'+(w.more?' open':'')+'><summary>'+(own?'Слой, цвет, комментарий':'Комментарий')+(notes[r.uid]?' · есть комментарий':'')+'</summary>'+moreHtml()+'</details></section>'
  }
  const nodeHtml=n=>{
@@ -899,9 +899,15 @@ function webMount200(box,r,net,host){
  }
  box.addEventListener('dblclick',e=>{
   if(w.busy||e.target.closest('input,select,textarea,summary,button[data-fact200],[data-web200]:not([data-web200=see])'))return
-  if(e.target.closest('[data-kid200]'))return
+  const kid=e.target.closest('[data-kid200]')
+  if(kid){
+   const child=data[+kid.dataset.kid200]
+   if(child&&graphVolume200()){graphDetail200(child);host.show(child,undefined,[...back,r])}
+   return
+  }
   const node=e.target.closest('[data-node200]'),n=node&&net.nodes[+node.dataset.node200],x=n&&rowOf(n)
   if(['spec','draw'].includes(n?.kind)&&n.key)return host.show(n.kind==='spec'?specObject200(n.key):drawObject200(n.key),undefined,[...back,r])
+  if(x)graphDetail200(x)
   if(x&&x!==r)host.show(x,undefined,[...back,r])
  })
  // The field is not entered by a click on its red text: the menu comes instead. Tab and «Вписать вручную» enter it.
@@ -917,7 +923,10 @@ function webMount200(box,r,net,host){
    return fast?fast():fix(e,n,f)
   }
   // The list leads into the graph of the object; the nodes are looked at in «Просмотр» first.
-  if(kid)return to(data[+kid.dataset.kid200])
+  if(kid){
+   const child=data[+kid.dataset.kid200]
+   return graphVolume200()?see(kid,child,'',true):to(child)
+  }
   if(node&&(b?.dataset.web200==='see'||!b&&!e.target.closest('button,input,select,textarea,summary,label,a')))return n&&seeNode(node,n)
   if(!b)return
   const act=b.dataset.web200

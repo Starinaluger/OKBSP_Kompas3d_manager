@@ -101,7 +101,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
   // The embedded bitmap is only a fallback. Never blow it up to the width of the dock.
   if(!projection&&!pdf&&ISO200[cfg.style]&&priority>0){
    img.style.objectFit='scale-down'
-   b.title='Миниатюра из файла. Для изометрии откройте «Объём»'
+   b.title=look.autoIso200===false?'Миниатюра из файла. Для изометрии откройте «Объём»':'Миниатюра из файла. Изометрия появится после подготовки модели.'
   }else img.style.objectFit=''
   img.alt='Предпросмотр';img.decoding='async';img.src=src
   if(projection)b.title=(iso?ISO200[cfg.style]:viewTitle39(view))+' · ПКМ для настройки'
@@ -113,7 +113,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
  const embedded=()=>embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
  // «Объём» is already fetching this mesh. It generates the thumbnail itself in isoFrom200.
  const loadingSolid=embeddedOnly&&b.closest('.dock36')?.volume200
- if(!pdf&&!view&&!loadingSolid&&isoThumb200(key,emb,cfg.style,priority>0,()=>!ready&&valid(),src=>paint(src,true,true),embedded))return
+ if(!pdf&&!view&&!loadingSolid&&isoThumb200(key,emb,cfg.style,priority>0,()=>!ready&&valid(),src=>paint(src,true,true),embedded,b))return
  embedded()
  if(!embeddedOnly&&priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
  if(!view)return

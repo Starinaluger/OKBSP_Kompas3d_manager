@@ -5,6 +5,7 @@ function writeAsked200(path,obj){
  if(path==='/apply'||path==='/change46')return true
  if(path==='/cdw')return !!obj.edits
  if(path==='/repair45')return !!obj.apply
+ if(path==='/modelBind200')return true
  if(path==='/spwStamp200'||path==='/specNumber200')return ['write','form'].includes(obj.action)
  return path==='/specFormats200'&&obj.action==='attach'
 }

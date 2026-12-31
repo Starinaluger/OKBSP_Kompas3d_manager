@@ -40,7 +40,7 @@ class DrawTie(unittest.TestCase):
                        version=self.app['pathstat'](part), mass=100)
             rows = [row, dict(row)]
             opened = {}
-            with patch.dict(target.__globals__, snapshot={'rows': rows}, opened=lambda: opened):
+            with patch.dict(target.__globals__, snapshot={'rows': rows, 'files': {'a': str(part)}}, opened=lambda: opened):
                 self.assertEqual(target('d', folder)['file'], 'a')
                 rows[-1]['emb'] = 1
                 self.assertIsNone(target('d', folder))
@@ -48,7 +48,16 @@ class DrawTie(unittest.TestCase):
                 opened[part] = object()
                 self.assertIsNone(target('d', folder))
                 opened.clear()
+                check = self.app['current_mass200']
+                self.assertIsNone(check('d', None, folder, {}))
                 part.write_bytes(b'new version')
+                self.assertIsNone(check('unrelated', None, folder, {}))
+                rows.append(dict(row, emb=1))
+                with self.assertRaisesRegex(ValueError, 'Считать из КОМПАСа'):
+                    check('d', None, folder, {})
+                rows.pop()
+                with self.assertRaisesRegex(ValueError, 'несохранённые'):
+                    check('d', None, folder, {part: type('Doc', (), {'Changed': True})()})
                 self.assertIsNone(target('d', folder))
 
     def test_only_the_drawing_itself(self):

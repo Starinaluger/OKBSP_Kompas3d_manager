@@ -117,6 +117,28 @@ def cached_drawings130(known,folder):
         item.update(key=key,file=p.name,pending=True)
         out.append(item)
     return dict(items=out,order=list(known),cached=sum(1 for x in out if 'fields' in x))
+def current_mass200(key,p,folder,docs):
+    # Do not advance row.version: the rest of the part has not been reread.
+    rows=[r for r in snapshot['rows'] if key in r['docs'] and r.get('file')]
+    if not any(r.get('version') and pathstat(Path(r['filename']))!=r['version'] for r in rows):return
+    require(len({(r['file'],r.get('emb',0)) for r in rows})==1,'У чертежа несколько моделей или исполнений. Нажмите «Считать из КОМПАСа» и проверьте связь.')
+    r=rows[0];part=Path(r['filename']);version=pathstat(part)
+    require(not r['a'] and part==Path(snapshot['files'][r['file']]) and part.suffix.lower()=='.m3d' and version and part.resolve()==part and part.is_relative_to(folder),
+            'Изменился файл модели. Нажмите «Считать из КОМПАСа» и проверьте массу.')
+    require(part not in docs or not docs[part].Changed,'В детали есть несохранённые изменения. Сохраните её перед записью.')
+    do200('уточняю массу · '+part.name)
+    with document(p,docs) as d:
+        require({v for v in links(d) if v.suffix.lower() in ('.m3d','.a3d')}=={part},'У чертежа другая или неоднозначная связь с моделью')
+    with document(part,docs) as d:
+        top=CastTo(d,'IKompasDocument3D').TopPart
+        require(CastTo(top,'IEmbodimentsManager').CurrentEmbodimentIndex==r.get('emb',0),'В детали активно другое исполнение')
+        mp=CastTo(top,'IMassInertiaParam7')
+        require(mp.MassUnits==0 and mp.MassSettingMode==0,'Автоматическая сверка доступна для расчётной массы в граммах')
+        grams=top.Mass
+        require(isinstance(grams,(int,float)) and math.isfinite(grams) and grams>0,'Не удалось прочитать массу детали')
+    require(pathstat(part)==version,'Деталь изменилась во время чтения')
+    return dict(file=r['file'],emb=r.get('emb',0),grams=grams,version=version)
+
 def mass_target200(key,folder):
     """Only one project part and one embodiment can be recalculated safely."""
     rows=[r for r in snapshot['rows'] if key in r['docs'] and r['file']]
@@ -193,6 +215,8 @@ def cdw_action(params):
             patch=edit['patch'];ties=[k for k in edit.get('tie200') or [] if k=='mat' or k in DRAW_TIES200] if plans is None else [];tie=bool(ties);inside=[k for k in ties if k!='mat']
             masses=sorted({r['mass'] for r in snapshot['rows'] if key in r['docs'] and r['file'] and r.get('mass')})
             asm=any(r['a'] for r in snapshot['rows'] if key in r['docs'])
+            fresh_mass=current_mass200(key,p,folder,opened()) if 'mass' in ties else None
+            if fresh_mass:masses=[fresh_mass['grams']]
             require('mass' not in ties or masses,'В модели нет массы')
             if plans is not None:
                 require(isinstance(plans,dict) and set(plans)==set(patch) and all(changes for changes in plans.values()),'Неверный план замены')
@@ -259,6 +283,12 @@ def cdw_action(params):
             if plans is None and any(k.endswith(':'+str(CODE_CELL200)) and v for k,v in patch.items()):code_place200(p,dest)
             if views and not ('mass' in ties and not asm):views_keep200(p,views)
             renewed={}
+            if fresh_mass:
+                part=Path(snapshot['files'][fresh_mass['file']])
+                require(pathstat(part)==fresh_mass['version'] and (part not in docs or not docs[part].Changed),'Деталь изменилась во время записи')
+                renewed['freshMass']=fresh_mass
+                for r in snapshot['rows']:
+                    if r['file']==fresh_mass['file'] and r.get('emb',0)==fresh_mass['emb']:r['mass']=fresh_mass['grams']
             if model:
                 version=pathstat(model)
                 renewed=dict(recalculated=dict(file=retry['file'],version=version))

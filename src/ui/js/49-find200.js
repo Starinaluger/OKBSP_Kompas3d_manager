@@ -18,7 +18,7 @@ function remarkText200(r,drawn=drawings88()){
 const ownText200=r=>[r.idx,r.name,r.mark,r.mat,materialShort60(r.mat),r.layer,r.filename,parentNumber(r),parentLabel(r),modifiedLabel(r)].join(' ').toLowerCase()
 // The row holds the text: 'own' in its columns, else the place that is not seen in the table.
 function findIn200(r,q,drawn){
- if(ownText200(r).includes(q))return 'own'
+ if(ownText200(r).includes(q)||['крепёж','крепеж'].includes(q)&&chipHit182(r,'Крепёж'))return 'own'
  for(const [name,text] of [['Комментарий',notes[r.uid]],['Прим.',specNote200(r)],['Перв. примен.',first200(r)],['Замечание',remarkText200(r,drawn)]])
   if(String(text||'').toLowerCase().includes(q))return [name,String(text)]
  return null

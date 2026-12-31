@@ -25,7 +25,14 @@ function solidKinds200(views){
  }
  for(const v of views){
   if(v==='sb'||stripOf200(v))add(findChips200(v))
-  else if(v==='tree'||v==='tree2'){const n=v==='tree2'?2:1;inSide200(n,()=>add(filters.chips182,filters.quick,solidColumns200(),n))}
+  else if(v==='tree'||v==='tree2'){
+   const n=v==='tree2'?2:1
+   inSide200(n,()=>{
+    // In the free volume a positive tree chip highlights matches. In СБ it isolates them as before.
+    const chips=views.includes('sb')?filters.chips182:new Set([...(filters.chips182||[])].filter(c=>c.startsWith('не:')))
+    add(chips,filters.quick,solidColumns200(),n)
+   })
+  }
  }
  return list
 }
@@ -81,6 +88,35 @@ function solidFades200(place,view){
    return by.size
   }
  }
+}
+/** «Линии на скрытых»: how strong the lines are, 0: none. look.solidPaleFade200 is their transparency in per cent. */
+const solidPale200=()=>look.solidPaleEdges200?1-(look.solidPaleFade200??10)/100:0
+/** Both switches of lines, in every open preview and in its menu «Вид». */
+function solidLines200(){
+ for(const strip of Object.values(strips200)){
+  for(const [k,on] of [['edges',look.solidEdges200!==false],['pale',!!look.solidPaleEdges200]])strip.box?.querySelector('[data-look200='+k+']')?.setAttribute('aria-pressed',String(on))
+  strip.dock?.solid200?.edges(look.solidEdges200!==false,solidPale200())
+ }
+ for(const row of document.querySelectorAll('.pale200'))solidPalePaint200(row)
+}
+function solidPalePaint200(row){
+ const [tick,range]=row.querySelectorAll('input'),n=look.solidPaleFade200??10
+ tick.checked=!!look.solidPaleEdges200;range.value=n;row.classList.toggle('off200',!tick.checked)
+ row.querySelector('i').textContent=n+' %'
+}
+/** The row under the hidden ones. Returns (seen) => shows it. */
+function solidPaleRow200(place){
+ const row=document.createElement('div')
+ row.className='pale200';row.hidden=true
+ row.innerHTML='<label title="Рёбра у скрытых деталей, пока они видны сквозь прозрачность"><input type="checkbox"><span>Линии на скрытых</span></label><input type="range" min="0" max="95" step="5" aria-label="Прозрачность линий" title="Прозрачность линий: 0 % — самые заметные"><i></i>'
+ place.append(row);solidPalePaint200(row)
+ row.addEventListener('input',e=>{
+  if(e.target.type==='checkbox')look.solidPaleEdges200=e.target.checked
+  else{look.solidPaleFade200=+e.target.value;look.solidPaleEdges200=true}
+  solidLines200()
+ })
+ row.addEventListener('change',()=>savePrefs())
+ return seen=>{row.hidden=!seen}
 }
 function solidEyes200(groups,root){
  const ones=look.eyeOne200?.[snapshot?.project]?.[root?.uid],seen={}
@@ -205,7 +241,7 @@ function solidTabs200(side){
   add(title,tip,panel,turn){
    const button=document.createElement('button'),t={button,panel,turn}
    button.type='button';button.title=tip;button.setAttribute('role','tab');button.setAttribute('aria-selected','false');button.innerHTML='<span>'+title+'</span><i></i>'
-   panel.hidden=true;panel.setAttribute('role','tabpanel');bar.append(button);side.append(panel)
+   panel.hidden=true;panel.dataset.title200=title;panel.setAttribute('role','tabpanel');bar.append(button);side.append(panel)
    button.onclick=e=>{e.stopPropagation();open(now===t?null:t)}
    return {get on(){return now===t},count(n){button.lastChild.textContent=n||''},show(on){button.hidden=!on;if(!on&&now===t)open(null)},close(){if(now===t)open(null)}}
   },
@@ -219,16 +255,22 @@ function solidFound200(groups,root,views,hidden){
  let matches=null,drawn
  for(const v of views){
   const q=findText200(v).trim().toLowerCase(),position=!v.startsWith('tree')&&/^[0-9]{1,3}$/.test(q)
-  if(!position&&q.length<2)continue
+  const chips=!views.includes('sb')&&v.startsWith('tree')?solidTypes200.filter(c=>findChips200(v).has(c)):[]
+  const text=position||q.length>=2
+  if(!text&&!chips.length)continue
   const hits=new Map()
   matches??=new Set()
   inSide200(v==='tree2'?2:1,()=>{
    const test=id=>{
     if(id===root?.id||!data[id])return false
-    if(!hits.has(id))hits.set(id,position?String(data[id].pos130)===q:!!findIn200(data[id],q,drawn??=drawings88()))
+    if(!hits.has(id))hits.set(id,position?data[id].parent===root?.id&&String(data[id].pos130)===q:!!findIn200(data[id],q,drawn??=drawings88()))
     return hits.get(id)
    }
-   groups.forEach(([,path],i)=>{if(!hidden.has(i)&&path.some(test))matches.add(i)})
+   groups.forEach(([,path],i)=>{
+    if(hidden.has(i)||text&&!path.some(test))return
+    if(chips.length&&!path.some(id=>id!==root?.id&&data[id]&&chips.some(c=>chipHit182(data[id],c))))return
+    matches.add(i)
+   })
   })
  }
  return matches&&[...matches].sort((a,b)=>a-b)
@@ -243,6 +285,13 @@ function solidTree200(ids){
   const was=anchor;clearSelection();anchor=was
   for(const id of ids)selected.add(id)
   const views=['main','other'].map(halfView200).filter(v=>/^tree/.test(v)),last=data[ids.at(-1)];let away=0
+  const graph=last&&graphVolume200()
+  if(graph){
+   anchor=last.id
+   graph.force200=null
+   $('graphPanel200').hold200=null
+   webPanel200()
+  }
   for(const v of new Set(views))inSide200(v==='tree2'?2:1,()=>{
    if(flat)return
    let open=false
@@ -293,4 +342,69 @@ function solidPaint200(tools,view){
   set()
  }
  return {set}
+}
+
+// Keep every tool mounted when folded. Coordinates are local to this 3D viewport.
+function solidFloats200(host,side,tools,slider,bar){
+ const boxes=[]
+ function fit(box,dx=0,dy=0){
+  if(!box.offsetWidth||!host.offsetWidth)return
+  const a=host.getBoundingClientRect(),b=box.getBoundingClientRect()
+  const clamp=(v,min,max)=>Math.max(min,Math.min(v,Math.max(min,max)))
+  const x=clamp(b.left+dx,a.left+4,a.right-b.width-4)
+  const y=clamp(b.top+dy,a.top+4,a.bottom-b.height-4)
+  box.dx+=(x-b.left)*host.offsetWidth/a.width
+  box.dy+=(y-b.top)*host.offsetHeight/a.height
+  box.style.translate=box.dx+'px '+box.dy+'px'
+ }
+ const resize=new ResizeObserver(()=>{for(const box of boxes)if(box.moved)fit(box)})
+ resize.observe(host);resize.observe(bar)
+ function wrap(body,title,kind){
+  const box=document.createElement('aside'),head=document.createElement('div'),button=document.createElement('button')
+  box.className='float3d200 '+kind
+  head.className='grip3d200'
+  head.title='Перетащите панель · двойной щелчок вернёт на место'
+  const label=document.createElement('span')
+  label.textContent=title;button.type='button'
+  head.append(label,button);body.before(box);box.append(head,body)
+  boxes.push(box);resize.observe(box)
+  const reset=()=>{box.dx=box.dy=0;box.moved=false;box.style.translate=''}
+  reset()
+  function fold(on){
+   const at=box.moved&&box.getBoundingClientRect()
+   box.classList.toggle('fold3d200',on)
+   button.setAttribute('aria-expanded',String(!on))
+   button.title=(on?'Развернуть · ':'Свернуть · ')+title
+   button.setAttribute('aria-label',button.title)
+   button.textContent=on?'▸':'−'
+   if(at){const b=box.getBoundingClientRect();fit(box,at.left-b.left,at.top-b.top)}
+  }
+  fold(false)
+  button.onclick=e=>{e.stopPropagation();fold(!box.classList.contains('fold3d200'))}
+  head.ondblclick=e=>{e.stopPropagation();if(!button.contains(e.target))reset()}
+  head.onclick=e=>e.stopPropagation()
+  box.addEventListener('pointerdown',()=>{
+   for(const other of boxes)other.classList.toggle('front3d200',other===box)
+  },true)
+  let drag
+  head.onpointerdown=e=>{
+   if(e.button||button.contains(e.target)||drag)return
+   e.stopPropagation();e.preventDefault()
+   const b=box.getBoundingClientRect()
+   drag={id:e.pointerId,x:e.clientX-b.left,y:e.clientY-b.top}
+   head.setPointerCapture(e.pointerId)
+  }
+  head.onpointermove=e=>{
+   if(drag?.id!==e.pointerId)return
+   const b=box.getBoundingClientRect()
+   box.moved=true
+   fit(box,e.clientX-drag.x-b.left,e.clientY-drag.y-b.top)
+  }
+  head.onlostpointercapture=()=>{drag=null}
+ }
+ wrap(side.querySelector('.low200'),'Сечения','cutBox200')
+ for(const panel of side.querySelectorAll('[role=tabpanel]'))wrap(panel,panel.dataset.title200,'tabBox200')
+ wrap(tools.querySelector('output'),'Измерение','readBox200')
+ wrap(slider,'Взрыв-схема','readBox200')
+ wrap(host.querySelector('.about200'),'Справка по объёму','helpBox200')
 }

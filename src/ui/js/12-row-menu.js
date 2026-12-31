@@ -160,6 +160,7 @@ else if(r.a&&r.file&&inProject83(r))actions.push(['Создать специфи
 if(canDraw200(r))actions.push(['Создать чертёж…',()=>newDraw200(r)])
 actions.push(null)
 if(r.file)actions.push(['Показать в папке проекта',()=>revealFile111(r.filename)],['Показать в проводнике Windows',()=>showFile200(r.file)],['Копировать путь',()=>copyPaths90([r.filename])])
+if(local&&r.file&&modelDocs200.models[r.file])actions.push(['Чертёж в модели…',()=>modelBindAsk200(r),watchOn200])
 if(r.docs.length)actions.push(['Копировать путь чертежа',()=>copyPaths90(r.docs.map(k=>snapshot.files[k]))])
 if(inProject83(r))actions.push(['Переименовать файл…',()=>edit([r.id],['idx'])])
 else if(outside46(r)&&r.parent!=null)actions.push(['Забрать в проект…',()=>takeIn46(r)])

@@ -123,7 +123,7 @@ function showPicture111(box,url,done,file){
  if(model&&!free111&&snapshot?.files){
   const path=file.path.toLowerCase()
   const row=data.find(r=>!+r.emb&&snapshot.files[r.file]?.toLowerCase()===path)
-  if(row&&isoThumb200(row.file,0,previewOptions41(row.file).style,url.includes('&hq=1'),valid,src=>paint(src,true),embedded))return
+  if(row&&isoThumb200(row.file,0,previewOptions41(row.file).style,url.includes('&hq=1'),valid,src=>paint(src,true),embedded,box))return
  }
  embedded()
 }

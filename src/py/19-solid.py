@@ -672,6 +672,13 @@ def solid200(params):
     the file is newer. fresh: read again. check: only cacheInfo, no geometry.
     small: nothing when the kept picture is larger than SMALL200."""
     import gzip
+    if params.get('thumbVersions'):
+        # A stored project may be opened again without rescanning the assembly.
+        state=solid_state200(params)
+        if params.get('project')!=state.get('project'):raise ValueError('Проект закрыт')
+        files=state['files']
+        keys={r.get('file') for r in state['rows']}
+        return dict(versions={k:pathstat(Path(files[k])) for k in keys if files.get(k) and Path(files[k]).suffix.lower() in ('.m3d','.a3d')})
     key=params.get('file');index=int(params.get('emb') or 0)
     if not key or params.get('project')!=solid_state200(params).get('project') or not any(r.get('file')==key for r in solid_state200(params).get('rows',[])):raise ValueError('Обновите выбор детали')
     state=solid_state200(params);src=Path(state['files'][key])

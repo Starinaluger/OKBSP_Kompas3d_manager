@@ -75,8 +75,9 @@ function problems88(r){
  const info=note?'<section class="fix87"><h4>Проверить</h4>'+indexBad.map(k=>'<div class="checkSay200" data-index200="'+k+'"></div>').join('')+(rest?'<div class="checkSay200"><b>'+esc(rest)+'</b></div>':'')+dups.map(([label,go],i)=>go?'<div class="line"><span class="grow">'+esc(label.replace(/^Дубль в Trash · |…$/g,''))+'</span><button type="button" class="danger" data-dup130="'+i+'" title="Проверить, что ссылок на файл нет, и перенести его в Trash проекта">Удалить дубль…</button></div>':'<div class="muted">'+esc(label.replace(/^Дубль в сборке · /,''))+' · используется в сборке, удалить нельзя</div>').join('')+'</section>':''
  const broken=lost.map(k=>'<section class="fix87"><h4>Связь чертежа<small class="bad">Нарушена</small></h4><div class="line"><span class="grow">'+esc(baseName77(snapshot.files[k]))+'</span><button type="button" data-relink88="'+k+'">Исправить связь…</button></div></section>').join('')
  const torn=torn200(r).filter(x=>x.bad),source200=torn.length?'<section class="fix87"><h4>Связь с моделью<small class="bad">Вписано вручную</small></h4>'+torn.map(x=>'<div class="line"><span class="grow">'+esc(x.text)+'</span>'+(x.fix?'<button type="button" data-tieback200="'+x.k+'">Брать из модели…</button>':'')+'</div>').join('')+'</section>':''
+ const unwritten=modelSay200(r),others=unwritten.length?modelRows200().length:0,paper200=unwritten.length?'<section class="fix87"><h4>Чертёж в модели<small class="bad">Не записан</small></h4><div class="line"><span class="grow">'+esc(unwritten[0])+'</span><button type="button" data-bindone200>Записать в модель…</button></div>'+(others>1?'<div class="line"><span class="grow muted">Таких моделей в проекте · '+others+'</span><button type="button" data-bindall200>Показать все…</button></div>':'')+'</section>':''
  const off=unchecked113(r)
- modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+source200+info+broken+recordBox200(r,true)||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
+ modal('Проверка · '+(shortIndex(r)||r.name),'<div id="problems87">'+(off?'<p class="muted">Объект исключён из проверок. Снимите галочку, чтобы снова видеть замечания.</p>':names+source200+info+broken+paper200+recordBox200(r,true)||'<p>Замечаний нет.</p>')+skipBox113(r)+'</div>',fields.length&&!off?()=>{
   try{
    const changes={}
    for(const k of fields){const v=value(k);if(v!==r[k])changes[k]=validateEdit60(r,k,v,false)}
@@ -93,6 +94,7 @@ function problems88(r){
  // The window is drawn again: with the checks or without them.
  bindSkip113(panel,r,()=>{const now=data.find(x=>x.uid===r.uid);if(now)problems88(now)})
  panel.querySelectorAll('[data-dup130]').forEach(b=>b.onclick=()=>{again();dups[+b.dataset.dup130][1]()})
+ for(const [mark,one] of [['bindone200',r],['bindall200',null]]){const b=panel.querySelector('[data-'+mark+']');if(b)b.onclick=()=>{$('dlg').close();modelBindAsk200(one)}}
  if(off)return
  // Both texts are remembered, so it is possible to go from one to the other any number of times.
  const first=!issue&&fixed95(r)?.issue?initial[r.id]:r,source={name:first.name,idx:first.idx}
@@ -297,12 +299,13 @@ function repairLinks88(args={}){
   const res=await request('/repair45',args)
   const issues=r=>r.issues.map(x=>'<p class="err">'+esc(x)+'</p>').join('')
   const about=single?'':'<p>Чертежей в проекте · '+res.count+'　 Совпадающих связей · '+res.verified+'</p><p>Проверяются одноимённые модели в дереве. Восстанавливаются только оборванные ссылки. Перед записью создаётся резервная копия.</p>'
-  const html=about+'<div class="review">'+res.candidates.map(c=>'<label class="option"><input type="checkbox" class="link45" value="'+c.id+'" checked><span><b>'+esc(c.file)+'</b><br><small>'+esc(c.old)+(c.exists?' · этот файл существует':'')+'</small><br>→ '+esc(c.model)+(c.outside?'<br><small class="err">Модель не входит в текущий проект. Чертёж останется в списке с пометкой о связи.</small>':'')+'</span></label>').join('')+issues(res)+'</div>'
+  const html=about+'<div class="review">'+res.candidates.map(c=>'<label class="option"><input type="checkbox" class="link45" value="'+c.id+'" checked><span><b>'+esc(c.file)+'</b><br><small>'+esc(c.old)+(c.exists?' · этот файл существует':'')+'</small><br>→ '+esc(c.model)+(c.outside?'<br><small class="err">Модель не входит в текущий проект. Чертёж останется в списке с пометкой о связи.</small>':'')+'</span></label>').join('')+issues(res)+'</div>'+(!single&&modelRows200().length?'<p>Чертёж не записан в модель · '+modelRows200().length+' <button type="button" data-bindall200>Показать…</button></p>':'')
+  const papers=()=>{const b=$('body').querySelector('[data-bindall200]');if(b)b.onclick=()=>{$('dlg').close();modelBindAsk200()}}
   if(single&&res.verified){
    // The link is right in the file, so the remark came from an older reading: the drawing is read again whatever list showed it.
    await reread200(args.key,drawings88().size?[...drawings88().values()]:null)
   }
-  if(!res.candidates.length)return modal(single&&res.verified?'Связь в порядке':'Нет однозначных замен',single&&res.verified?'<p>Чертёж уже связан с этой моделью. Программа перечитала его, замечание о связи снято.</p>':html)
+  if(!res.candidates.length)return modal(single&&res.verified?'Связь в порядке':'Нет однозначных замен',single&&res.verified?'<p>Чертёж уже связан с этой моделью. Программа перечитала его, замечание о связи снято.</p>':html),papers()
   modal('Восстановить связи',html,()=>{
    let apply=[...document.querySelectorAll('.link45:checked')].map(x=>x.value)
    if(!apply.length)return false
@@ -321,6 +324,7 @@ function repairLinks88(args={}){
     modal('Восстановлено · '+result.done.length,'<div class="review">'+result.done.map(f=>'<p>'+esc(f)+'</p>').join('')+issues(result)+'</div>')
    }),0)
   },'Восстановить')
+  papers()
  })
 }
 $('repair45').onclick=()=>repairLinks88()

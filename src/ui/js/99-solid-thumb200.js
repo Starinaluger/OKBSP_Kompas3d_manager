@@ -10,19 +10,20 @@ function isoColours200(style){
  return [/^#[0-9a-f]{6}$/i.test(probe.fillStyle)?probe.fillStyle:plain[0],plain[1]]
 }
 /** The versions of the file and, of an assembly, of everything below it. */
-let isoStamp200='',isoVersions200=new Map()
+let isoStamp200='',isoVersions200=new Map(),isoDisk200=null
 function isoVersion200(r){
  const now=snapshot.project+'|'+snapshot.stamp
  if(isoStamp200!==now){isoStamp200=now;isoVersions200=new Map();isoNone200.clear()}
  if(!isoVersions200.has(r.id)){
-  const all=[r.version||'']
-  if(r.a)for(const x of data){for(let p=data[x.parent];p;p=data[p.parent])if(p===r){all.push(x.file+':'+(x.version||''));break}}
+  const version=x=>(isoDisk200?.snapshot===snapshot?isoDisk200.versions[x.file]:null)??x.version??''
+  const all=[version(r)]
+  if(r.a)for(const x of data){for(let p=data[x.parent];p;p=data[p.parent])if(p===r){all.push([x.file,version(x),x.emb||0,!!x.excluded,x.qty,JSON.stringify(x.poses200)].join(':'));break}}
   let a=5381,b=52711;for(const c of all.join('|')){const n=c.charCodeAt(0);a=(a*33^n)>>>0;b=(b*31+n)>>>0}
   isoVersions200.set(r.id,all.length+'.'+a.toString(36)+b.toString(36))
  }
  return isoVersions200.get(r.id)
 }
-const isoKey200=(r,style)=>JSON.stringify([isoWay200,snapshot.files[r.file]||r.file,+r.emb||0,isoVersion200(r),style,...isoColours200(style)])
+const isoKey200=(r,style,colours=isoColours200(style))=>JSON.stringify([isoWay200,snapshot.files[r.file]||r.file,+r.emb||0,isoVersion200(r),style,...colours])
 const isoStore200=()=>new Promise((done,fail)=>{
  const ask=indexedDB.open('okbspThumbs200',1)
  ask.onupgradeneeded=()=>ask.result.createObjectStore('drawn').createIndex('at','at')
@@ -37,6 +38,7 @@ function isoRemember200(id,value){
 }
 async function isoKeep200(id,value){
  isoRemember200(id,value)
+ isoPaintReady200(id,value)
  try{
   const db=await isoStore200()
   try{
@@ -47,7 +49,7 @@ async function isoKeep200(id,value){
 }
 /** Two pictures, {s: for a table, l: for a panel}, of the view that is loaded in the stage. The drawing is over before the first await, only the packing
  * goes on aside: it takes ten times longer. The next drawing of the stage gives it its own size back. */
-async function isoDraw200(stage,view,style){
+async function isoDraw200(stage,view,style,colours=isoColours200(style)){
  const cz=Math.SQRT1_2,ct=Math.sqrt(2/3),st=Math.sqrt(1/3),pose=new Float32Array([cz,-cz*st,cz*ct,cz,cz*st,-cz*ct,0,ct,st])
  let p=stage.mesh?.vertices
  if(!p){
@@ -58,8 +60,8 @@ async function isoDraw200(stage,view,style){
  const box=[Infinity,Infinity,-Infinity,-Infinity]
  for(let i=0;i<p.length;i+=3)for(const j of [0,1]){const v=(pose[j]*p[i]+pose[3+j]*p[i+1]+pose[6+j]*p[i+2])/30000;if(v<box[j])box[j]=v;if(v>box[2+j])box[2+j]=v}
  const eye=[(box[0]+box[2])/2,(box[1]+box[3])/2,Math.max(box[2]-box[0],box[3]-box[1],1e-4)/2*1.06]
- const [ink,tone]=isoColours200(style),rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
- const sheet=size=>{const c=document.createElement('canvas');c.width=c.height=size;return c}
+ const [ink,tone]=colours,rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)
+ const sheet=size=>{if(typeof document==='undefined')return new OffscreenCanvas(size,size);const c=document.createElement('canvas');c.width=c.height=size;return c}
  const draw=(size,ratio,body,lines)=>{
   const look=new Float32Array(64);for(let i=0;i<16;i++)look.set([...rgb(body),0],i*4)
   stage.size=[size,size,ratio];stage.draw(pose,eye,look,rgb(ink),false,lines)
@@ -77,10 +79,14 @@ async function isoDraw200(stage,view,style){
  let small,large
  stage.thumbnail=true
  try{small=make(128,1.15);large=make(1024,1.05)}finally{stage.size=null;stage.thumbnail=false}
- const pack=c=>new Promise((done,fail)=>c.toBlob(b=>{
-  if(!b)return fail(Error('нет картинки'))
-  const f=new FileReader();f.onload=()=>done(f.result);f.onerror=()=>fail(f.error);f.readAsDataURL(b)
- },style==='wire'?'image/png':'image/webp',.94))
+ const pack=async c=>{
+  const type=style==='wire'?'image/png':'image/webp'
+  const b=c.convertToBlob?await c.convertToBlob({type,quality:.94}):await new Promise(done=>c.toBlob(done,type,.94))
+  if(!b)throw Error('Нет картинки')
+  return new Promise((done,fail)=>{
+   const f=new FileReader();f.onload=()=>done(f.result);f.onerror=()=>fail(f.error);f.readAsDataURL(b)
+  })
+ }
  const [s,l]=await Promise.all([pack(small),pack(large)])
  return {s,l}
 }
@@ -124,11 +130,22 @@ async function isoPump200(){
  }finally{isoGoing200=false}
 }
 /** paint(src) gets the picture of this file, at once when it is ready; nothing comes when «Объём» has not read the model yet. */
-function isoThumb200(key,emb,style,large,valid,paint,fallback){
+function isoThumb200(key,emb,style,large,valid,paint,fallback,target){
  if(!local||!ISO200[style]||!/[.](m3d|a3d)$/i.test(snapshot.files[key]||''))return
+ const run=typeof isoRun200!=='undefined'&&isoRun200
+ if(run?.pending&&run.s===snapshot){
+  run.pending.then(()=>{
+   if(valid()&&snapshot===run.s&&!isoThumb200(key,emb,style,large,valid,paint,fallback,target))fallback()
+  })
+  return true
+ }
  const r=data.find(x=>x.file===key&&(+x.emb||0)===(+emb||0))
  if(!r)return
  const id=isoKey200(r,style),give=made=>{if(valid()){if(made)paint(large?made.l:made.s);else fallback()}}
+ if(target){
+  target.dataset.isoWait200=''
+  target.isoWait200={id,give}
+ }
  if(isoReady200.has(id)){give(isoReady200.get(id));return true}
  if(performance.now()-(isoNone200.get(id)??-1e9)<60000)return
  let job=isoJobs200.get(id)

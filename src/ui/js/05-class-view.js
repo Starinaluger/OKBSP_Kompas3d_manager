@@ -258,9 +258,9 @@ function solidLay200({parts,sorted,hosts,axes},{way='all',own=new Map()}={}){
 }
 const stages200=new Map()
 const SHADERS200=[[FACE200,SHADE200],[EDGE200,LINE200],[PLANE200,CAP200],[DOT200,LINE200],[FACE200,MASK200],[FULL200,RING200],[PLANE200,RED200],[THREAD200,TURNS200],[FACE200,NAME200],[FULL200,COPY200]]
-function classStage200(key){
+function classStage200(key,surface){
  if(stages200.has(key))return stages200.get(key)
- const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true,stencil:key!=='class'})
+ const canvas=surface||document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:true,stencil:key!=='class'})
  if(!gl)return null
  let programs,wavy=[],still=null,stamp=0,full=null,light=[],building=0,part=null,dots=null,reds=[],off=new Set(),own=[],strokesOf=null,mask=null,sections={},turns=null,way=null
  /** Where the lines of every component end, in the pieces of all the lines: for the snapping of «Измерить». */
@@ -323,7 +323,7 @@ function classStage200(key){
   if(me.groups.length)strokesOf={segments,rim,line,vertices,ends:null}
   full=make({pos:vertices,nor:new Int8Array(normals.buffer),tags,order:indices,segments,rim},me.groups,ends)
   // A small part turns quickly as it is.
-  if(me.groups.length&&numbers>6e5)lighten(60)
+  if(key!=='thumb'&&me.groups.length&&numbers>6e5)lighten(60)
  }
  /** One set of buffers: the whole model or a light copy of it. src: the arrays as they were loaded, ends(): where the lines of every component end. */
  function make(src,groups,ends){
@@ -342,7 +342,25 @@ function classStage200(key){
  }
  function free(s){
   for(const x of [s,...s.solos.values()]){x.buffers.forEach(b=>gl.deleteBuffer(b));x.arrays.forEach(a=>gl.deleteVertexArray(a))}
-  s.solos.clear()
+  s.solos.clear();if(s.pale)wipe(s.pale.list)
+ }
+ const wipe=list=>{for(const x of list){x.buffers.forEach(b=>gl.deleteBuffer(b));x.arrays.forEach(a=>gl.deleteVertexArray(a))}}
+ /** The lines of the put out components, [{arrays, counts}] for every list of their numbers: they are not among the lines of a set (fresh). */
+ function paleLines(s,lists){
+  const key=s.turn+'|'+lists.map(l=>l.join()).join('|')
+  if(s.pale?.key===key)return s.pale.list
+  if(s.pale)wipe(s.pale.list)
+  s.pale={key,list:lists.map(who=>{
+   const one={arrays:[],buffers:[],counts:[]}
+   ;[[s.cur.segments,8],[s.cur.rim,10]].forEach(([all,size],k)=>{
+    const ends=s.ends()[k],keep=who.map(i=>all.subarray((i?ends[i-1]:0)*size,Math.max(i?ends[i-1]:0,ends[i])*size)),data=new Int16Array(keep.reduce((n,x)=>n+x.length,0));let at=0
+    for(const x of keep){data.set(x,at);at+=x.length}
+    const array=gl.createVertexArray();gl.bindVertexArray(array);put(gl.ARRAY_BUFFER,data);one.buffers.push(gl.getParameter(gl.ARRAY_BUFFER_BINDING));layout[k]()
+    one.arrays.push(array);one.counts.push(data.length/size)
+   })
+   return one
+  })}
+  gl.bindVertexArray(null);return s.pale.list
  }
  /** Makes a light copy in the pauses of the page. grid: the size of its cells. */
  function lighten(grid){
@@ -362,7 +380,7 @@ function classStage200(key){
   setTimeout(step,300)
  }
  /** Brings a set to where the parts are now and to what of it is seen. Only the set that is drawn: the whole one waits for the end of a movement. */
- function fresh(s){
+ function fresh(s,litEdges=null){
   const now=spread?.now,turn=now?.turn||0
   if(s.turn!==turn){
    s.turn=turn
@@ -383,7 +401,7 @@ function classStage200(key){
    }
    gl.bindVertexArray(null);gl.bindBuffer(gl.ARRAY_BUFFER,s.buffers[0]);gl.bufferSubData(gl.ARRAY_BUFFER,0,s.cur.pos)
   }
-  const key=[...off]+'|'+own+'|'+turn
+  const key=[...off]+'|'+own+'|'+turn+'|'+(litEdges?.join('')||'')
   if(s.key===key)return s
   s.key=key
   for(const x of s.solos.values()){x.buffers.forEach(b=>gl.deleteBuffer(b));x.arrays.forEach(a=>gl.deleteVertexArray(a))}
@@ -391,7 +409,7 @@ function classStage200(key){
   for(const i of own){
    const one={arrays:[],buffers:[],count:[0,0]}
    ;[[s.cur.segments,8],[s.cur.rim,10]].forEach(([all,size],k)=>{
-    const from=i?s.ends()[k][i-1]:0,to=Math.max(from,s.ends()[k][i]),array=gl.createVertexArray()
+    const from=i?s.ends()[k][i-1]:0,to=litEdges&&!litEdges[i]?from:Math.max(from,s.ends()[k][i]),array=gl.createVertexArray()
     gl.bindVertexArray(array);put(gl.ARRAY_BUFFER,all.slice(from*size,to*size));one.buffers.push(gl.getParameter(gl.ARRAY_BUFFER_BINDING));layout[k]()
     one.arrays.push(array);one.count.push(to-from)
    })
@@ -400,9 +418,9 @@ function classStage200(key){
   gl.bindVertexArray(null)
   ;[[s.cur.segments,8],[s.cur.rim,10]].forEach(([all,size],k)=>{
    let data=all
-   if(off.size||own.length){
+   if(off.size||own.length||litEdges){
     const keep=[];let from=0,at=0
-    s.ends()[k].forEach((to,i)=>{if(!off.has(i)&&!own.includes(i)&&to>from)keep.push(all.subarray(from*size,to*size));from=to})
+    s.ends()[k].forEach((to,i)=>{if((!litEdges||litEdges[i])&&!off.has(i)&&!own.includes(i)&&to>from)keep.push(all.subarray(from*size,to*size));from=to})
     data=new Int16Array(keep.reduce((n,x)=>n+x.length,0));for(const x of keep){data.set(x,at);at+=x.length}
    }
    gl.bindBuffer(gl.ARRAY_BUFFER,s.buffers[4+k]);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);s.count[2+k]=data.length/size
@@ -677,19 +695,19 @@ function classStage200(key){
   * cut: the planes [x, y, z, how far] that cut the whole model, an array with notch (CUT200); cuts: the same for single components by their numbers, edge: the numbers of the outlined ones, ring: its colour,
   * tint: for every component null or {rgb, glass: how much is seen through it, 0 to 1}, picks: the numbers of the chosen ones, green and outlined,
   * fade: for every component put out how much of it is seen all the same, 0 to 1. */
- function draw(turn,eye,look,ink,some,lines,cut,selected,focus,cuts,edge,ring,tint,picks,fade,other,trail,rough){
+ function draw(turn,eye,look,ink,some,lines,cut,selected,focus,cuts,edge,ring,tint,picks,fade,other,trail,rough,edges=true,ghosts=null){
   const green=picks?.length?{rgb:[.33,.85,.45],glass:0}:null
   if(!full||gl.isContextLost())return
-  const set=pickSet(eye[2],rough),{arrays,count,groups,solos}=fresh(set),quick=set!==full
+  const set=pickSet(eye[2],rough),groups=set.groups,quick=set!==full
   if(quick)selected=null
-  const seen=near(turn,eye),wide=groups.length?groups:[{n:count[0],offset:0}],planes=new Map(),planeOf=i=>{if(!planes.has(i))planes.set(i,shift(i,cuts?.get(i)||null));return planes.get(i)}
+  const seen=near(turn,eye),wide=groups.length?groups:[{n:set.count[0],offset:0}],planes=new Map(),planeOf=i=>{if(!planes.has(i))planes.set(i,shift(i,cuts?.get(i)||null));return planes.get(i)}
   const s0=a=>[...a]
   // size: [w, h, ratio] of a picture made aside (99-solid-thumb200.js), else the canvas is as large as its place on the page.
   const ratio=me.size?.[2]||devicePixelRatio||1,w=me.size?.[0]||Math.round(canvas.clientWidth*ratio),h=me.size?.[1]||Math.round(canvas.clientHeight*ratio)
   if(!w||!h)return
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   // The same as the last time but for the outline: the finished picture is put back.
-  const key=!quick&&!me.size&&me.groups.length>1&&JSON.stringify([w,h,stamp,s0(turn),eye,s0(look),ink,some,lines,cut,cut?.notch,selected,focus,[...cuts||[]].map(([i,s])=>[i,s,s.notch]),picks,fade,other,trail,[...off],own,spread?.now])
+  const key=!quick&&!me.size&&me.groups.length>1&&JSON.stringify([w,h,stamp,s0(turn),eye,s0(look),ink,some,lines,edges,ghosts,cut,cut?.notch,selected,focus,[...cuts||[]].map(([i,s])=>[i,s,s.notch]),picks,fade,other,trail,[...off],own,spread?.now])
   const same=key&&still?.key===key&&still.tint===tint
   if(!same&&still)still.key=''
   gl.viewport(0,0,w,h);gl.colorMask(true,true,true,true);gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -697,6 +715,8 @@ function classStage200(key){
   const side=Math.min(w,h),view=[eye[0],eye[1],side/w/eye[2],side/h/eye[2]]
   const highlight=focus&&groups.length,markedParts=green&&new Set(picks),hits=highlight&&new Set(focus.places||focus.ids)
   const lit=(g,i)=>markedParts?.has(i)||(focus.places?hits.has(i):g.ids.some(id=>hits.has(id)))
+  // Keep edges only on the highlighted components, not the transparent context.
+  const drawn=fresh(set,edges&&highlight?groups.map((g,i)=>+lit(g,i)):null),{arrays,count,solos}=drawn
   const layers=[{cut,base:cut,arrays,count,all:!off.size&&!solos.size&&!seen,has:i=>!off.has(i)&&!solos.has(i)&&(!seen||seen[i])}]
   for(const [i,s] of solos)if(!off.has(i)&&(!seen||seen[i]))layers.push({cut:planeOf(i),base:cuts?.get(i),own:i,arrays:[arrays[0],...s.arrays],count:s.count,has:k=>k===i})
   // By one plane most parts are either whole or gone: the gone ones are not drawn, the whole ones need no counting of their faces (caps).
@@ -808,7 +828,8 @@ function classStage200(key){
   // What is lit inside the part is seen through it.
   if(some&&!lines)pass(0,true,.3,true)
   if(lines&&!me.thumbnail)strokes(false,.3,true)
-  if(highlight)pass(0,false,.115,false,true);else strokes(false,1)
+  if(highlight)pass(0,false,.115,false,true)
+  if(edges||lines)strokes(false,1)
   // The outlines in the sections: pale: of what is put out and still seen through.
   const contour=(pale,thread)=>{
    if(!(cut||cuts?.size)||lines||!me.mesh)return
@@ -882,6 +903,18 @@ function classStage200(key){
     }
    }
    gl.depthMask(false);contour(true)
+   // «Линии на скрытых»: as pale as the parts themselves, but still to be seen. One call for the parts of one paleness and one section.
+   if(ghosts){
+    const by=new Map()
+    for(const i of [...off].sort((a,b)=>a-b))if(fade[i]>0){const k=fade[i]+'|'+(cuts?.has(i)?i:'');if(!by.has(k))by.set(k,[]);by.get(k).push(i)}
+    const lists=[...by.values()]
+    paleLines(drawn,lists).forEach((one,j)=>{
+     const i=lists[j][0],plane=planeOf(i)||cut||null,{p,at}=program(1,plane)
+     gl.useProgram(p);gl.depthFunc(gl.LEQUAL);gl.uniformMatrix3fv(at.turn,false,turn);gl.uniform4fv(at.eye,view);clip(at,plane);gl.uniform4fv(at.look,new Float32Array(64));gl.uniform1i(at.only,0);gl.uniform1i(at.some,0);gl.uniform1i(at.signs,0)
+     gl.uniform3fv(at.ink,ghosts.slice(0,3));gl.uniform2f(at.size,w,h);gl.uniform1f(at.width,1.15*ratio);gl.uniform1f(at.alpha,Math.min(1,.4+.75*fade[i])*ghosts[3])
+     one.arrays.forEach((a,k)=>{if(one.counts[k]){gl.bindVertexArray(a);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,one.counts[k])}})
+    })
+   }
   }
   if(dots&&!spread){
    const {p,at}=programs[3]
@@ -993,8 +1026,10 @@ function classStage200(key){
  try{init()}catch{return null}
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault())
  canvas.addEventListener('webglcontextrestored',()=>{const was=[...off],kept=own;init();load(part);hide(was);split(kept);me.restored?.();me.changed?.()})
- new ResizeObserver(()=>me.changed?.()).observe(canvas)
- new MutationObserver(()=>me.changed?.()).observe(document.documentElement,{attributes:true})
+ if(!surface){
+  new ResizeObserver(()=>me.changed?.()).observe(canvas)
+  new MutationObserver(()=>me.changed?.()).observe(document.documentElement,{attributes:true})
+ }
  stages200.set(key,me)
  return me
 }
@@ -1006,7 +1041,7 @@ function classView200(host,shown=()=>{},plain=false){
  /** Something moves: a big model is drawn by its light copy until it stands still. */
  const hurry=()=>{rough=true;clearTimeout(calm);calm=setTimeout(()=>{rough=false;later()},180)}
  const framed=new Set()
- let focusIds=[],places=null,tint=null,fade=null,part=null,hot=[],frame=0,eye=[0,0,WHOLE],bare=false,stage=null,dragged=false,pivot=[0,0,0]
+ let focusIds=[],places=null,tint=null,fade=null,part=null,hot=[],frame=0,eye=[0,0,WHOLE],bare=false,edges=true,ghosts=0,stage=null,dragged=false,pivot=[0,0,0]
  // The rows: to the right, up, to the eye. The part is seen as it is, not in a mirror.
  const home=(()=>{const cz=Math.cos(-.7854),sz=Math.sin(-.7854),ct=Math.cos(.6155),st=Math.sin(.6155);return [cz,sz*st,-sz*ct,-sz,cz*st,-cz*ct,0,ct,st]})()
  let pose=home
@@ -1050,7 +1085,7 @@ function classView200(host,shown=()=>{},plain=false){
   if(loose&&!fast){ruler.explode(stage.settle(),stage.shift);loose=false}
   ruler?.paint(matrix,eye)
   if(ruler)stage.split([...ruler.cuts.keys()])
-  stage.draw(matrix,eye,look,aside?.ink||colour('ink'),!!hot.length,bare,ruler?.cut,ruler?.selected,places||focusIds.length?{ids:focusIds,places}:null,ruler?.cuts,ruler?.over,(ruler?.over||ruler?.picks.length)&&colour('over'),tint,ruler?.picks,fade,plain?colour('over'):null,plain?{all:trails,ink:aside?.line||colour('line')}:null,fast)
+  stage.draw(matrix,eye,look,aside?.ink||colour('ink'),!!hot.length,bare,ruler?.cut,ruler?.selected,places||focusIds.length?{ids:focusIds,places}:null,ruler?.cuts,ruler?.over,(ruler?.over||ruler?.picks.length)&&colour('over'),tint,ruler?.picks,fade,plain?colour('over'):null,plain?{all:trails,ink:aside?.line||colour('line')}:null,fast,edges,ghosts?[...aside?.ink||colour('ink'),ghosts]:null)
   if(!aside)for(const fn of framed)fn()
  }
  const later=quick=>{if(quick===true)hurry();frame||=requestAnimationFrame(paint)}
@@ -1297,6 +1332,7 @@ function classView200(host,shown=()=>{},plain=false){
   threads(list){winds=list;stage?.threads(list);later()},
   marks(points,whole){stage?.mark(points,whole);later()},
   /** Only the lines, without the surfaces. */
+  edges(on,pale=ghosts){if(edges!==on||ghosts!==pale){edges=on;ghosts=pale;later()}},
   lines(on){if(bare!==on){bare=on;later()}},
   /** Are there surfaces for this line? */
   tags:text=>part?viewTags200(text).filter(t=>part.used.includes(t)):[]

@@ -4,6 +4,8 @@ function solidAssembly200(r){return !!r?.a&&data[r.id]===r&&/[.]a3d$/i.test(snap
 // With «СБ» pressed the assembly stays in the frame and the chosen row is lit in it; without it every row shows itself.
 function solidRoot200(s,row){
  if(!s.volume200||!row||s.field200||document.body.dataset.view190)return null
+ const g=s.force200?.graph
+ if(g&&s.force200.uid===row.uid&&graphVolume200()===s&&solidAssembly200(data[g.frame]))return data[g.frame]
  if(!s.sb)return solidAssembly200(row)?row:null
  let near=null
  for(let p=row;p;p=data[p.parent])if(solidAssembly200(p)){
@@ -30,7 +32,7 @@ function solidSwitch200(s){
  const r=s.solidRow
  b.dataset.pinned=s.volume200?'1':'0'
  b.disabled=!s.volume200&&(!!s.field200||!!document.body.dataset.view190||!(solidPart200(r)||solidAssembly200(r)))
- b.title=(s.volume200?'Вернуть чертежи':b.disabled?'Выберите деталь или сборку в структуре':'Показывать модели вместо чертежей')+'\nОбъём — модель выбранной строки\nОбъём + СБ — вся сборка, выбранная строка подсвечена'
+ b.title=(s.volume200?'Вернуть чертежи':b.disabled?'Выберите деталь или сборку в структуре':'Показывать модели вместо чертежей')+'\nПри открытии сборки рядом с деревом или графом включается СБ. Отожмите СБ для просмотра по одной детали.\nОбъём + СБ — вся сборка, выбранная строка подсвечена'
  solidState200(s.box,s.model?s.dock?.solid200:null)
 }
 // «Сечение» and «Изолировать» in the menu of «Структура» (the user's request of 2026-12-30): at once when «Объём» shows these rows, otherwise it is
@@ -72,6 +74,11 @@ function solidClick200(s){
  const b=s.box.querySelector('[data-look200=solid]'),r=s.solidRow
  if(b.disabled)return
  s.volume200=b.getAttribute('aria-pressed')!=='true'
+ // Opening an assembly beside the linked tree or graph pins it. Pressing СБ again still releases it.
+ if(s.volume200&&!s.sb&&solidAssembly200(r)&&look.dock36&&!apart200()&&!document.body.dataset.view190){
+  const which=['main','other'].find(w=>stripOf200(halfView200(w))===s.n)
+  if(which&&['tree','graph'].includes(halfView200(which==='main'?'other':'main')))return sbFilter200(which,r)
+ }
  s.volumeRoot=s.volume200&&s.sb&&solidAssembly200(r)?r.uid:null
  if(!r)return solidSwitch200(s)
  s.force200={uid:r.uid,model:s.volume200||!hasSheet200(r)}
@@ -153,11 +160,12 @@ function solidHost200(dock,picture){
  view.inspected(kept=>{if(!kept)leave()})
  view.picked(list=>{const ids=[...new Set(list.map(i=>s.groups[i][1].at(-1)))];if(!ids.length&&!s.mine.length)return;s.mine=ids;if(s.bySign||ids.length){s.bySign=s.byFind=false;s.hit=-1;s.focusIds=[];view.focus([]);describe()}else aim();solidTree200(ids);solidSheet200(ids);mass.paint()})
  const parts=solidParts200(host,hid,{fade:()=>fade(),groups:()=>s.groups,root:()=>s.row,out:()=>out,outline:view.outline,picks:view.picks,unpick:view.unpick,section:(...args)=>view.section(...args),uncut:view.uncut,cut:view.cut,isolate:list=>isolate(list),reread:r=>ask(true,++s.turn,true,false,r)})
- const fades=solidFades200(hid,{fade:()=>fade()})
+ const fades=solidFades200(hid,{fade:()=>fade()}),pale=solidPaleRow200(hid)
  solidHelp200(host,tools)
  const paints=solidPaint200(tools,{groups:()=>s.groups,row:()=>host.classList.contains('on200')?s.row:null,tint:view.tint})
  const threads=solidThreads200(tools,{mesh:view.mesh,show:view.threads,rows:v=>v.groups?.length?v.groups.map(([,path])=>data[path.at(-1)]):[s.row]})
- const s=dock.solid200={host,row:null,turn:0,mine:[],found:null,byFind:false,
+ view.edges(look.solidEdges200!==false,solidPale200())
+ const s=dock.solid200={host,edges:view.edges,row:null,turn:0,mine:[],found:null,byFind:false,
   focus(ids){
    // Chosen in the picture itself: they are outlined there already, nothing goes pale.
    if(ids.length&&s.mine.length&&ids.every(id=>s.mine.includes(id)))return
@@ -244,6 +252,7 @@ function solidHost200(dock,picture){
  analysis.append(measure,section,explode);display.append(paint,threads.button,steps.signs,help)
  panels.setAttribute('aria-label','Проверка сборки')
  bar.append(analysis,display,panels);tools.prepend(bar,slider,back,lone)
+ solidFloats200(host,side,tools,slider,bar)
  new ResizeObserver(()=>host.style.setProperty('--bar200',bar.offsetHeight+'px')).observe(bar)
  back.onclick=()=>isolate(null);lone.onclick=()=>isolate(s.found)
  function isolate(list){
@@ -255,11 +264,11 @@ function solidHost200(dock,picture){
  function sources(){
   const strip=Object.values(strips200).find(x=>x.dock===dock&&x.box&&!x.box.hidden)
   if(!strip?.volume200||!s.groups?.length)return []
-  if(!strip.sb)return [strip.n===2?'strip2':'strip']
-  return window.apart200?.()?['sb']:['sb',...new Set(['main','other'].map(halfView200).filter(v=>v.startsWith('tree')))]
+  const own=strip.sb?'sb':strip.n===2?'strip2':'strip'
+  return window.apart200?.()?[own]:[own,...new Set(['main','other'].map(halfView200).filter(v=>v.startsWith('tree')))]
  }
  function seek(){
-  const views=sources(),query=JSON.stringify(views.map(v=>findText200(v).trim().toLowerCase()))
+  const views=sources(),query=JSON.stringify(views.map(v=>[v,findText200(v).trim().toLowerCase(),...findChips200(v)]))
   const changed=s.lastQuery!==query
   s.lastQuery=query
   const now=s.groups?.length?solidFound200(s.groups,s.row,views,hidden):null
@@ -296,14 +305,14 @@ function solidHost200(dock,picture){
   eyed=only?s.groups.flatMap((g,i)=>only.has(i)?[]:[i]):out.flatMap((x,i)=>x?[i]:[])
   hidden=new Set([...(only?eyed:eyed.filter(i=>!s.groups[i][1].slice(out[i].k+1).some(id=>s.focusIds?.includes(id)))),...steps.hidden()])
   s.visibleCount=(s.groups?.length||0)-hidden.size;view.hide([...hidden])
-  fade();const n=fades.paint(out)+parts.paint();hidTab.count(n);hid.firstChild.hidden=n>0
+  fade();const n=fades.paint(out)+parts.paint();hidTab.count(n);hid.firstChild.hidden=n>0;pale(n>0)
  }
  // A line of the specification in the other half: every part it stands for is lit, what was chosen in the picture is let go.
  window.addEventListener('sheetLit200',e=>{if(window.apart200?.())return;const ids=e.detail.filter(id=>s.groups?.some(([,path])=>path.includes(id)));if(ids.length&&host.classList.contains('on200')&&host.offsetParent){s.mine=[];view.unpick();s.focus(ids)}})
  window.addEventListener('eye200',()=>{if(!s.groups)return;eye();seek();aim();describe();recount();syncFinds200()})
  window.addEventListener('kinds200',()=>{
   if(!s.groups||!host.isConnected||!host.classList.contains('on200'))return
-  if(!window.apart200?.()&&sources().includes('tree')&&!selected.size&&anchor==null&&s.focusIds?.length&&!s.mine.length)s.focus([])
+  if(!window.apart200?.()&&sources().some(v=>v.startsWith('tree'))&&!selected.size&&anchor==null&&s.focusIds?.length&&!s.mine.length)s.focus([])
   const now=kinds(),changed=s.kinds!==JSON.stringify(now)
   if(changed){eye(now);recount()}
   if(seek()||changed){aim();describe();mass.paint()}

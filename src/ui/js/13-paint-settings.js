@@ -90,7 +90,8 @@ function advanced33(){
   switch74('dock36','Панель предпросмотра',look.dock36)+
   setting74('Источник',select('geo36',opt({thumb:'Миниатюра',draw:'Отрисовка линиями'},look.geo36?'draw':'thumb')))+
   setting74('Вид по умолчанию',select('side36',opt(Object.fromEntries(['auto',sideChoice39(),...views36].map(v=>[v,viewTitle39(v)])),sideChoice39())),'Авто берёт первый пользовательский вид модели')+
-  setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии',...ISO200},look.thumbStyle||'normal')),'Изометрия рисуется из кэша «Объёма». Если модель ещё не читали, остаётся картинка из файла')+
+  setting74('Стиль миниатюр',select('thumbStyle',opt({normal:'Исходный',edge:'Контрастные линии',...ISO200},look.thumbStyle||'normal')),'Линейные миниатюры готовятся в фоне. До готовности видна картинка из файла')+
+  switch74('autoIso200','Готовить изометрию в фоне при открытии проекта',look.autoIso200!==false)+
   switch74('pair41','Вторая проекция в режиме линий',look.pair41!==false)+
   switch74('hoverPdf','Показывать PDF, если он есть',look.hoverPdf)+
   switch74('sharpSpw111','Чёткие листы спецификаций',look.sharpSpw111!==false,'Нужен запущенный КОМПАС')+
@@ -131,6 +132,10 @@ function read33(){
  cancel33()
  look.geo36=$('geo36').value==='draw'
  if(sideChoice39()!==$('side36').value||look.geo36!==previous36||$('pair41').checked!==(look.pair41!==false)||$('thumbStyle').value!==look.thumbStyle&&!!look.thumbStyle)overrides36.clear()
+ if((look.autoIso200!==false)!==$('autoIso200').checked){
+  look.autoIso200=$('autoIso200').checked
+  isoSchedule200(snapshot)
+ }
  look.pair41=$('pair41').checked
  for(const [id,key] of [['toast200','toastOff200'],['sound200','soundOff200'],['homeTips200','homeTipsOff200'],['feed200','feedOff200']])if($(id).checked)delete look[key];else look[key]=true
  if(homeVisible56)homeTip200(0)

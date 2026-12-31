@@ -45,10 +45,10 @@ function sbChips200(s){
  for(const k of ['all','model'])s.box.querySelector('[data-look200='+k+']').disabled=!!s.sb
 }
 // The button «СБ» of «Просмотр»: only the assembly drawings, a second press brings all the sheets back. PDF | CDW stays as it was.
-function sbFilter200(which){
+function sbFilter200(which,opening=null){
  rowWalk200=false
  const on=halfView200(which)!=='sb',cdw=!!look.stripCdw200,rest=halfView200(which==='main'?'other':'main')
- const volume=inStrip200(stripNo200(halfView200(which))||1,()=>strip190.volume200),row=data[anchor]
+ const volume=inStrip200(stripNo200(halfView200(which))||1,()=>strip190.volume200),row=opening||data[anchor]
  if(on&&look.dock36&&rest==='sb')return noteStatus('«СБ» уже включён в соседнем «Просмотре»')
  if(on){strips200[2].volume200=volume;strips200[2].volumeRoot=null}
  chooseView190(which,on?'sb':'strip')
@@ -56,7 +56,7 @@ function sbFilter200(which){
   // «Объём» stays on: with «СБ» the whole assembly with the chosen row lit, without it the parts one by one (solidRoot200).
   const s=strip190
   if(!!s.volume200!==!!volume||volume){
-   s.volume200=volume;s.volumeRoot=null
+   s.volume200=volume;s.volumeRoot=opening?.uid??null
    if(s.box&&row&&data[row.id]===row){s.force200=null;s.model200=null;stripView200(row)}
   }
   if(!!look.stripCdw200===cdw)return

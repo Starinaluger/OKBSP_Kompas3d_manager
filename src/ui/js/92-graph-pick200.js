@@ -2,10 +2,31 @@
 // drawing or a specification by its sheet. The row is chosen in the whole program, the graph keeps its centre (webPanel200, hold200).
 // strip.force200 = {uid, key, model}: what the strip shows of the row while that row is the chosen one (42-strip190.js).
 // Returns what to say in the bar of the graph when there is nothing to show it with.
-function graphSee200(r,key,model){
+// The current assembly stays in the frame. Row ids identify occurrences, even for repeated filenames.
+function graphVolume200(){
+ if(!look.dock36||document.body.dataset.view190||apart200())return
+ const views=Object.values(halfViews190())
+ if(!views.includes('graph'))return
+ const s=strips200[views.map(stripNo200).find(Boolean)]
+ if(s?.volume200&&s.box&&!s.box.hidden&&!s.field200)return s
+}
+function graphAim200(s,r,exact){
+ const chain=[]
+ for(let p=r;p;p=data[p.parent])if(solidAssembly200(p))chain.push(p)
+ if(!chain.length)return
+ const frame=chain.find(p=>p.uid===s.dock?.solid200?.row?.uid)||chain.at(-1)
+ const focus=exact||r.a?r:chain[0]
+ return {frame:frame.id,focus:focus.id}
+}
+function graphDetail200(r){
+ if(r&&!r.a&&graphVolume200())graphSee200(r,'',true,true)
+}
+function graphSee200(r,key,model,exact=false){
  const v=halfViews190(),full=!!document.body.dataset.view190
- const n=winDock200()&&!full?1:!look.dock36||full?0:twoStrips200()?activeStrip200:stripOf200(v.main)||stripOf200(v.other),apart=apart200(),was=once200
- if(n)strips200[n].force200={uid:r.uid,key:model?'':key,model}
+ const volume=model&&graphVolume200()
+ if(model&&apart200()&&Object.values(v).includes('graph'))return ''
+ const n=volume?volume.n:winDock200()&&!full?1:!look.dock36||full?0:twoStrips200()?activeStrip200:stripOf200(v.main)||stripOf200(v.other),apart=apart200(),was=once200
+ if(n)strips200[n].force200={uid:r.uid,key:model?'':key,model,graph:volume?graphAim200(volume,r,exact):null}
  once200=true
  try{
   selectInTree180(r)

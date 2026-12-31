@@ -15,7 +15,8 @@ function torn200(r){
   return [{k,now,own,bad,text,fix:own!==''&&canSection130(r)}]
  })
 }
-const tornBad200=r=>torn200(r).filter(x=>x.bad).map(x=>x.text)
+// With the drawing that is not written in the model (94-model-docs200.js): one list for the mark, «Замечания» and the search.
+const tornBad200=r=>[...torn200(r).filter(x=>x.bad).map(x=>x.text),...modelSay200(r)]
 // The same for the rows of a sheet: a row may stand for several components, the worst of them speaks.
 function tornIssues200(s){
  const links=(s.links||links150(s)).byRow,out=[]

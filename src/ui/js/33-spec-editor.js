@@ -113,7 +113,7 @@ function fillKeep200(d,s){
  return own.length
 }
 function draft150(assembly){
- const base='specEditor150:'+snapshot.project
+ const base='specEditor150:v2:'+snapshot.project
  const key=assembly.parent==null?base:base+':'+JSON.stringify([assembly.file||assembly.uid,assembly.emb||0])
  let state=projects150.get(key)
  if(!state){
@@ -121,7 +121,7 @@ function draft150(assembly){
   draft.base=base200(draft)
   try{
    const saved=JSON.parse(localStorage.getItem(key))
-   if(Array.isArray(saved?.rows)&&saved.stamp){draft=saved;fresh=null;legacy=!saved.base}
+   if(Array.isArray(saved?.rows)&&saved.stamp&&!draftState2()?.waiting.some(x=>x.id==='sheet|'+key)){draft=saved;fresh=null;legacy=!saved.base}
   }catch{}
   state={key,draft,fresh,legacy,undo:[],closed:new Set(),query:'',section:0,result:'',busy:false}
   projects150.set(key,state)
@@ -131,6 +131,7 @@ function draft150(assembly){
  return state
 }
 function persist150(s){
+ centerBadge200()
  try{localStorage.setItem(s.key,JSON.stringify(s.draft))}catch{}
 }
 function mutate150(fn,redraw=true){
@@ -371,7 +372,7 @@ function sheetMapped200(result){
   for(const row of d.rows)for(const uid of row.src||[])for(const k of wrote.get(uid)||[])if(was.has(row.id))row[k]=was.get(row.id)[k]
   for(const row of [...d.rows,...d.base?.rows||[]])if(row.src?.length)row.src=row.src.map(to)
  }
- const own='specEditor150:'+snapshot.project
+ const own='specEditor150:v2:'+snapshot.project
  for(const key of Object.keys(localStorage))if((key===own||key.startsWith(own+':'))&&!projects150.has(key))try{
   const d=JSON.parse(localStorage.getItem(key))
   if(Array.isArray(d?.rows)){follow(d);localStorage.setItem(key,JSON.stringify(d))}

@@ -72,6 +72,7 @@ function render(foldId=null){
  dumb200=more&&side200!==toolSide200()
  try{renderSide200(foldId)}finally{dumb200=false}
  if(more&&!own200now)laterSide200(3-side200)
+ if($('dlg').classList.contains('pinnedCard2'))queueMicrotask(refreshPinned2)
 }
 // Folding, search, chips, sorting and the assembly change one table only: the other one keeps its rows and takes the ticks.
 var own200now=false

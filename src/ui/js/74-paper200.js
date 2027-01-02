@@ -17,12 +17,13 @@ function fileTips200(p){
  ]
 }
 function fileSwitch200(){
- const s=strip190,p=s.pages[s.current],cdw=!!look.stripCdw200
+ const s=strip190,p=s.bare200?null:s.pages[s.current],cdw=!!look.stripCdw200
  if(!s.box)return
  const file=s.box.querySelector('[data-look200=cdw]'),paper=s.box.querySelector('[data-look200=pdf]')
  text130(file,p?.spec?'SPW':'CDW')
  const tips=fileTips200(p)
- paper.title=tips[0];file.title=tips[1]
+ const hint=s.bare200&&stripWire200(s.solidRow)?'Чертежа нет. В просмотре доступна изометрия. Следующий лист откроется в режиме ':''
+ paper.title=hint?hint+'PDF':tips[0];file.title=hint?hint+'CDW':tips[1]
  file.setAttribute('aria-pressed',String(cdw));paper.setAttribute('aria-pressed',String(!cdw))
  solidSwitch200(s)
  s.box.classList.toggle('pdf200',!cdw)

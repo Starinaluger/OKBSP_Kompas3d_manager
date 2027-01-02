@@ -53,6 +53,13 @@ class Handler(BaseHTTPRequestHandler):
         self.server.last=time.monotonic()
         if self.path=='/ping':return self.reply(200,'')
         if solo200 and self.path not in SOLO200:return self.reply(403,'Этого нет в отдельном классификаторе')
+        if self.path=='/videoSave2':
+            try:
+                meta=dict(length=int(self.headers.get('Content-Length',0)),name=self.headers.get('X-Video-Name','')[:1500])
+                result=logged200(self.path,meta,lambda:operation(self.path,dict(meta,stream=self.rfile)))
+                self.reply(200,json.dumps(result,ensure_ascii=False),'application/json')
+            except Exception as e:self.reply(400,str(e))
+            return
         if self.path=='/classModel71':
             # A model dropped on the classifier: 19-class71.py.
             try:
@@ -191,18 +198,18 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(200,json.dumps(state,ensure_ascii=False),'application/json')
             except Exception as e:self.reply(400,str(e))
             return
-        if sid and self.path not in ('/clipboard','/notify200','/materials','/templates200','/project79','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
+        if sid and self.path not in ('/clipboard','/notify200','/materials','/templates200','/project79','/solidNotes2','/notes','/prefs','/tabs','/add','/select','/close','/home56'):
             if sid not in projects:return self.reply(409,'Откройте проект заново')
             select_tab(sid)
-        if self.path in ('/class71','/solid200','/pictureSave200','/showParts200','/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/modelLinks200','/modelBind200','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
+        if self.path in ('/saveView2','/draftCheck2','/class71','/solid200','/pictureSave200','/guideQr2','/assemblyGuide2','/showParts200','/stale200','/dims200','/clipboard','/notify200','/links112','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/sheetPdf200','/closeDoc200','/specNumber200','/record200','/graph200','/datasheet200','/templates200','/materials','/project79','/home56','/change46','/repair45','/modelLinks200','/modelBind200','/folder43','/layers','/views','/projection','/savePalette','/palette','/cdw','/preflight','/history','/solidNotes2','/notes','/prefs','/tabs','/add','/select','/close','/excel','/showExcel','/pin','/apply','/update','/audit','/export','/print','/remove','/trash','/restore'):
             try:
                 size=int(self.headers.get('Content-Length',0))
                 if size>32000000:raise ValueError('Слишком много объектов')
                 params=json.loads(self.rfile.read(size) or '{}')
-                self.server.writing=self.path in ('/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/datasheet200','/change46','/repair45','/modelBind200','/savePalette','/projection','/cdw','/history','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
+                self.server.writing=self.path in ('/saveView2','/files111','/specPreview','/spwSheet200','/spwStamp200','/notices200','/specFormats200','/specDocuments200','/specOrigin200','/specNumber200','/datasheet200','/change46','/repair45','/modelBind200','/savePalette','/projection','/cdw','/history','/solidNotes2','/notes','/prefs','/apply','/remove','/trash','/restore','/excel','/export','/print')
                 try:
                     # The hidden КОМПАС may have the same files open: a writing waits for the end of its reading, as it did in one line.
-                    if self.server.writing and self.path not in ('/notes','/prefs','/savePalette','/history'):
+                    if self.server.writing and self.path not in ('/solidNotes2','/notes','/prefs','/savePalette','/history'):
                         with solid_wait200:result=logged200(self.path,params,lambda:operation(self.path,params))
                     else:result=logged200(self.path,params,lambda:operation(self.path,params))
                 finally:self.server.writing=False

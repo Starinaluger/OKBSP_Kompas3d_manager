@@ -202,13 +202,14 @@ function solidParts200(host,place,view){
  return {
   paint,
   /** i: the component under the mouse, more: the menu of the picture itself. */
-  menu(e,i,more){
+  menu(e,i,more,except=null){
    const groups=view.groups(),id=groups[i][1].at(-1),r=data[id],same=groups.flatMap(([,path],k)=>path.at(-1)===id?[k]:[]),name=solidName200(r)
    if(!r)return more()
    const picks=view.picks()
    if(picks.length>1&&picks.includes(i)){
     const list=[...picks],cut=list.some(view.cut)
     return openMenu(e,'Выбрано деталей · '+list.length,[
+     ...(except?[except,null]:[]),
      ['Скрыть выбранные',()=>these(list)],
      ['Изолировать выбранные',()=>view.isolate(list)],
      ['Сечение выбранных вместе',()=>{view.unpick();view.section(list,name+' и ещё '+(list.length-1))}],
@@ -216,6 +217,7 @@ function solidParts200(host,place,view){
      ['Снять выбор',view.unpick]],null)
    }
    openMenu(e,name,[
+    ...(except?[except,null]:[]),
     ...(same.length>1?[['Скрыть только этот',()=>one(r,same.indexOf(i),true)],['Скрыть все такие · '+same.length,()=>eyeTurn200([r],true)]]:[['Скрыть',()=>eyeTurn200([r],true)]]),
     ['Изолировать',()=>view.isolate([i])],
     [view.cut(i)?'Ещё одно сечение детали':'Сечение детали',()=>view.section([i],name)],

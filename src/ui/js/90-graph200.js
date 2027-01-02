@@ -10,7 +10,7 @@ function graphHtml200(plan,chosen=null){
   const names=[...new Set(list.map(x=>x.name))],short=names.slice(0,4).join(', ')+(names.length>4?' и ещё '+(names.length-4):'')
   return '<div title="'+esc(list.map(x=>x.name+' · '+x.say).join('\n'))+'"><span>'+title+'</span><b>'+esc(short)+'</b><em class="'+state[0]+'">'+state[1]+'</em></div>'
  }
- const part=(act,state)=>Object.entries(graphTitle200).map(([kind,title])=>line(title,files.filter(x=>x.act===act&&x.kind===kind),state)).join('')
+ const part=(act,state)=>Object.entries(graphTitle200).map(([kind,title])=>line(title,files.filter(x=>x.act===act&&x.kind===kind),kind==='pdf'&&act==='old'&&$('modelPdf200')?.checked?['muted','обновится при изменении чертежа или СП']:state)).join('')
  const html=part('write',['','запишется'])+part('old',['muted','останется прежним'])+part('outside',['warn','проверьте сами'])
  return (html?'<div class="places200">'+html+'</div>':'')+(plan.unread?'<p class="muted">Ссылки прочитаны не у всех файлов папки: '+plan.unread+'. Перед записью программа проверит и их.</p>':'')
 }
@@ -495,6 +495,8 @@ function webMount200(box,r,net,host){
   }
  }
  // ---- the picture
+ const fullCard='<button type="button" class="open200" data-web200="card" title="Развернуть карточку объекта" aria-label="Развернуть карточку объекта">'+
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7m-3 9H4v-6m0 6 7-7"/></svg></button>'
  const rowOf=n=>n===me?r:data.find(x=>x.parent===r.id&&x.file&&x.filename===n.file)||data.find(x=>x.file&&x.filename===n.file),open=n=>n.key?'<button type="button" class="open200" data-web200="open" title="Открыть в КОМПАСе" aria-label="Открыть в КОМПАСе · '+esc(n.name)+'">'+icon('box')+'</button>':''
  // A library or a local component has no model of the project behind it: a tick would say nothing.
  const ticked=up&&own&&!r.excluded&&!baseName77(r.filename).toLowerCase().startsWith('plib_'),tick=k=>!ticked?'':r.src200?.[k]===false&&(r[k]||r.own200?.[k])&&['name','mark'].includes(k)&&canSection130(r)?'<button type="button" class="tick200" data-web200="tie" data-tie200="'+k+'"></button>':tickHtml200(r[k]==null||r[k]===''?null:r.src200?.[k],'в сборке',k==='mass'||k==='mat'?'. Вернуть связь можно в КОМПАСе: свойства компонента, галочка «Источник»':'')||'<span class="tick200 none"></span>'
@@ -567,7 +569,7 @@ function webMount200(box,r,net,host){
   const signed=inside.length?signs():null
   const same=(own?data.filter(x=>x.file===r.file&&(x.emb||0)===(r.emb||0)):[r]).filter(x=>!x.excluded),count=same.reduce((n,x)=>n+x.total,0)
   const say=[r.a?'сборка':own?types64[typeKey64(r)][0].toLowerCase():'виртуальная позиция',own&&!inProject83(r)?'только чтение':'',r.excluded?'исключён из расчётов':''].filter(Boolean).join(' · ')
-  return '<section class="node200 me200'+(!key||me.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+me.id+'"><div class="head200">'+graphBadge200('',r)+'<b>'+esc(own?baseName77(r.filename):plain150(r.name||'Без имени'))+'</b>'+(own&&outer200(r)?outerHtml200:'')+open(me)+'</div>'+(own?'<div class="top200">'+thumbCell(r)+'<div>':'')+'<span class="say200">'+esc(say)+'<span data-sum200></span></span>'+(own?'<span class="path200">'+esc(r.filename)+'</span></div></div>':'')+
+  return '<section class="node200 me200'+(!key||me.file===snapshot.files[key]?' mark200':'')+'" data-node200="'+me.id+'"><div class="head200">'+graphBadge200('',r)+'<b>'+esc(own?baseName77(r.filename):plain150(r.name||'Без имени'))+'</b>'+(own&&outer200(r)?outerHtml200:'')+open(me)+fullCard+'</div>'+(own?'<div class="top200">'+thumbCell(r)+'<div>':'')+'<span class="say200">'+esc(say)+'<span data-sum200></span></span>'+(own?'<span class="path200">'+esc(r.filename)+'</span></div></div>':'')+
    '<details class="remarks200" data-fold200="remarks"'+(w.remarks?' open':'')+' hidden><summary></summary><ul></ul><button type="button" class="link200" data-web200="names">Исправить…</button></details>'+
    '<div class="fields200">'+propsHtml(count)+'</div>'+(first=>first?'<div class="firstGraph200"><span>Перв. примен.</span>'+first+'</div>':'')(firstBox200(r))+'<div class="firstGraph200 archGraph200"><span>Архив</span><span data-archcard200="'+esc(r.uid)+'" hidden></span></div>'+(ticked&&!r.src200?'<p class="muted">Галочки появятся после «Обновить»</p>':'')+(own&&!r.a&&writable?'<datalist id="'+ID+'mats">'+mats.map(x=>'<option value="'+esc(x)+'"></option>').join('')+'</datalist>':'')+
    (inside.length?'<details data-fold200="parts"'+(w.parts?' open':'')+'><summary>Состав · '+inside.length+(signed.size?' · расходятся '+signed.size:'')+'</summary>'+graphLegend200(inside)+'<div class="kids200">'+branchOrder(inside).map(x=>'<button type="button" data-kid200="'+x.id+'" title="'+esc((signed.get(x.id)?.why||'Расхождений нет')+'\n\n'+(graphVolume200()?'Щелчок — сборка, двойной — деталь и её граф':'Щелчок — граф этого объекта'))+'">'+graphBadge200('',x)+'<span>'+esc(webName200(x))+'</span><i>'+x.qty+' шт.</i>'+signSvg200(signed.get(x.id)?.state||'ok')+'</button>').join('')+'</div></details>':'')+
@@ -710,7 +712,7 @@ function webMount200(box,r,net,host){
  const commit=(k,text)=>{
   const value=validateEdit60(r,k,text,false)
   if(k==='mat'&&!mats.includes(value)&&!known78.has(value)&&!data.some(x=>x.mat===value))throw Error('Выберите материал из списка или из справочника')
-  if(value!==(r[k]??''))applyEdit60([r],k==='mat'?materialChanges78(known78.get(value)||{name:value}):{[k]:value})
+  if(value!==(r[k]??''))applyEdit60([r],k==='mat'?materialChanges78(known78.get(value)||{name:value}):{[k]:value},'Граф')
  }
  const refill=()=>{for(const f of box.querySelectorAll('[data-in200]')){f.value=f.type==='color'?r.color||'#808080':r[f.dataset.in200]??'';f.removeAttribute('aria-invalid')};for(const f of box.querySelectorAll('[data-code200]'))if(document.activeElement!==f){const n=codeNode(f),c=codeOf(n);if(c)f.value=w.stamps.get(n.key)?.[c.k]??c.now};const s=box.querySelector('.me200 [data-section130]');if(s)s.value=section130(r)}
  box.addEventListener('focusin',e=>{const k=e.target.dataset.in200;if(k&&!e.target.readOnly){w.at=k;w.error='';w.see='';paint()}})
@@ -934,6 +936,11 @@ function webMount200(box,r,net,host){
   else if(['ahead','crumb','mid'].includes(act))trailGo200(e,b,back,(x,way)=>host.show(x,undefined,way))
   else if(act==='tie'){const k=b.dataset.tie200,s=w.ties.get(r.uid)||w.ties.set(r.uid,new Set()).get(r.uid);s.has(k)?s.delete(k):s.add(k);if(!s.size)w.ties.delete(r.uid);w.error='';paint()}
   else if(act==='group'){const g=groups.find(g=>g.id===node.dataset.node200),k=g.kind+g.bond.say;w.open.has(k)?w.open.delete(k):w.open.add(k);b.setAttribute('aria-expanded',String(w.open.has(k)));place()}
+  else if(act==='card'){
+   const invalid=box.querySelector('.me200 [aria-invalid="true"]')
+   if(invalid)return invalid.focus()
+   if(data[r.id]?.uid===r.uid)card105(data[r.id])
+  }
   else if(act==='open')openFile(n.key)
   else if(act==='renew')renewDraw200(n.key,()=>again())
   else if(act==='seepdf')openFile(b.dataset.print200)

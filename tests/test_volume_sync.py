@@ -21,6 +21,49 @@ def run_js(script):
 
 
 class LinkedVolume(unittest.TestCase):
+    def test_assembly_without_drawing_prefers_own_spec_to_isometry(self):
+        script = part('99-solid-preview.js', 'function solidPart200', 'function solidRoot200')
+        script += part('42-strip190.js', 'function hasSheet200', 'function stripOne200')
+        script += part('42-strip190.js', 'function stripWire200', 'function stripView200')
+        result = run_js(script + """
+const data=['a','b','c'].map((file,id)=>({id,file,uid:file,a:id!==2,parent:id?0:null}))
+const snapshot={files:{a:'main.a3d',b:'cap.a3d',c:'leg.m3d',sp:'cap.spw',cd:'cap.cdw',p:'cap.pdf'}}
+const document={body:{dataset:{}}},look={},strip190={},structurePdfs200=r=>r.pdf||[]
+const structureSpw200=()=>look.docsSpw200!==false
+function wire(r){
+ strip190.force200={uid:r.uid,model:false}
+ return stripModel200(r)&&stripWire200(r)&&!hasSheet200(r)
+}
+const [root,cap,leg]=data
+cap.spw=['sp']
+const states=data.map(wire)
+look.docsSpw200=false
+states.push(wire(cap))
+look.docsSpw200=true
+cap.spw=['missing']
+states.push(wire(cap))
+cap.docs=['cd']
+states.push(wire(cap))
+cap.docs=[];cap.pdf=['p']
+states.push(wire(cap))
+console.log(JSON.stringify(states))
+""")
+        self.assertEqual(result, [True, False, True, True, True, False, False])
+
+    def test_sb_keeps_own_assembly_wire_even_with_a_spec(self):
+        script = part('99-solid-preview.js', 'function solidPart200', 'function solidRoot200')
+        script += part('42-strip190.js', 'function stripWire200', 'function stripView200')
+        result = run_js(script + """
+const data=[{id:0,file:'a',a:true,docs:['cd']},{id:1,file:'b',parent:0,a:true,spw:['sp']}]
+const snapshot={files:{a:'main.a3d',b:'cap.a3d',sp:'cap.spw',cd:'mainСБ.cdw'}}
+const document={body:{dataset:{}}},strip190={sb:true},dockDocuments134=r=>({interactive:!!r.docs?.length})
+const states=data.map(stripModel200)
+strip190.field200=true
+states.push(stripModel200(data[1]))
+console.log(JSON.stringify(states))
+""")
+        self.assertEqual(result,[False,True,False])
+
     def test_visible_occurrences_and_position(self):
         search = part('99-solid-parts200.js', 'function solidFound200', '/** The rows of the components')
         result = run_js(search + """

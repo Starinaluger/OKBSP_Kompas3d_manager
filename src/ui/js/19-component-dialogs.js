@@ -21,7 +21,7 @@ function changeDialog46(r,convert){
    await flushNotes()
    let res=await request('/change46',args)
    views.delete(snapshot.project);loadSnapshot(res.snapshot)
-   modal('Сборка сохранена','<p>Резервная копия · '+esc(res.backup)+'</p>'+(convert?'<p>Проверьте сопряжения в КОМПАСе.</p>'+esc([res.part,res.reason,res.trash].filter(Boolean).join(' · '))+props46(res.props):'')+(res.reopened?.length?'<p class="muted">Снова открыты в КОМПАСе · '+esc(res.reopened.join(', '))+'</p>':''))
+   modal('Сборка сохранена','<p>Резервная копия · '+esc(res.backup)+'</p>'+(convert?'<p>Проверьте сопряжения в КОМПАСе.</p>'+esc([res.part,res.reason,res.trash].filter(Boolean).join(' · '))+props46(res.props):res.reason?'<p class="err">'+esc(res.reason)+'</p>':'<p>Отменить добавление можно в «Истории».</p>')+(res.reopened?.length?'<p class="muted">Снова открыты в КОМПАСе · '+esc(res.reopened.join(', '))+'</p>':''))
   }catch(e){
    if($('dlg').open){$('error').textContent=e.message;$('ok').textContent='Повторить';$('ok').disabled=false}
    else modal('Не удалось выполнить операцию','<p>'+esc(e.message)+'</p>')

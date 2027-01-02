@@ -30,8 +30,8 @@ body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.fresh200>td:not(.painted,.chang
 body.tc200 :is(#rows,#rows2):is(#rows,#rows2) tr.fresh200:not(.edited99,.eyeOff200)>td:not(.changed,.painted){color:var(--tcFresh200)!important}
 /* The choice in every look (the user, 2026-12-27: as in Total Commander, not only there): the marked rows have red letters, no fill and no
    frames; the current row is filled over its whole width, in the half that is not active it has a dashed frame. */
-body{--tcCursor200:color-mix(in srgb,var(--ui-accent) 36%,var(--ui-surface));--tcMark200:#c40000;--tcMarkOn200:#a00000}
-body.dark{--tcMark200:#ff6b6e;--tcMarkOn200:#ffb0b2}
+body{--tcCursor200:color-mix(in srgb,var(--ui-accent) 42%,var(--ui-surface));--tcEdge200:color-mix(in srgb,var(--ui-accent) 82%,var(--ui-text));--tcMark200:#c40000;--tcMarkOn200:#a00000}
+body.dark{--tcCursor200:color-mix(in srgb,var(--ui-accent) 41%,var(--ui-surface));--tcMark200:#ff6b6e;--tcMarkOn200:#ffc4c6}
 /* The older looks fill the cells of a chosen row: here they are clear and show the row; those pinned at the left edge take its tone. */
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is(.sel,.cursor40):not(.edited99)>td:not(.changed,.painted){background-color:transparent!important}
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:is(.sel,.cursor40):not(.edited99)>td:first-child:not(.changed,.painted){background-color:inherit!important}
@@ -45,11 +45,20 @@ body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr:not(.sel)>td.picked{out
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.sel>td:first-child{box-shadow:none}
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.sel:not(.edited99,.cursor40)>td:not(.changed,.painted),
 body[data-palette] :is(#rows,#rows2).many200:is(#rows,#rows2) tr.sel:not(.edited99)>td:not(.changed,.painted){color:var(--tcMark200)!important}
-/* The current row. */
+/* The cursor follows the whole row including pinned cells. Insets do not change compact row heights. */
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td{
+ --cursorBand200:inset 0 1px var(--tcEdge200),inset 0 -1px var(--tcEdge200);
+ box-shadow:var(--cursorBand200)!important
+}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td:first-child{
+ --cursorBand200:inset 5px 0 var(--tcEdge200),inset 0 1px var(--tcEdge200),inset 0 -1px var(--tcEdge200)
+}
 body[data-palette] :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td{outline:0;box-shadow:none!important}
-body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40{background-color:var(--tcCursor200)}
-body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td:is(.edited99>*,.changed,.painted){box-shadow:inset 0 0 0 200px color-mix(in srgb,var(--tcCursor200) 45%,transparent)!important}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40{background-color:var(--tcCursor200);--tcFresh200:var(--ui-text)}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2) tr.cursor40 .indexCode63{text-shadow:.4px 0 currentColor}
+body[data-palette] .panel:not(.idle200) :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td:is(.edited99>*,.changed,.painted){box-shadow:var(--cursorBand200),inset 0 0 0 200px color-mix(in srgb,var(--tcCursor200) 25%,transparent)!important}
 body[data-palette] .panel:not(.idle200) :is(#rows,#rows2).many200:is(#rows,#rows2) tr.cursor40.sel:not(.edited99)>td:not(.changed,.painted){color:var(--tcMarkOn200)!important}
+body[data-palette] .panel.idle200 :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td:first-child{box-shadow:inset 4px 0 var(--tcEdge200)!important}
 body[data-palette] .panel.idle200 :is(#rows,#rows2):is(#rows,#rows2) tr.cursor40>td{background-image:repeating-linear-gradient(90deg,var(--ui-muted) 0 3px,transparent 3px 5px),repeating-linear-gradient(90deg,var(--ui-muted) 0 3px,transparent 3px 5px)!important;background-size:100% 1px!important;background-position:0 0,0 100%!important;background-repeat:no-repeat!important}
 /* An edited row keeps its amber ground, so its mark is in the letters of the number and the name. */
 body[data-palette] :is(#rows,#rows2).many200:is(#rows,#rows2) tr.sel.edited99>td:not(.changed,.painted) :is(.indexCode63,.indexName63){color:var(--tcMark200)!important}

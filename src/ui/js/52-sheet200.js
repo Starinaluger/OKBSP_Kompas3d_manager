@@ -273,7 +273,7 @@ async function print200(s){
  const healed=result.state==='ready'&&healRows200(s)
  if(healed&&s.form?.version===result.version){persist150(s);if(session150===s&&$('spSheets150'))drawSheet150()}
  if(result.state==='ready'&&s.form?.version!==result.version){
-  s.form=result;s.height=result.height
+  s.form=result;s.height=result.height;delete s.recovered2
   const next=spwRows200(s,result),clean=s.fresh===rowsKey200(s.draft.rows)||asPrinted200(s)
   s.layout=next.layout
   if(s.legacy){
@@ -334,7 +334,7 @@ function stampDrafts200(){
  if(!window.stampReady200||!snapshot?.project||!local)return []
  const out=[]
  for(const s of projects150.values()){
-  if(!s.form||!s.key.startsWith('specEditor150:'+snapshot.project))continue
+  if(!s.form||!s.key.startsWith('specEditor150:v2:'+snapshot.project))continue
   const assembly=data.find(r=>r.uid===s.assembly.uid&&r.spw?.length)
   if(!assembly||out.some(x=>x.spw===assembly.spw[0]))continue
   const patch=stampDiff200(s)

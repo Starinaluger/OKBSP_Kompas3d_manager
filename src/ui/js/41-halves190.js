@@ -19,6 +19,7 @@ function swap190(){
  if(!look.swap190)delete look.swap190
  savePrefs()
  gridSide38()
+ placePinned2()
  moveViews200(old)
  for(const b of document.querySelectorAll('.swap190'))b.setAttribute('aria-pressed',String(!!look.swap190))
  requestAnimationFrame(()=>{refresh36();scheduleTT?.();if(strip190?.current>=0)stripGo190(strip190.current)})

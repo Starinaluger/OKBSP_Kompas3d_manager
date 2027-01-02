@@ -543,30 +543,36 @@ function hideStrip190(dock,but){
  }
 }
 // The model takes the place of the sheets: the chip «Модель», or a row that has no drawing. The bar over them stays.
+function stripWire200(r){return solidPart200(r)||solidAssembly200(r)}
 function stripModel200(r){
  const s=strip190
  if(s.field200||!r||data[r.id]!==r||document.body.dataset.view190)return false
  if(s.volume200&&(solidPart200(r)||solidRoot200(s,r)))return true
- if(s.sb)return false
+ if(s.sb)return !s.volume200&&stripWire200(r)&&!dockDocuments134(r).interactive
+ // PDF/CDW change the preferred source for the next sheet. A model without sheets keeps its isometry.
+ const bare=!hasSheet200(r)
+ if(bare&&stripWire200(r))return true
  if(s.force200?.uid===r.uid)return s.force200.model
- return (!!look.stripModel200&&s.volume200!==false)||!hasSheet200(r)
+ return (!!look.stripModel200&&s.volume200!==false)||bare
 }
 function stripView200(r){
  strip190.solidRow=r
  const row=r,assembly=solidRoot200(strip190,r)
  if(assembly)r=assembly
+ else if(strip190.sb&&!strip190.volume200&&!r?.a&&data[r?.parent]?.a)r=data[r.parent]
  const s=strip190,dock=s.dock,b=dock.querySelector('.picture36'),on=stripModel200(r),was=s.model
- s.model=on;s.bare200=on&&!hasSheet200(r)
+ s.model=on;s.bare200=on&&(s.sb?!s.volume200:!hasSheet200(r))
  s.box.classList.toggle('model200',on);dock.classList.toggle('modelled200',on);b.hidden=!on
  for(const chip of s.box.querySelectorAll('[data-look200=all],[data-look200=model]'))chip.setAttribute('aria-pressed',String(chip.dataset.look200==='all'?!look.stripOne200:s.force200&&s.force200.uid===r?.uid?s.force200.model:!!look.stripModel200))
  fileSwitch200();rowTick200()
  if(on){
   const graph=assembly&&s.force200?.uid===row.uid&&s.force200.graph?.frame===r.id&&graphVolume200()===s?s.force200.graph:null
-  dock.whole200=!!s.sb||!!graph;dock.volume200=s.volume200;dock.instant200=s.instant200
-  const id=viewKey35(r.file)+'|'+(r.emb||0)+'|'+(assembly?.uid||'')+'|'+s.volume200+'|'+previewOptions41(r.file).style+'|'+dark
+  const wire=s.bare200&&!s.volume200&&stripWire200(r)
+  dock.whole200=!!s.sb||!!graph;dock.volume200=wire?false:s.volume200;dock.instant200=s.instant200
+  const id=viewKey35(r.file)+'|'+(r.emb||0)+'|'+(assembly?.uid||(wire&&r.a?r.uid:''))+'|'+s.volume200+'|'+(wire?'bare-wire':previewOptions41(r.file).style)+'|'+dark
   if(!was||s.model200!==id||!b.querySelector('img')){
    s.model200=id;b.dataset.model35=r.file||'';b.dataset.emb35=r.emb||0;b.label36=r.name;b.token36=null;b.onclick=null
-   paintDock134(dock,b,r,'thumbnail',dockDocuments134(r),{pdf:null,source:null},'Нет миниатюры')
+   paintDock134(dock,b,r,'thumbnail',dockDocuments134(r),{pdf:null,source:null,wire},'Нет миниатюры')
   }
   if(assembly){
    const ids=graph?[graph.focus]:selected.size>1&&selected.has(row.id)?[...selected]:[row.id]
@@ -627,9 +633,9 @@ function lookChip200(k){
    s.force200={uid:row.uid,model:false}
    if(wasVolume&&s.root)stripBuild190(s.root)
    if(s.sb||s.pages.some(p=>p.r===row)){
-    stripView200(s.solidRow)
-    stripRow190(row)
-   }else if(wasVolume)stripView200(row)
+    stripView200(s.sb?row:s.solidRow)
+    if(!s.model)stripRow190(row)
+   }else if(wasVolume||s.bare200&&stripWire200(row))stripView200(row)
    syncFinds200()
   }
   if(!!look.stripCdw200===(k==='cdw'))return fileSwitch200()

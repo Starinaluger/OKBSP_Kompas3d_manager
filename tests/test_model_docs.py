@@ -29,6 +29,23 @@ class ModelDocs(unittest.TestCase):
     def put(self, text, drawing): return self.ns['model_docs_put200'](text, self.dir, drawing)
     def read(self, text): return self.ns['model_docs_in200'](text, self.dir)
 
+    def test_busy_model_retried_once_per_check(self):
+        p = self.file('Втулка.m3d')
+        attempts = []
+        def read_meta(path):
+            attempts.append(path)
+            if len(attempts) == 1:
+                raise PermissionError('busy')
+            return HEAD + TAIL % ''
+        row = dict(file='part', filename=str(p))
+        self.ns.update(model_meta200=read_meta, snapshot=dict(rows=[row] * 50),
+                       project_base=lambda _: self.dir, rootfile=lambda: p)
+        links = self.ns['model_links200']
+        self.assertEqual(links({})['models'], {})
+        self.assertEqual(links({})['models'], {'part': []})
+        self.assertEqual(links({})['models'], {'part': []})
+        self.assertEqual(attempts, [p, p])
+
     def test_component_drawing_is_not_own(self):
         self.assertEqual(self.read(HEAD + PART + EMB % '' + TAIL % ''), [])
 

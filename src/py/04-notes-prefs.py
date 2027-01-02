@@ -90,6 +90,85 @@ def copy_notes(rows,fresh,mapping):
                     if result.get('conflict'):return 'Для нового индекса уже есть другой комментарий. Исходный сохранён отдельно.'
     except Exception as e:return 'Проверьте перенос комментариев. '+str(e)
     return ''
+# One file per leader in the project, independent of the viewer's settings and of CAD.
+def solid_note_data2(p):
+    import math
+    def vector(key,n,lo,hi,integer=False):
+        a=p.get(key)
+        require(isinstance(a,list) and len(a)==n and all(
+            type(x) in (float,int) and (not integer or type(x) is int) and lo<=x<=hi and math.isfinite(x)
+            for x in a),'Проверьте координаты пометки')
+        return a
+    text=p.get('text')
+    require(isinstance(text,str) and 0<len(text.strip())<=300,'Введите текст пометки до 300 знаков')
+    color=p.get('color','#e12d3b')
+    require(isinstance(color,str) and re.fullmatch('#[0-9a-fA-F]{6}',color),'Неверный цвет пометки')
+    group=p.get('group')
+    require(type(group) is int and 0<=group<10000000,'Неверное вхождение')
+    scale=p.get('scale')
+    require(type(scale) in (int,float) and 0<scale<1e12,'Неверный масштаб')
+    item=dict(group=group,at=vector('at',3,-32769,32769),tri=vector('tri',12,-32768,2**32,True),
+              origin=vector('origin',3,-1e15,1e15),scale=scale,text=text.strip(),color=color)
+    if p.get('label') is not None:item['label']=vector('label',2,0,1)
+    return item
+
+def solid_notes2(params):
+    sid=params['project']
+    folder=project_folder(sid).resolve()
+    state=projects[sid]
+    key=params.get('file')
+    row=next((r for r in state['rows'] if r.get('uid')==params.get('uid') and r.get('file')==key),None)
+    require(row and key and key in state['files'],'Заново выберите модель в проекте')
+    model=Path(state['files'][key])
+    require(model.suffix.lower() in ('.m3d','.a3d'),'Ожидается модель КОМПАСа')
+    # Independent of the local drive letter / sync root. External library parts stay scoped to this project.
+    try:name=model.relative_to(folder).as_posix()
+    except ValueError:name='@external/'+model.parent.name+'/'+model.name
+    prefix=ident([name.casefold(),row.get('emb') or 0])+'-'
+    root=folder/'Пометки 3D'
+    require(root.resolve()==root,'Папка пометок перенаправлена')
+    def read(path):
+        require(path.resolve()==path and path.stat().st_size<=16384,'Проверьте файл пометки '+path.name)
+        p=json.loads(path.read_text(encoding='utf-8-sig'))
+        require(isinstance(p,dict) and isinstance(p.get('rev'),str),'Неверный формат пометки')
+        return dict(solid_note_data2(p),id=path.stem[len(prefix):],rev=p['rev'])
+    action=params.get('action','list')
+    if action=='list':
+        items=[];bad=0
+        for path in sorted(root.glob(prefix+'*.json')):
+            try:
+                require(re.fullmatch('[a-f0-9]{32}',path.stem[len(prefix):]),'Проверьте имя файла')
+                items.append(read(path))
+            except FileNotFoundError:continue
+            except (OSError,ValueError,TypeError):bad+=1
+        return dict(items=items,bad=bad)
+    require(action in ('save','delete'),'Неизвестное действие с пометкой')
+    uid=params.get('id')
+    require(uid is None and action=='save' or isinstance(uid,str) and re.fullmatch('[a-f0-9]{32}',uid),'Неверный ключ пометки')
+    item=solid_note_data2(params) if action=='save' else None
+    target=root/(prefix+(uid or uuid.uuid4().hex)+'.json')
+    root.mkdir(exist_ok=True)
+    require(root.resolve()==root and target.resolve()==target,'Недопустимый путь пометки')
+    # Windows deletes the short-lived exclusive lock even after a process crash.
+    try:lock=os.open(str(target.with_suffix('.lock')),os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_TEMPORARY)
+    except FileExistsError:raise ValueError('Пометку сейчас меняют. Повторите через секунду.')
+    try:
+        if uid and (not target.exists() or read(target)['rev']!=params.get('rev')):
+            return dict(conflict=True)
+        if action=='delete':
+            target.unlink()
+            return dict(deleted=True)
+        item['rev']=uuid.uuid4().hex
+        tmp=root/(item['rev']+'.tmp')
+        try:
+            with tmp.open('x',encoding='utf8') as f:json.dump(item,f,ensure_ascii=False)
+            if uid:tmp.replace(target)
+            else:tmp.rename(target)
+        finally:
+            if tmp.exists():tmp.unlink()
+        return dict(item=dict(item,id=target.stem[len(prefix):]))
+    finally:os.close(lock)
+
 def client_file():
     path=ctypes.create_unicode_buffer(32768)
     try:

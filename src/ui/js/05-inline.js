@@ -19,9 +19,7 @@ function canInline60(cell,key=cell?.dataset.k){
  const row=data[+cell.closest('tr').dataset.id]
  if(!row||!['idx','mark','mat','name','layer','note200','first200'].includes(key))return false
  if(key==='first200')return local&&(!!row.spw?.length||firstRows200(row).length>0)
- if(key==='note200')return canSection130(row)
- if(key==='layer'&&row.parent==null)return false
- return key!=='idx'||inProject83(row)
+ return canChangeField200(row,key)
 }
 function inlineEdit60(cell,key=cell?.dataset.k){
  if(!canInline60(cell,key)||cell.querySelector('.inline60'))return
@@ -70,16 +68,17 @@ function inlineEdit60(cell,key=cell?.dataset.k){
   catch(error){tip.textContent=error.message;tip.hidden=false;return}
   const typed=change
   if(key==='note200')change=noteEdit200(row,change)
-  const keys=[...$('rows').querySelectorAll('td[data-k]')].filter(td=>canInline60(td))
+  const keys=e.key==='Tab'?[...cell.closest('tbody').querySelectorAll('td[data-k]')].filter(td=>canInline60(td)):[]
   const fields=[cell.dataset.k,...(cell.querySelector('[data-index-name63]')?['name']:[])]
   const following=fields[fields.indexOf(key)+(e.shiftKey?-1:1)],sameCell=!!following
   const next=sameCell?cell.dataset.key:keys[keys.indexOf(cell)+(e.shiftKey?-1:1)]?.dataset.key
+  const body=cell.closest('tbody')
   const nextField=following
   const changed=targets.some(r=>key==='note200'?r.note200!==noteEdit200(r,typed):r[key]!==change)
   cancel()
   if(changed)applyEdit60(targets,key==='mat'?materialChanges78(known78.get(change)||{name:change}):key==='note200'?r=>({note200:noteEdit200(r,typed)}):{[key]:change})
   if(e.key==='Tab'&&next){
-   const nextCell=$('rows').querySelector('[data-key="'+CSS.escape(next)+'"]')
+   const nextCell=body.querySelector('[data-key="'+CSS.escape(next)+'"]')
    nextCell?.scrollIntoView({block:'nearest',inline:'nearest'})
    inlineEdit60(nextCell,nextField)
   }
@@ -103,13 +102,13 @@ function inlineEdit60(cell,key=cell?.dataset.k){
 
 
 function edit(ids,keys,proposal){
-let targets=ids.map(i=>data[i]).filter(r=>!keys.includes('mat')||!r.a)
+let targets=ids.map(i=>data[i]).filter(r=>keys.some(k=>canChangeField200(r,k)))
 if(keys.length===1&&keys[0]==='layer'&&targets[0]?.parent===null){modal('Слой','<p>У главной сборки нет родительского слоя.</p>');return}
-if(!targets.length)return
+if(!targets.length)return noteStatus('У выбранных объектов нет доступных для записи полей')
 if(keys.length===1&&keys[0]==='mat')return pickMaterial78(targets,ids.length-targets.length)
 let first=targets[0], multi=targets.length>1
 if(keys.includes('idx')&&!inProject83(first)){modal('Переименование недоступно','<p>Выберите модель с отдельным файлом в папке проекта.</p>');return}
-let html='<p>'+esc(multi?'Выбрано объектов для правки — '+targets.length:first.name)+(ids.length>targets.length?' · Сборки пропущены':'')+'</p>'
+let html='<p>'+esc(multi?'Выбрано объектов для правки — '+targets.length:first.name)+(ids.length>targets.length?' · Недоступные для записи пропущены':'')+'</p>'
 for(let k of keys){
 let value=targets.every(r=>r[k]===first[k])?first[k]:''
 if(proposal!==undefined){
@@ -132,7 +131,7 @@ if(keys.length>1&&!input.dataset.edited)continue
 try{v=validateEdit60(first,k,v,multi)}catch(error){$('error').textContent=error.message;return false}
 changes[k]=v
 }
-applyEdit60(targets,changes)
+applyEdit60(targets,r=>Object.fromEntries(Object.entries(changes).filter(([k])=>canChangeField200(r,k))))
 },proposal!==undefined?'Внести в таблицу':'Применить')
 if($('fidx')){
 let input=$('fidx')

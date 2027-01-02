@@ -5,7 +5,7 @@ const feed200={list:[],since:0,clock:0,last:0}
 {
  const box=document.createElement('section')
  box.id='feedBox200';box.hidden=true;box.setAttribute('aria-label','Что делается')
- box.innerHTML='<header title="Перетащите за заголовок · двойной щелчок — вернуть на место"><b>Что делается</b><small></small><button type="button" title="Скрыть. Показать снова: щелчок по строке хода вверху" aria-label="Скрыть список"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><ol></ol>'
+ box.innerHTML='<header title="Перетащите за заголовок · двойной щелчок — вернуть на место"><b>Что делается</b><small></small><button type="button" title="Свернуть" aria-label="Свернуть"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><ol></ol>'
  document.body.append(box)
  box.querySelector('button').onclick=feedTurn200
  const head=box.querySelector('header')
@@ -39,14 +39,22 @@ function feedPlace200(){
 const feedTime200=ms=>ms<950?'':ms<9950?(ms/1000).toFixed(1).replace('.',',')+' с':Math.round(ms/1000)+' с'
 function feedTurn200(){
  if(look.feedOff200)delete look.feedOff200;else look.feedOff200=true
- savePrefs();feedPaint200()
+ savePrefs();feedPaint200();feedPlace200()
 }
 function feedPaint200(){
- const box=$('feedBox200'),on=watchOn200&&!look.feedOff200&&feed200.list.length>0
+ const box=$('feedBox200'),on=!!busyClock122&&feed200.list.length>0
+ if(!on){box.hidden=true;return}
+ const small=!!look.feedOff200
+ box.classList.toggle('feedSmall2',small)
+ box.querySelector('header b').textContent=small?feed200.list.at(-1)?.text||'':'Ход операции'
+ const btn=box.querySelector('header button')
+ btn.title=small?'Показать все этапы':'Свернуть до текущего действия'
+ btn.setAttribute('aria-label',btn.title)
+ if(small)box.title=box.querySelector('header b').textContent
+ else box.removeAttribute('title')
  const was=box.hidden
- box.hidden=!on
- if(on&&was)feedPlace200()
- if(!on)return
+ box.hidden=false
+ if(was)feedPlace200()
  const now=performance.now(),list=box.querySelector('ol'),end=list.scrollHeight-list.scrollTop-list.clientHeight<24
  while(list.children.length>feed200.list.length)list.lastChild.remove()
  feed200.list.forEach((x,i)=>{
@@ -61,15 +69,19 @@ function feedPaint200(){
  if(end)list.scrollTop=list.scrollHeight
 }
 window.doing200=([kind,text])=>{
- if(!busyClock122||!watchOn200)return
+ if(!busyClock122||(!watchOn200&&!feed200.clock))return
  const now=performance.now(),list=feed200.list,was=list.at(-1)
  if(was){
+  if(kind==='do'&&was.kind===kind&&was.original===text){
+   was.text=text+' × '+(++was.count)
+   feedPaint200();return
+  }
   was.end=now
   // An opening or a closing that took no time says nothing, and a passing line gives its place to the next one.
   if(was.kind==='live'&&kind==='live'){was.text=text;was.end=0;feedPaint200();return}
-  if(was.kind==='live'||was.kind==='lap'&&now-was.at<120)list.pop()
+  if(was.kind==='live'||was.kind==='lap'&&kind==='lap'&&now-was.at<120)list.pop()
  }
- list.push({kind,text,at:now,end:0})
+ list.push({kind,text,original:text,count:1,at:now,end:0})
  if(list.length>200)list.shift()
  feedPaint200()
 }
@@ -78,9 +90,12 @@ window.doing200=([kind,text])=>{
  busy=text=>{
   const was=!!busyClock122
   rest(text)
-  if(text&&was)return
+  if(text&&was&&feed200.clock){window.doing200(['lap',text]);return}
   clearInterval(feed200.clock);feed200.clock=0;feed200.list=[];feed200.since=performance.now()
-  if(text)feed200.clock=setInterval(feedPaint200,500)
+  if(text&&(watchOn200||text.startsWith('Проверяю доступ к файлам'))){
+   feed200.clock=setInterval(feedPaint200,500)
+   window.doing200(['lap',text])
+  }
   feedPaint200()
  }
 }

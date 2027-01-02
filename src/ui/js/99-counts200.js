@@ -14,6 +14,9 @@ function countTip200(i,n){return countSigns200[i][0]+' · '+n+'\nЩелчок �
  const say=()=>{
   clearTimeout(timer)
   const text=msg.textContent.trim()
+  const volume=text&&document.querySelector('.solid200.on200:not([hidden])')
+  foot.classList.toggle('volumeMsg2',!!volume)
+  foot.classList.toggle('filmMsg2',!!volume&&volume.classList.contains('hasFilm2'))
   foot.classList.toggle('quiet200',!text)
   // What went wrong stays longer.
   if(text)timer=setTimeout(hide,/^Не |ошибк/i.test(text)?25000:5000+60*text.length)

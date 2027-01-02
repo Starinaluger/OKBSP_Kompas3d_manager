@@ -26,25 +26,25 @@ function drawingRemarks181(){
  for(const item of remarkRows181.get(snapshot)||[]){
   if(item.pending||item.old200)continue
   seen.add(item.key)
-  const text=[]
-  if(item.error)text.push(item.error)
+  const text=[],fields=[],add=(k,t)=>{text.push(t);fields.push(k)}
+  if(item.error)add('',item.error)
   else if(item.draft){
    for(const k of Object.keys(drawFields)){
     const flag=drawFlag(item,k)
-    if(flag)text.push(drawFields[k]+' · '+flag)
+    if(flag)add(k,drawFields[k]+' · '+flag)
    }
    const rough=roughTip200(item)
-   if(rough)text.push('Шероховатость · '+rough)
+   if(rough)add('ra','Шероховатость · '+rough)
    const n=looseDims200(item).length
-   if(n)text.push('Отвязаны размеры · '+n)
+   if(n)add('dims','Отвязаны размеры · '+n)
   }
-  if(text.length)out.push({item,text})
+  if(text.length)out.push({item,text,fields})
  }
  if(dimsOn200()&&dims200.project===snapshot.project&&dims200.stamp===snapshot.stamp){
   for(const [key,got] of new Map([...dims200.known,...[...dims200.got].filter(x=>x[1]?.free)])){
    if(seen.has(key)||!snapshot.files[key])continue
    const n=dimFree200(key,got).length
-   if(n)out.push({item:{key},text:['Отвязаны размеры · '+n]})
+   if(n)out.push({item:{key},fields:['dims'],text:['Отвязаны размеры · '+n]})
   }
  }
  return out
@@ -150,7 +150,11 @@ function showRemarks181(again){
  const only=filters.nameCheck||names||!nameTypes.size?' <button type="button" id="namesOnly200">'+(filters.nameCheck?'Показать все строки':nameTypes.size?'Показать в таблице · '+names:'Проверка имён выключена · настроить')+'</button>':''
  const part1=kinds.map((title,k)=>{const n=rows.filter(x=>x.kind===k).length;return !n&&!(k===0&&only)?'':'<h5 class="kind200">'+title+' · '+n+(k?'':only)+'</h5>'+rows.map((x,i)=>x.kind===k?remarkRow(x,i):'').join('')}).join('')
  function remarkRow({r,text},i){return '<div class="remark181"><button type="button" class="plain grow name181" data-remark181="'+i+'" title="Показать строку в «Структуре»">'+name(r)+'<small>'+esc(text.join(' · '))+'</small></button><button type="button" data-fix181="'+i+'">Исправить…</button></div>'}
- const part2=draws.length?draws.map(({item,text})=>'<div class="remark181"><span class="grow">'+esc(baseName77(snapshot.files[item.key]||item.file||''))+'<small>'+esc(text.join(' · '))+'</small></span></div>').join(''):
+ const source=snapshot
+ const part2=draws.length?draws.map(({item,text,fields},i)=>{
+  const link=(label,k)=>'<button type="button" class="plain" data-draw181="'+i+'" data-issue181="'+k+'">'+esc(label)+'</button>'
+  return '<div class="remark181 drawingRemark2"><div class="grow">'+link(baseName77(snapshot.files[item.key]||item.file||''),'')+'<small>'+text.map((t,j)=>link(t,fields[j])).join(' · ')+'</small></div></div>'
+ }).join(''):
   '<p class="muted">'+(drawingViews77.get(snapshot.project)?'':'Чертежи ещё не прочитаны. Откройте «Документацию» и нажмите «Прочитать», затем вернитесь сюда.')+'</p>'
  const part3=[...specs].map(([key,owner])=>{
   const x=specChecks181.get(key),n=specCount181(x,owner)
@@ -171,6 +175,11 @@ function showRemarks181(again){
   remarksWin200.hidden=false;$('remarks181').setAttribute('aria-pressed','true');placeRemarks200()
  }
  box.onclick=async e=>{
+  const hit=e.target.closest('[data-draw181]')
+  if(hit){
+   if(source!==snapshot)return showRemarks181(true)
+   return drawingRemark2(draws[+hit.dataset.draw181].item.key,hit.dataset.issue181)
+  }
   const go=e.target.closest('[data-remark181],[data-fix181]'),spec=e.target.closest('[data-spec181]')
   if(go){
    const r=rows[+(go.dataset.remark181??go.dataset.fix181)].r
@@ -206,3 +215,38 @@ async function runSpec181(keys){
 $('remarks181').onclick=()=>remarksWin200.hidden||look.remarksWin200?.fold?showRemarks181():closeRemarks200()
 // The number follows every redraw of the table: «Расхождения» is rewritten by render() (04-render.js).
 new MutationObserver(()=>count181()).observe($('nameCheck'),{childList:true,characterData:true,subtree:true})
+
+// The same drawing may belong to several rows. Keep the exact file from the remark.
+let remarkJump2=0
+function drawingRemark2(key,field){
+ const project=snapshot,token=++remarkJump2,r=data.find(x=>x.docs?.includes(key))
+ if(!snapshot.files[key])return noteStatus('Чертёж недоступен. Обновите проект.')
+ if(!r||!halves190||document.body.dataset.view190)return drawingWindow200(key)
+ const here=()=>dimKey200(strip190.pages[strip190.current])===key
+ if(strip190.field200)fieldClose200(strip190)
+ if(strip190.model||strip190.volume200)lookChip200('cdw')
+ if(!here()||!look.dock36||!Object.values(halfViews190()).includes('strip'))showDoc200({...r,docs:[key]},'docs')
+ if(!field||!here())return
+ if(field==='dims'){
+  const got=dimsGot200(key)
+  if(got?.free?.length&&dimFits200(strip190.pages[strip190.current],got))return dimsNext200()
+  dims200.wish={keys:[key],till:Date.now()+20000}
+  if(got?.oldPdf&&strip190.pages[strip190.current].pdf)lookChip200('cdw')
+  dimsRest200()
+  return
+ }
+ const page=strip190.pages[strip190.current]
+ if(page.page)stripGo190(strip190.current-page.page)
+ const s=strip190
+ function point(n){
+  if(token!==remarkJump2||snapshot!==project||strip190!==s||!here())return
+  const zone=s.scroll.querySelector('.current190 .zones200 [data-zone200="'+CSS.escape(field)+'"]')
+  if(!zone||!zone.getClientRects().length){
+   if(n)return setTimeout(()=>point(n-1),100)
+   return noteStatus('Чертёж открыт. Область замечания пока недоступна.')
+  }
+  zone.scrollIntoView({block:'nearest',inline:'nearest'})
+  zone.animate([{outline:'3px solid var(--state-bad-ink)',backgroundColor:'rgba(240,100,70,.22)'},{outline:'2px solid transparent',backgroundColor:'transparent'}],{duration:2200})
+ }
+ point(45)
+}

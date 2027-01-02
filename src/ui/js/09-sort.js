@@ -103,11 +103,12 @@
   paintChecks()
   let n=pending().length
   // For «Изменения» (99-project-center.js): one field back, or the writing of the chosen drawings only.
-  if(n)drawingDrafts.set(sid,{rows,dirty:n,save:keys=>dwAsk200(keys),restoreField(r,k){
+  if(n)drawingDrafts.set(sid,{rows,dirty:n,save:keys=>dwAsk200(keys),restoreField(r,k,value=r.original[k]){
    const i=rows.indexOf(r)
    if(i<0)return
    drawUndo.push([[i,k,r.draft[k]]])
-   r.draft[k]=r.original[k]
+   r.draft[k]=value
+   if(!drawingDrafts.has(sid)&&pending().length)drawingDrafts.set(sid,this)
    if(drawShown200()&&remarkRows181.get(snapshot)===rows){updateLine(r,i);refresh()}
    else if(!pending().length)drawingDrafts.delete(sid)
    else drawingDrafts.get(sid).dirty=pending().length

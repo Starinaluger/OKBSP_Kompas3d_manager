@@ -250,22 +250,23 @@ function recordWrite200(r){
  task('Проверяю доступ к файлам…',async()=>{
   const errors=await stops200(changes),stop=changes.map(x=>errors[x.uid+':'+x.k]).filter(Boolean)
   modal(edits.length?'Записать в КОМПАС':'Исправить везде','<p><b>'+esc([r.mark,r.name].filter(Boolean).join(' · '))+'</b></p><table class="stampDiff200"><tr><th>Где</th><th>Сейчас</th><th>Станет</th></tr>'+lines.map(([where,file,now,to])=>'<tr><td'+(file?' title="'+esc(file)+'"':'')+'>'+esc(where)+'</td><td>'+esc(now||'—')+'</td><td><b>'+esc(to||'—')+'</b></td></tr>').join('')+'</table>'+
-   (stop.length?'<p class="bad">'+[...new Set(stop)].map(esc).join('<br>')+'</p>':'<div id="graph200"></div>'+(file?'<label class="option"><input type="checkbox" id="file200"> Переименовать и файл: '+esc(file.value+r.filename.slice(-4))+'. Дольше: обновятся все ссылки на него</label>':'')+'<p class="muted">Сначала сохраняются копии. Если хоть один документ не обновится, все файлы вернутся как были.</p>'),
-   stop.length?null:()=>{const all=$('file200')?.checked?[...changes,file]:changes;setTimeout(()=>recordGo200(r,all,typed),0)},'Записать')
+   (stop.length?'<p class="bad">'+[...new Set(stop)].map(esc).join('<br>')+'</p>':'<div id="graph200"></div>'+(file?'<label class="option"><input type="checkbox" id="file200"> Переименовать и файл: '+esc(file.value+r.filename.slice(-4))+'. Дольше: обновятся все ссылки на него</label>':'')+modelPdfOption200()+'<p class="muted">Сначала сохраняются копии. Если хоть один документ не обновится, все файлы вернутся как были.</p>'),
+   stop.length?null:()=>{const all=$('file200')?.checked?[...changes,file]:changes,pdf=!!$('modelPdf200')?.checked;setTimeout(()=>recordGo200(r,all,typed,false,pdf),0)},'Записать')
   // The new name of the file is the last of the changes and counts only while it is ticked.
   const all=file?[...changes,file]:changes,chosen=()=>new Set(all.map((_,i)=>i).filter(i=>i<changes.length||$('file200')?.checked)),draw=graphInto200(all,chosen())
   if($('file200'))$('file200').onchange=()=>draw(chosen())
  })
 }
-function recordGo200(r,changes,typed,partial=false){
+function recordGo200(r,changes,typed,partial=false,pdf=false){
  task('Записываю и проверяю файлы…',async()=>{
   let result
   try{result=await applyModels200({changes,typed,partial})}
-  catch(e){if(paperStop200(e,again=>recordGo200(r,changes,typed,again)))return;throw e}
+  catch(e){if(paperStop200(e,again=>recordGo200(r,changes,typed,again,pdf)))return;throw e}
   const uid=result.mapping?.[r.uid]||r.uid,now=data.find(x=>x.uid===uid)
   for(const k of new Set([...(r.spw||[]),...Object.keys(typed)]))if(/\.spw$/i.test(snapshot.files[k]||''))staleSpec200(k)
-  if(result.noteWarning)modal('Записано, проверьте документы','<ul>'+result.noteWarning.split(' · ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="muted">Резервная копия · '+esc(result.backup)+'</p>')
-  else{noteStatus('Записано и проверено · файлов '+result.count+' · PDF прежние');if(now)card105(now)}
+  const report=pdf?await modelPdfWrite200(result):'PDF прежние'
+  if(result.noteWarning)modal('Записано, проверьте документы','<p>'+esc(report)+'</p><ul>'+result.noteWarning.split(' · ').map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><p class="muted">Резервная копия · '+esc(result.backup)+'</p>')
+  else{noteStatus('Записано и проверено · файлов '+result.count+' · '+report);if(now)card105(now)}
  })
 }
 // The only way the page writes the properties of models. changes: [{uid, k, value, old}]; typed: {key: {1: the name, 2: the

@@ -5,7 +5,7 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 
 class SolidPreview(unittest.TestCase):
@@ -29,6 +29,49 @@ class SolidPreview(unittest.TestCase):
         self.read = scope['read_solid200'] = Mock(side_effect=lambda p, i, *report: dict(index=i))
         scope['read_assembly_meshes200'] = Mock(return_value={})
         self.ask = lambda **kw: scope['solid200'](dict({'project':'copy','file':'m'}, **kw))
+
+    def face_reader(self, first=None):
+        # Dispatches returned by ModelObjects(6), with or without shared tessellation.
+        api=Mock(MakeIID=lambda iid:iid,com_error=RuntimeError)
+        client=Mock(CastTo=lambda obj,_:obj)
+        self.scope['thread_labels200']=lambda *args:{}
+        points=(0,0,0, 1,0,0, 0,1,0)
+        triangle=(True,points,(0,1,2),(0,0,1)*3)
+        top=Mock()
+        faces=[Mock(),Mock()]
+        top._oleobj_.InvokeTypes.return_value=faces
+        for face in faces:
+            face.GetTypeInfo().GetTypeAttr().iid='{299A549E-3F82-4F60-98A3-258D632AA635}'
+            mesh=face.Tessellation
+            mesh.QueryInterface.return_value=mesh
+            mesh.InvokeTypes.side_effect=lambda key,*args:{2005:True,2006:triangle}[key]
+            def dispatch(key,*args,f=face):
+                if key==12:return f.Tessellation
+                if key==2006 and f is faces[0] and first is not None:return first
+                return {2005:True,2006:triangle}[key]
+            face.InvokeTypes.side_effect=dispatch
+        if first=='unsupported':faces[0].Invoke.side_effect=RuntimeError()
+        with patch.dict('sys.modules',{'pythoncom':api,'win32com.client':client}):
+            result=self.scope['faces_mesh200'](top)
+        self.assertEqual([x[:3] for x in result],[triangle[1:]]*2)
+        return faces
+
+    def test_face_dispatch_avoids_proxy_without_changing_tessellation(self):
+        for face in self.face_reader():
+            face.Invoke.assert_called_once_with(2003,0,4,0,.1)
+            self.assertEqual([args[0][0] for args in face.InvokeTypes.call_args_list],[2005,2006])
+            face.Tessellation.QueryInterface.assert_not_called()
+
+    def test_unsupported_face_dispatch_uses_proxy_for_component(self):
+        a,b=self.face_reader('unsupported')
+        b.Invoke.assert_not_called()
+        for face in (a,b):
+            face.Tessellation.Invoke.assert_called_once_with(2003,0,4,0,.1)
+
+    def test_incomplete_face_is_retried_through_tessellation(self):
+        a,b=self.face_reader((True,(1,2,3),(0,1,2),()))
+        a.Tessellation.Invoke.assert_called_once()
+        b.Tessellation.Invoke.assert_not_called()
 
     def shown_in_cad(self):
         """Two equal bushings and a plate inside a turned unit, and the КОМПАС document that holds them."""
@@ -184,6 +227,36 @@ class SolidPreview(unittest.TestCase):
         self.scope['assembly_mesh200']=lambda items,load:dict(got=[(load(r) or {}).get('index') for r,_,_ in items])
         ask=lambda **kw:self.scope['assembly_solid200'](dict({'project':'copy','meta':True},**kw),rows[0],rows)
         return rows,ask,opened
+
+    def test_suppressed_in_standalone_a3d_but_active_in_project(self):
+        rows, ask, opened = self.assembly(6)
+        read_all = self.scope['read_assembly_meshes200']
+        whole = read_all.side_effect
+        def standalone(src, own, skip, keep, report):
+            first = self.root / 'p0.m3d'
+            key = self.scope['assembly_part200'](first, 0, rows[1]['name'], own)
+            whole(src, own, skip | {key}, keep, report)
+            keep(key, None)  # Assembly occurrence exists, but offers no usable mesh.
+        read_all.side_effect = standalone
+        self.assertEqual(ask(read=True)['got'], [0, 'P1', 'P2', 'P3', 'P4', 'P5'])
+        self.assertEqual(self.read.call_args.args[:2], (self.root / 'p0.m3d', 0))
+        self.assertTrue(ask(read=True)['cacheInfo']['cached'])
+        self.read.assert_called_once()
+
+    def test_local_component_belongs_to_its_own_a3d(self):
+        rows, ask, opened = self.assembly(0, ['Цеолит'])
+        raw = '>>Деталь (локальная) 1.m3d'
+        rows[1]['filename'] = raw
+        key = self.scope['assembly_part200']
+        def local(src, own, skip, keep, report):
+            self.assertNotEqual(key(raw, 0, '', own, src), key(raw, 0, '', own, src.parent / 'other.a3d'))
+            keep(key(raw, 0, 'Цеолит', own, src), dict(index='local'))
+        reader = self.scope['read_assembly_meshes200']
+        reader.side_effect = local
+        self.assertEqual(ask(read=True)['got'], ['local'])
+        self.assertEqual(ask(read=True)['got'], ['local'])
+        reader.assert_called_once()
+        self.read.assert_not_called()
 
     def test_only_a_changed_part_is_read(self):
         rows,ask,opened=self.assembly(8,['Винт M3 x 6','Винт M3 x 10'])

@@ -8,7 +8,7 @@ function paintProgress122(){
  const label=watchOn200?busyLabel122.replace(/^Проверяю связи и записываю.*|^Записываю.*/,'Записываю…'):busyLabel122,cut=watchOn200&&/^(Пишу|Проверяю записанное)/.test(label)?label.indexOf(' · '):-1
  progress.textContent=cut<0?(seconds&&!watchOn200?seconds+' с · '+label:label+time):label.slice(0,cut)+time+label.slice(cut)
  for(const node of document.querySelectorAll('.solid200 [data-project-progress]'))node.textContent=seconds+' с · '+label
- progress.title=busyLabel122+time+(watchOn200?'\nСерые файлы записываются. Остальное можно смотреть и править, правки уйдут со следующей записью':'')+(watchOn200?'\nЩелчок — показать или скрыть, что делается':'')
+ progress.title=busyLabel122+time+(watchOn200?'\nСерые файлы записываются. Остальное можно смотреть и править, правки уйдут со следующей записью':'')+(watchOn200?'\nЩелчок — развернуть или свернуть ход операции':'')
 }
 window.showScanProgress122=label=>{
  if(!busyClock122)return
@@ -59,7 +59,7 @@ watchWrites200(path,obj)
 let res
 // The browser lets no more than 64 KB of keepalive bodies on the way at once: two quick saves of the settings did not fit, so such a
 // request goes again as a plain one.
-const keep=path==='/prefs'||(path==='/notes'&&!!obj.key)
+const keep=path==='/prefs'||(path==='/solidNotes2'&&obj.action==='save')||(path==='/notes'&&!!obj.key)
 const send=keepalive=>fetch(path,{method:'POST',keepalive,headers:{'X-Project':(path==='/update'&&obj.project)||snapshot.project||'','X-Manager':'1','Content-Type':'application/json'},body:JSON.stringify(obj)})
 try{res=await send(keep).catch(e=>{if(keep)return send(false);throw e})}
 catch(e){throw Object.assign(Error('Программа не отвечает. Закройте это окно и запустите менеджер снова.'),{detail200:path+' · '+e.message})}

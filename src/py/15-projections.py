@@ -266,3 +266,167 @@ def set_ra35(d,value):
     if not before['created']:a.AutoPlacement=True
     a.Update()
     require(ra35(d)==value,'КОМПАС не принял знак шероховатости')
+
+# Camera rotation only. The WebGL transform is column-major, Matrix3D stores the screen axes as rows.
+def view_matrix2(pose):
+    import math
+    require(isinstance(pose,list) and len(pose)==9 and all(type(x) in (int,float) and math.isfinite(x) and abs(x)<=1.001 for x in pose),'Не удалось прочитать поворот.')
+    x,y,z=(pose[i::3] for i in range(3))
+    cross=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]]
+    require(all(abs(math.hypot(*v)-1)<.0001 for v in (x,y,z)) and
+            abs(sum(a*b for a,b in zip(x,y)))<.0001 and math.dist(cross,z)<.0001,'Нужен поворот без отражения и искажений.')
+    return [*x,0.,*y,0.,*z,0.,0.,0.,0.,1.]
+
+def view_filename2(copy,target):
+    """A Save on a staged M3D records its temporary name. Correct only that XML field before the read-back."""
+    import zipfile
+    from xml.sax.saxutils import escape
+    tmp=copy.with_suffix('.repack')
+    with zipfile.ZipFile(copy) as src:
+        if 'MetaProductInfo' not in src.namelist():return
+        xml=src.read('MetaProductInfo').decode('utf16')
+        quoted=lambda p:escape(str(p),{'"':'&quot;'})
+        old='id="fullFileName" value="'+quoted(copy)+'"'
+        if old not in xml:
+            require(copy.parent.name.casefold() not in xml.casefold(),'Не удалось проверить путь детали.')
+            return
+        xml=xml.replace(old,'id="fullFileName" value="'+quoted(target)+'"')
+        require(copy.parent.name.casefold() not in xml.casefold(),'В модели остались временные ссылки.')
+        with zipfile.ZipFile(tmp,'x') as dst:
+            dst.comment=src.comment
+            for item in src.infolist():
+                payload=xml.encode('utf16') if item.filename=='MetaProductInfo' else src.read(item)
+                dst.writestr(item,payload)
+    os.replace(tmp,copy)
+
+def write_view_file2(cad,p,opening,front,target):
+    """One standalone part, already backed up. The document needs a frame even when the process is hidden."""
+    from win32com.client import VARIANT
+    import pythoncom
+    def array(m):return VARIANT(pythoncom.VT_ARRAY|pythoncom.VT_R8,m)
+    def same(a,b):return a and b and all(abs(a[i]-b[i])<1e-5 for i in (0,1,2,4,5,6,8,9,10))
+    def settled(m):
+        # v23 animates ZoomAll after returning from COM. A second command during
+        # the transition can restore the previous direction. Wait for scale AND pan.
+        previous=None
+        stable=0
+        for i in range(60):
+            current=(tuple(m.Matrix3D or ()),m.Scale)
+            stable=stable+1 if current==previous and current[0] else 0
+            if stable>=4:return current[0]
+            time.sleep(.05)
+            previous=current
+        raise ValueError('КОМПАС не завершил поворот вида.')
+    def standard(m):
+        for i in range(m.Count):
+            item=m.ViewProjection(i)
+            if item.ViewProjectonType==1:
+                item.Current=True
+                return settled(m)
+        raise ValueError('Нет вида спереди.')
+    def identity(d):
+        part=CastTo(d,'IKompasDocument3D').TopPart
+        return part.Name,part.Marking,tuple(sorted(str(x) for x in links(d)))
+    d=cad.Documents.Open(str(p),True,False)
+    require(d is not None,'Не удалось открыть деталь для записи вида.')
+    try:
+        require(not d.ReadOnly,'Деталь доступна только для чтения.')
+        require(Path(d.PathName).resolve()==p.resolve(),'КОМПАС открыл другой файл.')
+        before=identity(d)
+        m=CastTo(d,'IKompasDocument3D1').ViewProjectionManager
+        was=m.ViewProjectionScheme
+        base=m.BaseUserOrientation
+        if front:
+            # For the custom scheme, KOMPAS v23 shows rows Y, Z, X of the base as the front.
+            m.BaseUserOrientation=array(front[8:12]+front[:8]+front[12:])
+            m.ViewProjectionScheme=0
+            require(same(standard(m),front),'КОМПАС не принял главный вид.')
+        frame=d.DocumentFrames.Item(0)
+        origin=settled(m)[12:]
+        require(m.SetMatrix3D(array(opening[:12]+list(origin)),m.Scale),'КОМПАС не принял ракурс.')
+        settled(m)
+        frame.ZoomPrevNextOrAll(2)
+        require(same(settled(m),opening),'Не удалось выставить вид при открытии.')
+        d.Save()
+    finally:d.Close(0)
+    view_filename2(p,target)
+    d=cad.Documents.Open(str(p),True,True)
+    require(d is not None,'Не удалось проверить сохранённую деталь.')
+    try:
+        m=CastTo(d,'IKompasDocument3D1').ViewProjectionManager
+        require(same(settled(m),opening),'Ракурс не сохранился.')
+        if front:require(m.ViewProjectionScheme==0 and same(standard(m),front),'Главный вид не сохранился.')
+        else:require(m.ViewProjectionScheme==was and (was!=0 or same(m.BaseUserOrientation,base)),'Схема видов изменилась.')
+        require(identity(d)==before,'Изменились свойства или связи детали.')
+    finally:d.Close(0)
+
+def save_view2(params):
+    """Only a project row may identify a file. Never replace a busy file or a stale selection."""
+    import tempfile
+    require(params.get('project')==current==snapshot.get('project') and snapshot.get('stamp')==params.get('stamp'),'Обновите проект.')
+    key=params.get('file')
+    row=next((r for r in snapshot['rows'] if r.get('uid')==params.get('uid') and r.get('file')==key),None)
+    require(row and not int(row.get('emb') or 0) and not row.get('plib47') and not row.get('a'),'Нужна отдельная деталь основного исполнения.')
+    p=Path(snapshot['files'][key])
+    folder=project_base(rootfile())
+    require(p.suffix.lower()=='.m3d' and p.is_file() and p.resolve()==p and p.is_relative_to(folder) and p.stat().st_nlink==1,'Нужен файл M3D внутри проекта.')
+    opening=view_matrix2(params.get('pose'))
+    front=view_matrix2(params['front']) if params.get('front') is not None else None
+    def available():
+        require(p.stat().st_mtime==params.get('modified'),'Деталь изменилась. Обновите «Объём».')
+        require(not held200(p) and os.access(p,os.W_OK),'Файл занят или защищён. Закройте деталь перед записью.')
+        if globals().get('app') is not None:require(p not in opened(),'Закройте деталь в КОМПАСе.')
+    available()
+    digest=filehash(p)
+    # Keep the original untouched until the copy passes both checks. Reject linked models
+    # rather than rebasing relative references in a temporary directory.
+    import zipfile
+    with zipfile.ZipFile(p) as z:
+        require('Sources' in z.namelist() and not re.search(r'<path\b[^>]*>\s*[^<\s]',z.read('Sources').decode('utf16'),re.I),
+                'Для детали с внешними ссылками запись ракурса пока отключена.')
+    tmp=Path(tempfile.mkdtemp(prefix='okbsp-view-')).resolve()
+    try:
+        copy=tmp/p.name
+        shutil.copy2(p,copy)
+        require(filehash(copy)==digest,'Файл изменился во время копирования.')
+        cad,owner=isolated_app71(True)
+        try:
+            cad.HideMessage=1
+            write_view_file2(cad,copy,opening,front,p)
+        finally:
+            if not cad.Visible and not cad.Documents.Count:cad.Quit()
+        available()
+        backup=newfolder(storage,'Резервные копии')
+        src=backup/p.relative_to(folder)
+        src.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(p,src)
+        require(filehash(src)==digest,'Файл изменился. Повторите выбор детали.')
+        title='Ракурс открытия и главный вид' if front else 'Ракурс открытия'
+        part=None
+        try:
+            with tempfile.NamedTemporaryFile(dir=p.parent,delete=False) as f:
+                part=Path(f.name)
+            shutil.copy2(copy,part)
+            require(filehash(copy)==filehash(part),'Неполная копия детали.')
+            available()
+            require(filehash(p)==digest,'Файл изменился во время записи.')
+            writing_note200(backup,folder,{})
+            try:os.replace(part,p)
+            except Exception:
+                writing_done200(backup)
+                raise
+            try:
+                record_step(title,folder,backup,[p],{},[dict(file=p.name,field='Вид',before='Прежний',after=title)])
+            except Exception:
+                require(copy_back200(src,p),'Проверьте резервную копию · '+str(backup))
+                writing_done200(backup)
+                raise
+            writing_done200(backup)
+        finally:
+            if part:part.unlink(missing_ok=True)
+    finally:
+        for pause in (0,.2,.5,1):
+            time.sleep(pause)
+            shutil.rmtree(tmp,ignore_errors=True)
+            if not tmp.exists():break
+    return dict(step=backup.name,modified=p.stat().st_mtime)

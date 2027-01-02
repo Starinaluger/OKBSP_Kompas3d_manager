@@ -79,9 +79,10 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
    skipBox113(r)+
    (r.file?'<p class="muted path105">'+esc(r.filename)+(skipped?'<br>'+esc(skipped):'')+'</p>':'')+'</div></div>')
  // A click past the card closes it.
- $('dlg').dataset.lightDismiss='true'
+ $('dlg').dataset.lightDismiss=String(!$('dlg').classList.contains('pinnedCard2'))
  const box=$('card105'),thumb=box.querySelector('[data-thumb]')
  box.dataset.cardUid180=r.uid
+ cardMount2(r)
  if(thumb&&local)previewSource37(thumb,thumb.dataset.model35,+thumb.dataset.emb35,thumb.dataset.thumb,1,thumb.dataset.previewPdf)
  box.addEventListener('change',e=>{
   const field=e.target,k=field.dataset.field105||(field.matches('[data-section130]')?'section130':'')
@@ -93,13 +94,14 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
     throw Error('Выберите материал из списка или справочника')
    if(value===(r[k]??''))return
    const patch=k==='mat'?materialChanges78(known78.get(value)||{name:value}):{[k]:value}
-   applyEdit60([r],patch)
+   applyEdit60([r],patch,'Карточка')
    field.value=r[k]??''
    field.classList.toggle('pending105',r[k]!==old[k])
    if(k==='mat'&&patch.color){
     const swatch=$('card105-color')
     if(swatch){swatch.value=r.color;swatch.classList.toggle('pending105',r.color!==old.color)}
    }
+   cardImpact2(r)
    $('error').textContent=''
   }catch(error){
    field.value=k==='section130'?section130(r):r[k]??''
@@ -144,7 +146,140 @@ const whereHtml=where180.size?section('Применяется в<small>'+where18
 // An open card follows the tree selection (one selection for all views, point 4). Typing in the card is not interrupted.
 onSelect180((hook,row)=>{
  if(hook!=='tree'||!row||!$('dlg').open||!$('card105'))return
- if(document.activeElement&&$('card105').contains(document.activeElement))return
+ const focus=document.activeElement
+ if(focus?.matches('input,select,textarea,[contenteditable]')&&$('card105').contains(focus)){
+  if(!$('dlg').classList.contains('pinnedCard2'))return
+  focus.blur()
+ }
  if(row.uid===$('card105').dataset.cardUid180)return
  card105(row)
 })
+
+// Object card 2.0. Pinning keeps the same form and the same staged data as the table.
+// The shared dialog must be modal again BEFORE it hosts any confirmation or other tool.
+// Cover the companion pane only. The rows themselves can be much wider than
+// their scroll container, so measure the visible panel and the centre divider.
+function placePinned2(){
+ const dlg=$('dlg')
+ if(!dlg.open||!dlg.classList.contains('pinnedCard2'))return
+ const split=halves190?.split,mid=split?.querySelector('.mid190')
+ const area=split?.getBoundingClientRect(),divider=mid?.getBoundingClientRect()
+ const table=$('rows')?.closest('.panel')?.getBoundingClientRect()
+ const left=table&&table.left+table.width/2>innerWidth/2
+ let x=left?10:Math.max(10,innerWidth-540),y=10,w=Math.min(530,innerWidth-20),h=innerHeight-20
+ if(area?.width&&divider?.width&&look.dock36&&area.bottom>area.top+300){
+  x=left?area.left:divider.right+6
+  w=left?divider.left-6-x:area.right-x
+  y=area.top
+  h=Math.min(area.bottom,innerHeight)-y
+  if(w<360){w=Math.min(400,innerWidth-20);if(!left)x=area.right-w}
+ }
+ for(const [k,v] of Object.entries({left:x,top:y,width:w,height:h}))dlg.style.setProperty('--card-'+k,Math.round(v)+'px')
+}
+const cardBounds2=new ResizeObserver(placePinned2)
+function unpinCard2(){
+ const dlg=$('dlg')
+ if(!dlg.classList.contains('pinnedCard2'))return
+ cardBounds2.disconnect()
+ dlg.classList.remove('pinnedCard2')
+ dlg.close()
+}
+function cardMode2(pin){
+ const dlg=$('dlg')
+ dlg.close()
+ dlg.classList.toggle('pinnedCard2',pin)
+ $('card105').querySelector('[data-act105=open]')?.classList.toggle('primary',!pin)
+ cardBounds2.disconnect()
+ dlg.dataset.lightDismiss=String(!pin)
+ dlg.style.translate=''
+ if(pin){
+  dlg.show()
+  for(const el of [document.body,halves190?.split,$('rows')?.closest('.panel')])if(el)cardBounds2.observe(el)
+  placePinned2()
+ }
+ else{dlg.showModal();placeDialog130('Карточка')}
+ $('pinCard2').setAttribute('aria-pressed',String(pin))
+ $('pinCard2').textContent=pin?'Открепить':'Закрепить'
+ $('card105').focus({preventScroll:true})
+}
+function cardMount2(r){
+ const dlg=$('dlg'),box=$('card105'),pin=dlg.classList.contains('pinnedCard2')
+ const footer=$('ok').parentElement
+ footer.insertAdjacentHTML('afterbegin',
+  '<div id="cardBar2"><button type="button" id="pinCard2" aria-pressed="'+pin+'" title="Оставить карточку открытой при выборе строк в структуре">'+(pin?'Открепить':'Закрепить')+'</button>'+
+  '<button type="button" id="planCard2" class="plain" title="Показать правки и затронутые файлы" aria-controls="cardImpact2" aria-expanded="false"></button>'+
+  '<button type="button" class="primary" id="saveCard2" hidden>Записать…</button></div>')
+ $('error').insertAdjacentHTML('beforebegin','<section id="cardImpact2" hidden aria-label="Предстоящие изменения"></section>')
+ $('pinCard2').onclick=()=>cardMode2(!dlg.classList.contains('pinnedCard2'))
+ $('saveCard2').onclick=()=>{if(data[r.id]===r&&!locked200())recordWrite200(r)}
+ const plan=$('planCard2'),panel=$('cardImpact2')
+ plan.onclick=()=>{panel.hidden=!panel.hidden;plan.setAttribute('aria-expanded',String(!panel.hidden))}
+ panel.onclick=e=>{
+  const button=e.target.closest('[data-undo2]')
+  if(!button||data[r.id]!==r)return
+  const k=button.dataset.undo2
+  if(!recordEdits200(r).includes(k))return
+  const top=$('body').scrollTop
+  applyEdit60([r],{[k]:initial[r.id][k]})
+  card105(r)
+  $('body').scrollTop=top
+  if(!$('planCard2').disabled)$('planCard2').click()
+ }
+ // A different project or a new snapshot must not accept writes from a stale form.
+ box.row2=r
+ if(pin){
+  box.querySelector('[data-act105=open]')?.classList.remove('primary')
+  placePinned2()
+ }
+ cardImpact2(r)
+}
+function cardImpact2(r){
+ const box=$('card105'),plan=$('planCard2'),panel=$('cardImpact2'),save=$('saveCard2')
+ if(!plan||box?.row2!==r)return
+ const keys=recordEdits200(r),old=initial[r.id]
+ box.values2=Object.keys(labels).map(k=>r[k])
+ $('heading').textContent=[shortIndex(r),r.name].filter(Boolean).join(' · ')||'Без имени'
+ $('heading').title=$('heading').textContent
+ for(const field of box.querySelectorAll('[data-field105],[data-section130]')){
+  const k=field.dataset.field105||'section130'
+  field.classList.toggle('pending105',keys.includes(k))
+  const dd=field.closest('dd')
+  if(!dd)continue
+  dd.querySelector('.was96')?.remove()
+  if(keys.includes(k))dd.insertAdjacentHTML('beforeend','<div class="was96">Было · '+esc(old[k]||'—')+'</div>')
+ }
+ const mass=box.querySelector('.readings105 span:nth-child(2)')
+ if(mass&&!r.a&&!r.virtual46){
+  mass.querySelector('.massHint2')?.remove()
+  if(keys.includes('mat'))mass.insertAdjacentHTML('beforeend','<small class="massHint2">Проверим при записи</small>')
+ }
+ const stamp=JSON.stringify(keys)
+ if(panel.dataset.keys2!==stamp){
+  panel.dataset.keys2=stamp
+  plan.disabled=!keys.length
+  save.hidden=!keys.length||!local
+  if(!keys.length){
+   plan.textContent='Нет правок';panel.hidden=true;plan.setAttribute('aria-expanded','false')
+   panel.replaceChildren();return
+  }
+  plan.textContent=editsText200(keys.length)
+  panel.innerHTML='<div class="delta2"></div><div class="impactFiles2 muted">Проверяю связи…</div>'
+  const files=panel.lastElementChild
+  if(!local)files.textContent='Оценка файлов доступна в локальном проекте'
+  else request('/graph200',{changes:keys.map(k=>({uid:r.uid,k}))}).then(result=>{
+   if(!files.isConnected)return
+   const n=new Set(result.files.filter(f=>f.act==='write').map(f=>f.file)).size
+   plan.textContent=writeText200(keys.length,n)
+   files.classList.remove('muted')
+   files.innerHTML='<h4>Какие файлы затронет запись</h4>'+(graphHtml200(result)||'<p>Связанные файлы не найдены</p>')
+  }).catch(()=>{if(files.isConnected)files.textContent='Не удалось получить список файлов. Проверьте его перед записью.'})
+ }
+ if(!keys.length)return
+ panel.firstElementChild.innerHTML='<h4>Изменения в таблице</h4>'+keys.map(k=>'<div><span>'+esc(labels[k])+'</span><del>'+esc(old[k]||'—')+'</del><span>→</span><b>'+esc(r[k]||'—')+'</b><button type="button" class="plain" data-undo2="'+k+'" title="Вернуть исходное значение во всех затронутых строках">Вернуть</button></div>').join('')
+}
+function refreshPinned2(){
+ if(!$('dlg').open||!$('dlg').classList.contains('pinnedCard2'))return
+ const box=$('card105'),r=box?.row2
+ if(!r||data[r.id]!==r){unpinCard2();return}
+ if(!box.contains(document.activeElement)&&Object.keys(labels).some((k,i)=>r[k]!==box.values2[i]))card105(r)
+}

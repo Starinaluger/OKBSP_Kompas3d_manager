@@ -14,12 +14,22 @@ function cutGone200(set,x,y,z,skip=-1){
  }
  return !!set.notch
 }
+// Same toggle in the picture and in the tree. Apply a whole row in one redraw.
+function solidOmitCommand2(i,omitted,save){
+ const skipped=omitted.has(i)
+ function apply(changes){
+  const next=new Set(omitted)
+  for(const [id,skip] of changes)if(skip)next.add(id);else next.delete(id)
+  save([...next])
+ }
+ return Object.assign([skipped?'Снова рассекать':'Не рассекать',()=>apply([[i,!skipped]])],{omitted,applySelection:apply})
+}
 /** view: {bounds(), size(list): how far the components reach along X, Y, Z, look(): the direction to the eye, outline(list), changed()}. */
 function solidCuts200(low,view){
  const box=document.createElement('section');box.className='cuts200';box.hidden=true;low.append(box)
  let picking=null,rest=0
  let owners=[],on=true,trial=null,whole=null,drawn='',number=0,still=false
- const cuts=new Map(),me={get picking(){return picking},choose,cancel,done:null,cuts,add,drop,has:i=>owners.some(o=>o.parts?.includes(i)),state,restore,trial:test,clear,get whole(){return whole},get open(){return !!whole||cuts.size>0},get any(){return owners.length>0||!!trial},get note(){return trial?.note||null}}
+ const cuts=new Map(),me={get picking(){return picking},choose,cancel,done:null,cuts,add,drop,exceptAction,has:i=>owners.some(o=>o.parts?.includes(i)),state,restore,trial:test,clear,get whole(){return whole},get open(){return !!whole||cuts.size>0},get any(){return owners.length>0||!!trial},get note(){return trial?.note||null}}
  const live=o=>o.on?o.cuts.filter(c=>c.on&&c!==picking?.c):[],same=(a,b)=>String(a?[...a].sort():'')===String(b?[...b].sort():'')
  const span=(o,a)=>{const b=o.size||view.bounds();return b[a]}
  const range=(o,c)=>{
@@ -35,6 +45,16 @@ function solidCuts200(low,view){
   const set=live(o).map(c=>(c.normal?c.normal.map(v=>v*c.flip):[0,1,2].map(j=>j===c.axis?c.flip:0)).concat(c.flip*where(o,c),swell(c)))
   set.notch=o.notch;return set.length?set:null
  }
+ // A local empty plane list overrides every global plane for this occurrence.
+ function exceptAction(i){
+  if(!whole||trial||picking)return null
+  const o=owners.find(x=>!x.parts)
+  if(!o)return null
+  return solidOmitCommand2(i,new Set(o.omit),ids=>{
+   if(!owners.includes(o)||!whole||trial||picking)return
+   o.omit=ids;update()
+  })
+ }
  function update(){
   whole=null;cuts.clear()
   for(const o of trial?[trial]:on?owners:[]){
@@ -44,6 +64,7 @@ function solidCuts200(low,view){
    // The parts before a found place are cut with the pair, pale as they are: they would cover it.
    if(!o.parts||o===trial)whole=set
   }
+  if(whole&&!trial)for(const i of owners.find(o=>!o.parts)?.omit||[])cuts.set(i,[])
   paint();view.changed()
  }
  // «По грани»: the section waits for a click in the picture (99-solid-ruler200.js) and does not cut meanwhile, the others do.
@@ -106,11 +127,11 @@ function solidCuts200(low,view){
  }
  function drop(list){cancel();free(list);update()}
  function clear(){picking=null;view.pickMode(false);owners=[];trial=null;on=true;whole=null;cuts.clear();paint()}
- function state(){return owners.length?{on,list:owners.map(({parts,name,on,notch,cuts})=>({parts,name,on,notch,cuts:cuts.map(c=>({...c}))}))}:null}
+ function state(){return owners.length?{on,list:owners.map(({parts,name,on,notch,cuts,omit})=>({parts,name,on,notch,...(omit?.length?{omit:[...omit]}:{}),cuts:cuts.map(c=>({...c}))}))}:null}
  function restore(got){
   cancel()
   on=got?.on!==false
-  owners=(got?.list||[]).filter(o=>o.cuts?.length&&(!o.parts||o.parts.length)).map(o=>({id:++number,parts:o.parts||null,name:o.name,on:o.on!==false,notch:o.notch!==false,size:o.parts?view.size(o.parts):null,
+  owners=(got?.list||[]).filter(o=>o.cuts?.length&&(!o.parts||o.parts.length)).map(o=>({id:++number,parts:o.parts||null,omit:o.omit&&[...o.omit],name:o.name,on:o.on!==false,notch:o.notch!==false,size:o.parts?view.size(o.parts):null,
    cuts:o.cuts.slice(0,CUTS_MOST200).filter(c=>[0,1,2].includes(c.axis)&&Number.isFinite(c.value)).map(c=>({axis:c.axis,value:c.value,flip:c.flip<0?-1:1,on:c.on!==false,...([1,2].includes(c.wave)&&o.parts?{wave:c.wave}:{}),
     ...(Array.isArray(c.normal)&&c.normal.length===3&&c.normal.every(Number.isFinite)&&Math.abs(Math.hypot(...c.normal)-1)<1e-5?{normal:c.normal,kind:c.kind==='axis'?'axis':'plane',...([c.way,c.at].every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))?{way:c.way,at:c.at}:{})}:{})}))}))
   update()
@@ -131,13 +152,13 @@ function solidCuts200(low,view){
  const eye=(lit,what)=>'<button type="button" class="plain" data-do="eye" aria-pressed="'+lit+'" title="'+(lit?'Выключить ':'Включить ')+what+'" aria-label="'+(lit?'Выключить ':'Включить ')+what+'">'+icon(lit?'mEye200':'mHide200')+'</button>'
  const row=(c,own,parts)=>'<div class="cut200'+(c.on?'':' off200')+'">'+(own?'':eye(c.on,'это сечение'))+'<span class="axes200" role="group" aria-label="Плоскость сечения">'+['X','Y','Z'].map((n,i)=>'<button type="button" data-axis="'+i+'" aria-pressed="'+(i===c.axis&&(!c.normal||!!c.way))+'" title="'+(!c.way?'Плоскость поперёк оси '+n:i===c.axis?'Ещё раз — обычное сечение через середину':along(c.way,i)?'Повернуть вокруг оси цилиндра, поперёк '+n:'Поперёк цилиндра, через его середину')+'">'+n+'</button>').join('')+(own?'':'<button type="button" class="facePick200" data-do="face" aria-pressed="'+(picking?.c===c||!!c.normal)+'" title="Выбрать плоскую грань или провести сечение через ось цилиндра">'+(picking?.c===c?'Отмена':c.normal?(c.kind==='axis'?'По оси':'Грань'):'По грани')+'</button>')+'</span><input aria-label="Положение сечения" type="range" min="-100" max="100" step=".5" value="'+c.value+'"><button type="button" data-do="flip" title="Сменить сторону" aria-label="Сменить сторону">⇄</button>'+(own||!parts?'':'<button type="button" class="wave200" data-do="wave" aria-pressed="'+!!c.wave+'" title="'+['Волнистый край, как линия обрыва на чертеже. Только для вида: замеры идут по ровной плоскости','Волна крупнее','Ровный край'][c.wave||0]+'" aria-label="Волнистый край"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="'+(c.wave===2?'M1 10c3-9 6-9 9 0s6 9 9 0':'M1 10c1.5-5 3-5 4.5 0s3 5 4.5 0 3-5 4.5 0 3 5 4.5 0')+'"/></svg></button>')+(own?'':'<button type="button" data-do="drop" title="Удалить сечение" aria-label="Удалить сечение">×</button>')+'</div>'
  function paint(){
-  const now=JSON.stringify([on,trial?.cuts.map(c=>[c.axis]),owners.map(o=>[o.id,o.on,o.notch,o.cuts.map(c=>[c.axis,c.on,c.wave,c.normal,c.kind,!!c.way,picking?.c===c])])])
+  const now=JSON.stringify([on,trial?.cuts.map(c=>[c.axis]),owners.map(o=>[o.id,o.on,o.notch,o.omit,o.cuts.map(c=>[c.axis,c.on,c.wave,c.normal,c.kind,!!c.way,picking?.c===c])])])
   if(still||now===drawn)return
   drawn=now;box.hidden=!me.any
   if(box.hidden){box.innerHTML='';return}
   box.classList.toggle('wait200',!!trial)
   box.innerHTML=(trial?'<div class="own200 trial200" data-own="-1"><header><span>'+trial.name+'</span><button type="button" data-do="keep" title="Оставить это сечение в столбике">Оставить</button><button type="button" data-do="leave" title="Закрыть и вернуть прежний вид" aria-label="Закрыть и вернуть прежний вид">×</button></header>'+row(trial.cuts[0],true)+'</div>':'')+
-   (owners.length?'<h4><span>'+(picking?'Щёлкните цилиндр или плоскую грань':'Видимость всех сечений')+'</span>'+eye(on,'все сечения')+'</h4>'+owners.map((o,k)=>'<div class="own200'+(o.on&&on?'':' off200')+(o.parts?'':' whole200')+'" data-own="'+k+'"><header><span title="'+esc(o.name||'')+'">'+esc(o.name||'')+'</span>'+eye(o.on,'сечения: '+esc(o.name||''))+'<button type="button" data-do="add" title="Ещё одно сечение, поперёк первого" aria-label="Ещё одно сечение">+</button></header>'+o.cuts.map(c=>row(c,false,!!o.parts)).join('')+
+   (owners.length?'<h4><span>'+(picking?'Щёлкните цилиндр или плоскую грань':'Видимость всех сечений')+'</span>'+eye(on,'все сечения')+'</h4>'+owners.map((o,k)=>'<div class="own200'+(o.on&&on?'':' off200')+(o.parts?'':' whole200')+'" data-own="'+k+'"><header><span title="'+esc(o.name||'')+'">'+esc(o.name||'')+'</span>'+eye(o.on,'сечения: '+esc(o.name||''))+'<button type="button" data-do="add" title="Ещё одно сечение, поперёк первого" aria-label="Ещё одно сечение">+</button></header>'+(o.omit?.length?'<button type="button" data-do="resetOmit" title="Вернуть все детали в сечение">Не рассекать · '+o.omit.length+'  ×</button>':'')+o.cuts.map(c=>row(c,false,!!o.parts)).join('')+
     (o.on&&o.cuts.filter(c=>c.on).length>1?'<p role="group" aria-label="Что убрать"><button type="button" data-do="notch" aria-pressed="'+o.notch+'" title="Убрать только угол между плоскостями">Вырез</button><button type="button" data-do="rest" aria-pressed="'+!o.notch+'" title="Оставить только этот угол">Остаток</button></p>':'')+'</div>').join(''):'')
  }
  const find=e=>{
@@ -175,6 +196,7 @@ function solidCuts200(low,view){
   if(what==='eye'){if(c)c.on=!c.on;else if(o)o.on=!o.on;else on=!on}
   else if(what==='axis'&&c.way&&+axis.dataset.axis!==c.axis)turn(o,c,+axis.dataset.axis)
   else if(what==='axis'){if(c.normal){for(const k of ['normal','kind','way','at'])delete c[k];c.value=0}c.axis=+axis.dataset.axis;if(o.at)c.value=value(o,c.axis,o.at[c.axis])}
+  else if(what==='resetOmit')o.omit=[]
   else if(what==='flip')c.flip*=-1
   else if(what==='wave')c.wave=((c.wave||0)+1)%3
   else if(what==='drop'){o.cuts.splice(o.cuts.indexOf(c),1);if(!o.cuts.length)owners.splice(owners.indexOf(o),1);view.outline(null)}
@@ -194,7 +216,7 @@ function solidCutsKept200(groups,row){
  const got=look.solidCuts200?.[snapshot.project]?.[row?.uid]
  if(!got)return null
  const at=new Map(solidKeys200(groups).map((k,i)=>[k,i]))
- return {on:got.on,list:got.list.map(o=>({...o,parts:o.parts&&o.parts.map(k=>at.get(k)).filter(i=>i!=null)}))}
+ return {on:got.on,list:got.list.map(o=>({...o,omit:o.omit?.map(k=>at.get(k)).filter(i=>i!=null),parts:o.parts&&o.parts.map(k=>at.get(k)).filter(i=>i!=null)}))}
 }
 /** true: something has changed and is to be saved. */
 function solidCutsKeep200(state,groups,row){
@@ -202,7 +224,7 @@ function solidCutsKeep200(state,groups,row){
  const all=look.solidCuts200??={},mine=all[project]??={},was=JSON.stringify(mine[row.uid])
  if(state){
   const keys=solidKeys200(groups)
-  mine[row.uid]={on:state.on,list:state.list.map(o=>({...o,parts:o.parts&&o.parts.map(i=>keys[i])}))}
+  mine[row.uid]={on:state.on,list:state.list.map(o=>({...o,omit:o.omit?.map(i=>keys[i]),parts:o.parts&&o.parts.map(i=>keys[i])}))}
  }else delete mine[row.uid]
  const now=JSON.stringify(mine[row.uid])
  if(!Object.keys(mine).length)delete all[project]

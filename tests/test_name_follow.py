@@ -19,6 +19,25 @@ class Follow(unittest.TestCase):
     def tearDownClass(cls):
         cls.temp.cleanup()
 
+    def test_automatic_mass_only(self):
+        calc = self.app['auto_mass200']
+        part = SimpleNamespace(Mass=14)
+        mp = SimpleNamespace(MassSettingMode=1, MassUnits=0,
+                             Calculate=lambda: setattr(part, 'Mass', 40.9))
+        with patch.dict(calc.__globals__, CastTo=lambda *_: mp):
+            self.assertIsNone(calc(part))
+            self.assertEqual(part.Mass, 14)
+            mp.MassSettingMode = 0
+            self.assertEqual(calc(part), 40.9)
+
+    def test_mass_skips_shared_execution_sheet(self):
+        match = self.app['drawing_masses200']
+        path = Path('Плечо.m3d')
+        row = dict(file='part', filename=str(path), emb=0, docs=['own', 'both'])
+        other = dict(row, emb=1, docs=['both'])
+        self.assertEqual(match([row, row, other], {(path, 0): (path, 40.9)}),
+                         {'own': (path, 40.9)})
+
     def test_text(self):
         text = self.app['follow_text200']
         self.assertEqual(text('Крышка', 'Крышка', 'Крышка новая'), 'Крышка новая')

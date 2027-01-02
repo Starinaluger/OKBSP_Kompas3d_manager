@@ -51,6 +51,7 @@ def back200(backup,folder,created):
         if not src.is_file() or len(part.parts)==1 and (part.name=='changes.json' or re.match(r'[0-9a-f]{32}_',part.name)) or part.parts[0]=='До переименования':continue
         p=folder/part
         if pathstat(p)==pathstat(src):continue
+        lap200('возврат файла',p)
         if not copy_back200(src,p):bad.append(p.name)
     for p in created:
         try:

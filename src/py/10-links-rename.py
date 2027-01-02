@@ -28,9 +28,18 @@ def writing(p):
         lap200('сохранение',p);d.Save()
         require(not d.Changed,'Не удалось сохранить '+p.name)
     finally:lap200('закрытие',p);d.Close(0);lap200(*was)
+def resolved_emb2(mgr,num,name):
+    # У исключённого вхождения КОМПАС может вернуть -1. Только сам файл
+    # с единственным исполнением позволяет однозначно восстановить индекс.
+    if num==-1:
+        require(mgr.EmbodimentCount==1,'Не определено исполнение исключённого компонента: '+name+'. Включите его в сборке и обновите таблицу.')
+        num=0
+    return num
+
 def useemb(d,num):
     top=CastTo(d,'IKompasDocument3D').TopPart
     mgr=CastTo(top,'IEmbodimentsManager')
+    num=resolved_emb2(mgr,num,d.Name)
     if mgr.CurrentEmbodimentIndex!=num:
         require(mgr.SetCurrentEmbodiment(num) and mgr.CurrentEmbodimentIndex==num,'Исполнение недоступно: '+d.Name)
     return CastTo(d,'IKompasDocument3D').TopPart

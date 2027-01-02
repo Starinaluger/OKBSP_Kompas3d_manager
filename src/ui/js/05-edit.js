@@ -1,14 +1,19 @@
 function modal(title,html,save,ok='Применить'){
+const isCard2=String(html).includes('<div id="card105"')
+if(!isCard2)unpinCard2()
+$('ok').classList.toggle('primary',!isCard2)
+$('cardBar2')?.remove()
+$('cardImpact2')?.remove()
 const lightDismiss=/^(Настройки(?: |$)|Видимые столбцы$|Столбцы |Вхождение$|Фильтр ·|Водяной знак ·|Папки экспорта$)/.test(title)
 // Every window closes with a click past it, as «Отмена» (the user asked for it in all of them).
 $('dlg').dataset.lightDismiss='true'
 $('dlg').dataset.explicitClose=String(!!save&&!lightDismiss)
 $('dlg').style.translate=''
 // The card stands at the right half, by the data (41-halves190.js); every other window in the middle.
-$('dlg').classList.toggle('right190',String(html).includes('<div id="card105"'))
+$('dlg').classList.toggle('right190',isCard2)
 delete $('dlg').dataset.dirty181
 document.getElementById("ok").disabled=false
-$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
+$('heading').title='';$('heading').textContent=title;$('body').innerHTML=html;$('error').textContent=''
 // Classes, not :has() in the styles: with it any change of a row restyled the whole page.
 for(const [name,id] of [['options200','options'],['advanced200','advanced33']])$('dlg').classList.toggle(name,!!$('body').querySelector('#'+id))
 $('cancel').hidden=!save;$('cancel').style.display=save?'':'none'
@@ -17,7 +22,7 @@ $('form').onsubmit=e=>{e.preventDefault();if(!save||save()!==false)$('dlg').clos
 if(!$('dlg').open)$('dlg').showModal()
 placeDialog130(/id="card105"/.test(html)?'Карточка':title.split(' · ')[0].trim().slice(0,60))
 // In the card a stray key must not write over a field: nothing there is in focus until it is clicked.
-const card=$('card105');if(card){card.tabIndex=-1;card.focus({preventScroll:true});return}
+const card=$('card105');if(card){card.tabIndex=-1;$('body').scrollTop=0;if($('dlg').classList.contains('pinnedCard2'))return;card.focus({preventScroll:true});return}
 const input=$('body').querySelector('input');if(input){input.focus();if(input.type==='text')input.select()}
 }
 $('cancel').onclick=()=>$('dlg').close()
@@ -25,7 +30,7 @@ function moveDialog134(){
  const dialog=$('dlg'),header=$('heading')
  let drag=null
  header.addEventListener('pointerdown',e=>{
-  if(e.button!==0||!dialog.open||$('bigThumb'))return
+  if(e.button!==0||!dialog.open||dialog.classList.contains('pinnedCard2')||$('bigThumb'))return
   const rect=dialog.getBoundingClientRect()
   const [x=0,y=0]=dialog.style.translate.split(' ').map(value=>parseFloat(value)||0)
   drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x,y,rect}
@@ -57,6 +62,7 @@ function moveDialog134(){
 // (the first part of the title, «Карточка» for all the cards). The place is kept inside the window of the program.
 function placeDialog130(kind){
  const dialog=$('dlg'),saved=look.dlgPlace130?.[kind]
+ if(dialog.classList.contains('pinnedCard2'))return
  dialog.dataset.kind130=kind
  dialog.style.translate=''
  if(!saved)return
@@ -72,7 +78,18 @@ $('dlg').addEventListener('pointerdown',e=>{settingsBackdrop59=e.target===$('dlg
 // (user's decision 2026-12-21): it says so, «Применить» keeps the values, «Отмена» or Esc drops them.
 // Windows that only show something, the card (its fields apply at once) and the settings windows close as before.
 $('dlg').addEventListener('input',e=>{if(e.target.closest?.('#body')&&!$('cancel').hidden)$('dlg').dataset.dirty181='true'})
-$('dlg').addEventListener('close',()=>{delete $('dlg').dataset.dirty181})
+$('dlg').addEventListener('close',()=>{
+ if($('dlg').open)return
+ delete $('dlg').dataset.dirty181
+ unpinCard2()
+})
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||!$('dlg').open||!$('dlg').classList.contains('pinnedCard2'))return
+ if(e.target.closest?.('input,textarea,select,[contenteditable]')&&!e.target.closest('#dlg'))return
+ if(!document.querySelector('dialog:modal,:popover-open')&&pop.hidden){
+  e.preventDefault();e.stopImmediatePropagation();unpinCard2()
+ }
+},true)
 $('dlg').addEventListener('click',e=>{
  if(!(e.target===$('dlg')&&settingsBackdrop59&&$('dlg').dataset.lightDismiss==='true'))return
  if($('dlg').dataset.dirty181==='true'&&$('dlg').dataset.explicitClose==='true'&&!$('cancel').hidden){
@@ -151,12 +168,15 @@ return [...actions,null]
 }
 function validateEdit60(first,k,value,multi){
 let v=value.trim()
- if(!v&&(!['mark','mat','section130','note200'].includes(k)||multi))throw Error('Введите значение')
+ if(v.length>250&&k!=='idx')throw Error('Не более 250 знаков')
+ if(!v&&k==='mat')throw Error('Выберите материал из списка или справочника')
+ if(!v&&(!['mark','section130','note200'].includes(k)||multi))throw Error('Введите значение')
 if(k==='idx'){
 v=v.replace(/[.](a3d|m3d)$/i,match=>match.toLowerCase()===first.filename.slice(-4).toLowerCase()?'':match)
 if(!v||/^[.]|[.]$|[\\/:*?"<>|\x00-\x1f]|[.](a3d|m3d)$/i.test(v))throw Error('Проверьте имя файла')
 }
  if(k==='idx'&&(/[\\/:*?"<>|]/.test(v)||data.some(r=>r.file&&r.file!==first.file&&r.filename.slice(0,r.filename.lastIndexOf('\\')+1).toLowerCase()===first.filename.slice(0,first.filename.lastIndexOf('\\')+1).toLowerCase()&&r.filename.slice(-4).toLowerCase()===first.filename.slice(-4).toLowerCase()&&r.idx.toLowerCase()===v.toLowerCase())))throw Error('Индекс занят или содержит недопустимые символы')
+ if(k==='idx'&&v.length>250)throw Error('Имя файла без расширения должно быть не длиннее 250 знаков')
  if(k==='virtualMass46'){
   const mass=Number(v.replace(',','.'))
   if(!/^\d+(?:[.,]\d+)?$/.test(v)||!Number.isFinite(mass)||mass>=1e8)throw Error('Введите массу от 0 до 100 000 000 г')
@@ -172,15 +192,18 @@ function sameNote200(a,b){
  return !!(p&&q&&q.file&&p.file===q.file&&p.emb===q.emb&&a.file===b.file&&a.filename===b.filename&&a.emb===b.emb&&a.name===b.name&&a.mark===b.mark&&a.excluded===b.excluded)
 }
 // changes: the fields for all the rows, or a function that gives the fields of a row.
-function applyEdit60(targets,changes){
+function applyEdit60(targets,changes,via='Структура'){
 const own=typeof changes==='function'?changes:()=>changes
 if(targets.some(r=>Object.entries(own(r)).some(([k,v])=>r[k]!==v))){
 saveStep()
 for(let r of targets)for(let [k,v] of Object.entries(own(r))){
 if(k==='layer'&&r.parent===null)continue
+const changed=r[k]!==v
 for(let item of data){
 if(k==='note200'?item.id===r.id||sameNote200(item,r):item.id===r.id||(r.file&&item.file===r.file&&(k==='idx'||(item.emb===r.emb&&!['layer','section130'].includes(k)))))item[k]=v
-}}
+}
+if(changed)centerSource2(r,k,via)
+}
 render()
 }
 }

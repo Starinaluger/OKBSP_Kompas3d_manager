@@ -27,6 +27,44 @@ def solid_teller200(params,every=.2):
         solid_progress200(params,stage,part,face)
     return report
 
+def video_save2(params):
+    """Receive a bounded, binary MediaRecorder stream. Only the native picker decides the destination."""
+    import tempfile,shutil,os,re
+    from urllib.parse import unquote
+    import webview
+    size=params['length']
+    require(32<=size<=200*1024*1024,'Размер видео вне допустимых пределов (до 200 МБ).')
+    require(native is not None,'Сохранить видео можно в окне менеджера.')
+    name=re.sub(r'[\\/:*?"<>|\s\x00-\x1f]+',' ',unquote(str(params.get('name') or ''))).strip(' .')[:120] or 'Объём'
+    with tempfile.TemporaryFile() as tmp:
+        while size:
+            block=params['stream'].read(min(size,1024*1024))
+            require(block,'Видео передано не полностью.')
+            tmp.write(block)
+            size-=len(block)
+        tmp.seek(0)
+        header=tmp.read(96)
+        if header[4:8]==b'ftyp':ext='.mp4'
+        elif header.startswith(b'\x1aE\xdf\xa3') and b'webm' in header:ext='.webm'
+        else:raise ValueError('Не удалось распознать формат видео.')
+        picked=native.create_file_dialog(webview.SAVE_DIALOG,save_filename=name+ext,file_types=('Видео (*'+ext+')',))
+        if not picked:return dict(cancel=True)
+        path=Path(picked if isinstance(picked,str) else picked[0])
+        if path.suffix.lower()!=ext:
+            path=path.with_name(path.name+ext)
+            require(not path.exists(),'Такой файл уже есть. Выберите новое имя.')
+        tmp.seek(0)
+        # Leave a previous recording intact if the drive fills up.
+        part=None
+        try:
+            with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as f:
+                part=Path(f.name)
+                shutil.copyfileobj(tmp,f,1024*1024)
+            os.replace(part,path)
+        finally:
+            if part:part.unlink(missing_ok=True)
+    return dict(file=str(path))
+
 def picture_save200(params):
     """A PNG from the page, {name, image: base64}, goes where the user says. An existing file is replaced only by the answer of the window of Windows."""
     blob=base64.b64decode(str(params.get('image') or ''),validate=True)
@@ -42,6 +80,204 @@ def picture_save200(params):
         require(not path.exists(),'Такой файл уже есть. Выберите новое имя.')
     path.write_bytes(blob)
     return dict(file=str(path))
+
+# The browser only receives a random ticket for a PDF chosen in the native dialog.
+guide_pdf_choices2={}
+
+def guide_qr2(params):
+    import fitz,uuid,hashlib,math
+    require(native is not None,'Выбор PDF доступен в окне менеджера.')
+    import webview
+    action=params.get('action')
+    def pick(kind,**kw):
+        chosen=native.create_file_dialog(kind,file_types=('Документ PDF (*.pdf)',),**kw)
+        return Path(chosen if isinstance(chosen,str) else chosen[0]) if chosen else None
+    if action=='open':
+        path=pick(webview.OPEN_DIALOG,allow_multiple=False)
+        if not path:return dict(cancel=True)
+        require(path.suffix.lower()=='.pdf','Выберите PDF.')
+        token=uuid.uuid4().hex
+        while len(guide_pdf_choices2)>=8:guide_pdf_choices2.pop(next(iter(guide_pdf_choices2)),None)
+        guide_pdf_choices2[token]=(path,hashlib.sha256(path.read_bytes()).digest())
+    else:
+        token=params.get('token')
+        require(token in guide_pdf_choices2,'Выберите PDF заново.')
+    path,digest=guide_pdf_choices2[token]
+    raw=path.read_bytes()
+    require(hashlib.sha256(raw).digest()==digest,'PDF изменился. Выберите его заново.')
+    with fitz.open(stream=raw,filetype='pdf') as pdf:
+        require(not pdf.needs_pass and pdf.page_count,'Проверьте доступ к PDF.')
+        i=params.get('page',0)
+        require(type(i) is int and 0<=i<pdf.page_count,'Проверьте номер листа.')
+        page=pdf[i];w,h=page.rect.width,page.rect.height
+        if action in ('open','page'):
+            z=min(2,1700/max(w,h))
+            pix=page.get_pixmap(matrix=fitz.Matrix(z,z),alpha=False)
+            return dict(token=token,title=path.name,page=i,count=pdf.page_count,width=w*25.4/72,height=h*25.4/72,
+                        png=base64.b64encode(pix.tobytes('png')).decode('ascii'))
+        require(action=='save','Выберите действие.')
+        x,y,size=(params.get(k) for k in ('x','y','size'))
+        require(all(type(v) in (int,float) and math.isfinite(v) for v in (x,y,size)) and 15<=size<=80,'Проверьте размер QR.')
+        side=size*72/25.4
+        require(0<=x*w<=w-side+1e-5 and 0<=y*h<=h-side+1e-5,'QR выходит за границу листа.')
+        rect=fitz.Rect(x*w,y*h,x*w+side,y*h+side)*page.derotation_matrix
+        png=base64.b64decode(params['image'],validate=True)
+        require(png.startswith(b'\x89PNG\r\n\x1a\n') and len(png)<2000000,'Проверьте QR.')
+        page.insert_image(rect,stream=png,overlay=True)
+        out=pick(webview.SAVE_DIALOG,directory=str(path.parent),save_filename=path.stem+' — QR.pdf')
+        if not out:return dict(cancel=True)
+        if out.suffix.lower()!='.pdf':out=out.with_name(out.name+'.pdf')
+        require(not out.exists(),'Для копии выберите новое имя файла.')
+        result=pdf.tobytes(garbage=3,deflate=True)
+        with fitz.open(stream=result,filetype='pdf') as test:
+            require(test.page_count==pdf.page_count and test[i].get_images(),'Не удалось проверить копию PDF.')
+        with out.open('xb') as f:f.write(result)
+        guide_pdf_choices2.pop(token,None)
+        return dict(file=str(out))
+
+def assembly_page2(view,params):
+    """Package only display buffers and the reviewed steps, never the project or its paths."""
+    import gzip,math,re
+    groups=view.get('groups')
+    require(groups and not view.get('missing') and not view.get('cacheInfo',{}).get('stale'),
+            'Обновите объём. Для инструкции нужна полная сборка без пропусков.')
+    require(groups==params.get('groups') and view['cacheInfo'].get('saved')==params.get('saved'),
+            'Сборка изменилась. Откройте её объём заново.')
+    def vector(v,n):
+        require(isinstance(v,list) and len(v)==n and all(isinstance(x,(int,float)) and math.isfinite(x) for x in v),
+                'Повторно откройте шаги сборки для расчёта траекторий.')
+        return v
+    steps=[];seen=set();marked={}
+    for step in params['steps']:
+        clean={k:str(step.get(k) or '').strip() for k in ('name','pos','qty','tool','supply','note','hint')}
+        require(clean['name'],'Укажите название операции.')
+        clean['parts']=[]
+        for i,move in step['parts']:
+            require(type(i) is int and 0<=i<len(groups) and i not in seen,'Проверьте распределение деталей по шагам.')
+            seen.add(i)
+            clean['parts'].append([i,vector(move,3)])
+        seconds=step.get('seconds')
+        if seconds is not None:
+            require(type(seconds) in (int,float) and 1<=seconds<=60,'Длительность шага от 1 до 60 секунд.')
+            clean['seconds']=seconds
+        route=step.get('route')
+        if route is not None:
+            require(clean['parts'] and isinstance(route,list) and 1<=len(route)<=24,'Проверьте точки установки.')
+            clean['route']=[]
+            for point in route:
+                require(all(type(v) in (int,float) and abs(v)<=150000 for v in vector(point,3)),
+                        'Точка слишком далеко от сборки.')
+                clean['route'].append(point)
+        camera=step.get('camera')
+        if camera is not None:
+            msg='Проверьте вид шага «'+clean['name']+'».'
+            require(isinstance(camera,dict),msg)
+            pose=vector(camera.get('pose'),9)
+            eye=vector(camera.get('eye'),3)
+            require(all(type(x) in (int,float) for x in pose+eye) and .001<=eye[2]<=1000
+                    and max(map(abs,eye[:2]))<=1000,msg)
+            # The columns form a right-handed orthonormal basis. Interpolation expects a rotation.
+            a,b,c=pose[:3],pose[3:6],pose[6:]
+            require(all(abs(sum(x*x for x in v)-1)<1e-4 for v in (a,b,c))
+                    and abs(sum(x*y for x,y in zip(a,b)))<1e-4
+                    and all(abs(a[i-2]*b[i-1]-a[i-1]*b[i-2]-c[i])<1e-4 for i in range(3)),msg)
+            clean['camera']=dict(pose=pose,eye=eye)
+        cut=step.get('cut')
+        if cut is not None:
+            require(isinstance(cut,dict) and type(cut.get('axis')) is int and 0<=cut['axis']<=2
+                    and type(cut.get('flip')) is bool and type(cut.get('offset')) is int
+                    and abs(cut['offset'])<=30000,'Проверьте сечение шага.')
+            clean['cut']={k:cut[k] for k in ('axis','flip','offset')}
+            require(not ('groups' in cut and 'omit' in cut),'Проверьте область сечения.')
+            scope='groups' if 'groups' in cut else 'omit'
+            if scope in cut:
+                targets=cut[scope]
+                require(isinstance(targets,list) and 0<len(targets)<=len(seen)
+                        and all(type(i) is int and i in seen for i in targets)
+                        and len(set(targets))==len(targets),'Проверьте детали сечения.')
+                clean['cut'][scope]=targets
+        clean['pins']=[]
+        for pin in step.get('pins',[]):
+            group=pin.get('group')
+            require(type(group) is int and group in seen,'Выноска указывает на ещё не установленную деталь.')
+            text=str(pin.get('text') or '').strip()
+            require(0<len(text)<=80,'Проверьте текст выноски.')
+            clean['pins'].append(dict(group=group,text=text,at=vector(pin['at'],3),pose=vector(pin['pose'],9)))
+            tip=clean['pins'][-1]
+            if 'sign' in pin:
+                require(pin['sign'] in ('plain','glue','glueLoop','solder','solderLoop'),'Проверьте знак выноски.')
+                tip['sign']=pin['sign']
+            if cut and ('groups' not in cut or group in cut['groups']) and group not in cut.get('omit',[]):
+                distance=tip['at'][cut['axis']]-cut['offset']
+                require(distance*(-1 if cut['flip'] else 1)<=0,'Сечение скрывает выноску.')
+            if 'label' in pin:
+                label=vector(pin['label'],2)
+                require(all(type(x) in (int,float) and 0<=x<=1 for x in label),'Проверьте расположение выноски.')
+                tip['label']=label
+            if 'color' in pin:
+                require(isinstance(pin['color'],str) and re.fullmatch(r'#[0-9a-fA-F]{6}',pin['color']),
+                        'Проверьте цвет выноски.')
+                tip['color']=pin['color']
+            if 'zoom' in pin:
+                zoom=pin['zoom']
+                require(type(zoom) in (int,float) and 1<=zoom<=20,'Проверьте масштаб выноски.')
+                tip['zoom']=zoom
+            if 'face' in pin:
+                face=pin['face']
+                require(type(face) is int and 0<=face<len(view['faces']),'Укажите грань заново.')
+                marked.setdefault(face,[]).append(tip)
+        steps.append(clean)
+    require(len(seen)==len(groups),'В шагах есть не все компоненты сборки.')
+    # Publish only the triangle ranges needed for this instruction.
+    counts=[];faces=enumerate(view['faces']);start=0
+    for group,(size,_) in enumerate(groups):
+        count=0
+        while size>0:
+            face,(_,n,k)=next(faces)
+            for tip in marked.pop(face,[]):
+                require(tip['group']==group and k>0 and k%3==0,'Грань не соответствует детали.')
+                tip.update(start=start,count=k)
+            start+=k
+            size-=n;count+=k
+        require(not size,'Нарушены границы деталей. Обновите объём.')
+        counts.append(count)
+    require(not marked,'Грань не найдена. Обновите объём.')
+    vertices=sum(n for n,_ in groups)
+    model=bytearray()
+    for key in ('pos','nor','order'):
+        model.extend(base64.b64decode(view[key]))
+    require(len(model)==vertices*9+sum(counts)*(2 if vertices<65536 else 4),'Неполная геометрия. Обновите объём.')
+    bundle=dict(title=str(params['name']),steps=steps,counts=counts,vertices=vertices,pose=vector(params['pose'],9),
+                mesh=base64.b64encode(gzip.compress(model,3,mtime=0)).decode('ascii'))
+    if params.get('front') is not None:bundle['front']=vector(params['front'],9)
+    template=(assets/'ui'/'assembly-guide.html').read_text('utf-8-sig')
+    # Inert JSON, including when a title or a note contains a closing script tag.
+    payload=json.dumps(bundle,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    shared=(assets/'ui'/'js'/'99-guide-pins2.js').read_text('utf-8-sig')
+    template=template.replace('/*GUIDE_WHEEL_CSS*/',(assets/'ui'/'css'/'99-view-wheel2.css').read_text('utf-8-sig'))
+    return template.replace('/*GUIDE_PINS*/',shared).replace('<!--GUIDE_DATA-->',payload).encode('utf-8')
+
+def assembly_guide2(params):
+    require(native is not None,'Сохранить инструкцию можно в окне программы.')
+    import webview
+    name=re.sub(r'[\\/:*?"<>|\s\x00-\x1f]+',' ',str(params['name'])).strip(' .')[:110]
+    picked=native.create_file_dialog(webview.SAVE_DIALOG,save_filename='Сборка — '+name+'.html',file_types=('HTML (*.html)',))
+    if not picked:return dict(cancel=True)
+    path=Path(picked if isinstance(picked,str) else picked[0])
+    if path.suffix.lower()!='.html':
+        path=path.with_name(path.name+'.html')
+        require(not path.exists(),'Такой файл уже есть. Выберите новое имя.')
+    view=solid200({k:params[k] for k in ('file','uid','project')})
+    page=assembly_page2(view,params)
+    import tempfile
+    with tempfile.NamedTemporaryFile(dir=path.parent,suffix='.part',delete=False) as f:
+        tmp=Path(f.name)
+        try:f.write(page)
+        except OSError:
+            f.close();tmp.unlink(missing_ok=True);raise
+    try:tmp.replace(path)
+    finally:tmp.unlink(missing_ok=True)
+    return dict(file=str(path),bytes=len(page))
 
 SMALL200=4*1024**2   # «small» of /solid200: a larger kept picture is not sent for a thumbnail, the page would stand still over it
 def solid_big200(params,kept):return bool(params.get('small')) and kept.exists() and kept.stat().st_size>SMALL200
@@ -186,17 +422,32 @@ def faces_mesh200(top,limit=None,tell=lambda done,total:None):
     def native_is(x,iid):
         try:return x.GetTypeInfo().GetTypeAttr().iid==iid
         except Exception:return False
+    def facets(mesh):
+        mesh.Invoke(2003,0,4,0,.1)                                                   # FacetAngle
+        mesh.InvokeTypes(2005,0,1,(11,0),())                                         # RebuildTessellation
+        return mesh.InvokeTypes(2006,0,1,(11,0),((16396,2),(16396,2),(16396,2)),MISS,MISS,MISS)  # GetFacetPoints
+    def read(face):
+        nonlocal direct,mesh_ok
+        # In v23 IFace already dispatches ITessellation7. Avoid fetching and casting
+        # another proxy per face. Scope the capability to this component only.
+        if direct:
+            try:
+                good,points,order,normals=facets(face)
+                if good and points and order and len(points)==len(normals):
+                    return good,points,order,normals
+            except (pythoncom.com_error,TypeError,ValueError):
+                direct=False
+        mesh=face.InvokeTypes(12,0,2,(9,0),())                                      # Tessellation
+        if mesh_ok is None:mesh_ok=native_is(mesh,MESH)
+        if not mesh_ok:mesh=mesh.QueryInterface(MESH,pythoncom.IID_IDispatch)
+        return facets(mesh)
     out=[];face_ok=mesh_ok=None;places={};threaded=[]
+    direct=True
     for number,face in enumerate(objs):
         tell(number,len(objs))
         if face_ok is None:face_ok=native_is(face,IFACE)
         if not face_ok:face=face.QueryInterface(IFACE,pythoncom.IID_IDispatch)
-        mesh=face.InvokeTypes(12,0,2,(9,0),())                                      # Tessellation
-        if mesh_ok is None:mesh_ok=native_is(mesh,MESH)
-        if not mesh_ok:mesh=mesh.QueryInterface(MESH,pythoncom.IID_IDispatch)
-        mesh.Invoke(2003,0,4,0,.1)                                                   # FacetAngle
-        mesh.InvokeTypes(2005,0,1,(11,0),())                                         # RebuildTessellation
-        good,points,order,normals=mesh.InvokeTypes(2006,0,1,(11,0),((16396,2),(16396,2),(16396,2)),MISS,MISS,MISS)   # GetFacetPoints
+        good,points,order,normals=read(face)
         if not(good and points and len(points)==len(normals)):continue
         radius=lambda:face.InvokeTypes(9,0,2,(5,0),()) if face.InvokeTypes(17,0,2,(11,0),()) else None   # Radius, IsCylinder
         ref=face.InvokeTypes(1003,0,2,(3,0),()) if labels else None                  # Reference
@@ -368,9 +619,11 @@ def read_solid200(src,index,report=lambda stage,part=None,face=None:None):
         from win32com.client import CastTo
         d=CastTo(doc,'IKompasDocument3D')
         m=lambda:CastTo(d.TopPart,'IEmbodimentsManager')
-        if m().CurrentEmbodimentIndex!=index:m().SetCurrentEmbodiment(index)
-        if m().CurrentEmbodimentIndex!=index:raise ValueError('КОМПАС не переключил исполнение')
-        return read_mesh200(doc,tell=lambda done,total:report('Читаю грани',None,(done,total)))
+        wanted=resolved_emb2(m(),index,src.name)
+        if m().CurrentEmbodimentIndex!=wanted:m().SetCurrentEmbodiment(wanted)
+        if m().CurrentEmbodimentIndex!=wanted:raise ValueError('КОМПАС не переключил исполнение')
+        # Detailed imported boards exceed 6000 faces. mesh_view200 still caps the point budget.
+        return read_mesh200(doc,limit=12000,tell=lambda done,total:report('Читаю грани',None,(done,total)))
     work.report=report
     return mesh_view200(solid_copy200(src,work))
 
@@ -443,9 +696,12 @@ def assembly_mesh200(items,load):
                 faces=faces,edges=edges,bounds=bounds,groups=groups,missing=missing,
                 holes=holes,threads=threads,planes=planes)
 
-def assembly_part200(path,emb,name,own):
+def assembly_part200(path,emb,name,own,owner=None):
     """The key of a mesh inside an assembly. A screw of the library is one file for all lengths, its size stands only in the name."""
     path=str(path).casefold()
+    # A local >>name.m3d is unique only within the A3D that owns it.
+    if path.startswith('>') and owner:
+        return ident(('embedded',str(owner).casefold(),path)),emb or 0,''
     return ident(path),emb or 0,'' if path in own else ' '.join(str(name or '').split())
 
 def read_assembly_meshes200(src,own,skip,keep,report=lambda stage,part=None,face=None:None):
@@ -457,10 +713,16 @@ def read_assembly_meshes200(src,own,skip,keep,report=lambda stage,part=None,face
         report('Разбираю состав')
         found={};resolved={}
         def visit(x,owner,depth):
+            # An excluded occurrence can come first and expose zero faces.
+            # Do not let it take the key of a later active occurrence.
+            if depth:
+                try:
+                    if CastTo(x,'IFeature7').Excluded:return
+                except Exception:pass
             raw=x.FileName or ''
             local=depth and raw.startswith('>')
             p=Path(src) if not depth else (Path(raw) if raw and not local else None)
-            if p and not p.is_absolute():p=owner/p
+            if p and not p.is_absolute():p=owner.parent/p
             if p:
                 if p not in resolved:
                     cand=p.resolve() if p.suffix.lower() in ('.a3d','.m3d') and p.is_file() else None
@@ -468,17 +730,18 @@ def read_assembly_meshes200(src,own,skip,keep,report=lambda stage,part=None,face
                     resolved[p]=cand
                 p=resolved[p]
             if x.Detail:
+                if local:p=Path(raw)
                 if p and p.suffix.lower()=='.m3d':
                     # As in the rows (02-scan.py): one file may stand here in several embodiments.
                     try:emb=CastTo(x,'IEmbodimentsManager').CurrentEmbodimentIndex
                     except Exception:emb=None
-                    key=assembly_part200(p,emb,x.Name,own)
+                    key=assembly_part200(p,emb,x.Name,own,owner)
                     if key not in skip:found.setdefault(key,x)
             else:
                 parts=x.Parts
                 for i in range(parts.Count):
-                    visit(CastTo(parts.Item(i),'IPart7'),p.parent if p else owner,depth+1)
-        visit(top,folder,0)
+                    visit(CastTo(parts.Item(i),'IPart7'),p or owner,depth+1)
+        visit(top,Path(src),0)
         for number,(key,x) in enumerate(found.items(),1):
             stage='Читаю грани: '+str(x.Name or 'деталь')
             tell=lambda done,total:report(stage,(number,len(found)),(done,total))
@@ -500,8 +763,7 @@ def assembly_items200(root,rows,state=None):
             items.append((r,m,owners));return
         for child in children.get(r['id'],()):
             if not child.get('a') and not files.get(child.get('file')):
-                # A standard part (PolynomLib) keeps a real .m3d and is readable from the A3D;
-                # an embedded one has no file at all and stays unrendered.
+                # Library and embedded parts both use the placements stored in the A3D.
                 if (child.get('filename') or '').lower().endswith('.m3d'):
                     poses=child.get('poses200') or []
                     if len(poses)!=child.get('qty',len(poses)) or not poses:raise ValueError('Нет координат вхождений для «'+str(child.get('name') or child['id'])+'». Обновите проект.')
@@ -572,7 +834,8 @@ def assembly_solid200(params,root,rows):
     paths={Path(files[r["file"]]) for r in rows if r["id"] in included and files.get(r.get("file"))}
     def files_now():return {str(p):pathstat(p) for p in sorted(paths)}
     # The placements come from the project: with other placements the kept picture would light the wrong rows.
-    layout=ident(('assembly2',[(r['file'],r.get('filename'),r.get('emb'),m,g) for r,m,g in items]))
+    embedded=any((r.get('filename') or '').startswith('>') for r,_,_ in items)
+    layout=ident(('assembly3' if embedded else 'assembly2',[(r['file'],r.get('filename'),r.get('emb'),m,g) for r,m,g in items]))
     stamp=files_now()
     kept=solid_folder200()/(ident(('assembly',str(src),root.get('emb')))+'.json.gz')
     if solid_big200(params,kept):return dict(wait=True,big=True)
@@ -585,14 +848,15 @@ def assembly_solid200(params,root,rows):
     try:
         got=json.loads(gzip.decompress(kept.read_bytes()))
         view={} if params.get('check') else got['view']
-        if got.get('layout')==layout:
+        # Retry incomplete pictures made before the local/active component reader.
+        if got.get('layout')==layout and (got.get('reader')==3 or not got.get('view',{}).get('missing')):
             old=got['files'];newer=[p for p in stamp if old.get(p)!=stamp[p]]
             # Shown at once with a warning; it is read again only by «Обновить», and then only what has changed.
             if not params.get('read'):return result(view,True,newer)
             if one:whole=False;aged={p:old.get(p) for p in newer}
             elif newer:whole=False
             elif not whole:return result(view,True)
-        elif 'layout' not in got and got.get('stamp')==ident(('assembly1',[(str(p),pathstat(p)) for p in sorted(paths)],[(r['file'],r.get('emb'),m,g) for r,m,g in items])):
+        elif not embedded and 'layout' not in got and got.get('stamp')==ident(('assembly1',[(str(p),pathstat(p)) for p in sorted(paths)],[(r['file'],r.get('emb'),m,g) for r,m,g in items])):
             # Kept before 1.15.49: the picture is right, only the threads were not read then.
             if not params.get('fresh') or not params.get('read'):return result(view,True,old=True)
             whole=False
@@ -603,11 +867,14 @@ def assembly_solid200(params,root,rows):
     own={str(files[f]).casefold() for f in files}
     a3d=ident(('library1',[(p,s) for p,s in stamp.items() if p.lower().endswith('.a3d')]))
     # Every part has its own picture, the same one as for leafing through. A screw of the library is taken only while the assemblies are the same.
+    def part_key(r,path):
+        owner=files.get(rows[r['parent']].get('file')) if str(path).startswith('>') else None
+        return assembly_part200(path,r.get('emb'),r.get('name'),own,owner)
     parts={}
     for r,_,_ in items:
         file=files.get(r.get('file'),'');path=Path(file or r.get('filename') or '.')
         if path.suffix.lower()!='.m3d':continue
-        key=assembly_part200(path,r.get('emb'),r.get('name'),own)
+        key=part_key(r,path)
         if key in parts:continue
         if file:
             try:parts[key]=(path,solid_kept200(path,r.get('emb') or 0),solid_stamp200(path),r)
@@ -639,31 +906,33 @@ def assembly_solid200(params,root,rows):
         for key in parts:
             if key not in need:take(key,True)
     else:need=[key for key in parts if whole or not take(key)]
-    # A few changed parts are read one by one from their own files, without opening the whole assembly.
-    if need and len(need)<=max(5,len(parts)//3) and all(parts[key][3].get('file') for key in need):
-        for number,key in enumerate(need,1):
-            path,_,_,r=parts[key]
-            tell=lambda stage,part=None,face=None:report(stage+': '+str(r.get('name') or path.stem),(number,len(need)),face)
-            try:keep(key,read_solid200(path,r.get('emb') or 0,tell))
-            except ValueError:
-                if one:raise
-                views[key]=None
-    elif need:
+    # When opened alone an A3D may suppress a component active in the project.
+    # Read that occurrence's own M3D if the assembly did not offer it.
+    direct=need
+    if need and (len(need)>max(5,len(parts)//3) or not all(parts[key][3].get('file') for key in need)):
         read_assembly_meshes200(src,own,set(parts)-set(need),keep,report)
         # The name in the project may be corrected by hand: a single size of this file is it all the same.
         for key in need:
             if key not in views:
                 same=[k for k in views if k[:2]==key[:2] and k not in parts]
                 if len(same)==1:keep(key,views[same[0]])
+        direct=[key for key in need if not views.get(key) and parts[key][3].get('file')]
+    for number,key in enumerate(direct,1):
+        path,_,_,r=parts[key]
+        tell=lambda stage,part=None,face=None:report(stage+': '+str(r.get('name') or path.stem),(number,len(direct)),face)
+        try:keep(key,read_solid200(path,r.get('emb') or 0,tell))
+        except ValueError:
+            if one:raise
+            views[key]=None
     def load(r):
         file=files.get(r.get('file'),'')
-        return views.get(assembly_part200(Path(file or r.get('filename') or '.'),r.get('emb'),r.get('name'),own))
+        return views.get(part_key(r,Path(file or r.get('filename') or '.')))
     report('Собираю изображение')
     v=assembly_mesh200(items,load)
     if stamp!=files_now():raise ValueError('Состав изменился. Перечитайте сборку.')
     # Cache even a partial view: a missing mesh must not force a full re-read on every switch.
     # The missing components stay in v['missing'] and are retried only on «Обновить».
-    keep_file74(kept,gzip.compress(json.dumps(dict(layout=layout,files={**stamp,**{p:t for p,t in aged.items() if p in stamp}},view=v)).encode(),3))
+    keep_file74(kept,gzip.compress(json.dumps(dict(reader=3,layout=layout,files={**stamp,**{p:t for p,t in aged.items() if p in stamp}},view=v)).encode(),3))
     solid_trim200()
     return result(v,False,list(aged))
 

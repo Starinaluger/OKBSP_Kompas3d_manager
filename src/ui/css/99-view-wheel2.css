@@ -1,0 +1,24 @@
+button[data-wheel2]{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button[data-wheel2] svg{flex:none;color:#83e2c5}
+button[data-wheel2][aria-expanded=true]{background:#25433f;color:#f1fffb;border-color:#83e2c5}
+.viewWheel2{box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:0;width:min(224px,94vw,calc(96vh - 101px));z-index:100000;background:none;border:0;color:#eef5fc;font:600 13px/1.3 "Segoe UI",sans-serif;overflow:visible;filter:drop-shadow(0 5px 12px #02081285);user-select:none;touch-action:manipulation}
+.viewWheel2>svg{display:block;width:100%;height:auto;overflow:visible;fill:#243443}
+.viewWheel2 [data-orient]{cursor:pointer;outline:none}
+.viewWheel2 .cycleIso2{fill:#30485b;cursor:pointer}
+.viewWheel2 .isoCorner2{fill:#203d47;color:#a5f3db}
+.viewWheel2 .isoCorner2 circle{stroke:#528579;stroke-width:1}
+.viewWheel2 .cycleIso2:is(:hover,:focus-visible){fill:#88e6cc;color:#0e2b2c}
+.viewWheel2 text{font:600 13px "Segoe UI",sans-serif;fill:currentColor;text-anchor:middle;pointer-events:none}
+.viewWheel2 .vwArrow{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.viewWheel2>div{display:flex;gap:4px;margin-top:5px}
+.viewWheel2 button{flex:1;font:inherit;color:inherit;border-radius:7px;min-height:40px;height:auto;background:#243443;border:1px solid #506579;padding:6px}
+.viewWheel2 [data-orient][aria-pressed=true]{color:#91f6d8;fill:#24554f;background:#24554f;border-color:#83e2c5}
+.viewWheel2 [data-orient]:is(:hover,:focus-visible){fill:#88e6cc;background:#88e6cc;color:#0e2b2c}
+
+.viewWheel2 .wheelBasis2 button{min-height:34px;padding:4px;font-size:17px}
+.viewWheel2 .wheelBasis2 button:nth-child(2){flex:5;font-size:12px}
+.viewWheel2 .wheelBasis2 button:hover{color:#91f6d8;border-color:#83e2c5}
+
+.viewWheel2:has(.wheelWrite2){width:min(224px,94vw,calc(96vh - 144px))}
+.viewWheel2 .wheelWrite2{display:block;width:100%;margin-top:5px;color:#a5f2dc;background:#1e3839;border-color:#467773;min-height:33px}
+.viewWheel2 .wheelWrite2:hover{background:#28504e}

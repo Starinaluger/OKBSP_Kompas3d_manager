@@ -16,8 +16,9 @@ function isoVersion200(r){
  if(isoStamp200!==now){isoStamp200=now;isoVersions200=new Map();isoNone200.clear()}
  if(!isoVersions200.has(r.id)){
   const version=x=>(isoDisk200?.snapshot===snapshot?isoDisk200.versions[x.file]:null)??x.version??''
-  const all=[version(r)]
-  if(r.a)for(const x of data){for(let p=data[x.parent];p;p=data[p.parent])if(p===r){all.push([x.file,version(x),x.emb||0,!!x.excluded,x.qty,JSON.stringify(x.poses200)].join(':'));break}}
+  const all=r.a?['assembly2',version(r)]:[version(r)]
+  const childVersion=x=>x.filename?.startsWith('>')?'embedded:'+x.filename:version(x)
+  if(r.a)for(const x of data){for(let p=data[x.parent];p;p=data[p.parent])if(p===r){all.push([x.file,childVersion(x),x.emb||0,!!x.excluded,x.qty,JSON.stringify(x.poses200)].join(':'));break}}
   let a=5381,b=52711;for(const c of all.join('|')){const n=c.charCodeAt(0);a=(a*33^n)>>>0;b=(b*31+n)>>>0}
   isoVersions200.set(r.id,all.length+'.'+a.toString(36)+b.toString(36))
  }
@@ -130,16 +131,16 @@ async function isoPump200(){
  }finally{isoGoing200=false}
 }
 /** paint(src) gets the picture of this file, at once when it is ready; nothing comes when «Объём» has not read the model yet. */
-function isoThumb200(key,emb,style,large,valid,paint,fallback,target){
+function isoThumb200(key,emb,style,large,valid,paint,fallback,target,row){
  if(!local||!ISO200[style]||!/[.](m3d|a3d)$/i.test(snapshot.files[key]||''))return
  const run=typeof isoRun200!=='undefined'&&isoRun200
  if(run?.pending&&run.s===snapshot){
   run.pending.then(()=>{
-   if(valid()&&snapshot===run.s&&!isoThumb200(key,emb,style,large,valid,paint,fallback,target))fallback()
+   if(valid()&&snapshot===run.s&&!isoThumb200(key,emb,style,large,valid,paint,fallback,target,row))fallback()
   })
   return true
  }
- const r=data.find(x=>x.file===key&&(+x.emb||0)===(+emb||0))
+ const r=row||data.find(x=>x.file===key&&(+x.emb||0)===(+emb||0))
  if(!r)return
  const id=isoKey200(r,style),give=made=>{if(valid()){if(made)paint(large?made.l:made.s);else fallback()}}
  if(target){
@@ -154,4 +155,35 @@ function isoThumb200(key,emb,style,large,valid,paint,fallback,target){
   isoJobs200.set(id,job);isoLine200.push(job)
  }
  job.wanted.push(valid);job.ready.then(give);isoPump200();return true
+}
+
+// The selected model can be ahead of the background queue. Share work between the two panes.
+const isoBareJobs200=new Map()
+async function isoBare200(r,valid,paint,failed){
+ if(!valid())return
+ if(data[r.id]!==r)return failed('Модель не найдена в текущем проекте')
+ const project=snapshot.project,colours=isoColours200('wire'),id=isoKey200(r,'wire',colours)
+ // Do not start a CAD read for each row passed while scrolling.
+ await new Promise(done=>setTimeout(done,180))
+ while(valid()&&document.body.classList.contains('busy'))await new Promise(done=>setTimeout(done,200))
+ if(!valid())return
+ try{
+  let made=isoReady200.get(id)
+  if(!made){
+   let job=isoBareJobs200.get(id)
+   if(!job){
+    const params={project,file:r.file,emb:+r.emb||0,uid:r.uid,read:true,meta:true}
+    const run={}
+    job=(async()=>{
+     const render=r.a&&await isoRenderer200(run).catch(()=>null)||isoLocal200
+     const value=await render(params,'wire',colours)
+     await isoKeep200(id,value)
+     return value
+    })().finally(()=>{run.worker?.terminate();isoBareJobs200.delete(id)})
+    isoBareJobs200.set(id,job)
+   }
+   made=await job
+  }
+  if(valid())paint(made.l)
+ }catch(e){if(valid())failed(e.message)}
 }

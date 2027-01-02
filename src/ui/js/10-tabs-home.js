@@ -1,7 +1,11 @@
 function openDrawings(rescan=false){
  if(diffs().length){modal('Есть правки в таблице','<p>Для сравнения используются сохранённые значения моделей. Сначала примените или отмените правки.</p>');return}
  reading130(false)
- if(!rescan&&drawingDrafts.has(snapshot.project)){showDrawings([],drawingDrafts.get(snapshot.project));return}
+ if(!rescan&&drawingDrafts.has(snapshot.project)){
+  const draft=drawingDrafts.get(snapshot.project)
+  showDrawings([],draft).then(()=>{if(draft.recovered2&&draft.rows.some(r=>r.pending130))confirmDrawings130()})
+  return
+ }
  const kept=drawingViews77.get(snapshot.project)
  if(!rescan&&kept?.items&&kept.stamp===snapshot.stamp){
   // Grey rows left from an unfinished reading are read again, the others are compared with the files.

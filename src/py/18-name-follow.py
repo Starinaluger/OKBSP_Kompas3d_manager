@@ -119,7 +119,38 @@ def follow_write200(p,texts,marks,typed,folder,backup,seen=None,mat=()):
                 require(flat200(now)==flat200(to),'в файле осталось «'+' '.join(str(now or '').split())+'»')
     return done,notices
 
-def follow_names200(edits,rows,files,folder,backup,typed=None,strict=False):
+def auto_mass200(part):
+    """Refresh the persisted mass as well as the live value read by the assembly."""
+    mp=CastTo(part,'IMassInertiaParam7')
+    if mp.MassSettingMode!=0 or mp.MassUnits!=0:return None
+    mp.Calculate()
+    grams=part.Mass
+    return grams if isinstance(grams,(int,float)) and math.isfinite(grams) and grams>0 else None
+
+def drawing_masses200(rows,calculated):
+    """A shared sheet can describe several executions. Never pick one by row order."""
+    if not calculated:return {}
+    owners=defaultdict(set)
+    for r in rows:
+        if not r.get('file'):continue
+        for key in r.get('docs') or []:owners[key].add((Path(r['filename']),r.get('emb') or 0))
+    return {key:calculated[pair] for key,pairs in owners.items() if len(pairs)==1 for pair in pairs if pair in calculated}
+
+def follow_mass200(p,model,grams):
+    """The caller made a backup. A manually filled mass or an unrelated drawing must stay intact."""
+    with document(p,{}) as d:
+        if not ticks200(d,props_by_id200(d),('mass',)).get('mass'):return False
+        if not mass_late200(stamp_mass(d),grams/1000):return False
+        if {f for f in links(d) if f.suffix.lower() in ('.m3d','.a3d')}!={model}:return False
+    before=pathstat(p)
+    mass_again200(p,[grams],False)
+    with document(p,{}) as d:
+        text=stamp_mass(d)
+        require(ticks200(d,props_by_id200(d),('mass',)).get('mass') and not mass_late200(text,grams/1000),
+                'После пересчёта в штампе «'+str(text or 'пусто')+'», в модели '+format(grams,'.3f')+' г. Проверьте источник массы.')
+    return pathstat(p)!=before
+
+def follow_names200(edits,rows,files,folder,backup,typed=None,strict=False,masses=None):
     """edits: {path of the model: {embodiment: {name, mark, …}}}, rows: as they were before the writing.
     typed: {key: {'1': name, '2': designation}}, the text the user typed in that very stamp: it is written whatever stood there.
     strict: a document that does not take the text stops the work, the caller brings all the files back.
@@ -149,7 +180,9 @@ def follow_names200(edits,rows,files,folder,backup,typed=None,strict=False):
                 # КОМПАС may be busy for a moment: the second try starts from the same file.
                 for last in (False,True):
                     try:
-                        paths,said=follow_write200(p,texts,marks,typed.get(key) or {},folder,backup,ticks,mat);break
+                        paths,said=follow_write200(p,texts,marks,typed.get(key) or {},folder,backup,ticks,mat)
+                        if masses and key in masses and p.suffix.lower()=='.cdw' and follow_mass200(p,*masses[key]):paths.add(p)
+                        break
                     except Exception as error:
                         log200('  штамп '+p.name+': '+str(error))
                         if p.read_bytes()!=was:p.write_bytes(was)

@@ -205,7 +205,7 @@ document.addEventListener('keydown',event=>{
  if(event.code!=='Space'||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
  if(event.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||
     event.target.matches('button:focus-visible,summary:focus-visible,[role=button]:focus-visible,input:focus-visible')||
-    document.querySelector('dialog[open]')||!pop.hidden||locked200())return
+    document.querySelector('dialog[open]:not(.pinnedCard2)')||event.target.closest('#dlg')||!pop.hidden||locked200())return
  const body=cursorBody76(),row=cursorRow40
  if(!body.offsetWidth||!body.contains(row)||row.hidden||row.matches('.context'))return
  if(drawingsOpen){
@@ -253,7 +253,7 @@ document.addEventListener('keydown',event=>{
  if(horizontal&&(!event.shiftKey||flat||outside||buy||drawingsOpen))return
  if((!horizontal&&!['ArrowUp','ArrowDown'].includes(event.key))||event.ctrlKey||event.metaKey||event.altKey)return
  if(event.target.closest('textarea,select,input:not([type=checkbox]),[contenteditable]')||
-    $('dlg').open||!pop.hidden||locked200())return
+    document.querySelector('dialog[open]:not(.pinnedCard2)')||event.target.closest('#dlg')||!pop.hidden||locked200())return
  const body=cursorBody76()
  if(!body.offsetWidth)return
  const rows=arrowRows200(body,horizontal)

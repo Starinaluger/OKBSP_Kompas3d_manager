@@ -11,7 +11,7 @@ def apply_changes(params):
     folder=project_base(root)
     require(params.get('stamp')==snapshot['stamp'] and params.get('root')==str(root),'Сборка изменилась. Обновите таблицу.')
     byid={r['uid']:r for r in snapshot['rows']}
-    edits=defaultdict(dict)
+    edits=defaultdict(dict);calculated={}
     refused200={}
     layerplans=defaultdict(list)
     positionplans=defaultdict(dict)
@@ -125,6 +125,7 @@ def apply_changes(params):
     lap200('резервная копия')
     backup=newfolder(storage,'Резервные копии')
     for p in affected|{p for p in papers if p.is_relative_to(folder)}:
+        lap200('копирование',p)
         dest=backup/p.relative_to(folder)
         dest.parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(p,dest)
@@ -165,14 +166,19 @@ def apply_changes(params):
             relevant=refs.get(p,set()).intersection(renames)
             if p in renames and not relevant and p not in edits and p not in layerplans and p.suffix.lower() in ('.m3d','.cdw'):
                 continue
-            with writing(target) as d:
+            # ReplaceExternalFilesNames takes effect on reopening. Otherwise the component still
+            # supplies the previous text and setting Name/Marking breaks its source flags.
+            split=p.suffix.lower()=='.a3d' and any(f in named for f in relevant)
+            def replace_refs(d):
                 for old in relevant:
-                    # Ancestors can already see the updated link through a rebuilt child.
-                    # Always verify the saved link after reopening every affected document.
-                    if old in links(d):
-                        replaced.add(p)
-                        do200('ссылка: '+old.name+' → '+after(old).name)
-                        CastTo(d,'IKompasDocument1').ReplaceExternalFilesNames(False,str(old),str(after(old)))
+                    if old not in links(d):continue
+                    replaced.add(p)
+                    do200('ссылка: '+old.name+' → '+after(old).name)
+                    CastTo(d,'IKompasDocument1').ReplaceExternalFilesNames(False,str(old),str(after(old)))
+            if split:
+                with writing(target) as d:replace_refs(d)
+            with writing(target) as d:
+                if not split:replace_refs(d)
                 if p.suffix.lower()=='.cdw' and relevant.intersection(links(d)):nested.append(p)
                 if p.suffix.lower() not in ('.m3d','.a3d'):continue
                 doc=CastTo(d,'IKompasDocument3D')
@@ -197,6 +203,9 @@ def apply_changes(params):
                         for k,v in zip(optKeys,vals):setattr(c,k,v/100)
                     if set(changes)-{'mat'}:t.Update()
                     checked_part=useemb(d,num)
+                    if p.suffix.lower()=='.m3d' and {'name','mark','mat'}.intersection(changes):
+                        grams=auto_mass200(checked_part)
+                        if grams:calculated[p,num]=(target,grams)
                     actual=dict(finish=optical(checked_part) if "finish" in changes else "",name=checked_part.Name,mark=checked_part.Marking,mat=checked_part.Material,color=colorhex(checked_part))
                     require(all(str(actual[k] or '').casefold()==v.casefold() for k,v in changes.items()),'Свойство не принято: '+p.name)
                 for num,r,v in layerplans.get(p,[]):
@@ -423,10 +432,17 @@ def apply_changes(params):
         # The files that are still the ones the table was read from. A SPW that is saved writes its assembly too.
         same={p for p,v in {Path(r['filename']):r.get('version') for r in newrows if r['file']}.items() if v and pathstat(p)==v}
         if noted:
-            synced,notices=sync_notes200(noted,rows,snapshot['files'],folder,backup,strict)
+            # Match the refreshed specification by the new text and position, keeping the old
+            # uid to find the user's pending note even when a file has just been renamed.
+            fresh_uid={r['uid']:r for r in newrows}
+            note_rows=[]
+            for old in rows:
+                now=fresh_uid.get(mapping.get(old['uid'],old['uid']))
+                note_rows.append(dict(old,**{k:now.get(k) for k in ('name','mark','pos130')}) if now else old)
+            synced,notices=sync_notes200(noted,note_rows,snapshot['files'],folder,backup,strict)
             paper_notes+=notices
         if named or typed:
-            stamped,followed,notices=follow_names200(named,rows,snapshot['files'],folder,backup,typed,strict)
+            stamped,followed,notices=follow_names200(named,rows,snapshot['files'],folder,backup,typed,strict,drawing_masses200(rows,calculated))
             synced|=stamped;paper_notes+=notices
         for r in newrows:
             if r.get('version') and Path(r['filename']) in synced&same:r['version']=pathstat(Path(r['filename']))
@@ -435,6 +451,7 @@ def apply_changes(params):
         if renames:aliasFile.write_text(json.dumps(oldaliases,ensure_ascii=False),encoding='utf8')
         if started:
             log200('  запись не прошла, возвращаю файлы: '+str(error))
+            lap200('откат')
             problems+=back200(backup,folder,created)
             # A file that did not come back is offered again when the project is opened.
             if not problems:writing_done200(backup)
@@ -464,4 +481,7 @@ def apply_changes(params):
     except Exception as e:warnings.append('Привязки PDF не перенесены на новое имя. '+str(e))
     message=copy_notes(rows,fresh,mapping)
     if message:warnings.append(message)
-    return dict(step=step,followed=followed,noteWarning=' · '.join(warnings),snapshot=fresh,backup=str(backup),count=len(affected),mapping=mapping,seconds=round(time.perf_counter()-started_at,1),hits=hits)
+    # Explicit PDF request in the review window uses only documents saved by this operation.
+    changed={after(path) for path in oldpaths|synced}
+    sheets={key for r in newrows for key in (r.get('spw') or []) if Path(fresh['files'].get(key,'')) in changed}
+    return dict(step=step,followed=followed,updatedSpecs=sorted(sheets),noteWarning=' · '.join(warnings),snapshot=fresh,backup=str(backup),count=len(affected),mapping=mapping,seconds=round(time.perf_counter()-started_at,1),hits=hits)

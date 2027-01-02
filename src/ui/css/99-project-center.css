@@ -20,15 +20,10 @@ body[data-view190] #projectCenter200{display:none!important}
 #projectPlan200 .bodyCenter{padding:4px 16px 16px;overflow:auto;flex:1}
 #projectPlan200 h3{font-size:14px;margin:18px 0 6px}
 #projectPlan200 h4{font-size:12px;margin:8px 0 2px;color:var(--ui-muted);font-weight:600}
-#projectPlan200 .headCenter{display:flex;gap:10px;align-items:center;padding:14px 0 6px}
-#projectPlan200 .headCenter label{display:flex;gap:10px;align-items:center}
-#projectPlan200 .headCenter button{margin-left:auto}
-#projectPlan200 :is(.editCenter,.problemCenter){display:grid;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--ui-edge);overflow-wrap:anywhere;grid-template-columns:18px 1.5fr .9fr 1fr 1fr 32px}
+#projectPlan200 .problemCenter{display:grid;gap:10px;align-items:center;padding:4px 0;border-top:1px solid var(--ui-edge);overflow-wrap:anywhere;grid-template-columns:18px 1.5fr .9fr 1fr 1fr 32px}
 #projectPlan200 .problemCenter{grid-template-columns:1fr 2fr}
 #projectPlan200 input[type=checkbox]{margin:0}
-#projectPlan200 .wasCenter{color:var(--ui-muted)}
 #projectPlan200 .plain{white-space:normal;text-align:left;justify-content:flex-start;min-width:0;padding:2px 0;color:var(--ui-accent)}
-#projectPlan200 .editCenter>button:last-child{padding:0;min-width:30px;justify-content:center}
 #projectPlan200 .groupCenter .muted{font-size:inherit}
 #projectPlan200 .warn{color:var(--state-warn)}
 #projectPlan200 .groupCenter{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--ui-edge)}
@@ -44,4 +39,123 @@ body[data-view190] #projectCenter200{display:none!important}
 #projectPlan200 details[open]{padding-bottom:10px}
 #projectPlan200 details>:not(summary){margin-left:24px}
 #projectPlan200 [aria-pressed=true]{background:var(--ui-sel)}
-@media(max-width:760px){#projectPlan200 .editCenter{grid-template-columns:18px 1fr 1fr 32px}#projectPlan200 .editCenter>:nth-child(4){grid-column:2}#projectPlan200 .editCenter>:nth-child(5){grid-column:3}#projectPlan200 .editCenter>button:last-child{grid-row:1;grid-column:4}#projectPlan200 :is(summary,.calmCenter)>b{flex-basis:150px}}
+@media(max-width:760px){#projectPlan200 :is(summary,.calmCenter)>b{flex-basis:150px}}
+
+/* 2.0 · Центр изменений. «К сдаче» сохраняет собственную разметку. */
+#projectPlan200.cc2{
+ --cc-sub:color-mix(in srgb,var(--ui-text) 73%,var(--ui-panel));
+ --teal:color-mix(in srgb,var(--ui-accent) 74%,var(--ui-text));
+ --blue:color-mix(in srgb,#59a7f0 70%,var(--ui-text));
+ --violet:color-mix(in srgb,#ae86fa 69%,var(--ui-text));
+ --gold:color-mix(in srgb,var(--ui-mark) 72%,var(--ui-text));
+ --line:color-mix(in srgb,var(--ui-edge) 65%,transparent);
+ --soft:color-mix(in srgb,var(--ui-text) 3%,var(--ui-panel));
+ --lift:color-mix(in srgb,var(--ui-text) 6%,var(--ui-panel));
+ --cols:minmax(150px,.86fr) minmax(0,1fr) 18px minmax(0,1.06fr) 30px;
+ width:min(1280px,96vw);height:min(880px,94vh);max-height:94vh;max-width:96vw;
+ font:14px/1.38 "Segoe UI",sans-serif;overflow:hidden;box-shadow:0 15px 60px #0003
+}
+#projectPlan200.cc2 :is(button,.ccBar,.ccFilter,.ccFilter label,.ccObject,.ccLine label,.ccColumns label,.ccFile,.ccTitle,.ccPdf,.ccBottom,.ccRoutes>div){display:flex;align-items:center;gap:10px}
+#projectPlan200.cc2 button{border:0;background:transparent;color:var(--ui-text);padding:6px 10px;min-width:0;min-height:32px;height:auto;font:500 14px/1.3 "Segoe UI",sans-serif;justify-content:center;border-radius:6px}
+#projectPlan200.cc2 button:hover:enabled{background:var(--ui-hover)}
+#projectPlan200.cc2 button[aria-pressed=true],#projectPlan200 .ccLogo{color:var(--teal);background:color-mix(in srgb,var(--ui-accent) 17%,transparent)}
+#projectPlan200.cc2 button:focus-visible{outline:2px solid var(--ui-focus);outline-offset:-2px}
+#projectPlan200.cc2 button:disabled{opacity:.5}
+#projectPlan200.cc2 svg{flex:none}
+#projectPlan200.cc2 .i{width:17px;height:17px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;color:var(--cc-sub)}
+#projectPlan200.cc2 .ext{width:36px;height:40px}
+#projectPlan200.cc2 small{display:block;font-size:12.5px;line-height:1.42;font-weight:400;color:var(--cc-sub)}
+#projectPlan200.cc2 input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--ui-accent);cursor:pointer}
+#projectPlan200 .ccBar{padding:16px 22px;border-bottom:1px solid var(--ui-edge);flex:none}
+#projectPlan200 .ccLogo{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;flex:none}
+#projectPlan200 .ccLogo .i{color:inherit;width:27px;height:27px}
+#projectPlan200 .ccName{flex:1;min-width:0;margin-left:4px;font-size:22px;font-weight:620;letter-spacing:-.3px}
+#projectPlan200 .ccName small{letter-spacing:0;margin-top:2px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#projectPlan200 .ccBar [data-do=close]{font-size:22px;padding-block:1px}
+#projectPlan200 .ccBody{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,27vw,360px)}
+#projectPlan200 :is(.ccLeft,.ccFiles){overflow:auto;min-width:0;padding:0 22px 16px;scrollbar-width:thin;overflow-wrap:anywhere}
+#projectPlan200 .ccFilter{position:sticky;top:0;z-index:1;gap:4px;padding:16px 0 8px;background:var(--ui-panel)}
+#projectPlan200 .ccFilter label{border:1px solid var(--ui-edge);background:var(--ui-bg);border-radius:6px;width:min(240px,36%);min-width:0;margin-left:auto;padding:0 9px;gap:6px}
+#projectPlan200 .ccFilter label:focus-within{border-color:var(--ui-focus)}
+#projectPlan200 .ccFilter input[type=search]{width:100%;min-width:0;padding:0;font-size:14px;outline:0;color:var(--ui-text);background:none;box-shadow:none;border:0;height:32px}
+#projectPlan200 .ccFilter input::placeholder{color:var(--cc-sub)}
+#projectPlan200 .ccGroup{border:1px solid var(--ui-edge);border-radius:9px;overflow:hidden;margin-bottom:11px}
+#projectPlan200 .ccObject{background:var(--lift);padding:6px 11px;gap:8px}
+#projectPlan200.cc2 button.ccGo{flex:1;justify-content:flex-start;text-align:left;white-space:normal;font-size:15px;padding:3px 6px}
+#projectPlan200 .ccGo span{min-width:0;overflow-wrap:anywhere}
+#projectPlan200.cc2 .ccObject [aria-expanded]{font-size:13px;font-weight:400;color:var(--cc-sub);gap:14px;padding:6px;flex:none}
+#projectPlan200 .ccObject [aria-expanded=false] .i{transform:rotate(-90deg)}
+#projectPlan200 :is(.ccLine,.ccColumns){display:grid;grid-template-columns:var(--cols);align-items:center;padding:5px 11px;gap:12px}
+#projectPlan200 .ccColumns{font-size:13px;color:var(--cc-sub);padding:6px 12px 9px}
+#projectPlan200 .ccLine{min-height:47px;border-top:1px solid var(--line);white-space:pre-line}
+#projectPlan200 .ccLine label,#projectPlan200 .ccColumns label{gap:14px;cursor:pointer}
+#projectPlan200 .ccLine strong{color:var(--teal);font-weight:600}
+#projectPlan200 .ccLine button{padding:4px}
+#projectPlan200 .ccOld{color:color-mix(in srgb,var(--ui-text) 60%,var(--cc-sub))}
+#projectPlan200 .ccOff{background:var(--ui-bg)}
+#projectPlan200 .ccOff :is(label,strong,.ccOld){color:var(--cc-sub);font-weight:400}
+#projectPlan200 .ccOff small,#projectPlan200 .ccHint .i{color:var(--gold)}
+#projectPlan200 .ccLine:hover{background:var(--soft)}
+#projectPlan200 .ccInfo[role=status]{white-space:normal;font-size:13px;color:var(--cc-sub);display:flex;align-items:center;gap:8px}
+#projectPlan200 .ccInfo button{color:var(--teal)}
+#projectPlan200 .ccFiles{background:var(--soft);border-left:1px solid var(--ui-edge);padding:0 18px 18px}
+#projectPlan200 .ccTitle{font-size:17px;justify-content:space-between;padding:21px 0 10px}
+#projectPlan200 .ccFile{border-bottom:1px solid var(--line);padding:11px 0;gap:12px}
+#projectPlan200 .ccFile b{font-weight:600}
+#projectPlan200 .ccFile small{margin-top:2px}
+#projectPlan200 .ccPdf{cursor:pointer;margin:14px 0 3px;font-weight:600}
+#projectPlan200 .ccHint{display:flex;gap:9px;font-size:13px;color:var(--cc-sub);margin-top:16px}
+#projectPlan200 .ccBottom{border-bottom:none;border-top:1px solid var(--ui-edge);gap:14px;padding-block:13px}
+#projectPlan200 .ccTotals{margin-right:auto;font-size:13px;color:var(--cc-sub);border-left:1px solid var(--ui-edge);padding-left:14px}
+#projectPlan200 .ccBar .ccPrimary{background:var(--ui-accent);color:var(--ui-accent-ink);padding:10px 16px}
+#projectPlan200 .ccBar .ccPrimary .i{color:inherit}
+#projectPlan200 .ccBar .ccPrimary:hover:enabled{background:color-mix(in srgb,var(--ui-accent) 85%,var(--ui-text))}
+#projectPlan200 .ccRoutes{padding:20px 0}
+#projectPlan200 .ccRoutes>b{font-size:18px}
+#projectPlan200 .ccRoutes p{color:var(--cc-sub)}
+#projectPlan200 .ccRoutes>div{justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0}
+#projectPlan200 .ccRoutes>div button{color:var(--teal);background:var(--soft);flex:none}
+#projectPlan200 .ccRoutes>button{margin-top:16px}
+@media(max-width:1070px){
+ #projectPlan200 :is(.ccLeft,.ccFiles){padding-inline:12px}
+ #projectPlan200 .ccBody{grid-template-columns:minmax(0,1fr) 260px}
+ #projectPlan200 .ccFilter button{padding-inline:6px}
+ #projectPlan200 .ccBar{padding:10px 14px;flex-wrap:wrap}
+ #projectPlan200 .ccBottom{gap:6px}
+}
+@media(max-width:860px){
+ #projectPlan200 .ccBody{display:block;overflow:auto}
+ #projectPlan200 :is(.ccLeft,.ccFiles){overflow:visible}
+ #projectPlan200 .ccFiles{border:0;border-top:1px solid var(--ui-edge)}
+ #projectPlan200 .ccFilter{flex-wrap:wrap}
+ #projectPlan200 .ccBottom .ccPrimary{margin-left:auto}
+}
+@media(max-width:620px){
+ #projectPlan200 .ccFilter label{width:100%}
+ #projectPlan200 .ccLogo,#projectPlan200 .ccColumns>span{display:none}
+ #projectPlan200 .ccName{font-size:17px}
+ #projectPlan200 :is(.ccColumns,.ccLine){grid-template-columns:1fr 17px 1fr 30px;gap:5px}
+ #projectPlan200 .ccLine label{grid-column:1/4}
+ #projectPlan200 .ccLine button{grid-column:4;grid-row:1}
+ #projectPlan200 .ccLine .ccOld{padding-left:14px}
+ #projectPlan200 .ccObject [aria-expanded]{gap:0}
+ #projectPlan200 .ccBar button{font-size:12px;padding:6px}
+}
+
+#projectPlan200.cc2 b{font-weight:600}
+#projectPlan200.cc2 .ccGo .ext{width:32px;height:35px}
+#projectPlan200.cc2 .ccPrimary{font-weight:650}
+#projectPlan200 .ccColor{display:inline-block;vertical-align:-2px;width:14px;height:14px;border-radius:4px;margin-right:6px;border:1px solid var(--ui-edge)}
+#projectPlan200 .ccHidden{color:var(--gold);font-size:13px;padding:3px 0 6px}
+
+#projectPlan200.cc2 #draftState2{color:var(--teal);font-size:13px;opacity:1}
+#projectPlan200.cc2 #draftState2.warn{color:var(--gold);background:var(--lift)}
+#projectPlan200.cc2 #draftState2[hidden]{display:none}
+#dlg:has(#draftReview2){width:min(840px,95vw)}
+#draftReview2 .draftList2{max-height:50vh;overflow:auto;border:1px solid var(--ui-edge);border-radius:8px}
+#draftReview2 .draftRow2{display:grid;grid-template-columns:1.1fr 1fr 1fr;align-items:center;gap:14px;padding:13px 14px;overflow-wrap:anywhere}
+#draftReview2 .draftRow2+.draftRow2{border-top:1px solid var(--ui-edge)}
+#draftReview2 small{display:block;font-size:13px;color:color-mix(in srgb,var(--ui-text) 75%,var(--ui-panel))}
+#draftReview2 .draftRow2>small{color:color-mix(in srgb,var(--ui-accent) 70%,var(--ui-text))}
+#draftReview2 .draftRow2>small.hold2{color:color-mix(in srgb,#ec9d3a 72%,var(--ui-text))}
+#draftReview2 #draftDrop2{color:var(--state-bad)}

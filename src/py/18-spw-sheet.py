@@ -188,4 +188,4 @@ def spw_sheet200(params):
     import fitz
     with pdfLock,fitz.open(str(pdf)) as doc:result=sheet_read200(doc)
     require(any(x['spec'] for x in result['pages']),'В печати КОМПАСа нет таблицы спецификации')
-    return dict(result,state='ready',version=str(pathstat(pdf)))
+    return dict(result,state='ready',version=str(pathstat(pdf)),sourceVersion2=pathstat(p))

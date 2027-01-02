@@ -3,7 +3,7 @@
 import threading,traceback
 LOG_DAYS200=14
 # Requests that write files or make documents. The others are logged only when they fail or take long.
-LOGGED200=('/notices200','/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/modelBind200','/projection','/cdw','/datasheet200','/remove','/trash','/restore','/excel','/export','/print','/update')
+LOGGED200=('/solidNotes2','/saveView2','/videoSave2','/guideQr2','/assemblyGuide2','/notices200','/apply','/specNumber200','/spwStamp200','/specFormats200','/specDocuments200','/change46','/repair45','/modelBind200','/projection','/cdw','/datasheet200','/remove','/trash','/restore','/excel','/export','/print','/update')
 log_lock200=threading.Lock()
 log_now200=threading.local()
 log_last200={}
@@ -54,7 +54,7 @@ def step200(what,p):
     try:native.run_js('window.showScanProgress122?.('+json.dumps(say,ensure_ascii=True)+')')
     except Exception:pass
 # The feed of the window during a writing (99-feed200.js): what is being done this very moment, in plain words.
-FEED_LAP200={'открытие':'Открываю для записи','перестроение':'Перестраиваю','сохранение':'Сохраняю','закрытие':'Закрываю','открытие для чтения':'Открываю для чтения','чтение':'Читаю',
+FEED_LAP200={'возврат файла':'Возвращаю из копии','правка':'Правлю','откат':'Возвращаю файлы из резервной копии','копирование':'Копирую в резерв','открытие':'Открываю для записи','перестроение':'Перестраиваю','сохранение':'Сохраняю','закрытие':'Закрываю','открытие для чтения':'Открываю для чтения','чтение':'Читаю',
              'чтение проекта':'Перечитываю всю сборку','поиск ссылок':'Ищу файлы, которые ссылаются на переименованный','резервная копия':'Делаю резервную копию','завершение':'Завершаю'}
 def feed_say200(kind,text):
     if not getattr(log_now200,'feed',False) or native is None:return
@@ -86,10 +86,10 @@ def laps_log200(laps):
     log200('  время по шагам, всего '+format(whole,'.1f')+' с: '+say(kinds))
 def logged200(path,params,work):
     notice=path=='/notices200'
-    on=path in LOGGED200 and (not notice or params.get('action') in ('draft-pdf','draft-save','group-new','group-save','attach','detach'))
+    on=path in LOGGED200 and (path!="/solidNotes2" or params.get("action") in ("save","delete")) and (not notice or params.get('action') in ('draft-pdf','draft-save','group-new','group-save','attach','detach'))
     started=time.perf_counter()
     if on:
-        log200('> '+path+' '+json.dumps({'action':params.get('action')} if notice else params,ensure_ascii=False)[:1500])
+        log200('> '+path+' '+json.dumps({'action':params.get('action')} if notice or path in ('/guideQr2','/solidNotes2') else params,ensure_ascii=False)[:1500])
         log_now200.on=True;log_now200.laps=[];log_now200.plan=None
         log_now200.feed=path!='/update' and not (isinstance(params,dict) and params.get('quiet'));log_now200.live=0
         lap200('подготовка')

@@ -17,3 +17,12 @@
 #feedBox200 li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #feedBox200 li small{flex:none;font-size:12px;font-variant-numeric:tabular-nums}
 body.busy #progress{cursor:pointer}
+
+#feedBox200{z-index:1400;max-height:calc(100vh - 8px)}
+#feedBox200.feedSmall2{height:auto}
+#feedBox200.feedSmall2 ol,#feedBox200.feedSmall2 header button svg{display:none}
+#feedBox200.feedSmall2 header button::after{content:"⌃"}
+#feedBox200.feedSmall2 header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#feedBox200 header small{flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+#feedBox200 header::before{content:"";flex:none;width:11px;height:11px;border:2px solid var(--ui-accent);border-right-color:transparent;border-radius:50%;animation:progressSpin122 1s linear infinite}
+@media(prefers-reduced-motion:reduce){#feedBox200 header::before{animation:none}}

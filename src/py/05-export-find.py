@@ -176,7 +176,12 @@ def match43(state,read=False,deadline=None):
                 refs=[Path(x) for x in saved['refs']]
                 # The views of the sheet name the main model: with one project model in them the drawing is its own.
                 main=[Path(x) for x in saved.get('views',[]) if Path(x) in bypath or Path(x).name.casefold() in byname]
-                if len({x.name.casefold() for x in main})==1:refs=main[:1]
+                # A subassembly opened alone can be the only local A3D among the
+                # dependencies of its parent's drawing. The view still belongs to the parent.
+                views=saved.get('views',[])
+                outside=not main and len(views)==1 and Path(views[0]).suffix.lower()=='.a3d' and Path(views[0]) in refs
+                if outside:refs=[Path(views[0])]
+                elif len({x.name.casefold() for x in main})==1:refs=main[:1]
                 # An assembly drawing often shows parts too: with one assembly on the sheet it belongs to that assembly.
                 # Library assemblies (PLib_ bearings, collars) and files outside the project do not count.
                 if len({x.name.casefold() for x in refs})!=1:
@@ -187,16 +192,17 @@ def match43(state,read=False,deadline=None):
                     if len({x.name.casefold() for x in refs})!=1:continue
                 targets=set(refs)&bypath.keys()
                 if not targets:targets=byname.get(refs[0].name.casefold(),set())
-                if len(targets)!=1:continue
-                target=next(iter(targets))
-                state['files'][k]=str(f);linked.append(k)
+                if not outside and len(targets)!=1:continue
+                target=None if outside else next(iter(targets))
+                if target is not None:
+                    state['files'][k]=str(f);linked.append(k)
                 for r in state['rows']:
                     if Path(r['filename'])==target:continue
                     if k in r['docs']:r['docs'].remove(k)
                     # The PDF was found by the same number in the name: it goes away together with the drawing of the other model.
                     if any(Path(state['files'].get(d,'')).stem.casefold()==f.stem.casefold() for d in r['docs']):continue
                     r['pdf']=[p for p in r['pdf'] if Path(state['files'].get(p,'')).stem.casefold()!=f.stem.casefold()]
-                for r in bypath[target]:
+                for r in bypath.get(target,()):
                     if k not in r['docs']:r['docs'].append(k)
             except Exception:missing.append(f.name)
     if read:

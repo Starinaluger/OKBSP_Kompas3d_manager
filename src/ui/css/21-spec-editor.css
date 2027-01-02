@@ -227,3 +227,7 @@ body.dark .sbPage180 img{filter:invert(.88) hue-rotate(180deg)}
 .cardRow200{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--ui-edge)}
 .cardRow200>span{text-align:right;color:var(--ui-muted)}
 #body details>summary{cursor:pointer;padding:6px 0}
+
+.drawingRemark2 button.plain{height:auto;min-height:0;padding:1px 0;text-align:left;white-space:normal;overflow-wrap:anywhere;font:inherit}
+.drawingRemark2 small button.plain{color:var(--state-bad-ink)}
+.drawingRemark2 button.plain:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}

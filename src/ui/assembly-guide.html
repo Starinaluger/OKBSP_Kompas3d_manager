@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Порядок сборки</title>
+<style>
+:root{color-scheme:dark;--ink:#ecf1f6;--low:#acbbcb;--border:#384451;--mint:#83e2c5;--back:#151c24}
+*{box-sizing:border-box}body{margin:0;background:var(--back);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh}
+button{color:inherit;background:#25313e;font:inherit;border:1px solid var(--border);border-radius:7px;cursor:pointer;padding:8px 13px;min-height:42px}
+button:hover{background:#344355}button:focus-visible{outline:2px solid var(--mint)}button:disabled{opacity:.38;cursor:default}
+header,nav,footer,.tools{display:flex;align-items:center;gap:8px}
+header{padding:14px 22px;border-bottom:1px solid var(--border);background:#1c2530}
+h1,h2,p{margin:0;overflow-wrap:anywhere}h1{font-size:18px;font-weight:600;flex:1}
+header b{font-size:13px;letter-spacing:.09em;color:var(--mint);margin-right:15px}
+#motionLabel{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--low);font-size:14px}
+#motion{font:inherit;min-height:42px;padding:6px 9px;color:var(--mint);background:#20313a;border:1px solid var(--border);border-radius:7px}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,31vw,455px);min-height:0}
+figure{position:relative;margin:0;background:radial-gradient(ellipse at center,#344454,#121b24 78%);min-height:0}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.tools{position:absolute;left:16px;bottom:16px;gap:4px}.tools button{min-width:42px;background:#18232ee8}
+button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}.tools{max-width:96%;flex-wrap:wrap}
+#prep{position:absolute;inset:40% 0 auto;text-align:center;font-size:20px;color:var(--mint)}#pins{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins rect{pointer-events:all;cursor:grab;touch-action:none}#pins.dragPin2 rect{cursor:grabbing}
+#places>span{display:flex;align-items:center;max-width:100%;gap:4px}
+#places input{width:36px;height:38px;padding:1px;flex:none;cursor:pointer;background:none;border:0}
+#places{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+#slice,#slice span{display:flex;align-items:center;gap:6px;min-width:0}
+#slice{margin:8px 0}#slice span[hidden]{display:none}
+#slice button,#slice select{font:inherit;font-size:14px;min-height:34px;padding:4px 8px}
+#slice select{color:inherit;background:#243240;border:1px solid var(--border);border-radius:5px}
+#slice span,#slice input{flex:1;min-width:0;accent-color:var(--mint)}
+#slice button[aria-pressed=true]{background:var(--mint);color:#17212c}
+#places:empty{display:none}
+#places button{min-width:0;font-size:14px;text-align:left;color:var(--ink);border-color:var(--pin);min-height:34px;overflow-wrap:anywhere}
+#places button[aria-pressed=true]{color:var(--pin-text);background:var(--pin)}
+#loading{position:fixed;inset:0;z-index:5;background:radial-gradient(ellipse at center,#233441,var(--back) 72%);display:grid;place-content:center;padding:20px}
+#loading[hidden]{display:none}
+#loading section{width:min(380px,84vw)}
+#loading b{font-size:13px;letter-spacing:.08em;color:var(--mint)}
+#loading p{font-size:20px;margin:10px 0 14px}
+#loading progress:not([hidden]){display:block;border-radius:4px;overflow:hidden;height:6px;accent-color:var(--mint)}
+#loading small{display:block;color:var(--low);margin-top:12px;font-variant-numeric:tabular-nums}
+#loading progress:indeterminate{background:linear-gradient(90deg,var(--border) 25%,var(--mint),var(--border) 75%) 0 0/200% 100%;animation:readFile 1.6s infinite linear}
+#loading progress:indeterminate::-webkit-progress-bar{background:none}
+@keyframes readFile{to{background-position:-200% 0}}
+aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--border);background:#1b242e}
+progress{width:100%;height:4px;border:none;flex:none}progress::-webkit-progress-bar{background:var(--border)}progress::-webkit-progress-value{background:var(--mint)}
+article{padding:16px 20px;overflow:auto;flex:1;min-height:0}
+#count{color:var(--mint);font-weight:600}
+h2{font-size:clamp(20px,1.55vw,26px);line-height:1.25;margin:9px 0 12px}
+#note{white-space:pre-wrap;font-size:16px;margin-bottom:13px}
+dl{margin:0;overflow-wrap:anywhere}dt{font-size:13px;color:var(--low);margin-top:10px}dd{margin:2px 0 0;font-weight:500;white-space:pre-wrap}.check{color:#f6cb86}
+#list{overflow:auto;min-height:0;flex:1}
+#list button{display:flex;width:100%;align-items:baseline;gap:12px;text-align:left;border:0;border-radius:0;padding:10px 16px;background:none;color:var(--low);overflow-wrap:anywhere}
+#list button:hover{background:#273441}#list button[aria-current=true]{color:var(--ink);background:#25433f}
+#list span{width:24px;flex:none;font-variant-numeric:tabular-nums;color:var(--mint);text-align:right}
+footer{padding:14px;flex-wrap:wrap;border-top:1px solid var(--border)}
+nav{width:100%}nav button{flex:1}#next{background:var(--mint);color:#092e28;font-weight:650}
+footer>button{background:none;border:none;flex:1;color:var(--low)}
+dialog{max-width:min(480px,93vw);width:100%;background:#202c38;border:1px solid var(--border);border-radius:12px;padding:22px}
+dialog::backdrop{background:#070d13af}dialog button{float:right}ul{padding-left:20px;overflow-wrap:anywhere}li{margin:6px 0}
+aside{min-width:0}
+nav.modes{padding:8px 12px;border-bottom:1px solid var(--border);gap:4px}
+.modes button{background:transparent;border-color:transparent;font-size:14px;color:var(--low);padding:8px 3px;white-space:nowrap;font-weight:600}
+.modes button[aria-pressed=true]{color:var(--ink);background:#344452}
+#cutState{color:#ffce72}
+#viewPanel{display:none;padding:16px;overflow:auto;flex:1}
+#viewPanel p{font-size:14px;color:var(--low);margin-top:16px}
+#slice{margin:12px 0}
+#slice button,#slice select,#slice input,#motion{min-height:42px}
+#slice span button{min-width:40px}
+aside[data-mode=view] #viewPanel{display:block}
+aside:not([data-mode=step]) article,aside:not([data-mode=list]) #list{display:none}
+#list button{min-height:44px}
+@media(max-width:760px),(max-height:520px){
+ header{padding:6px 12px}header b{display:none}header h1{font-size:15px;max-height:45px;overflow:auto}header button{font-size:14px;padding:6px 10px}
+ aside{border:0}article{padding:12px 15px;max-height:none;flex:1}h2{font-size:19px;margin:4px 0}
+ footer{gap:2px;padding:6px 10px max(6px,env(safe-area-inset-bottom))}
+ footer>button{padding:4px}#list button{padding:9px 12px;font-size:14px}
+ nav.modes{padding:4px 8px}#viewPanel{padding:10px 12px}
+ #viewPanel p{margin-top:10px}
+}
+@media(max-width:760px) and (min-height:521px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(174px,47%,calc(100% - 280px)) minmax(0,1fr)}
+ figure{display:grid;grid-template-rows:minmax(0,1fr) 48px}
+ canvas,#pins{top:0;height:calc(100% - 48px)}
+ .tools{position:static;grid-row:2;justify-content:center;max-width:none;gap:6px}
+ .tools button{font-size:14px;padding:4px 10px}
+}
+@media(max-height:520px){
+ main{grid-template-columns:minmax(0,1fr) minmax(278px,40%);grid-template-rows:100%}
+ article{padding:6px 12px}footer{padding:3px 6px;gap:0}footer button{min-height:36px;padding:3px}
+ header{padding:3px 10px}header button{min-height:36px}nav.modes{padding:2px 6px}
+ .tools{bottom:4px;left:4px}.tools button{padding:4px;min-height:36px;font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#loading progress:indeterminate{animation:none}}
+/*GUIDE_WHEEL_CSS*/
+@media(max-width:759px) and (min-height:521px){
+ body:has(.viewWheel2.below2) aside>:not(footer,progress){visibility:hidden}
+}
+#followLabel{font-size:14px;display:flex;align-items:center;gap:8px;margin:8px 0;cursor:pointer}
+#followLabel input{width:18px;height:18px;accent-color:var(--mint)}
+@media(max-width:380px),(max-height:520px){.tools [data-wheel2] span{display:none}}
+</style>
+<div id="loading" role="status"><section><b>ОКБСП · ПОРЯДОК СБОРКИ</b><p>Читаю инструкцию…</p><progress aria-label="Загрузка модели" max="100"></progress><small>Подготавливаю данные для просмотра</small></section></div>
+<script>
+const loader=document.querySelector('#loading'),bar=loader.querySelector('progress')
+function loadStatus(title,detail,percent){
+ loader.querySelector('p').textContent=title
+ loader.querySelector('small').textContent=detail
+ if(percent!=null)bar.value=percent
+}
+let loadingFailed=false
+function loadError(e){
+ loadingFailed=true
+ loadStatus('Не удалось открыть модель',e.message||'Проверьте, что файл скачан полностью.')
+ bar.hidden=true
+}
+window.addEventListener('error',e=>{if(!loader.hidden)loadError(e)})
+</script>
+<header inert><b>ОКБСП</b><h1></h1><button id="kit">Что подготовить</button></header>
+<main inert>
+<figure><canvas aria-label="Модель сборки. Поворот одним пальцем, сдвиг и масштаб двумя" title="ЛКМ — вращение · ПКМ или СКМ — сдвиг · Колесо — масштаб"></canvas><svg id="pins" aria-hidden="true"></svg>
+<p id="prep" hidden>Подготовка к сборке</p>
+<div class="tools"><button type="button" data-wheel2></button><button id="minus" aria-label="Отдалить">−</button><button id="plus" aria-label="Приблизить">+</button><button id="reset" title="Вернуть ракурс и сечение шага">Сбросить вид</button></div></figure>
+<aside data-mode="step">
+<progress aria-label="Выполнение сборки"></progress>
+<nav class="modes" aria-label="Раздел инструкции">
+<button data-mode="step" aria-pressed="true">Шаг</button>
+<button data-mode="list" aria-pressed="false">Все шаги</button>
+<button data-mode="view" aria-pressed="false">Вид<span id="cutState"></span></button>
+</nav>
+<section id="viewPanel" aria-label="Настройка вида">
+<label id="motionLabel"><span>Переходы</span><select id="motion" aria-label="Переходы между шагами"><option value="1">Плавно</option><option value="2">Медленно</option><option value="0">Без анимации</option></select></label>
+<label id="followLabel"><input id="follow" type="checkbox" checked>Следовать за камерой автора</label>
+<div id="slice"></div><button id="through" aria-pressed="false">Сквозь корпус</button>
+<p>ЛКМ вращает модель, ПКМ или средняя кнопка перемещает. Колесо меняет масштаб под курсором. На телефоне вращайте одним пальцем, перемещайте и масштабируйте двумя. «Сбросить вид» вернёт ракурс и сечение текущего шага.</p>
+</section>
+<article aria-live="polite"><div id="count"></div><h2></h2><div id="places"></div><p id="note"></p><dl></dl></article>
+<div id="list" aria-label="Порядок сборки"></div>
+<footer><nav><button id="prev">Назад</button><button id="next" class="ts-button">Далее</button></nav><button id="replay">Повторить</button><button id="play">Автопоказ</button></footer>
+</aside>
+</main>
+<dialog><button id="closeKit">Закрыть</button><h2>Что подготовить</h2><section></section></dialog>
+<script type="application/json" id="data"><!--GUIDE_DATA--></script>
+<script>
+'use strict'
+/*GUIDE_PINS*/
+const $=s=>document.querySelector(s),doc=JSON.parse($('#data').textContent),steps=doc.steps,canvas=$('canvas')
+document.title=$('h1').textContent=doc.title
+const add=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+let current=0,playing=false,delay=0,frame=0,start=0,render=null,zoom=1,pose=doc.pose,turn=null,focusPin=null
+let plane=null
+function panelMode(mode){
+ $('aside').dataset.mode=mode
+ for(const b of document.querySelectorAll('.modes button'))b.setAttribute('aria-pressed',b.dataset.mode===mode)
+ if(mode==='list')buttons[current].scrollIntoView({block:'nearest'})
+}
+for(const b of document.querySelectorAll('.modes button'))b.onclick=()=>panelMode(b.dataset.mode)
+function cutLabel(){$('#cutState').textContent=plane?' · срез':''}
+const showCut=guideCutControl2($('#slice'),c=>{auto(false);plane=guidePlane2(c);cutLabel();redraw()})
+function restoreSection(step){showCut(step.cut);plane=guidePlane2(step.cut);cutLabel()}
+const labels=[['tool','Инструмент'],['supply','Расходные материалы'],['hint','Проверить подбор инструмента']]
+const buttons=steps.map((s,i)=>{
+ const b=add($('#list'),'button','');add(b,'span',i+1);b.append(s.name);b.onclick=()=>go(i);return b
+})
+for(const [key,title] of labels){
+ const values=new Set(steps.map(s=>s[key]).filter(Boolean));if(!values.size)continue
+ const root=$('dialog section');add(root,'strong',title).className=key==='hint'?'check':''
+ const ul=add(root,'ul','');for(const text of values)add(ul,'li',text)
+}
+if(!$('dialog section').childElementCount)$('dialog section').textContent='Инструменты и материалы в инструкции не указаны.'
+$('#kit').onclick=()=>{auto(false);$('dialog').showModal()}
+$('#closeKit').onclick=()=>$('dialog').close()
+function auto(on){clearTimeout(delay);playing=on;$('#play').textContent=on?'Пауза':'Автопоказ'}
+const fit=()=>innerWidth<760 ? .74 : .84
+const motion=$('#motion')
+motion.value=matchMedia('(prefers-reduced-motion:reduce)').matches?'0':'1'
+let lastFrame=null,elapsed=0
+let pivot=[0,0,0],flight=null,ready=false
+function stepView(s){
+ if(s.camera)return guideFrame2(s.camera)
+ const pin=s.pins[0]
+ if(!s.parts.length&&s.pins.length===1&&pin.zoom>3){
+  focusPin=pin;return {pose:pin.pose,pivot:pin.at,zoom:pin.zoom*fit()}
+ }
+ return {pose:pin?.pose||doc.pose,pivot:[0,0,0],zoom:fit()}
+}
+function resetPose(){
+ flight=null;focusPin=null
+ const s=steps[current]
+ ;({pose,zoom,pivot}=s.camera?stepView(s):{pose:doc.pose,zoom:fit(),pivot:[0,0,0]})
+ for(const b of $('#places').querySelectorAll('button'))b.setAttribute('aria-pressed','false')
+}
+function go(i,run=false,replay=false){
+ if(!replay&&$('aside').dataset.mode==='view')panelMode('step')
+ const old=steps[current],leave=old.camera||focusPin||flight
+ const follow=$('#follow').checked
+ const same=!replay&&!flight&&!focusPin&&old.camera&&JSON.stringify(old.camera)===JSON.stringify(steps[i]?.camera)
+ const previous=replay&&i>0?steps[i-1]:null
+ const from=previous&&(previous.camera||previous.pins.length||steps[i].camera)?stepView(previous):{pose,zoom,pivot}
+ auto(run);current=Math.max(0,Math.min(i,steps.length-1))
+ const s=steps[current],last=current===steps.length-1
+ restoreSection(s)
+ focusPin=null;flight=null
+ if(!ready||follow&&!same&&(leave||s.camera||s.pins.length||previous?.camera||previous?.pins.length)){
+  const to=stepView(s)
+  if(ready&&+motion.value){
+   flight=guideCameraPath2(from,to)
+  }else ({pose,zoom,pivot}=to)
+ }
+ ready=!!render
+ $('#places').replaceChildren()
+ for(const pin of s.pins){
+  const row=add($('#places'),'span',''),b=add(row,'button',pin.text)
+  const color=add(row,'input','')
+  color.type='color';color.value=guideColor2(pin);color.title='Цвет выноски';color.setAttribute('aria-label',color.title)
+  function tint(){
+   row.style.setProperty('--pin',guideColor2(pin));row.style.setProperty('--pin-text',guideContrast2(guideColor2(pin)))
+  }
+  tint();color.onpointerdown=()=>auto(false)
+  color.oninput=()=>{pin.color=color.value;tint();redraw()}
+  b.title=(pin.sign&&pin.sign!=='plain'?guideSigns2[pin.sign]+' · ':'')+'Показать место на модели или всю сборку';b.setAttribute('aria-pressed',focusPin===pin)
+  b.onclick=()=>{
+   const same=focusPin===pin
+   auto(false);resetPose()
+   if(!same){restoreSection(s);focusPin=pin;pose=pin.pose;zoom=(pin.zoom||1.9)*fit();b.setAttribute('aria-pressed','true')}
+   redraw()
+  }
+ }
+ through.disabled=!current||!s.parts.length
+ $('#prep').hidden=!$('#loading').hidden||steps.slice(0,current+1).some(x=>x.parts.length)
+ $('aside progress').max=steps.length;$('aside progress').value=current+1
+ $('#count').textContent=['Шаг '+(current+1)+' из '+steps.length,s.pos&&'Поз. '+s.pos,s.qty&&s.qty+' шт.'].filter(Boolean).join('  ·  ')
+ $('article h2').textContent=s.name;$('#note').textContent=s.note
+ $('dl').replaceChildren()
+ for(const [key,title] of labels)if(s[key]){
+  add($('dl'),'dt',title);add($('dl'),'dd',s[key]).className=key==='hint'?'check':''
+ }
+ $('article').scrollTop=0
+ $('#prev').disabled=current===0;$('#next').textContent=last?'Сначала':'Далее'
+ buttons.forEach((b,j)=>b.setAttribute('aria-current',j===current))
+ if($('aside').dataset.mode==='list')buttons[current].scrollIntoView({block:'nearest'})
+ start=performance.now();lastFrame=null;elapsed=0;redraw()
+}
+guideDrag2($('#pins'),redraw,()=>{},()=>auto(false))
+function redraw(){clearTimeout(delay);cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)}
+function tick(t){
+ // A busy first frame or a background tab must not consume the whole transition.
+ const duration=+motion.value,ms=duration&&steps[current].parts.length?Math.min(1150,(steps[current].seconds||3.5)*1000-180):0
+ if(lastFrame!==null&&duration)elapsed+=Math.min(90,Math.max(0,t-lastFrame))/duration
+ lastFrame=t
+ if(flight){
+  const progress=duration?Math.min(1,(elapsed-(flight.since||0))/guideMoveMs2):1
+  ;({pose,pivot,zoom}=flight(progress))
+  if(progress===1)flight=null
+ }
+ const k=ms?Math.max(0,Math.min(1,(elapsed-180)/ms)):1
+ render?.(1-k*k*(3-2*k))
+ if(k<1||flight)redraw()
+ else if(playing){
+  if(current===steps.length-1)auto(false)
+  else delay=setTimeout(()=>{if(playing)go(current+1,true)},Math.max(60,(steps[current].seconds||3.5)*1000-(t-start)))
+ }
+}
+$('#prev').onclick=()=>go(current-1)
+$('#next').onclick=()=>go((current+1)%steps.length)
+$('#replay').onclick=()=>go(current,false,true)
+motion.onchange=()=>go(current,playing,true)
+$('#play').onclick=()=>playing?auto(false):go(current===steps.length-1?0:current,true)
+document.onkeydown=e=>{
+ if(!loader.hidden||$('dialog').open||e.target.matches('select,input'))return
+ if(e.key==='ArrowRight')go(current+1)
+ if(e.key==='ArrowLeft')go(current-1)
+}
+function takeCamera(){auto(false);flight=null}
+function faceView2(target){
+ takeCamera();focusPin=null
+ for(const b of $('#places').querySelectorAll('button'))b.setAttribute('aria-pressed','false')
+ if(+motion.value){
+  flight=guideCameraPath2({pose,pivot,zoom},target);flight.since=elapsed;lastFrame=null
+ }else ({pose,pivot,zoom}=target)
+ redraw()
+}
+guideWheel2($('[data-wheel2]'),()=>pose,next=>faceView2({pose:next,pivot:[...pivot],zoom}),{get:()=>doc.front,set:p=>{doc.front=p}})
+$('#follow').onchange=e=>{
+ if(e.target.checked){resetPose();redraw()}
+ else {takeCamera();focusPin=null;redraw()}
+}
+// Work in CSS pixels like the pointer events, regardless of canvas pixel density.
+function guideWheelFactor2(delta,mode){
+ const px=delta*(mode===1?32:mode===2?100:1)
+ return Math.exp(-Math.max(-100,Math.min(100,px))*.00065)
+}
+function guidePan2(pose,pivot,zoom,rect,from,to,f){
+ const next=Math.max(.02,Math.min(120,zoom*f)),unit=60000/Math.max(1,Math.min(rect.width,rect.height))
+ const x=rect.left+rect.width/2,y=rect.top+rect.height/2
+ const dx=(from.clientX-x)/zoom-(to.clientX-x)/next
+ const dy=(y-from.clientY)/zoom-(y-to.clientY)/next
+ return {zoom:next,pivot:pivot.map((v,i)=>v+unit*(pose[i*3]*dx+pose[i*3+1]*dy))}
+}
+function panZoom(from,to,f=1){
+ takeCamera()
+ if(focusPin){
+  focusPin=null
+  for(const b of $('#places').querySelectorAll('button'))b.setAttribute('aria-pressed','false')
+ }
+ ;({zoom,pivot}=guidePan2(pose,pivot,zoom,canvas.getBoundingClientRect(),from,to,f))
+ redraw()
+}
+function scale(f){takeCamera();zoom=Math.max(.02,Math.min(120,zoom*f));redraw()}
+$('#minus').onclick=()=>scale(.8);$('#plus').onclick=()=>scale(1.25)
+const through=$('#through')
+through.onclick=()=>{through.setAttribute('aria-pressed',through.getAttribute('aria-pressed')!=='true');redraw()}
+$('#reset').onclick=()=>{resetPose();restoreSection(steps[current]);redraw()}
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.onwheel=e=>{
+ e.preventDefault()
+ if(e.deltaY)panZoom(e,e,guideWheelFactor2(e.deltaY,e.deltaMode))
+}
+const fingers=new Map()
+const pinch=()=>{
+ const [a,b]=fingers.values()
+ return {clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2,d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+}
+canvas.onpointerdown=e=>{
+ if(fingers.size>=2||e.button>2)return
+ e.preventDefault();takeCamera();canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
+ turn=fingers.size===1?e:null
+}
+canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>{
+ if(fingers.delete(e.pointerId))turn=fingers.values().next().value||null
+}
+canvas.onpointermove=e=>{
+ if(!fingers.has(e.pointerId))return
+ const before=fingers.size===2?pinch():null
+ fingers.set(e.pointerId,e)
+ if(fingers.size===2){
+  const after=pinch()
+  if(before.d>3&&after.d>3)panZoom(before,after,after.d/before.d)
+  return
+ }
+ if(!turn||turn.pointerId!==e.pointerId)return
+ if(e.buttons&6||e.shiftKey){panZoom(turn,e);turn=e;return}
+ pose=pose.slice()
+ for(const [axis,d] of [[0,e.clientX-turn.clientX],[1,turn.clientY-e.clientY]]){
+  const c=Math.cos(d*.01),s=Math.sin(d*.01)
+  for(let i=0;i<9;i+=3){const a=pose[i+axis],b=pose[i+2];pose[i+axis]=a*c+b*s;pose[i+2]=b*c-a*s}
+ }
+ turn=e;redraw()
+}
+async function prepare(){
+ const gl=canvas.getContext('webgl2',{antialias:true,stencil:true})
+ if(!gl||!window.DecompressionStream)throw Error('Откройте файл в актуальном Chrome или Edge с поддержкой WebGL 2.')
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+ const n=doc.vertices,stride=n<65536?2:4,total=n*9+doc.counts.reduce((sum,k)=>sum+k*stride,0)
+ const mb=k=>(k/1048576).toLocaleString('ru',{maximumFractionDigits:1})+' МБ'
+ const info='Компонентов '+doc.counts.length+' · Шагов '+steps.length
+ loadStatus('Читаю модель',info,0)
+ await paint()
+ const size=doc.mesh.length,bytes=new Uint8Array(size/4*3)
+ let used=0,last=performance.now()
+ for(let i=0;i<size;i+=524288){
+  const chunk=atob(doc.mesh.slice(i,i+524288))
+  for(let j=0;j<chunk.length;j++)bytes[used++]=chunk.charCodeAt(j)
+  if(performance.now()-last>65){
+   loadStatus('Читаю модель',mb(used)+' из '+mb(bytes.length),30*used/bytes.length);await paint();last=performance.now()
+  }
+ }
+ doc.mesh=null;$('#data').remove()
+ loadStatus('Распаковываю детали',info,30)
+ await paint()
+ const reader=new Blob([bytes.subarray(0,used)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader()
+ const all=new Uint8Array(total)
+ let pos=0,doneParts=0,end=n*9+doc.counts[0]*stride
+ while(true){
+  const chunk=await reader.read()
+  if(chunk.done)break
+  all.set(chunk.value,pos);pos+=chunk.value.byteLength
+  while(doneParts<doc.counts.length&&pos>=end)end+=(doc.counts[++doneParts]||0)*stride
+  if(performance.now()-last>65){
+   loadStatus('Распаковываю детали',mb(pos)+' из '+mb(total)+' · Готово '+doneParts+' из '+doc.counts.length,30+55*pos/total)
+   await paint();last=performance.now()
+  }
+ }
+ if(pos!==total)throw Error('Неполная геометрия. Скачайте инструкцию заново.')
+ loadStatus('Готовлю 3D-вид',info+' · '+mb(total),85)
+ await paint()
+ const drawStep=guideScene2(gl,all.subarray(0,n*6),all.subarray(n*6,n*9),all.subarray(n*9),n<65536?2:4,doc.counts)
+ render=k=>{
+  const d=Math.min(devicePixelRatio,2),w=Math.max(1,Math.round(canvas.clientWidth*d)),h=Math.max(1,Math.round(canvas.clientHeight*d))
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+  const step=steps[current],a=Math.min(w,h)*zoom
+  const result=drawStep(steps,current,{pose,pivot,zoom},plane,k,w,h,through.getAttribute('aria-pressed')==='true',!flight&&focusPin)
+  pivot=result.pivot
+  const width=canvas.clientWidth,height=canvas.clientHeight
+  guidePins2($('#pins'),step.pins,pin=>{
+   const at=result.anchor(pin)
+   if(plane&&guideSlices2(step.cut,pin.group)&&plane[0]*at[0]+plane[1]*at[1]+plane[2]*at[2]>plane[3])return null
+   const [x,y,z]=at.map((x,j)=>x-pivot[j])
+   const axis=j=>(pose[j]*x+pose[3+j]*y+pose[6+j]*z)*a/60000
+   return {x:width*(.5+axis(0)/w),y:height*(.5-axis(1)/h)}
+  },width,height,10,58)
+ }
+ loadStatus('Показываю первый шаг',steps[0].name,96)
+ await paint()
+ new ResizeObserver(redraw).observe(canvas)
+ go(current)
+ await paint()
+ if(loadingFailed)return
+ bar.value=100;loader.hidden=true;$('header').inert=$('main').inert=false
+ $('#prep').hidden=steps.slice(0,current+1).some(x=>x.parts.length)
+}
+go(0)
+prepare().catch(loadError)
+</script>
+</html>

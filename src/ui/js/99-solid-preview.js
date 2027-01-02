@@ -63,15 +63,61 @@ function solidDo200(what,rows){
   try{stripView200(row)}finally{s.instant200=false}
  })
 }
+// The plane can remove the entire part. Resolve its row from assembly paths, never from visible triangles.
+function solidRowExcept2(r){
+ if(!r||r.a||data[r.id]!==r)return null
+ for(const strip of Object.values(strips200)){
+  const own=strip.box&&!strip.box.hidden&&strip.volume200&&strip.dock?.solid200
+  if(!own||own.project!==snapshot.project||own.host.hidden||!own.has([r.id]))continue
+  const groups=own.groups,pending=own.pendingParts()
+  const ids=groups.flatMap(([,path],i)=>path.at(-1)===r.id&&!pending.has(i)?[i]:[])
+  const action=ids.length&&own.exceptAction(ids[0])
+  if(!action)continue
+  const valid=()=>own.groups===groups&&data[r.id]===r&&own.project===snapshot.project&&own.has([r.id])
+  if(ids.length===1)return [action[0],()=>{if(valid())action[1]()}]
+  const title=ids.every(i=>action.omitted.has(i))?'Снова рассекать':'Не рассекать'
+  return [title+'… · '+ids.length,()=>{if(valid())solidRowOmitPick2(own,r,ids,action,valid)}]
+ }
+ return null
+}
+function solidRowOmitPick2(own,r,ids,action,valid){
+ const dialog=document.createElement('dialog'),rect=own.host.getBoundingClientRect()
+ dialog.className='stepBatch2'
+ dialog.classList.toggle('atLeft2',rect.left>innerWidth-rect.right+1)
+ dialog.setAttribute('aria-label','Не рассекать')
+ dialog.innerHTML='<header><strong>Не рассекать</strong><button aria-label="Закрыть">×</button></header><p></p><small>Отметьте экземпляры, которые должны остаться целыми. Наведите на строку для подсветки.</small><section></section><footer><button data-all></button><button data-join>Применить</button></footer>'
+ dialog.querySelector('p').textContent=solidName200(r)
+ const list=dialog.querySelector('section'),all=dialog.querySelector('[data-all]')
+ const boxes=ids.map((id,k)=>{
+  const row=document.createElement('label'),box=document.createElement('input')
+  box.type='checkbox';box.checked=action.omitted.has(id)
+  row.append(box,'Экземпляр '+(k+1));list.append(row)
+  row.onmouseenter=box.onfocus=()=>{if(valid())own.previewOccurrences([id])}
+  row.onmouseleave=box.onblur=()=>own.previewOccurrences(null)
+  return box
+ })
+ const refresh=()=>{all.textContent=boxes.every(b=>b.checked)?'Снять все':'Выбрать все'}
+ list.onchange=refresh;refresh()
+ all.onclick=()=>{const tick=boxes.some(b=>!b.checked);boxes.forEach(b=>b.checked=tick);refresh()}
+ dialog.querySelector('header button').onclick=()=>dialog.close()
+ dialog.querySelector('[data-join]').onclick=()=>{
+  if(valid())action.applySelection(ids.map((id,k)=>[id,boxes[k].checked]))
+  dialog.close()
+ }
+ dialog.onkeydown=e=>e.stopPropagation()
+ dialog.onclose=()=>{own.previewOccurrences(null);dialog.remove()}
+ document.body.append(dialog);dialog.showModal()
+}
 /** The items for the chosen rows of «Структура». */
 function solidMenu200(rows){
  const list=rows.filter(r=>r&&data[r.id]===r&&(r.a||r.file)),many=list.length>1?' · '+list.length:''
  if(!list.length)return []
  return [['Сечение в «Объёме»'+many,()=>solidDo200('cut',list)],['Изолировать в «Объёме»'+many,()=>solidDo200('only',list)]]
 }
+// Keep the СБ filter on when returning to a drawing or the assembly's line view.
 function solidClick200(s){
  solidSwitch200(s)
- const b=s.box.querySelector('[data-look200=solid]'),r=s.solidRow
+ const b=s.box.querySelector('[data-look200=solid]'),r=s.sb&&s.volume200?s.dock.solid200?.row||s.solidRow:s.solidRow
  if(b.disabled)return
  s.volume200=b.getAttribute('aria-pressed')!=='true'
  // Opening an assembly beside the linked tree or graph pins it. Pressing СБ again still releases it.
@@ -141,6 +187,52 @@ function solidHost200(dock,picture){
  const info=document.createElement('aside');info.className='solidInfo200'
  picture.after(host)
  const view=classView200(host.firstChild,()=>{},true),chip=host.querySelector('[data-solid]'),say=host.querySelector('[role=status]'),again=host.querySelector('[data-again]')
+ // The view selector belongs to the 3D pane, including single parts without an assembly timeline.
+ const cameraDock=document.createElement('span'),wheel=document.createElement('button')
+ cameraDock.className='cameraDock200'
+ const home=host.querySelector('[data-home]')
+ home.before(cameraDock);cameraDock.append(wheel,home)
+ wheel.type='button';wheel.dataset.wheel2=''
+ const basis={
+  get:()=>look.solidFront2?.[poseKey()]||null,
+  canWrite:()=>solidPart200(s.row)&&!+s.row.emb&&!s.row.plib47,
+  write(){
+   if(!basis.canWrite())return
+   if(watchOn200||busyClock122)return noteStatus('Дождитесь завершения операции')
+   if(diffs().length||drawingDrafts.has(snapshot.project))return modal('Есть правки','Сначала запишите или отмените правки таблицы и чертежей.')
+   if(!s.cache?.modified||s.stale)return modal('Обновите объём','Перед записью нажмите «Обновить» в окне объёма.')
+   const r=s.row,pose=[...view.camera().pose],front=basis.get(),file=snapshot.files[r.file]
+   const params={project:snapshot.project,stamp:snapshot.stamp,uid:r.uid,file:r.file,modified:s.cache.modified,pose}
+   modal('Записать вид в КОМПАС', '<p><b>'+esc(file.split(/[\\/]/).pop())+'</b></p>'+
+    '<p>Деталь будет открываться в текущем ракурсе целиком. Масштаб и сечения не переносятся.</p>'+
+    '<label class="line"><input type="checkbox" id="frontWrite2"> Также изменить главный вид · '+(front?'взять «Спереди» из штурвала':'считать текущий вид передним')+'</label>'+
+    '<p class="muted">При смене главного вида проверьте связанные чертежи. Закройте деталь в КОМПАСе. Перед записью создаётся резервная копия. Отмена через «Историю».</p>',()=>{
+     if($('frontWrite2').checked)params.front=front||pose
+     task('Записываю вид детали · '+solidName200(r),async()=>{
+      const result=await request('/saveView2',params)
+      if(s.row===r&&params.project===snapshot.project){
+       if(params.front&&!front)basis.set(pose)
+       s.cache.modified=result.modified;describe()
+      }
+      noteStatus('Вид записан и проверен · '+solidName200(r)+' · Отмена через «Историю»')
+     })
+    },'Записать в M3D')
+  },
+  set(p){
+   const key=poseKey()
+   if(!key)return noteStatus('У модели нет ключа для сохранения ракурса')
+   if(p)(look.solidFront2??={})[key]=p
+   else delete look.solidFront2[key]
+   view.front(p);savePrefs()
+   noteStatus(p?'Главный вид сохранён · '+solidName200(s.row):'Направления модели восстановлены')
+  }
+ }
+ const closeWheel=guideWheel2(wheel,()=>view.camera().pose,pose=>{
+  steps.pauseForView()
+  view.camera({pose,eye:[...view.camera().eye]},true)
+ },basis)
+ wheel.title='Штурвал · 6 основных видов и 4 изометрии'
+ wheel.querySelector('svg').innerHTML='<g stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m12 6 4 6-4 6-4-6zM12 1v3m11 8h-3M12 23v-3M1 12h3"/><path d="m12 6 4 6H8Z" fill="currentColor"/></g>'
  const left=host.querySelector('.left200'),tools=left.firstChild,side=host.querySelector('.side200'),tabs=solidTabs200(side);left.append(info)
  // Both panels float over the full canvas. Stagger controls on narrow previews.
  new ResizeObserver(()=>host.classList.toggle('roomy200',host.clientWidth>=720)).observe(host)
@@ -186,6 +278,9 @@ function solidHost200(dock,picture){
     ask(instant||fresh,at,fresh,!instant&&!fresh)
    }else if(r&&auto==null&&solidOn200)ask(false,at)
   },
+  exceptAction:i=>steps.exceptAction(i)||view.exceptAction(i),
+  previewOccurrences:view.previewOccurrences,
+  pendingParts:()=>new Set(steps.hidden()),
   has:ids=>host.classList.contains('on200')&&ids.every(id=>s.groups?.some(([,path])=>path.includes(id))),
   /** From the menu of «Структура»: what is 'cut' or 'only', ids: of the rows. */
   act(what,ids){
@@ -231,7 +326,8 @@ function solidHost200(dock,picture){
   if(!+amount.value)amount.value=55
   slider.hidden=false;explode.setAttribute('aria-pressed','true');shift()
  }
- const steps=solidSteps200(host,slider,tabs,{groups:()=>s.groups,row:()=>s.row,view,hidden:()=>eyed,start(){if(slider.hidden)apart()},stop:()=>assemble(),eye:()=>eye(),pick:id=>{view.unpick();s.mine=[id];s.bySign=true;s.focusIds=[id];s.byFind=false;solidTree200([id]);solidSheet200([id]);aim();eye();describe();mass.paint()}})
+ const steps=solidSteps200(host,slider,tabs,{front:basis.get,chosen:()=>s.focusIds?.includes(s.row?.id)?view.picks():chosen(),invisible:i=>hidden.has(i),groups:()=>s.groups,row:()=>s.row,view,hidden:()=>eyed,start(){if(slider.hidden)apart()},stop:()=>assemble(),eye:()=>eye(),pick:id=>{view.unpick();s.mine=[id];s.bySign=true;s.focusIds=[id];s.byFind=false;solidTree200([id]);solidSheet200([id]);aim();eye();describe();mass.paint()}})
+ const stopCapture=solidCapture2(host,view,home,()=>s.row)
  // Chosen in the picture, else by its row or its number.
  const chosen=()=>{const picks=view.picks();return picks.length||!s.groups?picks:s.focusIds?.length?s.groups.flatMap(([,path],i)=>path.some(id=>s.focusIds.includes(id))?[i]:[]):[]}
  const burst=solidBurst200(slider,{groups:()=>s.groups,row:()=>s.row,view,chosen:()=>{const list=chosen();return list.length===s.groups?.length?[]:list}})
@@ -249,7 +345,31 @@ function solidHost200(dock,picture){
  slider.addEventListener('wheel',e=>{if(e.target!==amount)return;e.preventDefault();e.stopPropagation();amount.value=+amount.value+((e.deltaY||e.deltaX)<0?5:-5);shift()},{passive:false})
  slider.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();assemble();explode.focus()}}
  for(const b of [measure,section])b.addEventListener('click',assemble,true)
- analysis.append(measure,section,explode);display.append(paint,threads.button,steps.signs,help)
+ analysis.append(measure,section,explode);display.append(paint,threads.button,steps.signs)
+ const savePose=document.createElement('button'),clearPose=document.createElement('button')
+ savePose.type=clearPose.type='button'
+ savePose.innerHTML=glyph('M4 2h12v16l-6-4-6 4z')+'Запомнить вид'
+ clearPose.innerHTML=glyph('M3 8A7 7 0 1 1 4 14M3 3v5h5')
+ clearPose.title='Забыть сохранённый вид и вернуть изометрию'
+ clearPose.setAttribute('aria-label',clearPose.title)
+ const notes=solidNotes2(host,view,()=>s.row,()=>s.project)
+ display.append(notes.button,savePose,clearPose,help)
+ const poseKey=()=>s.row?.uid&&snapshot?.project?JSON.stringify([snapshot.project,s.row.uid]):null
+ function savedPose(restore=false){
+  const key=poseKey(),to=key&&look.solidHome2?.[key]
+  savePose.disabled=!key;clearPose.hidden=!to
+  savePose.title=to?'Обновить начальный вид этой модели':'Запомнить поворот, масштаб и положение этой модели в «Объёме»'
+  if(restore&&to?.pose?.length===9&&to.eye?.length===3)view.camera(to)
+ }
+ savePose.onclick=()=>{
+  const key=poseKey();if(!key)return
+  const {pose,eye}=view.camera()
+  ;(look.solidHome2??={})[key]={pose:[...pose],eye:[...eye]}
+  savePrefs();savedPose();noteStatus('Вид сохранён · '+solidName200(s.row))
+ }
+ clearPose.onclick=()=>{
+  delete look.solidHome2[poseKey()];savePrefs();savedPose();view.defaultCamera()
+ }
  panels.setAttribute('aria-label','Проверка сборки')
  bar.append(analysis,display,panels);tools.prepend(bar,slider,back,lone)
  solidFloats200(host,side,tools,slider,bar)
@@ -330,11 +450,14 @@ function solidHost200(dock,picture){
   }
  }
  function put(v){
+  stopCapture();closeWheel()
   const wasAssembly=!!s.groups?.length
   assemble();explode.hidden=!(v?.groups?.length>1)
   only=null;back.hidden=lone.hidden=true;s.mine=[];s.found=null
   s.stale=v?.cacheInfo?.stale?v.cacheInfo:null;s.groups=v?.groups;s.missing=v?.missing; s.cache=v?.cacheInfo; s.bounds=v?.bounds
+  view.front(v?basis.get():null)
   const error=view.show(v)
+  if(v&&!error)savedPose(true)
   if(v&&!error&&s.row)isoFrom200(s.row,v,view.stage)
   tabs.show(v?.groups?.length>1);eye();seek()
   if(v?.groups)aim()
@@ -345,7 +468,7 @@ function solidHost200(dock,picture){
   if(error){say.textContent=error;v=null}
   host.classList.toggle('on200',!!v);dock.classList.toggle('solidNow200',!!v);again.hidden=!v
   chip.setAttribute('aria-pressed',String(!!v));chip.textContent='Объём'
-  sync();paints.set();threads.set(error?null:v)
+  notes.set(v);sync();paints.set();threads.set(error?null:v)
   if(v?.groups?.length||wasAssembly)syncFinds200()
   // Asked for in «Структура» before the picture was here.
   const want=solidWant200
@@ -426,7 +549,7 @@ function solidHost200(dock,picture){
   e.stopPropagation()
   const more=()=>picture.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:e.clientX,clientY:e.clientY,button:2}))
   const i=s.groups&&e.target.closest('.stage200')?view.component(e):null
-  if(i==null)more();else parts.menu(e,i,more)
+  if(i==null)more();else parts.menu(e,i,more,s.exceptAction(i))
  })
  return s
 }

@@ -2,7 +2,16 @@
 // (the user, 2026-12-27). Here: «Структура» and the keys of both tables; the cells of «Документация» are in 09-cell-fill200.js.
 // The designation and the file name are never spread: they differ in every row.
 const FILL200=['mat','name','layer','note200','section130']
-function canFill200(r,k){return !!r&&(k==='mat'?!r.a:k==='layer'?r.parent!=null:k==='note200'||k==='section130'?canSection130(r):k==='name')}
+// A property of a file and a property of its occurrence have different owners.
+function canChangeField200(r,k){
+ if(!r)return false
+ if(k==='note200'||k==='section130')return canSection130(r)
+ if(k==='layer')return r.parent!=null&&(!local||!!r.file&&inProject83(data[r.parent]))
+ if(k==='mat'&&r.a)return false
+ if(r.virtual46)return ['mark','name','virtualMass46'].includes(k)&&canSection130(r)
+ return !local||inProject83(r)
+}
+function canFill200(r,k){return FILL200.includes(k)&&canChangeField200(r,k)}
 // The rows an edit of the row id goes into: all the chosen ones that are seen, if it is one of them.
 function fillTargets200(id,key){
  const own=[data[id]]

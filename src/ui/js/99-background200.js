@@ -5,7 +5,7 @@
 // Nobody goes away from a writing: busy() keeps the tabs shut then.
 const BESIDE200=new Set(['/notes','/update','/solid200','/graph200','/select','/ping','/mini200'])
 // These do not depend on the open project (the same list in Handler.do_POST, 23-http.py).
-const LOOSE200=new Set(['/clipboard','/notify200','/materials','/templates200','/project79','/notes','/prefs','/tabs','/home56'])
+const LOOSE200=new Set(['/clipboard','/notify200','/materials','/templates200','/project79','/solidNotes2','/notes','/prefs','/tabs','/home56'])
 // update200: the project «Обновить» reads now, {sid, since, end}. arrived200: what has been read while another project was open.
 var update200=null
 const arrived200=new Map(),tabWork200=new Map(),solidLine200=[]

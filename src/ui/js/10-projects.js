@@ -13,11 +13,13 @@ if(blankTab)$('projects').insertAdjacentHTML('beforeend','<div class="project cu
 }
 function stash(){
 if(!snapshot.project)return
+draftLeave2()
  rememberView180()
 tabs.set(snapshot.project,snapshot)
 views.set(snapshot.project,{data,selected,closed,flat,historyList,filters,picked,query:$('query').value,sortKey,direction,buy,buySearch,buySort,buyDir,specMode,specClosed,previousView,scroll:table.parentNode.scrollTop,dirty:!!diffs().length})
 }
 function activate(s){
+unpinCard2()
 leaveFree111()
 closeHome56()
 if(inFolder111())folderMode111(false)
@@ -80,11 +82,11 @@ if(!sid)return
 stash()
 let close=()=>task('Закрываю вкладку…',async()=>{
 const order=[...tabs.keys()],at=order.indexOf(sid)
-let result=await request('/close',{sid,next:order[at+1]||order[at-1]});tabs.delete(sid);views.delete(sid);drawingDrafts.delete(sid);drawingViews77.delete(sid)
+let result=await request('/close',{sid,next:order[at+1]||order[at-1]});tabs.delete(sid);draftClosed2(sid);views.delete(sid);drawingDrafts.delete(sid);drawingViews77.delete(sid)
 if(snapshot.project===sid){let empty=blankTab;activate(tabs.get(result.active));if(empty)newTab()}
 else paintTabs()
 })
-if(views.get(sid)?.dirty||drawingDrafts.has(sid))modal('Закрыть вкладку?','<p>Неприменённые правки этой вкладки будут потеряны.</p>',()=>{setTimeout(close,0)},'Закрыть')
+if(views.get(sid)?.dirty||drawingDrafts.has(sid))modal('Закрыть вкладку?','<p>Проверьте, что черновик сохранён. После закрытия вкладки для возврата правок потребуется проверка файлов.</p>',()=>{setTimeout(close,0)},'Закрыть')
 else close()
 }
 // The tabs move with the mouse, as in a browser: press a tab and drag it left or right.
@@ -211,6 +213,7 @@ async function watchArchive79(){
 $('addProject').onclick=()=>addProject(false)
 let blankTab=false
 function newTab(){
+unpinCard2()
 if(document.body.classList.contains('busy')||blankTab)return
 if(snapshot.project&&!free111)stash()
 leaveFree111()
@@ -323,6 +326,7 @@ let homeTiles56=[]
 let homeLoad56=0
 
 async function openHome56(stashCurrent=true){
+unpinCard2()
  if(stashCurrent&&!homeVisible56&&!blankTab&&!free111&&snapshot.project)stash()
  leaveFree111()
  blankTab=false

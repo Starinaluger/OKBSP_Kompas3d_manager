@@ -168,12 +168,20 @@ def spw_stamp200(params):
         backup='';hint=''
         try:
             require(not d.ReadOnly,'Только чтение: '+spw.name)
-            patch={} if reform else stamp_patch200(params.get('patch'),stamp_cells200(d,more))
+            before={} if reform else stamp_cells200(d,more)
+            patch={} if reform else stamp_patch200(params.get('patch'),before)
             if patch or reform:
                 form=None if params.get('plain') or reform else form_lost200(d,spw)
                 if form and not chosen:
                     raise ValueError('Шаблон СП не найден: '+form.name+'. Если сохранить СП сейчас, она потеряет ваш бланк. Файл не изменён. Положите шаблон сюда и повторите: '+str(form_place200(form,folder)))
-                saved=newfolder(storage,'Резервные копии')/spw.relative_to(folder)
+                # Saving an SPW can also rewrite its attached assembly and drawings.
+                require(spw.resolve()==spw,'Путь СП перенаправлен')
+                for p in linked200(d):
+                    require(p.resolve()==p and p.is_relative_to(folder),'Связанный документ вне проекта: '+p.name)
+                    require(p not in docs or not docs[p].Changed,'Сохраните изменения в связанном документе: '+p.name)
+                step=newfolder(storage,'Резервные копии')
+                kept=linked_keep200(d,folder,step)
+                saved=step/spw.relative_to(folder)
                 saved.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(spw,saved);backup=str(saved)
                 if reform or form:
                     was,d=d,None
@@ -217,7 +225,15 @@ def spw_stamp200(params):
         require(not reform or os.path.normcase(stamp_form200(spw))==os.path.normcase(str(chosen)),'После сохранения бланк не подтвердился. Резервная копия · '+backup)
         require(all(stamp_plain200(cells[k])==stamp_plain200(v) for k,v in patch.items()),'После сохранения штамп не подтвердился. Резервная копия · '+backup)
         stamp_keep200(spw,{k:cells[k] for k in SPW_STAMP200})
-        return dict(cells=cells,written=len(patch),backup=backup,hint=hint)
+        if backup:
+            changed={p for p,v in kept.items() if pathstat(p)!=v}
+            changes=[dict(file=spw.name,field=stamp_title200(k),before=before[k],after=cells[k]) for k in patch]
+            try:
+                record_step('Бланк СП' if reform else 'Штамп СП',folder,step,changed|{spw},{},changes)
+            except Exception as error:
+                raise ValueError('СП сохранена, история не записана: '+str(error)+'. Резервная копия · '+backup)
+            if changed:new_versions200(changed)
+        return dict(cells=cells,written=len(patch),backup=backup,hint=hint,step=step.name if backup else '')
     finally:app.HideMessage=hide
 
 # The cells of a file by its version, so that КОМПАС opens each specification once.

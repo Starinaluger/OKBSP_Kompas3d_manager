@@ -48,6 +48,39 @@ class FaceCut(unittest.TestCase):
  part([0,0,1],[0,0,0],3000,0,180,2500,24,600),
  solidRod200([0,0,0,1000,0,0,0,1000,0,1000,1000,0],[0,1,2,1,3,2],0,6)]))'''), [None, None])
 
+    def test_exempt_one_occurrence(self):
+        got = self.run_js('''
+const el=()=>({classList:{toggle(){}},addEventListener(){},append(){}});globalThis.document={createElement:el};globalThis.icon=()=>'';globalThis.esc=x=>x
+const s=solidCuts200(el(),{bounds:()=>[[-1e4,1e4],[-1e4,1e4],[-1e4,1e4]],size:()=>null,look:()=>[0,0,1],outline(){},changed(){},pickMode(){}})
+const log=[s.exceptAction(1)]
+s.add();s.exceptAction(1)[1]();s.add()
+log.push(s.whole.length,s.cuts.get(1).length,s.cuts.has(0))
+const state=s.state();s.clear();s.restore(state)
+log.push(s.exceptAction(1)[0]);s.exceptAction(1)[1]()
+log.push(s.cuts.has(1),s.whole.length)
+console.log(JSON.stringify(log))
+''')
+        self.assertEqual(got,[None,2,0,False,'Снова рассекать',False,2])
+
+    def test_cut_from_structure_without_visible_geometry(self):
+        preview = (JS / '99-solid-preview.js').read_text('utf8')
+        row = preview[preview.index('function solidRowExcept2'):preview.index('function solidRowOmitPick2')]
+        got = self.run_js(row + '''
+const data=[{id:0,a:true},{id:1},{id:2}],snapshot={project:'test'}
+let ids=[0],pending=[3],picker,draws=0
+const own={project:'test',host:{},has:()=>true,groups:[[1,[0,2]],[1,[0,1]],[1,[0,1]],[1,[0,1]]],
+ pendingParts:()=>new Set(pending),exceptAction:i=>solidOmitCommand2(i,new Set(ids),next=>{ids=next;draws++})}
+const strips200=[{box:{},volume200:true,dock:{solid200:own}}]
+function solidRowOmitPick2(o,r,list,action){picker=list;action.applySelection(list.map(i=>[i,true]))}
+const menu=()=>solidRowExcept2(data[1]),log=[solidRowExcept2(data[0]),menu()[0]]
+menu()[1]();log.push(picker,ids,draws,menu()[0])
+pending=[2,3];menu()[1]();log.push(ids,menu()[0])
+const stale=menu();own.groups=own.groups.slice();stale[1]();log.push(draws)
+snapshot.project='other';log.push(menu());console.log(JSON.stringify(log))
+''')
+        self.assertEqual(got, [None, 'Не рассекать… · 2', [1,2], [0,1,2], 1, 'Снова рассекать… · 2',
+                               [0,2], 'Не рассекать', 2, None])
+
     def test_plane_of_a_click(self):
         """The plane goes through the axis; the second click on it turns the plane; a face is cut a little under its surface."""
         got = self.run_js('''

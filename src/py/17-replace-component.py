@@ -468,9 +468,13 @@ def change46(params):
                     source.rename(dest)
         else:
             require(any(x['name']==name and x['qty']==count for x in fresh['rows']),'Не подтверждена позиция в дереве')
+        fresh['project']=prev['project']
         snapshot=fresh;keepstate()
         save_json(backup/'operation.json',dict(action=params['action'],owner=str(owner),target=str(target or ''),trash=str(dest or '')))
         reopen46()
+        if not convert:
+            try:record_step('Виртуальная позиция',folder,backup,{owner},{},[dict(file=owner.name,field='Добавлено',before='',after=name)])
+            except Exception as e:reason='История не записана · '+str(e)
         return dict(snapshot=fresh,backup=str(backup),trash=str(dest or ''),reason=reason,mates=mates,part=str(target or ''),props=told,reopened=[p.name for p in reopen])
     except Exception:
         if not lib and dest and dest.exists() and not source.exists():dest.rename(source)

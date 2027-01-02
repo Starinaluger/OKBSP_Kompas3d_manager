@@ -270,7 +270,7 @@ function dockSb200(dock,tr,a,r){
   const s=strip190
   hideStrip190(dock,s);closeDock150(dock)
   const moved=stripMount190(dock),picture=dock.querySelector('.picture36')
-  picture.hidden=true;picture.token36=null
+  if(!s.model){picture.hidden=true;picture.token36=null}
   pages42(dock,picture,null)
   dock.querySelector('small').hidden=true
   const back=s.box.hidden
@@ -282,10 +282,14 @@ function dockSb200(dock,tr,a,r){
   let item=r
   while(item&&item.parent!==a.id)item=data[item.parent]
   s.lit200=item?{rows:new Set(),uids:new Set([item.uid])}:null
-  if(i>=0&&(i!==s.current||moved||back))stripGo190(i);else sbCurrent200()
+  if(i<0){
+   dock.sbDrawing180=null
+   s.box.querySelector('.sbSummary180').textContent=''
+   s.box.querySelector('.sbCount200').hidden=true
+  }else if(i!==s.current||moved||back)stripGo190(i);else sbCurrent200()
   const d=dock.sbDrawing180
   if(d?.data&&!window.apart200?.())atLeader200(d)
-  if(s.volume200||s.model)stripView200(r)
+  if(s.volume200||s.model||i<0)stripView200(r)
   else{s.solidRow=r;solidSwitch200(s)}
   return true
  })

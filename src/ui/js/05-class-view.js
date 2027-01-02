@@ -61,7 +61,7 @@ const CAP200=`#version 300 es
 precision highp float;in highp vec3 at;uniform vec4 paint;uniform float alpha,side;out vec4 to;${CUT200}
 void main(){if(gone(at)!=notch)discard;
 // Two cut faces that meet in a corner are told by the way of the hatching and by the shade.
-float hatch=step(1.5,mod(gl_FragCoord.x+(mod(side,2.)>.5?-1.:1.)*gl_FragCoord.y,12.)),dim=1.-.13*min(side,2.);to=vec4((paint.a>0.?paint.rgb*(.45+.55*hatch):vec3(.98,.66,.31)*(.72+.28*hatch))*dim*alpha,alpha);}`
+float hatch=step(1.5,mod(gl_FragCoord.x+(mod(side,2.)>.5?-1.:1.)*gl_FragCoord.y,12.)),dim=1.-.13*min(side,2.);to=vec4((paint.a>0.?paint.rgb*(.45+.55*hatch):vec3(1.,.81,.32)*(.57+.43*hatch))*dim*alpha,alpha);}`
 // Where two parts are cut one over the other: the stencil holds both, the right threads (99-clash200.js) are left out.
 const RED200=`#version 300 es
 precision highp float;in highp vec3 at;uniform vec4 spot[8],way[8];uniform int spots;out vec4 to;${CUT200}
@@ -81,8 +81,8 @@ void main(){gl_Position=vec4(float(gl_VertexID&1)*4.-1.,float(gl_VertexID>>1)*4.
 const COPY200=`#version 300 es
 precision mediump float;uniform sampler2D mask;out vec4 to;void main(){to=texelFetch(mask,ivec2(gl_FragCoord.xy),0);}`
 const RING200=`#version 300 es
-precision highp float;uniform sampler2D mask;uniform vec3 ink;uniform float width;out vec4 to;
-void main(){ivec2 p=ivec2(gl_FragCoord.xy),end=textureSize(mask,0)-1;if(texelFetch(mask,p,0).r>.5)discard;
+precision highp float;uniform sampler2D mask;uniform vec3 ink;uniform float width;uniform float wash;out vec4 to;
+void main(){ivec2 p=ivec2(gl_FragCoord.xy),end=textureSize(mask,0)-1;if(texelFetch(mask,p,0).r>.5){if(wash<=0.)discard;to=vec4(ink*wash,wash);return;}
 float near=0.,far=0.;for(int i=0;i<16;i++){float a=float(i)*.3927;vec2 d=vec2(cos(a),sin(a));
 near=max(near,texelFetch(mask,clamp(p+ivec2(round(d*(width-1.))),ivec2(0),end),0).r);far=max(far,texelFetch(mask,clamp(p+ivec2(round(d*width)),ivec2(0),end),0).r);}
 float a=max(near,far*.5);if(a<.1)discard;to=vec4(ink*a,a);}`
@@ -266,7 +266,17 @@ function classStage200(key,surface){
  /** Where the lines of every component end, in the pieces of all the lines: for the snapping of «Измерить». */
  const edgeEnds=()=>strokesOf?ends()[0]:[Infinity]
  // own: the components with a section of their own: their lines are kept apart from the others.
- const me={canvas,load,draw,mark,threads,hide,split,edgeEnds,explode,settle,shift,burst,anchors,middle:i=>ball(i).c,box(i){const b=reach(me.groups[i]);return {c:[0,1,2].map(j=>(b[2*j]+b[2*j+1])/2),r:Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])}},weights,place,red(list){reds=list||[];stamp++},changed:null,size:null,get quick(){return light.length>0},get now(){return spread?.now},get gone(){return [...off]},delta:i=>spread?.parts[i].delta}
+ const me={canvas,load,draw,mark,threads,hide,split,edgeEnds,explode,settle,shift,burst,anchors,middle:i=>ball(i).c,box(i){const b=reach(me.groups[i]);return {c:[0,1,2].map(j=>(b[2*j]+b[2*j+1])/2),r:Math.hypot(b[1]-b[0],b[3]-b[2],b[5]-b[4])}},weights,place,red(list){reds=list||[];stamp++},changed:null,size:null,get quick(){return light.length>0},get now(){return spread?.now},get gone(){return [...off]},delta:i=>spread?.parts[i].delta,
+  // During one step the host of a screw may already be installed.
+  anchor(i,at){
+   if(!spread?.now)return at
+   const {amount,scale}=spread.now,delta=spread.parts[i].now
+   return at.map((x,j)=>(x+delta[j]*amount)*scale)
+  },
+  travel(i,group){
+   const p=spread?.parts[i]
+   return p?.delta.map((v,j)=>v-(p.base&&!group.has(p.host)?p.base[j]:0))
+  }}
  const build=(v,f)=>{
   const p=gl.createProgram(),at={}
   for(const [type,text] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const s=gl.createShader(type);gl.shaderSource(s,text);gl.compileShader(s);gl.attachShader(p,s)}
@@ -297,7 +307,7 @@ function classStage200(key,surface){
   dots.buffer=gl.getParameter(gl.ARRAY_BUFFER_BINDING);attribute(0,3,gl.SHORT,6,0,0);gl.bindVertexArray(null)
  }
  function load(view){
-  spread=null;burst();mark(null);threads(null);reds=[];off=new Set();own=[];strokesOf=null;part=view;building++;stamp++;for(const k in sections)sections[k].key=''
+  spread=null;weights(null);burst();mark(null);threads(null);reds=[];off=new Set();own=[];strokesOf=null;part=view;building++;stamp++;for(const k in sections)sections[k].key=''
   for(const s of [full,...light])if(s)free(s)
   full=null;light=[]
   if(!view)return
@@ -468,11 +478,11 @@ function classStage200(key,surface){
  /** The components by their numbers that are not drawn. The lines of the others are put together anew: they are drawn in one call. */
  // The assembly and the clash checker keep the original mesh. Only the display
  // buffers and the positions used for picking move, once per animation frame.
- let spread=null,shares=null,moves=0,ways={}
+ let spread=null,shares=null,moves=0,ways={},routeReach=0
  /** The common direction and the own ones of single components: solidLay200. */
  function burst(to={}){ways=to;if(spread)spread.laid=null}
  /** How far each component is moved, 0 to 1 of the whole way, null: all of them the whole way. */
- function weights(list){shares=list}
+ function weights(list,reach=0){shares=list;routeReach=reach}
  function explode(amount,rotation){
   if(!strokesOf||!full||me.groups.length<2)return
   if(!amount&&!spread)return
@@ -490,10 +500,11 @@ function classStage200(key,surface){
    spread={parts,sorted:[...parts].sort((a,b)=>b.size-a.size),hosts:solidHosts200(part,parts),axes:[0,1].map(j=>[rotation[j],rotation[j+3],rotation[j+6]]),vertices,laid:null}
   }
   if(spread.laid!==ways){solidLay200(spread,ways);spread.laid=ways}
-  const {parts,sorted}=spread,reach=Math.max(30000,...parts.map(p=>Math.hypot(...p.center.map((c,j)=>Math.abs(c+p.delta[j]*amount)+p.half[j]))))
+  const {parts,sorted}=spread,reach=Math.max(30000,routeReach,...parts.map(p=>Math.hypot(...p.center.map((c,j)=>Math.abs(c+p.delta[j]*amount)+p.half[j]))))
   // The larger ones first: what is put into a hole goes with the part that has it.
   for(const p of sorted){
    const k=shares?.[p.i]??1,host=p.base&&parts[p.host]
+   if(Array.isArray(k)){p.now=k.map(x=>amount?x/amount:0);continue}
    p.now=k===1&&(!host||host.now===host.delta)?p.delta:host?p.delta.map((x,j)=>host.now[j]+(x-p.base[j])*k):p.delta.map(x=>x*k)
   }
   // A common scale keeps every orientation inside the signed 16-bit viewport.
@@ -695,19 +706,19 @@ function classStage200(key,surface){
   * cut: the planes [x, y, z, how far] that cut the whole model, an array with notch (CUT200); cuts: the same for single components by their numbers, edge: the numbers of the outlined ones, ring: its colour,
   * tint: for every component null or {rgb, glass: how much is seen through it, 0 to 1}, picks: the numbers of the chosen ones, green and outlined,
   * fade: for every component put out how much of it is seen all the same, 0 to 1. */
- function draw(turn,eye,look,ink,some,lines,cut,selected,focus,cuts,edge,ring,tint,picks,fade,other,trail,rough,edges=true,ghosts=null){
+ function draw(turn,eye,look,ink,some,lines,cut,selected,focus,cuts,edge,ring,tint,picks,fade,other,trail,rough,edges=true,ghosts=null,marks=null,previewParts=null){
   const green=picks?.length?{rgb:[.33,.85,.45],glass:0}:null
   if(!full||gl.isContextLost())return
   const set=pickSet(eye[2],rough),groups=set.groups,quick=set!==full
   if(quick)selected=null
-  const seen=near(turn,eye),wide=groups.length?groups:[{n:set.count[0],offset:0}],planes=new Map(),planeOf=i=>{if(!planes.has(i))planes.set(i,shift(i,cuts?.get(i)||null));return planes.get(i)}
+  const seen=near(turn,eye),wide=groups.length?groups:[{n:set.count[0],offset:0}],planes=new Map(),planeOf=i=>{if(!planes.has(i))planes.set(i,marks?cuts?.get(i):shift(i,cuts?.get(i)||null));return planes.get(i)}
   const s0=a=>[...a]
   // size: [w, h, ratio] of a picture made aside (99-solid-thumb200.js), else the canvas is as large as its place on the page.
   const ratio=me.size?.[2]||devicePixelRatio||1,w=me.size?.[0]||Math.round(canvas.clientWidth*ratio),h=me.size?.[1]||Math.round(canvas.clientHeight*ratio)
   if(!w||!h)return
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
   // The same as the last time but for the outline: the finished picture is put back.
-  const key=!quick&&!me.size&&me.groups.length>1&&JSON.stringify([w,h,stamp,s0(turn),eye,s0(look),ink,some,lines,edges,ghosts,cut,cut?.notch,selected,focus,[...cuts||[]].map(([i,s])=>[i,s,s.notch]),picks,fade,other,trail,[...off],own,spread?.now])
+  const key=!quick&&!me.size&&me.groups.length>1&&JSON.stringify([w,h,stamp,s0(turn),eye,s0(look),ink,some,lines,edges,ghosts,marks,cut,cut?.notch,selected,focus,[...cuts||[]].map(([i,s])=>[i,s,s.notch]),picks,fade,other,trail,[...off],own,spread?.now])
   const same=key&&still?.key===key&&still.tint===tint
   if(!same&&still)still.key=''
   gl.viewport(0,0,w,h);gl.colorMask(true,true,true,true);gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
@@ -721,7 +732,7 @@ function classStage200(key,surface){
   for(const [i,s] of solos)if(!off.has(i)&&(!seen||seen[i]))layers.push({cut:planeOf(i),base:cuts?.get(i),own:i,arrays:[arrays[0],...s.arrays],count:s.count,has:k=>k===i})
   // By one plane most parts are either whole or gone: the gone ones are not drawn, the whole ones need no counting of their faces (caps).
   for(const l of layers){
-   if(l.base?.length!==1||!me.mesh||!me.groups.length)continue
+   if(l.base?.length!==1||!me.mesh||!me.groups.length||marks&&spread?.now)continue
    const c=l.base[0],was=l.has,side=me.groups.map(g=>{const b=reach(g);if(meets(b,c))return 0;let s=-c[3];for(let j=0;j<3;j++)s+=c[j]*(b[2*j]+b[2*j+1])/2;return s>0?1:-1})
    l.all=false;l.has=i=>side[i]!==1&&was(i);l.crossed={...l,has:i=>side[i]===0&&was(i)};l.whole={...l,cut:null,has:i=>side[i]===-1&&was(i)}
   }
@@ -829,13 +840,34 @@ function classStage200(key,surface){
   if(some&&!lines)pass(0,true,.3,true)
   if(lines&&!me.thumbnail)strokes(false,.3,true)
   if(highlight)pass(0,false,.115,false,true)
+  // The same indexed triangles as the solid, depth tested and clipped. Hidden surfaces stay hidden.
+  if(marks?.length&&!quick){
+   const {p,at}=program(0,cut)
+   gl.useProgram(p);gl.bindVertexArray(arrays[0]);gl.depthFunc(gl.LEQUAL)
+   gl.uniformMatrix3fv(at.turn,false,turn);gl.uniform4fv(at.eye,view);clip(at,cut)
+   gl.uniform1i(at.only,0);gl.uniform1f(at.alpha,1);gl.uniform4f(at.selected,0,0,0,0)
+   gl.uniform4f(at.paint,1,.58,.08,1)
+   for(const m of marks)if(!off.has(m.group)){
+    clip(at,planeOf(m.group)||cut)
+    gl.drawElements(gl.TRIANGLES,m.count,count[1],m.start*(count[1]===gl.UNSIGNED_SHORT?2:4))
+   }
+  }
   if(edges||lines)strokes(false,1)
   // The outlines in the sections: pale: of what is put out and still seen through.
   const contour=(pale,thread)=>{
    if(!(cut||cuts?.size)||lines||!me.mesh)return
    // Only what has a hatched section: not what is put out, and beside a lit component not the pale ones.
    const shown=i=>pale?off.has(i)&&fade[i]>0:!off.has(i)&&(!highlight||lit(me.groups[i],i)),key=JSON.stringify([spread?.now?.turn,cut,cut?.notch,[...cuts||[]].map(([i,s])=>[i,s,s.notch]),[...off],pale?fade.map(x=>+(x>0)).join(''):highlight&&[focus,picks]])
-   const {array,n}=contours(thread?'thread':pale?'pale':'whole',key,i=>shown(i)?cuts?.get(i)||cut:null),{p,at}=programs[1]
+   // Contours use the original vertices. Undo the current motion and scale of the step's plane.
+   const localCut=i=>{
+    if(!shown(i))return null
+    const now=spread?.now
+    const plane=cuts?.get(i)||cut
+    if(!marks||!now||!plane?.length)return plane
+    const [x,y,z,d]=plane[0],v=spread.parts[i].now
+    return [[x,y,z,d/now.scale-now.amount*(x*v[0]+y*v[1]+z*v[2])]]
+   }
+   const {array,n}=contours(thread?'thread':pale?'pale':'whole',key,localCut),{p,at}=programs[1]
    gl.useProgram(p);gl.bindVertexArray(array);gl.depthFunc(gl.LEQUAL)
    gl.uniformMatrix3fv(at.turn,false,turn);gl.uniform4fv(at.eye,view);clip(at,null);gl.uniform4fv(at.look,look);gl.uniform1i(at.only,0);gl.uniform1i(at.some,0);gl.uniform1i(at.signs,0)
    gl.uniform3fv(at.ink,ink);gl.uniform2f(at.size,w,h);gl.uniform1f(at.width,(thread?1:2)*ratio);gl.uniform1f(at.alpha,pale?.65:1)
@@ -937,8 +969,10 @@ function classStage200(key,surface){
   // The way of the part under the pointer goes over the finished picture.
   if(spread?.now&&trail&&!lines&&edge?.length)draw(edge.filter(i=>!off.has(i)&&!markedParts?.has(i)),other||trail.ink,1.6,true)
   // Every chosen part has its own line, so that the border of two neighbours is seen; a lot of them get one common line.
-  const rings=picks?.length?picks.length>12?[picks]:picks.map(i=>[i]):[]
-  if(edge?.length&&!(edge.length===1&&picks?.includes(edge[0])))rings.push(edge)
+  // The batch picker previews exact mesh occurrences, including future steps.
+  // Overlay their silhouettes on the cached frame without changing visibility or picks.
+  const rings=previewParts?[previewParts]:picks?.length?picks.length>12?[picks]:picks.map(i=>[i]):[]
+  if(!previewParts&&edge?.length&&!(edge.length===1&&picks?.includes(edge[0])))rings.push(edge)
   if(me.groups.length)for(const edge of rings){
    if(mask?.w!==w||mask.h!==h){
     if(mask){gl.deleteTexture(mask.map);gl.deleteFramebuffer(mask.frame)}
@@ -951,13 +985,14 @@ function classStage200(key,surface){
    let p,at
    gl.bindVertexArray(arrays[0])
    for(const i of edge){
-    const g=groups[i],set=planeOf(i)||cut;if(!g)continue
+    const g=groups[i],set=previewParts?null:planeOf(i)||cut;if(!g)continue
     ;({p,at}=program(4,set));gl.useProgram(p);gl.uniformMatrix3fv(at.turn,false,turn);gl.uniform4fv(at.eye,view);gl.uniform1i(at.only,0);clip(at,set);gl.drawElements(gl.TRIANGLES,g.n,count[1],g.offset)
    }
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.enable(gl.BLEND)
    ;({p,at}=programs[5])
    gl.useProgram(p);gl.bindVertexArray(null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,mask.map)
-   gl.uniform1i(at.mask,0);gl.uniform3fv(at.ink,ring);gl.uniform1f(at.width,Math.max(2,2.5*ratio));gl.drawArrays(gl.TRIANGLES,0,3)
+   gl.uniform1f(at.wash,previewParts ? .52 :0)
+   gl.uniform1i(at.mask,0);gl.uniform3fv(at.ink,previewParts?[1,.69,.12]:ring);gl.uniform1f(at.width,Math.max(2,2.5*ratio));gl.drawArrays(gl.TRIANGLES,0,3)
   }
   gl.bindVertexArray(null)
  }
@@ -993,7 +1028,7 @@ function classStage200(key,surface){
  /** Which components are seen from here and where: by a small picture with their numbers instead of colours. [{at: a place in the middle of what is seen, size: how many
   * dots of it}], null: hidden behind the others. */
  let names=null
- function anchors(turn,eye,cut,cuts){
+ function anchors(turn,eye,cut,cuts,guideMode){
   if(!full||gl.isContextLost()||!me.groups.length)return []
   const {arrays,count,groups}=fresh(light.length&&eye[2]>.4?light[0]:full),w=canvas.width>>2,h=canvas.height>>2,side=Math.min(w,h),found=groups.map(()=>null)
   if(!side)return found
@@ -1008,7 +1043,7 @@ function classStage200(key,surface){
   gl.bindVertexArray(arrays[0])
   groups.forEach((g,i)=>{
    if(off.has(i)||!g.n)return
-   const set=shift(i,cuts?.get(i))||cut,n=set?.length||0,{p,at}=program(8,set)
+   const set=(guideMode?cuts?.get(i):shift(i,cuts?.get(i)))||cut,n=set?.length||0,{p,at}=program(8,set)
    gl.useProgram(p);gl.uniformMatrix3fv(at.turn,false,turn);gl.uniform4fv(at.eye,[eye[0],eye[1],...zoom]);gl.uniform1i(at.only,0)
    gl.uniform1i(at.cuts,n);gl.uniform1i(at.notch,n&&set.notch?1:0);gl.uniform1i(at.skip,-1);if(n){gl.uniform4fv(at.cut,set.flatMap(c=>c.slice(0,4)));gl.uniform4fv(at.wave,set.flatMap(c=>c.length>4?c.slice(4):[0,0,0,0]))}
    gl.uniform2f(at.name,((i+1)&255)/255,(i+1>>8)/255);gl.drawElements(gl.TRIANGLES,g.n,count[1],g.offset)
@@ -1041,11 +1076,13 @@ function classView200(host,shown=()=>{},plain=false){
  /** Something moves: a big model is drawn by its light copy until it stands still. */
  const hurry=()=>{rough=true;clearTimeout(calm);calm=setTimeout(()=>{rough=false;later()},180)}
  const framed=new Set()
+ let positionOutline=null,previewParts=null
  let focusIds=[],places=null,tint=null,fade=null,part=null,hot=[],frame=0,eye=[0,0,WHOLE],bare=false,edges=true,ghosts=0,stage=null,dragged=false,pivot=[0,0,0]
  // The rows: to the right, up, to the eye. The part is seen as it is, not in a mirror.
  const home=(()=>{const cz=Math.cos(-.7854),sz=Math.sin(-.7854),ct=Math.cos(.6155),st=Math.sin(.6155);return [cz,sz*st,-sz*ct,-sz,cz*st,-cz*ct,0,ct,st]})()
- let pose=home
- const start=()=>{pose=home;eye=[0,0,WHOLE];pivot=[0,0,0]}
+ let guide=null
+ let defaultPose=home,pose=home
+ const start=()=>{pose=defaultPose;eye=[0,0,WHOLE];pivot=[0,0,0]}
  /** Turns after the pointer: x to the right, y down (radians), about the axis in the screen across the movement, from any side and without a
   * stop. The place under the pointer (pivot) stays where it is on the screen. */
  function spin(x,y){
@@ -1068,7 +1105,7 @@ function classView200(host,shown=()=>{},plain=false){
  function paint(at=0,aside=null){
   if(!aside)frame=0
   if(!part||!box.isConnected||!stage)return
-  back.style.visibility=pose===home&&String(eye)===String([0,0,WHOLE])?'hidden':''
+  back.style.visibility=pose===defaultPose&&String(eye)===String([0,0,WHOLE])?'hidden':''
   const css=getComputedStyle(box)
   const colour=n=>{const h=css.getPropertyValue('--sign-'+n).trim();return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)},body=colour(bare?'line':'body')
   const look=new Float32Array(64)
@@ -1081,16 +1118,48 @@ function classView200(host,shown=()=>{},plain=false){
    stage.explode(distance,matrix);ruler.loosen(distance>0)
    applied=distance;loose=true
   }
-  const fast=rough&&!aside&&stage.quick
+  const fast=rough&&!aside&&stage.quick&&!guide?.marks.length&&!guide?.plane
+  if(guide){
+   const c=guide.plane
+   const plane=c?[[...c.slice(0,3),c[3]*(stage.now?.scale||1)]]:null
+   ruler.guidePlane=guide.groups?null:plane
+   ruler.guideCuts.clear()
+   if(plane&&guide.groups)for(const i of guide.groups)ruler.guideCuts.set(i,plane)
+   if(plane&&guide.omit)for(const i of guide.omit)ruler.guideCuts.set(i,[])
+  }
   if(loose&&!fast){ruler.explode(stage.settle(),stage.shift);loose=false}
   ruler?.paint(matrix,eye)
   if(ruler)stage.split([...ruler.cuts.keys()])
-  stage.draw(matrix,eye,look,aside?.ink||colour('ink'),!!hot.length,bare,ruler?.cut,ruler?.selected,places||focusIds.length?{ids:focusIds,places}:null,ruler?.cuts,ruler?.over,(ruler?.over||ruler?.picks.length)&&colour('over'),tint,ruler?.picks,fade,plain?colour('over'):null,plain?{all:trails,ink:aside?.line||colour('line')}:null,fast,edges,ghosts?[...aside?.ink||colour('ink'),ghosts]:null)
+  // Expand only the visual outline, never the selection used by measurements and edits.
+  const over=!aside&&positionOutline?positionOutline(ruler?.over):ruler?.over
+  stage.draw(matrix,eye,look,aside?.ink||colour('ink'),!!hot.length,bare,ruler?.cut,ruler?.selected,!guide&&(places||focusIds.length)?{ids:focusIds,places}:null,ruler?.cuts,over,(over?.length||ruler?.picks.length)&&colour('over'),tint,ruler?.picks,fade,plain?colour('over'):null,plain?{all:trails,ink:aside?.line||colour('line')}:null,fast,edges,ghosts?[...aside?.ink||colour('ink'),ghosts]:null,guide?.marks,aside?null:previewParts)
   if(!aside)for(const fn of framed)fn()
  }
  const later=quick=>{if(quick===true)hurry();frame||=requestAnimationFrame(paint)}
  // The camera goes over to another place in a third of a second. Any turn by hand stops it.
- let flight=0
+ let flight=0,stepTurn=null
+ // Step cameras follow the same world-space path as the offline guide. The renderer
+ // stores pan in the rotating screen basis, so project the pivot back each frame.
+ function flyStep(to){
+  const path=guideCameraPath2(guideFrame2({pose,eye}),guideFrame2(to))
+  const turn=stepTurn=++flight,at=performance.now()
+  function tick(now){
+   if(turn!==flight)return
+   const t=Math.max(0,(now-at)/guideMoveMs2)
+   if(t>=1){
+    stepTurn=null
+    ;({pose,eye}=to)
+   }else{
+    const frame=path(t),[x,y,z]=frame.pivot
+    pose=frame.pose
+    eye=[0,1].map(i=>(pose[i]*x+pose[i+3]*y+pose[i+6]*z)/30000)
+    eye.push(1/frame.zoom)
+    requestAnimationFrame(tick)
+   }
+   later(t<1)
+  }
+  requestAnimationFrame(tick)
+ }
  function fly(to){
   const from={pose,eye},at=performance.now(),turn=++flight,span=matchMedia('(prefers-reduced-motion:reduce)').matches?0:350
   const row=(m,i)=>[m[i],m[3+i],m[6+i]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
@@ -1181,7 +1250,7 @@ function classView200(host,shown=()=>{},plain=false){
   box.setPointerCapture(e.pointerId);dragged=false
   let x=e.clientX,y=e.clientY
   // «Двигать» of the exploded view: the part under the hand goes along the screen, with Shift along the nearest of X, Y, Z.
-  const held=grab&&distance&&e.button===0?ruler?.component(e):null
+  const held=grab&&distance&&!ruler?.pin&&e.button===0?ruler?.component(e):null
   if(held!=null){
    const list=ruler.picks.includes(held)?[...ruler.picks]:[held],from=new Map(list.map(i=>[i,[...stage.delta(i)]])),{amount,scale}=stage.now,k=eye[2]/half()*30000/scale/amount
    box.onpointermove=m=>{
@@ -1201,7 +1270,7 @@ function classView200(host,shown=()=>{},plain=false){
   if(turn)pivot=eye[2]<.8&&(ruler?.point(e)||ruler?.point({clientX:r.left+r.width/2,clientY:r.top+r.height/2}))||[0,0,0]
   box.onpointermove=m=>{
    const dx=m.clientX-x,dy=m.clientY-y
-   if(!e.button&&(box.classList.contains("ruler200")||box.classList.contains("facePick200"))&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<=4)return
+   if(!e.button&&(ruler?.pin||box.classList.contains("ruler200")||box.classList.contains("facePick200"))&&Math.hypot(m.clientX-e.clientX,m.clientY-e.clientY)<=4)return
    if(e.button&&!dragged&&Math.hypot(dx,dy)<4)return
    dragged=e.button!==0
    if(closer)zoom(Math.exp(dy*.01),px,py)
@@ -1231,7 +1300,7 @@ function classView200(host,shown=()=>{},plain=false){
  if(!plain)box.onkeydown=e=>{
   const by={ArrowLeft:[-.15,0],ArrowRight:[.15,0],ArrowUp:[0,-.15],ArrowDown:[0,.15]}[e.key]
   if(!by)return
-  e.preventDefault();e.stopPropagation();pivot=[0,0,0];spin(...by);later()
+  e.preventDefault();e.stopPropagation();flight++;pivot=[0,0,0];spin(...by);later()
  }
  back.onclick=()=>{flight++;start();later()}
  legend.onpointerover=e=>{const c=e.target.closest('[data-colour]')?.dataset.colour;light(c?Object.keys(COLOUR200).filter(t=>COLOUR200[t]===c):[])}
@@ -1253,13 +1322,20 @@ function classView200(host,shown=()=>{},plain=false){
   anchors(){
    if(!stage||!part)return []
    const key=JSON.stringify([pose,eye,stage.gone,[...ruler?.cuts||[]],ruler?.cut,ruler?.cut?.notch,stage.canvas.width,stage.canvas.height])
-   if(spots?.key!==key&&!(rough&&spots))spots={key,list:stage.anchors(new Float32Array(pose),eye,ruler?.cut,ruler?.cuts)}
-   spots.list.cut=!!ruler?.cut;return spots.list
+   if(spots?.key!==key&&!(rough&&spots))spots={key,list:stage.anchors(new Float32Array(pose),eye,ruler?.cut,ruler?.cuts,ruler?.guideMode)}
+   spots.list.cut=!!(ruler?.cut||ruler?.guideCuts.size);return spots.list
   },
   /** For every component its share of the way, null: the whole one (99-solid-steps200.js). */
-  weights(list){stage?.weights(list);applied=-1;hurry();later()},
+  weights(list,reach){stage?.weights(list,reach);applied=-1;hurry();later()},
   /** fn(): the picture has just been drawn, the signs over it go to their places. */
+  refresh:()=>later(),
+  front(p){defaultPose=p?wheelPose2(guideBearings2()[4][1],p):home},
   framed(fn){framed.add(fn)},
+  positionOutline(fn){positionOutline=fn;later()},
+  previewOccurrences(list){
+   if(previewParts===list)return
+   previewParts=list?.length?list:null;later()
+  },
   /** Where the component i is on a sheet w × h of this view, and its size; it is moved apart. */
   place(i,w,h){
    const p=stage?.place(i)
@@ -1285,6 +1361,7 @@ function classView200(host,shown=()=>{},plain=false){
   /** The ways of the moved parts: on: of all of them, else only of the chosen ones and of that under the pointer. */
   trails(on){trails=on;later()},
   show(view){
+   previewParts=null
    distance=applied=0;winds=spots=null;loose=false
    focusIds=[];places=tint=fade=before=null;flight++
    stage=view?.faces?.length?classStage200(key):null
@@ -1300,6 +1377,24 @@ function classView200(host,shown=()=>{},plain=false){
   },
   light,
   /** The component under the mouse, its number. */
+  guideStep(state){
+   guide=state;ruler.guideMode=!!state;ruler.guidePlane=null;ruler.guideCuts.clear();later()
+  },
+  defaultCamera(){flight++;start();later()},
+  pinMode(fn){ruler.pin=fn;box.classList.toggle('pinPick2',!!fn)},
+  noteSpot(pin,w,h){
+   const p=stage.anchor(pin.group,pin.at)
+   return ruler.noteVisible(pin.group,p)&&this.spot(p,w,h)
+  },
+  pinSpot(pin,w,h){
+   const p=stage.anchor(pin.group,pin.at)
+   return !cutGone200(ruler.guideCuts.get(pin.group)||ruler.guidePlane,...p)&&this.spot(p,w,h)
+  },
+  pinValid(pin){
+   const v=stage?.mesh?.vertices,g=stage?.groups[pin.group]
+   const single=pin.group===0&&!stage?.groups?.length
+   return !!(v&&(g||single)&&pin.tri?.length===12&&pin.tri.every((x,i,a)=>i%4?v[a[i-i%4]+i%4-1]===x:x>=3*(g?.v0||0)&&x+2<(g?3*g.v1:v.length)))
+  },
   component:e=>ruler?.component(e),
   outline(list){ruler?.outline(list)},
   /** The colours of the components by their numbers (99-solid-parts200.js), null: one grey. */
@@ -1315,12 +1410,18 @@ function classView200(host,shown=()=>{},plain=false){
   section(list,name){ruler?.sections.add(list,name)},
   uncut(list){ruler?.sections.drop(list)},
   cut:i=>!!ruler?.sections.has(i),
+  exceptAction:i=>!guide&&part?.groups?.length&&!distance?ruler?.sections.exceptAction(i):null,
   /** The sections as they are kept, and back (99-solid-cuts200.js). */
   sections:()=>ruler?.sections.state(),
   resection(list){ruler?.sections.restore(list)},
   inspect,
   /** The look as it is, or back to a former one. */
-  camera(to){if(!to)return {pose,eye};flight++;({pose,eye}=to);later()},
+  get stepMoving(){return stepTurn===flight},
+  camera(to,smooth=false){
+   if(!to)return {pose,eye}
+   if(smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches)return flyStep(to)
+   flight++;({pose,eye}=to);later()
+  },
   /** fn(kept): the section of a pair has been closed or kept by its own button. */
   inspected(fn){if(ruler)ruler.sections.done=fn},
   /** The found pairs {a, b, good} of 99-clash200.js: red where a section cuts both parts of one. */

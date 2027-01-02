@@ -112,6 +112,8 @@ def pdf_back200(step):
             key=ident(str(target).casefold())
             if source is None:
                 snapshot['files'].pop(key,None);snapshot.get('pdfFormats',{}).pop(key,None)
+                for spw,pdf in list(snapshot.get('specPdf',{}).items()):
+                    if pdf==key:snapshot['specPdf'].pop(spw)
                 for r in snapshot['rows']:
                     if key in (r.get('pdf') or []):r['pdf'].remove(key)
             elif key in snapshot['files']:snapshot.setdefault('pdfFormats',{})[key]=pdf_formats(target)

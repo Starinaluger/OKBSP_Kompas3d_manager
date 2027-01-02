@@ -174,6 +174,17 @@ console.log(JSON.stringify([['Винт М3 x 8 ГОСТ ISO 14579','Винт Г�
         self.assertEqual([x['count'] for x in got[1]], [7, 4])
         self.assertEqual(got[2], [['Бита TX 8', 7]])
 
+    def test_outline_position_in_current_assembly(self):
+        code=part('99-solid-steps200.js','function solidItems200','/** Where the numbers stand:')
+        got=self.node(code+'''
+const data=[{id:0},{parent:0},{parent:0},{parent:1},{parent:1},{parent:0},{parent:0}]
+const groups=[[1,[1,3]],[1,[1,4]],[1,[2]],[1,[5]],[1,[6]],[1,[2]]]
+const keys=['','8|unit','8|unit','1|nut','2|bolt','8|shaft','']
+const run=(root,picks)=>[...solidPositionParts2(solidItems200(groups,{id:root}),new Set(picks),t=>keys[t.id],i=>i===5)]
+console.log(JSON.stringify([run(0,[1]),run(0,[2]),run(0,[3]),run(0,[4]),run(0,[5]),run(1,[1]),run(0,[])]))
+''')
+        self.assertEqual(got,[[0,1,2],[0,1,2],[3],[],[],[1],[]])
+
     def test_numbers_do_not_cover_each_other(self):
         got = self.node(part('99-solid-steps200.js', 'function calloutPlace200', '/** view: {groups(), row()') + '''
 const p=Array.from({length:14},(_,i)=>({x:i<12?100+i:700,y:300+i,n:i}))

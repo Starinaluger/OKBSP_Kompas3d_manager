@@ -28,6 +28,7 @@ def model_docs200(path):
     version=pathstat(path);was=model_docs_cache200.get(str(path))
     if was and was[0]==version:return was[1]
     try:found=model_docs_in200(model_meta200(path),path.parent)
+    except OSError:return None  # A busy model can be read on the next check without changing its timestamp.
     except Exception:found=None
     model_docs_cache200[str(path)]=(version,found)
     return found
@@ -60,9 +61,10 @@ def model_docs_put200(text,folder,drawing):
 
 def model_links200(params):
     """What is written in the models of the table. list: also all the drawings of the folder, to choose from by hand."""
-    folder=project_base(rootfile());models={};names={}
+    folder=project_base(rootfile());models={};names={};seen=set()
     for r in snapshot['rows']:
-        if not r.get('file') or r['file'] in models:continue
+        if not r.get('file') or r['file'] in seen:continue
+        seen.add(r['file'])
         p=Path(r['filename'])
         if p.suffix.lower() not in ('.m3d','.a3d') or not p.is_relative_to(folder) or not p.is_file():continue
         found=model_docs200(p)

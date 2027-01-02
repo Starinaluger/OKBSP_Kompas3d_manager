@@ -24,7 +24,7 @@ function preview35(b,img,title){
  box.append(copy)
  if(img.classList.contains('isoThumb200')){
   const key=box.dataset.model35
-  isoThumb200(key,+box.dataset.emb35,previewOptions41(key).style,true,()=>copy.isConnected,src=>copy.src=src,()=>{})
+  isoThumb200(key,+box.dataset.emb35,img.dataset.isoStyle||previewOptions41(key).style,true,()=>copy.isConnected,src=>copy.src=src,()=>{})
  }
 }
 let working36=false
@@ -79,9 +79,10 @@ function previewSource37(b,key,emb,url,priority,pdf){
   display36(b,pdf,0,priority===1?previewUrl37(pdf)+"&hq=1":null,priority,true,()=>{if(key)display36(b,key,emb,url,priority)})
  }else if(key)display36(b,key,emb,url,priority)
 }
-function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false){
+function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false,wireRow=null){
  let token=b.token36={},ref=viewKey35(key),night=dark,ready=false
  let cfg=previewOptions41(key)
+ if(wireRow)cfg={...cfg,style:'wire'}
  let view=!embeddedOnly&&!pdf&&!emb&&cfg.lines&&cfg.view
  let valid=()=>b.token36===token&&b.isConnected&&ref===viewKey35(key)&&(b===hover33||b.offsetWidth>0)
  let id=JSON.stringify([ref,view,night,cfg.pair,cfg.second,look.side36])
@@ -96,6 +97,7 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
   ready=projection
   let img=b===hover33?b:new Image()
   img.className=pdf?'paper33':projection?'projection35'+(iso?' isoThumb200':''):''
+  if(iso)img.dataset.isoStyle=cfg.style
   img.dataset.pdf39=pdf?key:'';img.style.transform='';img.dataset.zoom39=1
   img.style.filter=embeddedOnly||pdf||projection||cfg.style!=='edge'?'none':'contrast(1.45) saturate(1.15) url(#line33)'
   // The embedded bitmap is only a fallback. Never blow it up to the width of the dock.
@@ -113,6 +115,18 @@ function display36(b,key,emb,url,priority,pdf=false,fallback,embeddedOnly=false)
  const embedded=()=>embedded36(url||previewUrl37(key),()=>!ready&&valid(),paint)
  // «Объём» is already fetching this mesh. It generates the thumbnail itself in isoFrom200.
  const loadingSolid=embeddedOnly&&b.closest('.dock36')?.volume200
+ if(wireRow&&local){
+  b.textContent='Готовлю изометрию…'
+  const current=()=>!ready&&valid(),show=src=>paint(src,true,true)
+  const build=()=>isoBare200(wireRow,current,show,reason=>{
+   embedded36(url||previewUrl37(key),current,src=>{
+    paint(src)
+    b.title='Изометрия недоступна · '+reason
+   })
+  })
+  if(!isoThumb200(key,emb,'wire',true,current,show,build,b,wireRow))build()
+  return
+ }
  if(!pdf&&!view&&!loadingSolid&&isoThumb200(key,emb,cfg.style,priority>0,()=>!ready&&valid(),src=>paint(src,true,true),embedded,b))return
  embedded()
  if(!embeddedOnly&&priority===1&&!pdf&&snapshot.files[key]?.toLowerCase().endsWith('.spw'))sharpSpec111(b,key,valid)
@@ -307,11 +321,11 @@ function dockPlan134(mode,docs){
  if(mode==='specification'){source=docs.specification;pdf=snapshot.specPdf?.[source]}
  return {pdf,source}
 }
-function paintDock134(pane,b,r,mode,docs,{pdf,source},empty){
+function paintDock134(pane,b,r,mode,docs,{pdf,source,wire},empty){
  pages42(pane,b,pdf);solidDock200(pane,b,r,mode,pdf||source)
  b.textContent=r?.file||pdf||source?'…':empty
  b.title='ПКМ для настройки'
- if(mode==='thumbnail')display36(b,docs.thumbnail,+r?.emb,null,1,false,null,true)
+ if(mode==='thumbnail')display36(b,docs.thumbnail,+r?.emb,null,1,false,null,true,wire?r:null)
  else if(mode==='auto')previewSource37(b,r?.file,+r?.emb,null,1,pdf)
  else if(pdf)display36(b,pdf,0,previewUrl37(pdf)+'&hq=1',1,true)
  if(source&&local){

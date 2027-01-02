@@ -202,11 +202,11 @@ function solidViews200(tabs,view){
  }
  function take(name){
   const keys=solidKeys200(view.groups()),cuts=view.sections(),{pose,eye}=view.camera()
-  return {name,camera:{pose:[...pose],eye:[...eye]},cuts:cuts&&{on:cuts.on,list:cuts.list.map(o=>({...o,parts:o.parts&&o.parts.map(i=>keys[i])}))},hide:view.hidden().map(i=>keys[i]),burst:view.burst()}
+  return {name,camera:{pose:[...pose],eye:[...eye]},cuts:cuts&&{on:cuts.on,list:cuts.list.map(o=>({...o,omit:o.omit?.map(i=>keys[i]),parts:o.parts&&o.parts.map(i=>keys[i])}))},hide:view.hidden().map(i=>keys[i]),burst:view.burst()}
  }
  function open(v){
   const at=new Map(solidKeys200(view.groups()).map((k,i)=>[k,i])),places=l=>l.map(k=>at.get(k)).filter(i=>i!=null)
-  view.resection(v.cuts&&{on:v.cuts.on,list:v.cuts.list.map(o=>({...o,parts:o.parts&&places(o.parts)}))})
+  view.resection(v.cuts&&{on:v.cuts.on,list:v.cuts.list.map(o=>({...o,omit:o.omit&&places(o.omit),parts:o.parts&&places(o.parts)}))})
   view.hide(places(v.hide));view.burst(v.burst);view.camera({pose:[...v.camera.pose],eye:[...v.camera.eye]})
  }
  function draw(){
